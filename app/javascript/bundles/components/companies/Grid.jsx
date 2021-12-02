@@ -416,11 +416,12 @@ class CompanyGrid extends React.Component {
 
   uploadLogoLink = ({ url }) => {
     const onlyImageName = url.split('?');
+    const { companies: { company: { id } = {} } = {} } = this.props || {};
     return axios({
       method: 'PUT',
-      // url: `/api/v2/users/${this.props?.currentUser?.id}`,
+      url: `/api/v2/companies/${id}`,
       data: {
-        user: { pdf_image_url: onlyImageName?.[0] }
+        logo: onlyImageName?.[0] || ''
       }
     }).catch((error) => console.log(error));
   };
@@ -460,8 +461,6 @@ class CompanyGrid extends React.Component {
       this.getPresignedURL({ name, content_type: type }),
       this.handleFileObjectToBuffer({ file })
     ]).then(([{ presignedUrl }, buffer]) => {
-      console.log({ presignedUrl });
-      return;
       this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => this.setState({ uploadingLogo: false }))
     }).catch((error) => {
       this.setState({ uploadingLogo: false })
@@ -479,96 +478,98 @@ class CompanyGrid extends React.Component {
     const { company } = companies || {};
     const { name } = company || {};
     const { selectedAddress, nameInput } = this.state;
-    const { isAddressModalVisible, fileList } = this.state;
+    const { isAddressModalVisible, fileList, uploadingLogo } = this.state;
     // const { getFieldDecorator } = this.props.form;
 
     return (
       <div>
-        <Form /*onSubmit="{}"*/ className="login-form">
-          <Form.Item>
-            <Card>
-              <h4>My Company</h4>
-              <Card name="General Settings">
-                <Form.Item label="Name" style={{ margin: 0 }}>
-                  <Input
-                    placeholder="Name"
-                    value={nameInput}
-                    onChange={this.handleNameInputChange}
-                  />
-                </Form.Item>
-                <Form.Item>
-                  <Upload
-                    listType='picture'
-                    accept='image/*'
-                    className="upload-list-inline"
-                    fileList={fileList}
-                    onChange={this.handleUploadCompanyLogo}
-                    beforeUpload={() => (false)}
-                    showUploadList={false}
-                    maxCount={1}
-                    multiple={false}
-                  >
-                    <Tooltip key='3' title='Upload Logo for PDF:'>
-                      <Button style={{ marginRight: 5 }}>
-                        <Icon type="upload" /> Upload Company Logo
-                      </Button>
-                    </Tooltip>
-                  </Upload>
-                </Form.Item>
+        <Spin tip='Uploading Logo...' spinning={uploadingLogo}>
+          <Form /*onSubmit="{}"*/ className="login-form">
+            <Form.Item>
+              <Card>
+                <h4>My Company</h4>
+                <Card name="General Settings">
+                  <Form.Item label="Name" style={{ margin: 0 }}>
+                    <Input
+                      placeholder="Name"
+                      value={nameInput}
+                      onChange={this.handleNameInputChange}
+                    />
+                  </Form.Item>
+                  <Form.Item>
+                    <Upload
+                      listType='picture'
+                      accept='image/*'
+                      className="upload-list-inline"
+                      fileList={fileList}
+                      onChange={this.handleUploadCompanyLogo}
+                      beforeUpload={() => (false)}
+                      showUploadList={false}
+                      maxCount={1}
+                      multiple={false}
+                    >
+                      <Tooltip key='3' title='Upload Logo for PDF:'>
+                        <Button style={{ marginRight: 5 }}>
+                          <Icon type="upload" /> Upload Company Logo
+                        </Button>
+                      </Tooltip>
+                    </Upload>
+                  </Form.Item>
+                </Card>
+                <Button
+                  style={{ float: "right", marginTop: "3px" }}
+                  onClick={this.showModal}
+                >
+                  Add Company Address
+                </Button>
               </Card>
-              <Button
-                style={{ float: "right", marginTop: "3px" }}
-                onClick={this.showModal}
-              >
-                Add Company Address
-              </Button>
-            </Card>
-          </Form.Item>
-        </Form>
-        <div
-          className="ag-theme-balham"
-          style={{ height: "300px", padding: "10px" }}
-        >
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection="multiple"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={this.state.addresses_attributes}
-            rowHeight={30}
-            enableCellTextSelection={true}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-          />
-        </div>
+            </Form.Item>
+          </Form>
+          <div
+            className="ag-theme-balham"
+            style={{ height: "300px", padding: "10px" }}
+          >
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection="multiple"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={this.state.addresses_attributes}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+            />
+          </div>
 
-        <AddressForm
-          selectedAddress={selectedAddress}
-          addAddress={this.addAddress}
-          updateAddress={this.updateAddress}
-          refreshGrid={this.refreshGrid}
-          companyName={name}
-          data={this.props}
-          closeAddressModal={this.closeAddressModal}
-          isAddressModalVisible={isAddressModalVisible}
-        />
-        <div style={{ textAlign: "center", marginTop: "10px" }}>
-          <span>
-            <Button type="primary" onClick={this.updateOrCreateCompany}>
-              Save Company
-            </Button>
-          </span>
-        </div>
+          <AddressForm
+            selectedAddress={selectedAddress}
+            addAddress={this.addAddress}
+            updateAddress={this.updateAddress}
+            refreshGrid={this.refreshGrid}
+            companyName={name}
+            data={this.props}
+            closeAddressModal={this.closeAddressModal}
+            isAddressModalVisible={isAddressModalVisible}
+          />
+          <div style={{ textAlign: "center", marginTop: "10px" }}>
+            <span>
+              <Button type="primary" onClick={this.updateOrCreateCompany}>
+                Save Company
+              </Button>
+            </span>
+          </div>
+        </Spin>
       </div>
     );
   }
