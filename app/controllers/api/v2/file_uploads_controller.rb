@@ -77,6 +77,7 @@ class Api::V2::FileUploadsController < ActionController::API
         real_prep_fee: params[:real_prep_fee],
         file_type: "Amazon"
       )
+      ProcessFileForAmazonService.new(file_upload).start_process
     end
 
     if params[:is_walmart_processing_required] == 'true'
