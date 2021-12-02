@@ -46,9 +46,9 @@ class OwnInformation < ApplicationRecord
           end
         end
         if seller_sku.vendorasin.size_tier.downcase.include?('oversize')
-          oversize_storage = oversize_storage + quantity
+          oversize_storage += quantity
         elsif seller_sku.vendorasin.size_tier.downcase.include?('standard')
-          standard_storage = standard_storage + quantity
+          standard_storage += quantity
         end
       end 
     end
