@@ -69,7 +69,7 @@ class Api::V2::CompaniesController < ActionController::API
     amz_params = {
       bucket: ENV["AWS_BUCKET_FOR_DISTRO_LOGOS"],
       key: params[:file_name],
-      content_type: 'application/json',
+      content_type: params[:content_type],
       acl: 'public-read',
       expires_in: 86400,
     }
