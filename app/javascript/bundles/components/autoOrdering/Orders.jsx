@@ -505,16 +505,20 @@ class OrdersGrid extends React.Component {
         )
       }
     }, {
-      headerName: 'Max Price',
-      width: 90,
+      headerName: 'Max Orderable Price',
+      width: 130,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { suppliers, suppliers: { setting } } = this.props;
+        const { suppliers } = this.props;
         const data = params.data;
         const { price, shipping, tax, shippingFee} = data;
         const priceWithTax = (price * 1) + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
-        const maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
+        let lossThreshold = 0;
+        if(suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
+          lossThreshold = suppliers.setting.lossThreshold;
+        }
+        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
           {round(maxPrice,2)}
