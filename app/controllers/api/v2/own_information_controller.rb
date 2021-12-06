@@ -8,6 +8,7 @@ class Api::V2::OwnInformationController < ActionController::API
       total_oversize_storage: params['total_oversize_storage'],
       total_clothing_storage: params['total_clothing_storage'],
       total_footwear_storage: params['total_footwear_storage']
+      last_updated_at: Time.now
     )
       response = { success: true, own_information: current_user.own_information.as_json }
     else
