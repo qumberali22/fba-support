@@ -535,15 +535,17 @@ class OrdersGrid extends React.Component {
         const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
-          <Tooltip title='Mark Fulfilled By VA'>
-              <Button
-                  style={{ width:35, marginRight: '5px' }}
-                  size='small'
-                  onClick={() => this.showVAModal(data)}
-                  >
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-              </Button>
-          </Tooltip>
+          {this.state.activeTab === "Issue" && 
+            <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                    style={{ width:35, marginRight: '5px' }}
+                    size='small'
+                    onClick={() => this.showVAModal(data)}
+                    >
+                    <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+          }
           {this.state.activeTab === "All" &&
             <Tooltip title='Order Status'>
                 <Button
@@ -879,10 +881,13 @@ class OrdersGrid extends React.Component {
               <Option value='Amazon' key={'Amazon'}>Amazon</Option>
               <Option value='Homedepot' key={'Homedepot'}>Homedepot</Option>
             </Select>
+            { activeTab === 'All' ? 
               <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
                 <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
                 <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
               </div>
+              : <></>
+            }
           </Row>
           <Row>
             {activeTab === "Processed" ?
