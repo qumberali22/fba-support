@@ -24,7 +24,7 @@ class ApplicationController < ActionController::Base
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return
     elsif !(current_user.mws_key_valid)
-      redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
+      redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "} unless params[:controller] == "react/drop_ships"
       return
     end
   end
