@@ -20,11 +20,11 @@ class ApplicationController < ActionController::Base
       # DO NOTHING
     elsif !(current_user.valid_subscription) && current_user.qb_subscription.present? && (current_user.qb_subscription.charge_status != "CAPTURED") && (qb_creds&.source_id.present?)
       redirect_to react_payments_path, flash: { alert: "Your subscription payment is declined, please add a valid payment details (Credit Card)!"} if current_user.is_not_special_user?
-    elsif !(current_user.valid_subscription) || current_user.qb_subscription.blank?
+    elsif !(current_user.valid_subscription) || current_user.qb_subscription.present?
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"} if current_user.is_not_special_user?
       return
     elsif !(current_user.mws_key_valid)
-      redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
+      redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "} unless params[:controller] == "react/drop_ships"
       return
     end
   end
