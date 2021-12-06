@@ -61,7 +61,7 @@ class FbaRemovalShipment < ApplicationRecord
         hash["rs_images"] = rs_images.as_json
       else
         hash["fba_removal_order"] = fba_removal_order.as_json(current_user: user, include_detail: false)
-        hash["rs_images"] = rs_images.as_json unless attrs[:not_required_for_removal_orders]
+        hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku_data(attrs[:not_required_for_removal_orders])
         hash["user"] = user_data(attrs[:not_required_for_removal_orders])
         hash["label_data"] = label_data(attrs[:not_required_for_removal_orders])
