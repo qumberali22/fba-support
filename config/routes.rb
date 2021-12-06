@@ -228,6 +228,7 @@ Rails.application.routes.draw do
           get :show
           get :fulfilled
           get :check_valid_asin
+          get :users
         end
         member do
           post :relist

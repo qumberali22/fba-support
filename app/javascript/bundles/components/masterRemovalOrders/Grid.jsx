@@ -96,7 +96,7 @@ class Grid extends React.Component {
       ]
     }, {
       headerName: 'Recent Vendor',
-      field: 'seller_sku.recent_vendor.name',
+      field: 'seller_sku.recent_vendor',
       width: 130,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
