@@ -38,7 +38,7 @@ class OrdersGrid extends React.Component {
       if (returnCounts > 0) {
         notification.warning({
           message: `Warning`,
-          description: `You have ${returnCounts} cancelled order, please upload return label`,
+          description: `You have ${returnCounts} cancelled order, please download return label and return the order`,
           top: 65,
           duration: 0
         });
