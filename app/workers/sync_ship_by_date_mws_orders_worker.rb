@@ -7,8 +7,8 @@ class SyncShipByDateMwsOrdersWorker
   def perform(user_id)
     @user = User.find_by(id: user_id)
     return if user.nil?
-
-    mws_orders = @user.mws_orders.where(shipped_date: nil).where(FiltersService.purchase_date_query_string(Date.current, Date.current))
+    start_date = "2021/12/07".to_date
+    mws_orders = @user.mws_orders.where(shipped_date: nil).where( "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= ?", "#{start_date.strftime("%Y-%m-%d")} 00:00:00")
     columns = [:id, :shipped_date]
     records = []
     mws_orders.each_slice(50) do |mws_orders_batch, index|
