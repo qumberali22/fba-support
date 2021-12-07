@@ -157,6 +157,30 @@ class Api::V2::AffiliatesController < ActionController::API
     render json: {success: true, total_count: affiliates.count, active_count: valid_affiliates.count, inactive_count: invalid_affiliates.count, sales_data: sales_data[:stats], avg_units_sold: sales_data[:avg_units_sold], avg_profit: sales_data[:avg_profit]}
   end
 
+  def presiged_url
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+        retry_limit: 0
+      }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_SALE_SUPPORT_LOGOS"],
+      key: params[:file_name],
+      content_type: params[:content_type],
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url,
+    }
+  end
+
   private
 
   def affiliate_manager_params

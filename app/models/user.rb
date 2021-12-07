@@ -793,7 +793,7 @@ class User < ApplicationRecord
   end
 
   def update_auto_ordering_auth_token
-    if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present?
+    if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present? && Rails.env.production?
       payload = {
         email: email,
         consumerKey: walmart_consumer_key,
@@ -811,7 +811,7 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_credentials_for_auto_ordering
-    if auto_ordering_auth_token.present? && walmart_consumer_key.present? && walmart_secret_key.present?
+    if auto_ordering_auth_token.present? && walmart_consumer_key.present? && walmart_secret_key.present? && Rails.env.production?
       payload = {
         consumerKey: walmart_consumer_key,
         secretKey: walmart_secret_key
@@ -825,7 +825,7 @@ class User < ApplicationRecord
   end
 
   def update_email_over_auto_ordering
-    if auto_ordering_auth_token.present? && email_changed?
+    if auto_ordering_auth_token.present? && email_changed? && Rails.env.production?
       payload = {
         email: email
       }
@@ -845,7 +845,7 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_credentials
-    if walmart_consumer_key_changed? || walmart_secret_key_changed?
+    if (walmart_consumer_key_changed? || walmart_secret_key_changed?) and Rails.env.production?
       if check_walmart_credentials?
         return true
       else
@@ -875,7 +875,7 @@ class User < ApplicationRecord
   end
 
   def manage_walmart_informed_service
-    if informed_marketplace_id_changed? || informed_api_key_flag_changed? || informed_marketplace_key_changed?
+    if (informed_marketplace_id_changed? || informed_api_key_flag_changed? || informed_marketplace_key_changed?) and Rails.env.production?
       payload = {
         user_id: id,
         informed_marketplace_id: informed_marketplace_id,

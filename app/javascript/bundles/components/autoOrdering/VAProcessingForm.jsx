@@ -1,7 +1,9 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
+import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
+const { Text } = Typography;
+import { round } from 'lodash';
 import { STATES } from '../../constants/vendors';
-
+import { PACKAGING_COST } from '../../constants/aoStatus'
 const { Option } = Select;
 
 class VAModal extends React.Component {
@@ -89,11 +91,18 @@ class VAModal extends React.Component {
     setFieldsValue({ orderTotal });
   }
   renderFormVA = () => {
-    const { fetching, form, activeOrder } = this.props;
-    const { getFieldDecorator } = form;
+    const { fetching, form, activeOrder, suppliers: { setting }} = this.props;
     const { formData } = this.state;
+    const { getFieldDecorator } = form;
+    const { price, shipping, tax, shippingFee} = activeOrder;
+    const priceWithTax = (price * formData.quantity) + shipping + tax;
+    const totalPrice = priceWithTax * 85 * 0.01;
+    const maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
     return (
       <div style={{ textAlign: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '15px'}}>
+          <Text style={{ width: '220px', fontSize: '14px', fontWeight: '600' }}>Maximum Orderable Price: {round(maxPrice,2)}</Text>
+        </div>
         <Form layout='vertical'>
           <Row gutter={24}>
             <Col span={12}>
@@ -260,7 +269,7 @@ class VAModal extends React.Component {
           destroyOnClose={true}
           onCancel={this.cancelVAUpdate}
         >
-          {this.renderFormVA()}
+          { isVAModalVisible && this.renderFormVA()}
         </Modal>
       </div>
     );

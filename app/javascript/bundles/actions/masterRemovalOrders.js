@@ -118,7 +118,7 @@ export const getUsers = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices/users'
+    url: '/api/v2/fba_removal_shipments/users'
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_SUCCESS', payload: data });
   }).catch((error) => {

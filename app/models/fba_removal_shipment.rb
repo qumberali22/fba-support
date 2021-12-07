@@ -62,13 +62,27 @@ class FbaRemovalShipment < ApplicationRecord
       else
         hash["fba_removal_order"] = fba_removal_order.as_json(current_user: user, include_detail: false)
         hash["rs_images"] = rs_images.as_json
-        hash["seller_sku"] = seller_sku.as_json
-        hash["user"] = user
-        hash["label_data"] = label_data
-        if seller_sku.vendorasin_id
+        hash["seller_sku"] = seller_sku_data(attrs[:not_required_for_removal_orders])
+        hash["user"] = user_data(attrs[:not_required_for_removal_orders])
+        hash["label_data"] = label_data(attrs[:not_required_for_removal_orders])
+        if seller_sku.vendorasin_id and !(attrs[:not_required_for_removal_orders])
           hash["vendoritem"] = Vendoritem.find_by(vendorasin_id: seller_sku.vendorasin_id, vendor_id: vendor.id)
         end
       end
+    end
+  end
+
+  def user_data(not_required_for_removal_orders)
+    not_required_for_removal_orders ? { full_name: user.full_name } : user
+  end
+
+  def seller_sku_data(not_required_for_removal_orders)
+    if not_required_for_removal_orders
+      { recent_vendor: seller_sku&.recent_vendor&.name,
+        fnsku: seller_sku.fnsku,
+        sku: seller_sku.sku }
+    else
+      seller_sku.as_json
     end
   end
 
@@ -98,26 +112,23 @@ class FbaRemovalShipment < ApplicationRecord
     presigned_urls
   end
 
-  def label_data
-    if relist_asin.present? && relist_status != 'Error'
-      sku = user.seller_skus.find_by(sku: relist_sku)
-      return {} if sku.blank?
-      {
-        fnsku: sku.fnsku,
-        item_name: sku.vendorasin&.name || sku.item_name,
-        item_condition: sku.item_condition,
-        packagequantity: sku.vendorasin&.packagequantity,
-        small_image: sku.vendorasin&.small_image
-      }
-    else
-      {
-        fnsku: seller_sku.fnsku,
-        item_name: seller_sku.vendorasin&.name || seller_sku.item_name,
-        item_condition: seller_sku.item_condition,
-        packagequantity: seller_sku.vendorasin&.packagequantity,
-        small_image: seller_sku.vendorasin&.small_image
-      }
+  def label_data(not_required_for_removal_orders)
+    sku = relist_asin.present? && relist_status != 'Error' ? user.seller_skus.find_by(sku: relist_sku) : seller_sku
+    return {} if sku.blank?
+
+    vendorasin = sku&.vendorasin
+    hash = {
+      item_name: vendorasin&.name || sku&.item_name,
+      small_image: vendorasin&.small_image
+    }
+    unless not_required_for_removal_orders
+      hash.merge!({
+        fnsku: sku&.fnsku,
+        item_condition: sku&.item_condition,
+        packagequantity: vendorasin&.packagequantity
+      })
     end
+    hash
   end
 
   def update_invoice
@@ -190,3 +201,4 @@ class FbaRemovalShipment < ApplicationRecord
   end
 
 end
+
