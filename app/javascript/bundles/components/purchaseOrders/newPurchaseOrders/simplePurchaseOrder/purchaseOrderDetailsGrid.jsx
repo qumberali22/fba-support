@@ -1672,10 +1672,10 @@ class Grid extends React.Component {
     });
 
     let isStandardQuantityExceeds = false, isOversizeQuantityExceeds = false, isClothingQuantityExceeds = false, isFootwearQuantityExceeds = false;
-    (total_standard_storage - used_standard_storage < orderedStandardQuantity) && (isStandardQuantityExceeds = true);
-    (total_oversize_storage - used_oversize_storage < orderedOversizeQuantity) && (isOversizeQuantityExceeds = true);
-    (total_clothing_storage - used_clothing_storage < orderedClothingQuantity) && (isClothingQuantityExceeds = true);
-    (total_footwear_storage - used_footwear_storage < orderedFootwearQuantity) && (isFootwearQuantityExceeds = true);
+    orderedStandardQuantity !== 0 && (total_standard_storage - used_standard_storage < orderedStandardQuantity) && (isStandardQuantityExceeds = true);
+    orderedOversizeQuantity !== 0 && (total_oversize_storage - used_oversize_storage < orderedOversizeQuantity) && (isOversizeQuantityExceeds = true);
+    orderedClothingQuantity !== 0 && (total_clothing_storage - used_clothing_storage < orderedClothingQuantity) && (isClothingQuantityExceeds = true);
+    orderedFootwearQuantity !== 0 && (total_footwear_storage - used_footwear_storage < orderedFootwearQuantity) && (isFootwearQuantityExceeds = true);
 
     if (isStandardQuantityExceeds || isOversizeQuantityExceeds || isClothingQuantityExceeds || isFootwearQuantityExceeds) {
 
