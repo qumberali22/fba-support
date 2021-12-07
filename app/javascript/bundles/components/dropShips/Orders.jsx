@@ -195,12 +195,12 @@ class Orders extends Component {
         )
       }
     },
-    // {
-    //   headerName: 'Ship By Date',
-    //   field: 'mws_order.shipped_date',
-    //   width: 150,
-    //   cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD') : 'N/A'
-    // },
+    {
+      headerName: 'Ship By Date',
+      field: 'mws_order.shipped_date',
+      width: 150,
+      cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD HH:mm') : 'N/A'
+    },
     {
       headerName: 'Ship To Address',
       field: 'shipped_address',
