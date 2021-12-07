@@ -308,7 +308,7 @@ class SellerSku < ApplicationRecord
 
     if vendorasin.amazon_selling
       'AMZ'
-    elsif vendorasin.fbaoffers.positive?
+    elsif vendorasin.fbaoffers.to_i.positive?
       'FBA'
     else
       'FBM'
