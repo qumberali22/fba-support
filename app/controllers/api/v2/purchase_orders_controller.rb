@@ -212,6 +212,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         vendor.save
       end
       vendor.feed.destroy if vendor.present? && vendor.feed.present?
+      current_user.own_information.calculate_used_storage
       render json: {success: true, pending_po_index: pending_po_index}, status: 200
     else
       render json: {success: false, message: pending_po_index.errors.full_messages}, status: 422
