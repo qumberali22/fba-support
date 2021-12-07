@@ -900,8 +900,8 @@ export const getIpiStorageInformation = () => (dispatch) => {
       used_oversize_storage,
       used_clothing_storage,
       used_footwear_storage,
-      updated_at
-    } = own_information;
+      last_updated_at
+    } = own_information || {};
 
     const ipiStorageInformation = {
       total_standard_storage,
@@ -912,7 +912,7 @@ export const getIpiStorageInformation = () => (dispatch) => {
       used_oversize_storage,
       used_clothing_storage,
       used_footwear_storage,
-      updated_at
+      last_updated_at
     };
     dispatch({ type: 'GET_IPI_STORAGE_INFORMATION_SUCCESS', payload: { ipiStorageInformation } });
   }).catch((error) => {
@@ -949,8 +949,8 @@ export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
       used_oversize_storage,
       used_clothing_storage,
       used_footwear_storage,
-      updated_at
-    } = own_information;
+      last_updated_at
+    } = own_information || {};
 
     const ipiStorageInformation = {
       total_standard_storage,
@@ -961,7 +961,7 @@ export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
       used_oversize_storage,
       used_clothing_storage,
       used_footwear_storage,
-      updated_at
+      last_updated_at
     };
     dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS', payload: { ipiStorageInformation } });
   }).catch((error) => {

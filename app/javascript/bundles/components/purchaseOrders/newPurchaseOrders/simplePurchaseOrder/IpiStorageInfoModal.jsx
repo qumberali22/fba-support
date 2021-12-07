@@ -1,4 +1,4 @@
-import { Modal, Input, Form } from 'antd';
+import { Modal, Input, Form, Spin } from 'antd';
 import React, { Fragment, useState } from 'react';
 
 const IpiStorageInfoModal = ({
@@ -20,6 +20,8 @@ const IpiStorageInfoModal = ({
   const [isTotalClothingStorageUpdated, setIsTotalClothingStorageUpdated] = useState(false);
   const [isTotalFootwearStorageUpdated, setIsTotalFootwearStorageUpdated] = useState(false);
 
+  const [isStorageLimitsUpdating, setIsStorageLimitsUpdating] = useState(false);
+
   const validateIpiLimit = (rule, value, callback, error_field) => {
     if (value && value <= 0) {
       callback(`Invalid ${error_field} Storage Limit`);
@@ -31,6 +33,7 @@ const IpiStorageInfoModal = ({
   const updateIpiStorageLimitsInfo = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
+        setIsStorageLimitsUpdating(true);
         const { total_standard_storage, total_oversize_storage, total_clothing_storage, total_footwear_storage } = values;
 
         updateIpiLimitsForStorage({
@@ -43,8 +46,9 @@ const IpiStorageInfoModal = ({
           setIsTotalOversizeStorageUpdated(false);
           setIsTotalClothingStorageUpdated(false);
           setIsTotalFootwearStorageUpdated(false);
+          setIsStorageLimitsUpdating(false);
           closeIpiStorageModal();
-        });
+        }).catch(() => setIsStorageLimitsUpdating(false));
       }
     })
   };
@@ -64,7 +68,7 @@ const IpiStorageInfoModal = ({
       cancelText='Cancel'
       onCancel={closeIpiStorageModal}
     >
-      <Fragment>
+      <Spin tip='Updating...' spinning={isStorageLimitsUpdating}>
         <Form>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_standard_storage', {
@@ -117,7 +121,7 @@ const IpiStorageInfoModal = ({
             )}
           </Form.Item>
         </Form>
-      </Fragment>
+      </Spin>
     </Modal>
   )
 }

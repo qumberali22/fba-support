@@ -1643,8 +1643,8 @@ class Grid extends React.Component {
         total_oversize_storage, used_oversize_storage,
         total_clothing_storage, used_clothing_storage,
         total_footwear_storage, used_footwear_storage
-      }
-    } = this.props;
+      } = {}
+    } = this.props || {};
 
     const isInvalid = selectedItems.filter(({ poItem }) => {
       if (!poItem.order_quantity || poItem.order_quantity <= 0 || (!poItem.buyboxprice && !poItem.list_price)) {
@@ -1664,7 +1664,7 @@ class Grid extends React.Component {
     }
 
     let orderedStandardQuantity = 0, orderedOversizeQuantity = 0, orderedClothingQuantity = 0, orderedFootwearQuantity = 0;
-    selectedItems.forEach(({ poItem: { order_quantity, size_tier } }) => {
+    selectedItems.forEach(({ poItem: { order_quantity, size_tier } = {} }) => {
       size_tier?.toLowerCase()?.includes('standard') && (orderedStandardQuantity += order_quantity);
       size_tier?.toLowerCase()?.includes('oversize') && (orderedOversizeQuantity += order_quantity);
       size_tier?.toLowerCase()?.includes('clothing') && (orderedClothingQuantity += order_quantity);
@@ -1678,31 +1678,30 @@ class Grid extends React.Component {
     (total_footwear_storage - used_footwear_storage < orderedFootwearQuantity) && (isFootwearQuantityExceeds = true);
 
     if (isStandardQuantityExceeds || isOversizeQuantityExceeds || isClothingQuantityExceeds || isFootwearQuantityExceeds) {
-      const { shippedQuantityErrors } = this.state;
 
       this.setState(
         {
           shippedQuantityErrors: [
-          isStandardQuantityExceeds && {
-            storageType: 'Standard',
-            orderQuantity: orderedStandardQuantity,
-            availableStorage: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage
-          },
-          isOversizeQuantityExceeds && {
-            storageType: 'Oversize',
-            orderQuantity: orderedOversizeQuantity,
-            availableStorage: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage
-          },
-          isClothingQuantityExceeds && {
-            storageType: 'Clothing',
-            orderQuantity: orderedClothingQuantity,
-            availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
-          },
-          isFootwearQuantityExceeds && {
-            storageType: 'Footwear',
-            orderQuantity: orderedFootwearQuantity,
-            availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
-          }]
+            isStandardQuantityExceeds && {
+              storageType: 'Standard',
+              orderQuantity: orderedStandardQuantity,
+              availableStorage: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage
+            },
+            isOversizeQuantityExceeds && {
+              storageType: 'Oversize',
+              orderQuantity: orderedOversizeQuantity,
+              availableStorage: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage
+            },
+            isClothingQuantityExceeds && {
+              storageType: 'Clothing',
+              orderQuantity: orderedClothingQuantity,
+              availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
+            },
+            isFootwearQuantityExceeds && {
+              storageType: 'Footwear',
+              orderQuantity: orderedFootwearQuantity,
+              availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
+            }]
         });
 
       this.setState({ isShippedQuantityErrorModalVisible: true });
@@ -1793,9 +1792,9 @@ class Grid extends React.Component {
         used_oversize_storage,
         used_clothing_storage,
         used_footwear_storage,
-        updated_at
+        last_updated_at
       } = {}
-    } = this.props;
+    } = this.props || {};
     const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation } = this.props;
     const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors } = this.state;
 
@@ -1951,43 +1950,45 @@ class Grid extends React.Component {
             </div>
             <hr />
             <div style={{ margin: '-11px 8px 3px', padding: '2px 12px', height: '75px' }}>
-              <Row>
-                <Col span={4}>
-                  <Statistic
-                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Standard Storage</div>}
-                    prefix={<div style={{ fontSize: 'medium' }}> {used_standard_storage || 0} / {total_standard_storage || 0}</div>}
-                    value=' ' loading={fetchingIpiStorageInformation} />
-                </Col>
-                <Col span={4}>
-                  <Statistic
-                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Oversize Storage</div>}
-                    prefix={<div style={{ fontSize: 'medium' }}> {used_oversize_storage || 0} / {total_oversize_storage || 0}</div>}
-                    value=' ' loading={fetchingIpiStorageInformation} />
-                </Col>
-                <Col span={4}>
-                  <Statistic
-                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Clothing Storage</div>}
-                    prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
-                    value=' ' loading={fetchingIpiStorageInformation} />
-                </Col>
-                <Col span={4}>
-                  <Statistic
-                    title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
-                    prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
-                    value=' ' loading={fetchingIpiStorageInformation} />
-                </Col>
-                <Col span={4}>
-                  <Statistic
-                    title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Updated At</div>}
-                    prefix={<div style={{ fontSize: 'medium' }}>{updated_at ? moment(updated_at).format('YYYY-MM-DD, hh:mm:ss') : 'N/A'}</div>}
-                    value=' ' loading={fetchingIpiStorageInformation} />
-                </Col>
-                <Col span={2}>
-                  <Tooltip title="Edit IPI Storage Limits">
-                    <Button icon='edit' type='primary' disabled={fetchingIpiStorageInformation} onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Edit</Button>
-                  </Tooltip>
-                </Col>
-              </Row>
+              <Spin tip='Loading...' spinning={fetchingIpiStorageInformation}>
+                <Row>
+                  <Col span={4}>
+                    <Statistic
+                      title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Standard Storage</div>}
+                      prefix={<div style={{ fontSize: 'medium' }}> {used_standard_storage || 0} / {total_standard_storage || 0}</div>}
+                      value=' ' />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic
+                      title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Oversize Storage</div>}
+                      prefix={<div style={{ fontSize: 'medium' }}> {used_oversize_storage || 0} / {total_oversize_storage || 0}</div>}
+                      value=' ' />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic
+                      title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Clothing Storage</div>}
+                      prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
+                      value=' ' />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic
+                      title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
+                      prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
+                      value=' ' />
+                  </Col>
+                  <Col span={4}>
+                    <Statistic
+                      title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Added At</div>}
+                      prefix={<div style={{ fontSize: 'medium' }}>{last_updated_at ? moment(last_updated_at).format('YYYY-MM-DD, hh:mm:ss') : 'N/A'}</div>}
+                      value=' ' />
+                  </Col>
+                  <Col span={2}>
+                    <Tooltip title="Edit IPI Storage Limits">
+                      <Button icon='edit' type='primary' disabled={fetchingIpiStorageInformation} onClick={() => this.setState({ isIpiStorageModalVisible: true })}>Edit</Button>
+                    </Tooltip>
+                  </Col>
+                </Row>
+              </Spin>
             </div>
 
             {this.renderDrawerForOrderConfirmation()}

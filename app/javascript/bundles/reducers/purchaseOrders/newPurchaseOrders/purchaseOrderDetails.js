@@ -39,7 +39,7 @@ const initialState = {
     used_oversize_storage: '',
     used_clothing_storage: '',
     used_footwear_storage: '',
-    updated_at: ''
+    last_updated_at: ''
   },
   fetchingIpiStorageInformation: false
 };
