@@ -19,7 +19,8 @@ export default ({
     inbound_shipment_item,
     printed_labels_count,
     workable_type,
-    workable
+    workable,
+    images
   } = data;
 
   const { inbound_shipment } = inbound_shipment_item || {};
@@ -115,9 +116,9 @@ export default ({
         icon={<Icon type="question-circle" />}
         okText="Case Pack"
         cancelText="Loose Pack">
-        <Tooltip title='Add to Shipment'>
+        <Tooltip title={shipmentId ? 'Already Shipped' : (hold_for_pictures && !images.length) ? 'Please Upload Images first' : 'Add to Shipment'}>
           <Button
-            disabled={shipmentId}
+            disabled={shipmentId || (hold_for_pictures && !images?.length)}
             onClick={onClickLoosePackShipment}
             style={{ width: 35 }}
             icon='car'
@@ -138,7 +139,7 @@ export default ({
               </Button>
             </Tooltip>
           )
-          : 
+          :
           popover2D()
       }
 
