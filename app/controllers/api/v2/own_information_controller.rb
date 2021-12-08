@@ -3,12 +3,9 @@ class Api::V2::OwnInformationController < ActionController::API
   impersonates :user
 
   def update_ipi_limits_for_storage
+    params.merge!({'last_updated_at'=> Time.now})
     if OwnInformation.find_or_create_by(user_id: current_user.id).update(
-      total_standard_storage: params['total_standard_storage'],
-      total_oversize_storage: params['total_oversize_storage'],
-      total_clothing_storage: params['total_clothing_storage'],
-      total_footwear_storage: params['total_footwear_storage'],
-      last_updated_at: Time.now
+      ipi_storage_params
     )
       response = { success: true, own_information: current_user.own_information.as_json }
     else
@@ -23,4 +20,7 @@ class Api::V2::OwnInformationController < ActionController::API
     render json: response
   end
 
+  def ipi_storage_params
+    params.permit(:total_standard_storage, :total_oversize_storage, :total_clothing_storage, :total_footwear_storage, :last_updated_at)
+  end
 end
