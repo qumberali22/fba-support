@@ -2,17 +2,16 @@ class SyncShipByDateMwsOrdersWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: true, backtrace: true, queue: :default
+  sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id)
     @user = User.find_by(id: user_id)
-    return if user.nil?
+    return if @user.nil?
     start_date = "2021/12/07".to_date
-    mws_orders = @user.mws_orders.where(shipped_date: nil).where( "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= ?", "#{start_date.strftime("%Y-%m-%d")} 00:00:00")
+    order_ids = @user.mws_orders.where(shipped_date: nil).where( "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= ?", "#{start_date.strftime("%Y-%m-%d")} 00:00:00").pluck(:amazon_order_id)
     columns = [:id, :shipped_date]
     records = []
-    mws_orders.each_slice(50) do |mws_orders_batch, index|
-      amazon_order_ids = mws_orders_batch.map(&:amazon_order_id)
+    order_ids.each_slice(50).to_a.each do |amazon_order_ids|
       retries = 0
       begin
         response = client.get_order(amazon_order_ids).parse
