@@ -53,6 +53,14 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.index ["user_id"], name: "index_affiliate_invoices_on_user_id", using: :btree
   end
 
+  create_table "amz_marketplaces", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "marketplace_id"
+    t.integer  "store_id"
+    t.datetime "created_at",     null: false
+    t.datetime "updated_at",     null: false
+    t.index ["store_id"], name: "index_amz_marketplaces_on_store_id", using: :btree
+  end
+
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
@@ -1405,6 +1413,15 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.string   "qb_charge_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
     t.index ["warehouse_id"], name: "index_storage_invoices_on_warehouse_id", using: :btree
+  end
+
+  create_table "stores", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "name"
+    t.integer  "user_id"
+    t.text     "refresh_token", limit: 65535
+    t.datetime "created_at",                  null: false
+    t.datetime "updated_at",                  null: false
+    t.index ["user_id"], name: "index_stores_on_user_id", using: :btree
   end
 
   create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
