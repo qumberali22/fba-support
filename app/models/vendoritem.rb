@@ -71,11 +71,11 @@ class Vendoritem < ApplicationRecord
 
   scope :missing_asin, -> {where("vendorasin_id = 0")}
   def profit
-    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin.try(:commissiionfee).to_f - current_storage_fee).to_f.round(2)
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f - current_storage_fee).to_f.round(2)
   end
 
   def excel_profit
-    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - vendorasin.try(:commissiionfee).to_f).to_f.round(2)
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f).to_f.round(2)
   end
 
   def margin
@@ -93,7 +93,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def custom_profit(bundle_quantity = 1)
-    (vendorasin.try(:buyboxprice).to_f - cost.to_f * bundle_quantity.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin.try(:commissiionfee).to_f - current_storage_fee).to_f.round(2)
+    (vendorasin.try(:buyboxprice).to_f - cost.to_f * bundle_quantity.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f - current_storage_fee).to_f.round(2)
   end
 
   def packcost
@@ -127,7 +127,7 @@ class Vendoritem < ApplicationRecord
             storagefee: current_storage_fee,
             variableclosingfee: try(:vendorasin).try(:variableclosingfee),
             commissionpct: try(:vendorasin).try(:commissionpct),
-            commissiionfee: try(:vendorasin).try(:commissiionfee),
+            commissiionfee: vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f,
             salespermonth: try(:vendorasin).try(:salespermonth),
             review: try(:vendorasin).try(:review),
             packagequantity: try(:vendorasin).try(:packagequantity),
@@ -170,7 +170,7 @@ class Vendoritem < ApplicationRecord
     return unless vendorasin
     if vendorasin.amazon_selling
         "AMZ"
-    elsif vendorasin.fbaoffers > 0
+    elsif vendorasin.fbaoffers.to_i > 0
         "FBA"
     else
         "FBM"
@@ -256,7 +256,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def current_storage_fee
-    try(:vendorasin).try(:current_storage_fee).to_f
+    try(:vendorasin)&.month_wise_storage_fee.to_f
   end
 
   def amazon_pack_cost

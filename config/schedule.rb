@@ -218,6 +218,10 @@ when 'production'
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
   end
 
+  every 6.hour do
+    runner " SyncShipByDateOfMwsOrdersService.new.sync_ship_by_date", environment: :production
+  end
+
   every 7.hour do
     runner "SyncEstimatedFeeForAllUsersService.new.sync_fees", environment: :production
   end
@@ -228,6 +232,10 @@ when 'production'
 
   every 1.day, at: '11:40 pm' do
     rake "quickbooks:stats_about_qb_active_users", environment: :production
+  end
+
+  every 1.hour do
+    runner "SaveAmazonCredentialService.new.perform", environment: :production
   end
 
 when 'staging'
@@ -274,7 +282,7 @@ when 'development'
 end
 
 # every 2.minutes do
-#   runner "User.send_notification", output: { error: "#{path}/log/error.log", standard: "#{path}/log/cron.log" }
+ #   runner "User.send_notification", output: { error: "#{path}/log/error.log", standard: "#{path}/log/cron.log" }
 # end
 
 # Learn more: http://github.com/javan/whenever

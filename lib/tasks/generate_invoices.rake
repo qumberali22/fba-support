@@ -40,7 +40,7 @@ namespace :generate_invoices do
       total = previous_invoice.total
       (previous_invoice.destroy; next) if total < 0
       previous_invoice.update(status: 'Closed', approval_date: Time.current)
-      UserMailer.invoice_closed(previous_invoice.user, previous_invoice, "StorageInvoice").deliver_now
+      # UserMailer.invoice_closed(previous_invoice.user, previous_invoice, "StorageInvoice").deliver_now
     end
   end
 

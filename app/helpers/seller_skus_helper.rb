@@ -359,6 +359,10 @@ module SellerSkusHelper
         result[:status] = 503;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
         return result
+      rescue Peddler::Errors::InvalidMarketplace => error
+        result[:status] = 503;
+        result[:error_message] = "Due to no activity on the store, Amazon removed the privilege to create listings on the account, re-activate it over seller central"
+        return result
       rescue Exception => error
         result[:status] = 500;
         result[:error_message] = error.to_s unless (error.to_s.include? 'seller account is not approved to offer seller-fulfilled')

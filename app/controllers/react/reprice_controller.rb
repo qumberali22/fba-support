@@ -2,6 +2,8 @@ class React::RepriceController < ApplicationController
   before_action :authenticate_user!
   before_action :check_user_sync_status, except: :user_guide
   before_action :check_data_synced, only: :user_guide
+  before_action :authenticate_user_should_not_be_a_worker
+  before_action :authenticate_user_should_not_be_a_owner, except: [:user_guide, :repricing_dashboard]
 
   def user_guide
   end

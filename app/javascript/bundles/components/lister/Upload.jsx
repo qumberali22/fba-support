@@ -439,6 +439,7 @@ class UploadForm extends React.Component {
               <Button
                 size="small"
                 icon="edit"
+                style={!dimensions_exist ? { color: 'red' } : {}}
                 type={!dimensions_exist && 'danger'}
                 onClick={() => this.openDimensionsModal(node)}
               />

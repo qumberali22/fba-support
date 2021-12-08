@@ -14,7 +14,7 @@ import SuppliersContainer from '../containers/autoOrdering/SuppliersContainer';
 // This code here binds your smart component to the redux store.
 const AutoOrderingApp = (props) => (
   <Provider store={configureStore(props)}>
-    <AO />
+    <AO {...props} />
   </Provider>
 );
 
@@ -39,10 +39,11 @@ class AO extends React.Component {
   render() {
     const { activeTab } = this.state;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
+    const { authToken } = this.props?.currentUser || {};
     return (
       <BrowserRouter>
         <Switch>
-          <Route exact path={urlPath} render={() =>
+          {authToken ? <Route exact path={urlPath} render={() =>
             <div id='auto-ordering-tabs' style={{ height: '100%' }}>
               <PageHeader
                 style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
@@ -63,7 +64,7 @@ class AO extends React.Component {
                 {this.getContainer()}
               </div>
             </div>
-          } />
+          } /> : window.location = "https://sales.support/profile#edit-walmart-credentials"}
         </Switch>
       </BrowserRouter>
     );

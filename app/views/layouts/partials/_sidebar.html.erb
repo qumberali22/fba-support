@@ -1,245 +1,264 @@
 <!-- START Sidebar (left)-->
 <div class="aside-inner">
-    <nav class="sidebar" data-sidebar-anyclick-close="">
-        <!-- START sidebar nav-->
-        <ul class="nav">
-            <!-- START user info-->
-            <li class="has-user-block">
-                <div id="user-block" class="collapse">
-                    <div class="item user-block">
-                        <div class="user-block-info">
-                            <span class="user-block-name"><%= current_user.email %></span>
-                            <span class="user-block-role"><%= current_user.role.name %> </span>
-                        </div>
-                    </div>
-                </div>
-            </li>
+	<nav class="sidebar" data-sidebar-anyclick-close="">
+		<!-- START sidebar nav-->
+		<ul class="nav">
+			<!-- START user info-->
+			<li class="has-user-block">
+				<div id="user-block" class="collapse">
+					<div class="item user-block">
+						<div class="user-block-info">
+							<span class="user-block-name"><%= current_user.email %></span>
+							<span class="user-block-role"><%= current_user.role.name %> </span>
+						</div>
+					</div>
+				</div>
+			</li>
 
-            <% if current_user.is_owner? %>
-            <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
-                <%= link_to admin_users_path do  %>
-                <em class="fa fa-wpforms"></em>
-                <span>Admin Users</span>
-                <% end %>
-            </li>
-            <% end %>
+			<% if current_user.is_owner? %>
+				<li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
+					<%= link_to admin_users_path do  %>
+						<em class="fa fa-wpforms"></em>
+						<span>Admin Users</span>
+					<% end %>
+				</li>
+			<% end %>
 
-            <% if current_user.is_affiliate_manager? || current_user.is_owner? %>
-            <li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
-                <a href='#affiliate' data-toggle="collapse">
-                    <em class="fa fa-wpforms"></em>
-                    <span>Affiliate</span>
-                </a>
-                <ul id="affiliate" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
-                        <%= link_to 'Users', react_affiliate_index_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
-                        <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('dashboard')%>">
-                        <%= link_to 'Profit Calculation Manager', react_profit_calculation_manager_dashboard_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('invoices')%>">
-                        <%= link_to 'Invoices', react_profit_calculation_manager_invoices_path %>
-                    </li>
-                </ul>
-            </li>
-            <% end %>
-            <% if !(current_user.warehouse_worker?) %>
-            <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
-                <%= link_to react_vendors_path do  %>
-                <em class="fa fa-user"></em>
-                <span>Vendors CRM</span>
-                <% end %>
-            </li>
-            <% end %>
-
-            <% if current_user.admin? %>
-            <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
-                <%= link_to warehouse_vendors_path do %>
-                <em class="fa fa-tags"></em>
-                <span>Warehouse Vendor</span>
-                <% end %>
-            </li>
-            <% end %>
-
-            <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
-                <%= link_to react_catalog_jobs_path do  %>
-                <em class="fa fa-list-alt"></em>
-                <span>Catalog Analyzer</span>
-                <% end %>
-            </li>
-
-
-            <li class="<%= 'active' if controller?('react/products') && action?('index') %>">
-                <%= link_to react_products_path do  %>
-                <em class="fa fa-cubes"></em>
-                <span>Inventory Tab</span>
-                <% end %>
-            </li>
-
-            <!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
-					<a href='#pos' data-toggle="collapse">
-							<em class="fa fa-wpforms"></em>
-							<span>Purchase Orders</span>
+			<% if current_user.is_affiliate_manager? || current_user.is_owner? %>
+				<li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
+					<a href='#affiliate' data-toggle="collapse">
+						<em class="fa fa-wpforms"></em>
+						<span>Affiliate</span>
 					</a>
-					<ul id="pos" class="nav sidebar-subnav collapse">
-							<li class="<%#= 'active' if controller?('po') && action?('list') %>">
-								<a href='/po/list' >New PO</a>
-							</li>
-							<li class="<%#= 'active' if controller?('pending_po_indices') && action?('index') %>">
-								<%= link_to 'My Orders', pending_po_indices_path %>
-							</li>
-							<%# if current_user.admin? %>
-								<li class="<%#= 'active' if controller?('pending_pos') && action?('index') %>">
-										<%#= link_to 'All Orders', pending_pos_path %>
-								</li>
-							<%# end %>
 
+					<ul id="affiliate" class="nav sidebar-subnav collapse">
+						<li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
+							<%= link_to 'Users', react_affiliate_index_path %>
+						</li>
+
+						<li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
+							<%= link_to 'Dashboard', react_affiliate_dashboard_path %>
+						</li>
+
+						<li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('dashboard')%>">
+							<%= link_to 'Profit Calculation Manager', react_profit_calculation_manager_dashboard_path %>
+						</li>
+
+						<li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('invoices')%>">
+							<%= link_to 'Invoices', react_profit_calculation_manager_invoices_path %>
+						</li>
 					</ul>
-				</li> -->
+				</li>
+			<% end %>
 
-            <li class="<%= 'active' if controller?('react/purchase_orders') && !action?('combined_orders') %>">
-                <a href='#react-pos' data-toggle="collapse">
-                    <em class="fa fa-wpforms"></em>
-                    <span>Purchase Orders</span>
-                </a>
-                <ul id="react-pos" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
-                        <%= link_to 'New PO Plan', react_po_list_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
-                        <%= link_to 'My Orders', react_pending_po_indices_path %>
-                    </li>
-                    <!-- <% if current_user.global_workable? %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
+				<li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
+					<%= link_to react_vendors_path do  %>
+						<em class="fa fa-user"></em>
+						<span>Vendors CRM</span>
+					<% end %>
+				</li>
+			<% end %>
+
+			<% if current_user.admin? %>
+				<li class="<%= 'active ' if controller?('warehouse_vendors')%>">
+					<%= link_to warehouse_vendors_path do %>
+						<em class="fa fa-tags"></em>
+						<span>Warehouse Vendor</span>
+					<% end %>
+				</li>
+			<% end %>
+
+			<li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
+				<%= link_to react_catalog_jobs_path do  %>
+					<em class="fa fa-list-alt"></em>
+					<span>Catalog Analyzer</span>
+				<% end %>
+			</li>
+
+			<li class="<%= 'active' if controller?('react/products') && action?('index') %>">
+				<%= link_to react_products_path do  %>
+					<em class="fa fa-cubes"></em>
+					<span>Inventory Tab</span>
+				<% end %>
+			</li>
+
+			<!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
+				<a href='#pos' data-toggle="collapse">
+						<em class="fa fa-wpforms"></em>
+						<span>Purchase Orders</span>
+				</a>
+				<ul id="pos" class="nav sidebar-subnav collapse">
+						<li class="<%#= 'active' if controller?('po') && action?('list') %>">
+							<a href='/po/list' >New PO</a>
+						</li>
+						<li class="<%#= 'active' if controller?('pending_po_indices') && action?('index') %>">
+							<%= link_to 'My Orders', pending_po_indices_path %>
+						</li>
+						<%# if current_user.admin? %>
+							<li class="<%#= 'active' if controller?('pending_pos') && action?('index') %>">
+									<%#= link_to 'All Orders', pending_pos_path %>
+							</li>
+						<%# end %>
+
+				</ul>
+			</li> -->
+
+			<li class="<%= 'active' if controller?('react/purchase_orders') && !action?('combined_orders') %>">
+				<a href='#react-pos' data-toggle="collapse">
+					<em class="fa fa-wpforms"></em>
+					<span>Purchase Orders</span>
+				</a>
+
+				<ul id="react-pos" class="nav sidebar-subnav collapse">
+					<li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
+						<%= link_to 'New PO Plan', react_po_list_path %>
+					</li>
+
+					<li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
+						<%= link_to 'My Orders', react_pending_po_indices_path %>
+					</li>
+
+					<!-- <% if current_user.global_workable? %>
 						<li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">
 								<%= link_to 'All Orders', pending_pos_path %>
 						</li>
 					<% end %> -->
-                    <% if current_user.global_workable? %>
-                    <li class="<%= 'active' if controller?('react/all_orders') && action?('index') %>">
-                        <%= link_to 'All Orders', react_all_orders_path %>
-                    </li>
-                    <% end %>
-                    <% if current_user.global_workable? %>
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('po_invoices') %>">
-                        <%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
-                    </li>
-                    <% end %>
-                    <% if current_user.global_workable? %>
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
-                        <%= link_to 'Invoices', react_purchase_orders_invoices_path %>
-                    </li>
-                    <% end %>
-                </ul>
-            </li>
 
-            <% if current_user.is_owner_warehouse %>
-                <li class="<%= 'active' if controller?('react/orders_fulfillment') && action?('index') %>">
-                    <%= link_to react_orders_fulfillment_path do  %>
-                    <em class="fa fa-tags"></em>
-                    <span>Order Fulfillment</span>
-                    <% end %>
-                </li>
-            <% end %>
+					<% if current_user.is_owner? %>
+						<li class="<%= 'active' if controller?('react/all_orders') && action?('index') %>">
+							<%= link_to 'All Orders', react_all_orders_path %>
+						</li>
+					<% end %>
 
-            <% if (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email)) %>
-            <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
-                <a href='#distro-tabs' data-toggle="collapse">
-                    <em class="fa fa-user-secret"></em>
-                    <span>Distro</span>
-                </a>
-                <ul id="distro-tabs" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
-                        <%= link_to react_combined_orders_path do  %>
-                        <span>List</span>
-                        <% end %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/purchase_orders') && action?('journal') %>">
-                        <%= link_to react_journal_path do  %>
-                        <span>Journal</span>
-                        <% end %>
-                    </li>
-                </ul>
-            </li>
-            <% end %>
+					<% if current_user.is_owner? %>
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('po_invoices') %>">
+							<%= link_to 'Reconciliation', react_purchase_orders_po_invoices_path %>
+						</li>
+					<% end %>
 
-            <% if !(current_user.warehouse_worker?) %>
-            <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
-                <%= link_to react_sales_path do  %>
-                <em class="fa fa-line-chart"></em>
-                <span>Sales Report</span>
-                <% end %>
-            </li>
-            <% end %>
+					<% if current_user.is_owner? %>
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('invoices') %>">
+							<%= link_to 'Invoices', react_purchase_orders_invoices_path %>
+						</li>
+					<% end %>
+				</ul>
+			</li>
 
-            <% if !(current_user.warehouse_worker?) && !@is_repricer_data_synced %>
-            <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
-                <%= link_to react_reprice_user_guide_path do  %>
-                <em class="fa fa-tags"></em>
-                <span>AI Repricer</span>
-                <% end %>
-            </li>
-            <% end %>
+			<% if current_user.is_owner_warehouse %>
+				<li class="<%= 'active' if controller?('react/orders_fulfillment') && action?('index') %>">
+					<%= link_to react_orders_fulfillment_path do  %>
+						<em class="fa fa-tags"></em>
+						<span>Order Fulfillment</span>
+					<% end %>
+				</li>
+			<% end %>
 
-            <% if !(current_user.warehouse_worker?) && @is_repricer_data_synced %>
-            <li class="<%= 'active' if controller?('react/reprice') %>">
-                <a href='#react-rp' data-toggle="collapse">
-                    <em class="fa fa-tags"></em>
-                    <span>AI Repricer</span>
-                </a>
-                <ul id="react-rp" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
-                        <%= link_to 'Dashboard', react_reprice_dashboard_path %>
-                    </li>
+			<% if (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email)) %>
+				<li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+					<a href='#distro-tabs' data-toggle="collapse">
+						<em class="fa fa-user-secret"></em>
+						<span>Distro</span>
+					</a>
 
-                    <% if !(current_user.is_owner?) %>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
-                        <%= link_to 'Products', react_reprice_products_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
-                        <%= link_to 'Strategies', react_reprice_strategies_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
-                        <%= link_to 'Price History', react_reprice_price_history_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
-                        <%= link_to 'Settings', react_reprice_settings_path %>
-                    </li>
-                    <li class="<%= 'active' if controller?('react/reprice') && action?('walk_through') %>">
-                        <%= link_to 'Guide', react_reprice_walk_through_path %>
-                    </li>
-                    <% end %>
-                </ul>
-            </li>
-            <% end %>
+					<ul id="distro-tabs" class="nav sidebar-subnav collapse">
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
+							<%= link_to react_combined_orders_path do  %>
+								<span>List</span>
+							<% end %>
+						</li>
 
-            <li class="<%= 'active' if controller?('inbound_flow') %>">
-                <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
-                    <em class="fa fa-universal-access"></em>
-                    <span>FBA Inbound</span>
-                </a>
-                <ul id="inbound_flow" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
-                        <%= link_to 'Start', react_inbound_flow_index_path %>
-                    </li>
-                    <!-- <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
-                        <%= link_to 'Scan 2D/Mix 2D', react_belt_removal_scan_path %>
-                    </li> -->
-                    <li class="<%= 'active' if controller?('treact_ransport_plans') && action?('index') %>">
-                        <%= link_to 'All Shipments', react_transport_plans_path %>
-                    </li>
-                    <% if !(current_user.warehouse_worker?) %>
-                    <li class="<%= 'active' if controller?('incomming_pos') && action?('index') %>">
-                        <%= link_to 'Arrivals', react_incomming_pos_path %>
-                    </li>
-                    <% end %>
+						<li class="<%= 'active' if controller?('react/purchase_orders') && action?('journal') %>">
+							<%= link_to react_journal_path do  %>
+								<span>Journal</span>
+							<% end %>
+						</li>
+					</ul>
+				</li>
+			<% end %>
 
-                </ul>
-            </li>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
+				<li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
+					<%= link_to react_sales_path do  %>
+						<em class="fa fa-line-chart"></em>
+						<span>Sales Report</span>
+					<% end %>
+				</li>
+			<% end %>
 
-            <!-- <li class="<%#= 'active' if controller?('outbound_shipments') %>">
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) && !@is_repricer_data_synced %>
+				<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
+					<%= link_to react_reprice_user_guide_path do  %>
+						<em class="fa fa-tags"></em>
+						<span>AI Repricer</span>
+					<% end %>
+				</li>
+			<% end %>
+
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) && @is_repricer_data_synced %>
+				<li class="<%= 'active' if controller?('react/reprice') %>">
+					<a href='#react-rp' data-toggle="collapse">
+						<em class="fa fa-tags"></em>
+						<span>AI Repricer</span>
+					</a>
+					<ul id="react-rp" class="nav sidebar-subnav collapse">
+						<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_dashboard') %>">
+							<%= link_to 'Dashboard', react_reprice_dashboard_path %>
+						</li>
+
+						<% unless current_user.is_owner? %>
+							<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
+								<%= link_to 'Products', react_reprice_products_path %>
+							</li>
+
+							<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
+								<%= link_to 'Strategies', react_reprice_strategies_path %>
+							</li>
+
+							<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
+								<%= link_to 'Price History', react_reprice_price_history_path %>
+							</li>
+
+							<li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
+								<%= link_to 'Settings', react_reprice_settings_path %>
+							</li>
+
+							<li class="<%= 'active' if controller?('react/reprice') && action?('walk_through') %>">
+								<%= link_to 'Guide', react_reprice_walk_through_path %>
+							</li>
+						<% end %>
+					</ul>
+				</li>
+			<% end %>
+
+			<li class="<%= 'active' if controller?('inbound_flow') %>">
+				<a href="#inbound_flow" title="Layouts" data-toggle="collapse">
+					<em class="fa fa-universal-access"></em>
+					<span>FBA Inbound</span>
+				</a>
+
+				<ul id="inbound_flow" class="nav sidebar-subnav collapse">
+					<li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
+						<%= link_to 'Start', react_inbound_flow_index_path %>
+					</li>
+
+					<!-- <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
+							<%= link_to 'Scan 2D/Mix 2D', react_belt_removal_scan_path %>
+					</li> -->
+
+					<li class="<%= 'active' if controller?('treact_ransport_plans') && action?('index') %>">
+						<%= link_to 'All Shipments', react_transport_plans_path %>
+					</li>
+
+					<% if !(current_user.warehouse_worker?) %>
+						<li class="<%= 'active' if controller?('incomming_pos') && action?('index') %>">
+							<%= link_to 'Arrivals', react_incomming_pos_path %>
+						</li>
+					<% end %>
+				</ul>
+			</li>
+
+			<!-- <li class="<%#= 'active' if controller?('outbound_shipments') %>">
 				<a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
 						<em class="fa fa-universal-access"></em>
 						<span>Inbound Flow</span>
@@ -255,198 +274,195 @@
 						<%# end %>
 				</ul>
 			</li> -->
-            <% if !(current_user.warehouse_worker?) %>
-            <li class="<%= 'active' if controller?('fba_removal_shipments') %>">
-                <a href="#reimbursement" title="Layouts" data-toggle="collapse">
-                    <em class="fa fa-retweet"></em>
-                    <span>Removals</span>
-                </a>
-                <ul id="reimbursement" class="nav sidebar-subnav collapse">
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('search') %>">
-                        <%= link_to 'Search Removal', react_fba_removal_shipments_search_path %>
-                    </li>
 
-                    <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
-                        <%= link_to 'All Removals', react_received_removal_orders_path %>
-                    </li>
-                    <% end %>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
+				<li class="<%= 'active' if controller?('fba_removal_shipments') %>">
+					<a href="#reimbursement" title="Layouts" data-toggle="collapse">
+						<em class="fa fa-retweet"></em>
+						<span>Removals</span>
+					</a>
 
-                    <li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
-                        <%= link_to 'User Removals', react_user_removals_path %>
-                    </li>
-                </ul>
-            </li>
-            <% end %>
+					<ul id="reimbursement" class="nav sidebar-subnav collapse">
+						<% if current_user.admin? %>
+							<li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('search') %>">
+								<%= link_to 'Search Removal', react_fba_removal_shipments_search_path %>
+							</li>
 
-            <li class="<%= 'active' if controller?('react/drop_ships') %>">
-                <%= link_to react_drop_ships_upload_path do  %>
-                <em class="fa fa-tags"></em>
-                <span>DropShip</span>
-                <% end %>
-            </li>
+							<li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
+								<%= link_to 'All Removals', react_received_removal_orders_path %>
+							</li>
+						<% end %>
 
-            <li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
-                <a href="#setting" title="Setting" data-toggle="collapse">
-                    <em class="fa fa-cog"></em>
-                    <span>Settings</span>
-                </a>
-                <ul class="nave  sidebar-subnav collapse" id="setting">
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('companies')%>">
-                        <a href="#company" title="Layouts" data-toggle="collapse">
-                            <em class="icon-people"></em>
-                            <span>Company Setting</span>
-                        </a>
-                        <ul id="company" class="nav sidebar-subnav collapse">
-                            <% if current_user.company.present? %>
-                            <li class="<%= 'active' if controller?('companies') && action?('show') %>">
-                                <%= link_to company_path(current_user.company) do %>
-                                <span>Users</span>
-                                <% end %>
-                            </li>
-                            <% end %>
+						<li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
+							<%= link_to 'User Removals', react_user_removals_path %>
+						</li>
+					</ul>
+				</li>
+			<% end %>
 
-                            <li class="<%= 'active' if controller?('react/company') && action?('index') %>">
-                                <%= link_to react_companies_path do  %>
-                                <em class="fa fa-user"></em>
-                                <span>Company</span>
-                                <% end %>
-                            </li>
-                        </ul>
-                    </li>
-                    <% elsif current_user.admin? %>
-                    <li class="link">
-                        <%= link_to companies_path do %>
-                        <em class="icon-people"></em>
-                        <span>Companies</span>
-                        <% end %>
-                    </li>
-                    <% end %>
+			<li class="<%= 'active' if controller?('react/drop_ships') %>">
+				<%= link_to react_drop_ships_upload_path do  %>
+					<em class="fa fa-tags"></em>
+					<span>DropShip</span>
+				<% end %>
+			</li>
 
-                    <% unless current_user.admin? %>
-                    <li class="<%= 'active' if controller?('react/company') && action?('index') %>">
-                        <%= link_to react_companies_path do  %>
-                        <em class="fa fa-user"></em>
-                        <span>Company</span>
-                        <% end %>
-                    </li>
-                    <% end %>
+			<li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
+				<a href="#setting" title="Setting" data-toggle="collapse">
+						<em class="fa fa-cog"></em>
+						<span>Settings</span>
+				</a>
+				<ul class="nave  sidebar-subnav collapse" id="setting">
 
-                    <% unless current_user.worker? %>
-                    <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
-                        <%= link_to react_users_path do  %>
-                        <em class="fa fa-user"></em>
-                        <span>Users</span>
-                        <% end %>
-                    </li>
-                    <% end %>
+					<!-- <% if current_user.admin? %>
+						<li class="<%= 'active' if controller?('companies')%>">
+								<a href="#company" title="Layouts" data-toggle="collapse">
+										<em class="icon-people"></em>
+										<span>Company Setting</span>
+								</a>
+								<ul id="company" class="nav sidebar-subnav collapse">
+										<% if current_user.company.present? %>
+										<li class="<%= 'active' if controller?('companies') && action?('show') %>">
+												<%= link_to company_path(current_user.company) do %>
+												<span>Users</span>
+												<% end %>
+										</li>
+										<% end %>
 
-                    <li class="<%= 'active' if controller?('users/registrations') %>">
-                        <%= link_to profile_path do %>
-                        <em class="icon-user"></em>
-                        <span>Account</span>
-                        <% end %>
-                    </li>
+										<li class="<%= 'active' if controller?('react/company') && action?('index') %>">
+												<%= link_to react_companies_path do  %>
+												<em class="fa fa-user"></em>
+												<span>Company</span>
+												<% end %>
+										</li>
+								</ul>
+						</li>
+					<% end %> -->
 
-                    <% unless current_user.worker? %>
-                    <li class="<%= 'active' if controller?('react/payments') %>">
-                        <%= link_to react_payments_path do %>
-                        <em class="fa fa-money"></em>
-                        <span>Payment</span>
-                        <% end %>
-                    </li>
-                    <% end %>
+					<li class="<%= 'active' if controller?('react/company') && action?('index') %>">
+						<%= link_to react_companies_path do  %>
+							<em class="fa fa-user"></em>
+							<span>Company</span>
+						<% end %>
+					</li>
 
-                    <li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
-                        <%= link_to(destroy_user_session_path, :method => :delete) do %>
-                        <em class="fa fa-times"></em>
-                        <span>Log out</span>
-                        <% end %>
-                    </li>
-                    <% if current_user.email == "steven@wraithco.com" %>
-                    <% if controller?('admin') && action?('index') %>
-                    <li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
-                        <%= link_to(owner_steven_path) do %>
-                        <em class="fa fa-times"></em>
-                        <span>Reports</span>
-                        <% end %>
-                    </li>
-                    <% else %>
-                    <li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
-                        <%= link_to(owner_steven_path) do %>
-                        <em class="fa fa-times"></em>
-                        <span>Reports</span>
-                        <% end %>
-                    </li>
-                    <% end %>
-                    <% end %>
-                </ul>
-            </li>
+					<% unless current_user.worker? %>
+						<li class="<%= 'active' if controller?('react/users') && action?('index') %>">
+							<%= link_to react_users_path do  %>
+								<em class="fa fa-user"></em>
+								<span>Users</span>
+							<% end %>
+						</li>
+					<% end %>
 
-            <% if !(current_user.warehouse_worker?) %>
-            <li class="<%= 'active' if controller?('react/invoices') %>">
-                <a href='#customer-invoices' data-toggle="collapse">
-                    <em class="fa fa-tags"></em>
-                    <span>Invoices</span>
-                </a>
-                <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                        <%= link_to 'Warehouse', invoices_path %>
-                    </li>
-                    <% end %>
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-                        <%= link_to 'Shipment [Master]', react_invoices_path %>
-                    </li>
-                    <% end %>
+					<li class="<%= 'active' if controller?('users/registrations') %>">
+						<%= link_to profile_path do %>
+							<em class="icon-user"></em>
+							<span>Account</span>
+						<% end %>
+					</li>
 
-                    <% if current_user.is_not_special_user? %>
-                    <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-                        <%= link_to 'Shipment', react_user_invoices_path %>
-                    </li>
-                    <% end %>
+					<% unless current_user.worker? %>
+						<li class="<%= 'active' if controller?('react/payments') %>">
+							<%= link_to react_payments_path do %>
+								<em class="fa fa-money"></em>
+								<span>Payment</span>
+							<% end %>
+						</li>
+					<% end %>
 
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('react/master_removal_invoices') && action?('index') %>">
-                        <%= link_to 'Removals [Master]', react_master_removal_invoices_path %>
-                    </li>
-                    <% end %>
+					<li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
+						<%= link_to(destroy_user_session_path, :method => :delete) do %>
+							<em class="fa fa-times"></em>
+							<span>Log out</span>
+						<% end %>
+					</li>
 
-                    <% if current_user.is_not_special_user? %>
-                    <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
-                        <%= link_to 'Removals', react_removal_invoices_path %>
-                    </li>
-                    <% end %>
+					<% if current_user.email == "steven@wraithco.com" %>
+						<% if controller?('admin') && action?('index') %>
+							<li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
+								<%= link_to(owner_steven_path) do %>
+									<em class="fa fa-times"></em>
+									<span>Reports</span>
+								<% end %>
+							</li>
+						<% else %>
+							<li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
+								<%= link_to(owner_steven_path) do %>
+									<em class="fa fa-times"></em>
+									<span>Reports</span>
+								<% end %>
+							</li>
+						<% end %>
+					<% end %>
+				</ul>
+			</li>
 
-                    <li class="<%= 'active' if controller?('react/subscription_invoices') && action?('index') %>">
-                        <%= link_to 'Subscription', react_subscription_invoices_path %>
-                    </li>
+			<% if !(current_user.warehouse_worker?) and !(current_user.worker?) %>
+				<li class="<%= 'active' if controller?('react/invoices') %>">
+					<a href='#customer-invoices' data-toggle="collapse">
+						<em class="fa fa-tags"></em>
+						<span>Invoices</span>
+					</a>
 
-                    <% if current_user.is_warehouse_owner_admin? %>
-                    <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
-                        <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
-                    </li>
-                    <% end %>
+					<ul id="customer-invoices" class="nav sidebar-subnav collapse">
+						<% if current_user.admin? %>
+							<li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+								<%= link_to 'Warehouse', invoices_path %>
+							</li>
+						<% end %>
 
-                    <% if current_user.is_not_special_user? %>
-                    <li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
-                        <%= link_to 'Storage', react_storage_invoices_path %>
-                    </li>
-                    <% end %>
+						<% if current_user.admin? %>
+							<li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
+								<%= link_to 'Shipment [Master]', react_invoices_path %>
+							</li>
+						<% end %>
 
-                    <% if current_user.admin? %>
-                    <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
-                        <%= link_to 'Settings', react_invoices_settings_path %>
-                    </li>
-                    <% end %>
-                </ul>
-            </li>
-            <% end %>
+						<% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+								<%= link_to 'Shipment', react_user_invoices_path %>
+							</li>
+						<% end %>
 
-        </ul>
-        <!-- END sidebar nav-->
-    </nav>
+						<% if current_user.admin? %>
+							<li class="<%= 'active' if controller?('react/master_removal_invoices') && action?('index') %>">
+								<%= link_to 'Removals [Master]', react_master_removal_invoices_path %>
+							</li>
+						<% end %>
+
+						<% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
+								<%= link_to 'Removals', react_removal_invoices_path %>
+							</li>
+						<% end %>
+
+						<li class="<%= 'active' if controller?('react/subscription_invoices') && action?('index') %>">
+							<%= link_to 'Subscription', react_subscription_invoices_path %>
+						</li>
+
+						<% if current_user.is_warehouse_owner_admin? %>
+							<li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
+								<%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
+							</li>
+						<% end %>
+
+						<% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
+								<%= link_to 'Storage', react_storage_invoices_path %>
+							</li>
+						<% end %>
+
+						<% if current_user.admin? %>
+							<li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
+								<%= link_to 'Settings', react_invoices_settings_path %>
+							</li>
+						<% end %>
+					</ul>
+				</li>
+			<% end %>
+
+		</ul>
+		<!-- END sidebar nav-->
+	</nav>
 </div>
 <!-- END Sidebar (left)-->

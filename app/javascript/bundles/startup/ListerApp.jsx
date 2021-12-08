@@ -28,24 +28,37 @@ let urlPath = '';
 const splitUrlTabs = pathname.split('/');
 class InvoicesApp extends React.Component {
   state = {
-    activeTab: this.props?.currentUser.id == 5 ? 'approve_matches' : splitUrlTabs[2] !== 'lister' || (splitUrlTabs[2] === 'lister' && splitUrlTabs[3] === 'upload') ? 'feed' : splitUrlTabs[3]
+    activeTab: (this.props?.currentUser.id == 5 && splitUrlTabs[2] !== 'lister') ? 'approve_matches' : splitUrlTabs[2] !== 'lister' || (splitUrlTabs[2] === 'lister' && splitUrlTabs[3] === 'upload') ? 'feed' : splitUrlTabs[3]
   }
 
   getContainer = () => {
     const { activeTab } = this.state;
-    const { walmart_consumer_key, walmart_secret_key, id } = this.props?.currentUser;
+    const { walmart_consumer_key, walmart_secret_key, id } = this.props?.currentUser || {};
     // if (activeTab === 'inventory') return <InventoryContainer key='5' />;
+
     if (activeTab === 'approve_matches') {
-      return <ApproveMatches key='3' />
-    }else if(activeTab === 'listing_sku'){
-      return <ListingSkuContainer key='6' />
-    }else if (walmart_consumer_key && walmart_secret_key) {
-        if (activeTab === 'feed') return <InvoicesContainer key='1' />;
-        if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
-        if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
+      if (id == 5) {
+        return <ApproveMatches key='3' />
+      }
+      else {
+        window.location = "https://www.sales.support/react/catalog_jobs"
+      }
     }
-    else{
-        window.location = "https://sales.support/profile#edit-walmart-credentials"
+    else if (activeTab === 'listing_sku') {
+      if (id == 5) {
+        return <ListingSkuContainer key='6' />
+      }
+      else {
+        window.location = "https://www.sales.support/react/catalog_jobs"
+      }
+    }
+    else if (walmart_consumer_key && walmart_secret_key) {
+      if (activeTab === 'feed') return <InvoicesContainer key='1' />;
+      if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
+      if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
+    }
+    else {
+      window.location = "https://sales.support/profile#edit-walmart-credentials"
       // window.location = "http://localhost:3000/profile#edit-walmart-credentials"
     }
   }

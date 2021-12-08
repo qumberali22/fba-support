@@ -193,13 +193,16 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       po_items.each do |po_item|
         hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
         pending_po = pending_po_index.pending_pos.find_or_create_by(vendoritem_id: po_item.vendoritem_id)
+        vendorasin = po_item&.vendoritem.vendorasin
+        commissiionfee = vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f
+        storage_fee = vendorasin&.month_wise_storage_fee.to_f
         pending_po.update(
-          order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
+          order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity.to_i, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
           case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
           fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
-          commissiionfee: po_item.vendoritem.vendorasin.commissiionfee , storage_fee: po_item.vendoritem.current_storage_fee
+          commissiionfee: commissiionfee , storage_fee: storage_fee
         )
         po_item.destroy
       end

@@ -67,8 +67,8 @@ class MwsOrderItem < ApplicationRecord
 
     def estimated_fees
       return 0 if seller_sku.blank? || seller_sku.vendorasin.blank?
-
-      seller_sku.vendorasin.fbafee.to_f + seller_sku.vendorasin.commissiionfee.to_f + seller_sku.vendorasin.storagefee.to_f + seller_sku.vendorasin.variableclosingfee.to_f
+      vendorasin = seller_sku.vendorasin
+      seller_sku.vendorasin.fbafee.to_f + vendorasin&.current_commissiionfee(item_price.to_f).to_f + vendorasin&.month_wise_storage_fee.to_f + seller_sku.vendorasin.variableclosingfee.to_f
     end
 
     def as_json(options = {})

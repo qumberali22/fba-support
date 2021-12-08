@@ -1,8 +1,10 @@
 class InvoicesController < ApplicationController
   before_action :authenticate_user!
-  before_action :authenticate_manager, only: [:index]
+  # before_action :authenticate_manager, only: [:index]
   before_action :set_invoice_item, only: [:show]
   skip_before_action :check_basic_plan, only: :index
+  before_action :authenticate_admin, only: [:index]
+
   def index
     @user_option = User.where(id: PendingPo.joins(vendoritem: :vendor).joins("INNER JOIN users on vendors.user_id = users.id").pluck("users.id"))
     @vendor_option = Vendor.where(id: PendingPo.joins(vendoritem: :vendor).pluck("vendors.id"))

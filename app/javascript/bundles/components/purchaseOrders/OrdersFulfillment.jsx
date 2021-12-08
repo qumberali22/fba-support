@@ -1,9 +1,11 @@
 import React from 'react';
 import { Input, Space } from 'antd';
-import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs } from 'antd';
+import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
+import CheckIcon from '@material-ui/icons/Check';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
@@ -31,7 +33,17 @@ class OrdersGrid extends React.Component {
       value: 'All'
     }
     addToFilters(data);
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returnCounts } = payload;
+      if (returnCounts > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returnCounts} cancelled order, please download return label and return the order`,
+          top: 65,
+          duration: 0
+        });
+      }
+    });
   }
   gridReady = (params) => {
     window.grid = params;
@@ -41,6 +53,45 @@ class OrdersGrid extends React.Component {
 
   defaultColDef = {
     resizable: true
+  }
+
+  toggleCancelledOrders = (showCancelled) => {
+    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
+    if(showCancelled) {
+      const data = {
+        field: "aoCancelled",
+        operator: "equal",
+        value: showCancelled
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+    } else {
+      const data = {
+        field: "all",
+        operator: "equal",
+        value: showCancelled
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+
+    }
+    getOrders();
   }
 
   closeLabelModal = () => {
@@ -127,6 +178,14 @@ class OrdersGrid extends React.Component {
     } else {
 
     }
+  }
+
+  markReturned = (id, returnLabelUrl) => {
+    const { getOrders, updateOrderItem } = this.props;
+    window.open(returnLabelUrl);
+    updateOrderItem({id, isReturned: true}).then(() => {
+      getOrders();
+    });
   }
 
   columnDefinitions = [
@@ -257,13 +316,13 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl, orderItems, id } = data;
+        const { labelUrl, returnLabelUrl, orderItems, id } = data;
         const isLabelEnable = orderItems.find( (item) => {
-          if(item.status !== 'Cancelled') return true;
-          else return false;
+          if(item.status === 'Cancelled') return false;
+          else return true;
         })
         return (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-evenly" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
             <Tooltip title='Order Details'>
               <Button
                 style={{ width: 35, marginRight: '15px',color: "green" }}
@@ -273,17 +332,34 @@ class OrdersGrid extends React.Component {
               >
               </Button>
             </Tooltip>
-            <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
-              <Button
-                style={{ width: 35, marginRight: '15px' }}
-                size='small'
-                onClick={() => this.showLabelModal(data)}
-              >
-                {
-                  labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                }
-              </Button>
-            </Tooltip> 
+            { isLabelEnable ? 
+              <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.showLabelModal(data)}
+                >
+                  {
+                    labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                  }
+                </Button>
+              </Tooltip>
+              :
+              <></>
+            }
+            { returnLabelUrl ? 
+              <Tooltip title='Download Amazon Return Label'>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.markReturned(id, returnLabelUrl)}
+                >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip> 
+              :
+              <></>
+            }
             {/* <Tooltip title='Void Label'>
               <Button
                 style={{ width: 35, marginRight: '15px' }}
@@ -299,6 +375,15 @@ class OrdersGrid extends React.Component {
       }
     }
   ]
+
+  getRowStyle = (params) => {
+    const { orderItems, isReturned } = params.data;
+    const { status } = orderItems[0];
+    if ( status === 'Cancelled' && !isReturned) { // Upgrade
+      return { background: '#ffa39e' };
+    }
+    return { background: 'white' };
+  };
 
   onPageSizeChange = (current, per_page) => {
     const { setPerPage, getOrders } = this.props;
@@ -359,6 +444,7 @@ class OrdersGrid extends React.Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle}
                 />
           </div>
           <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
@@ -413,6 +499,10 @@ class OrdersGrid extends React.Component {
               placeholder="Search Order"
               style={{ width: 200, marginLeft: 5 }}
             />
+            <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
+              <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
+            </div>
           </Row>
         </div>
         {
