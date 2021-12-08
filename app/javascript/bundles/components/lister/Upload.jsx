@@ -29,13 +29,15 @@ class UploadForm extends React.Component {
     twoLevelDropshippingRows: [],
     openDimensionModal: false,
     selectedNode: {},
-    openMissingProductsModal: false
+    openMissingProductsModal: false,
   }
+  
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
-    const { id } = currentUser || {};
+    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus } = this.props || {};
+    const { id, cunsumer_key } = currentUser || {};
     getDataForGrid(id);
-    getSuppliers()
+    getSuppliers();
+    getVacationStatus(cunsumer_key)
   }
 
   checkMultipleFileSelection = (file) => {
@@ -559,8 +561,15 @@ class UploadForm extends React.Component {
     this.setState({ openMissingProductsModal: value })
   }
 
+  getVacationMode = (vacationModeValue) => {
+    const { getVacationStatus, currentUser, updateVacationMode } = this.props
+    const {is_admin, walmart_consumer_key, cunsumer_key} = currentUser || {};
+    const {is_admin: admin} = is_admin || {}
+    updateVacationMode({values: { admin, cunsumer_key, vacationModeValue }});
+  }
+
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
@@ -573,7 +582,6 @@ class UploadForm extends React.Component {
     const suppliers_data = suppliers?.map(({ name }, index) => {
       return <Option value={name} key={index}>{name}</Option>
     })
-
     return (
       <div id='main-div-lister-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div style={{ padding: '10px' }}>
@@ -604,10 +612,16 @@ class UploadForm extends React.Component {
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
-                      onChange={(val) => setListingToggleValue(val)}
+                      onChange={(val) => setListingToggleValue({val, type: 'listing'})}
                     />
-
-
+                    <Switch
+                      checkedChildren="Vacation Mode"
+                      unCheckedChildren="Something Else"
+                      checked={vacation_mode}
+                      loading={fetching_vacation_mode}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '8rem' }}
+                      onChange={(val) => this.getVacationMode(val)}
+                    />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
                     <Form layout='inline'>
