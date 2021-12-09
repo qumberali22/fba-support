@@ -426,18 +426,18 @@ export const updateVacationMode = ({values}) => (dispatch) => {
   const {admin, vacationModeValue, cunsumer_key} = values || {}
   let data;
 
-  if(admin){
+  // if(admin){
+  //   data = {
+  //     is_admin: admin,
+  //     status: vacationModeValue
+  //   }
+  // }else {
     data = {
-      is_admin: admin,
-      status: vacationModeValue
-    }
-  }else {
-    data = {
-      is_admin: admin,
+      is_admin: false,
       status: vacationModeValue,
       client_id: cunsumer_key
     }
-  }
+  // }
 
   dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST'})
 
