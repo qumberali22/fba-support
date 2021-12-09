@@ -28,8 +28,12 @@ class Api::V2::UsersController < ActionController::API
       is_admin: current_user.is_owner?,
       status: params[:status]
     }
-    response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/update_active_accounts", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-    puts response.parsed_response
+    if Rails.env.production?
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/update_active_accounts", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      puts response.parsed_response
+    else
+      return true
+    end
     if response.parsed_response["success"]
       return true
     else
