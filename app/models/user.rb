@@ -175,7 +175,7 @@ class User < ApplicationRecord
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
   has_many :qb_accounts
   has_many :stores
-  has_many :marketplaces, through: :stores
+  has_many :amz_marketplaces, through: :stores
 
   scope :affiliate_managers, -> { where(is_affiliate_manager: true) }
   scope :active_users, -> { where(active: true) }
