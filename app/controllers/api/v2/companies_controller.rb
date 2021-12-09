@@ -89,6 +89,7 @@ class Api::V2::CompaniesController < ActionController::API
     params.require(:company).permit(
       :id,
       :name,
+      :logo,
       addresses_attributes: [
         :id,
         :addressable_type,
@@ -103,8 +104,7 @@ class Api::V2::CompaniesController < ActionController::API
         :country,
         :default_address,
         :_destroy
-      ],
-      :logo
+      ]
     )
   end
 

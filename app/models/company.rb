@@ -13,7 +13,7 @@
 #  aws_api_secretkey :string(255)
 #  aws_assoicate_tag :string(255)
 #  mws_api_key       :string(255)
-#  logo              :string(255)
+#  logo              :text
 #
 # Indexes
 #
@@ -32,5 +32,4 @@ class Company < ApplicationRecord
 
   has_many :addresses, as: :addressable
   accepts_nested_attributes_for :addresses, allow_destroy: true
-  mount_uploader :logo, LogoUploader
 end
