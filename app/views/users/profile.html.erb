@@ -120,6 +120,7 @@
           
         <% end %>
         <br />
+        <% if current_user.is_owner? %>
         <div class="panel-heading row">VACATION MODE</div>
           
             <div class="actions row">
@@ -130,6 +131,7 @@
               <%= button_to "Disable Vacation Mode For All users", {controller: 'api/v2/users', action: 'walmart_active_accounts', status: 'false'}, class: 'btn btn-lg btn-danger', method: :post %>
               </div>
             </div>
+        <% end %>
       </div>
     </div>
     <div class="panel panel-default">

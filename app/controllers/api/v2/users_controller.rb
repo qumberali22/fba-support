@@ -25,7 +25,7 @@ class Api::V2::UsersController < ActionController::API
   def walmart_active_accounts
     payload = {
       client_id: current_user.walmart_consumer_key,
-      is_admin: current_user.admin?,
+      is_admin: current_user.is_owner?,
       status: params[:status]
     }
     response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/update_active_accounts", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
