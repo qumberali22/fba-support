@@ -461,12 +461,19 @@ class CompanyGrid extends React.Component {
       this.getPresignedURL({ name, content_type: type }),
       this.handleFileObjectToBuffer({ file })
     ]).then(([{ presignedUrl }, buffer]) => {
-      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => this.setState({ uploadingLogo: false }))
+      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => {
+        this.setState({ uploadingLogo: false })
+        notification.success({
+          top: 65,
+          message: 'UPLOAD COMPANY LOGO',
+          description: 'Successfully Uploaded!'
+        });
+      })
     }).catch((error) => {
       this.setState({ uploadingLogo: false })
       notification.error({
         top: 65,
-        message: 'UPLOAD COMPANY LOGO FOR PDF',
+        message: 'UPLOAD COMPANY LOGO',
         description: 'Something went wrong!'
       });
       console.log(error)

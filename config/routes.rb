@@ -897,6 +897,8 @@ Rails.application.routes.draw do
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
+  
+  get '/react/charge_client/:id' => 'react/charge_client#index'
 
   namespace :react do
     resources :seller_skus do

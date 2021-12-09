@@ -548,6 +548,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Copy Invoice Link"}>
                   <Button size="small" icon="copy" disabled={downloadDisabled} onClick={() => handleCopyToClipboard(invoice_urls[0])} />
                 </Tooltip>
+                <Tooltip title={downloadDisabled ? "Can't Charge Client as No Invoice Is Approved against this PO" : "Charge Client"}>
+                  <Button size="small" icon="credit-card" disabled={downloadDisabled} href={`http://localhost:3000/react/charge_client/${pending_po_index_id}`} target='_blank' />
+                  {/* <Button size="small" icon="credit-card" disabled={downloadDisabled} href={`https://sales.support/react/charge_client/${pending_po_index_id}`} target='_blank'/> */}
+                </Tooltip>
 
                 {/* {
                       (invoice_approved_at && charged) &&
