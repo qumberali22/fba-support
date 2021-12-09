@@ -103,7 +103,8 @@ class Api::V2::CompaniesController < ActionController::API
         :country,
         :default_address,
         :_destroy
-      ]
+      ],
+      :logo
     )
   end
 
