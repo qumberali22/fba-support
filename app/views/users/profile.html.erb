@@ -73,56 +73,67 @@
         </div>
       </div>
     <% end %>
-    <%= form_for @user do |f| %>
-      <div class="panel panel-default" id="edit-walmart-credentials">
-        <div class="panel-heading">
-          <div class="panel-title">EDIT WALMART CREDENTIALS</div>
-        </div>
-        <div class="panel-body">
-          <div class="form-group has-feedback">
-            <%= f.label :walmart_consumer_key %><br />
-            <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_consumer_key %>
-          </div>
-          <div class="form-group has-feedback">
-            <%= f.label :walmart_secret_key %><br />
-            <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
-          </div>
-          <div class="actions">
-            <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
-          </div>
-        </div>
+    <div class="panel panel-default" id="edit-walmart-credentials">
+      <div class="panel-heading">
+        <div class="panel-title">WALMART SETTINGS</div>
       </div>
-    <% end %>
-
-    <%= form_for @user do |f| %>
-      <div class="panel panel-default" id="edit-walmart-credentials">
-        <div class="panel-heading">
-          <div class="panel-title">INFORMED CREDENTIALS</div>
-        </div>
-        <div class="panel-body">
-          <div class="custom-control custom-switch">
-            <label class="switch switch-primary">
-              <%= f.check_box :informed_api_key_flag, class: "custom-control-input", id: "customSwitch1", checked: current_user.informed_api_key_flag   %>
-              <span></span>
-            </label>
-          </div>
-          <div id="walmart_informed_service">
+      <div class="panel-body">
+        <%= form_for @user do |f| %>
+          <div class="panel-heading row">EDIT WALMART CREDENTIALS</div>
+          
             <div class="form-group has-feedback">
-              <%= f.label "Informed Marketplace Id" %><br />
-              <%= f.text_field :informed_marketplace_id, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_id, disabled: !(current_user.informed_api_key_flag), required: true %>
+              <%= f.label :walmart_consumer_key %><br />
+              <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_consumer_key %>
             </div>
             <div class="form-group has-feedback">
-              <%= f.label "Informed Marketplace Key" %><br />
-              <%= f.text_field :informed_marketplace_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_key, disabled: !(current_user.informed_api_key_flag), required: true %>
+              <%= f.label :walmart_secret_key %><br />
+              <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
             </div>
             <div class="actions">
-              <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
+              <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
             </div>
-          </div>
-        </div>
+          
+        <% end %>
+        <br />
+        <%= form_for @user do |f| %>
+          <div class="panel-heading row">INFORMED CREDENTIALS</div>
+          
+            <div class="custom-control custom-switch">
+              <label class="switch switch-primary">
+                <%= f.check_box :informed_api_key_flag, class: "custom-control-input", id: "customSwitch1", checked: current_user.informed_api_key_flag   %>
+                <span></span>
+              </label>
+            </div>
+            <div id="walmart_informed_service">
+              <div class="form-group has-feedback">
+                <%= f.label "Informed Marketplace Id" %><br />
+                <%= f.text_field :informed_marketplace_id, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_id, disabled: !(current_user.informed_api_key_flag), required: true %>
+              </div>
+              <div class="form-group has-feedback">
+                <%= f.label "Informed Marketplace Key" %><br />
+                <%= f.text_field :informed_marketplace_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_key, disabled: !(current_user.informed_api_key_flag), required: true %>
+              </div>
+              <div class="actions">
+                <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
+              </div>
+            </div>
+          
+        <% end %>
+        <br />
+        <% if current_user.is_owner? %>
+        <div class="panel-heading row">VACATION MODE</div>
+          
+            <div class="actions row">
+              <div class="col-sm-1">
+                <%= button_to "Enable Vacation Mode For All users", {controller: 'api/v2/users', action: 'walmart_active_accounts', status: 'true'}, class: 'btn btn-lg btn-primary', method: :post %>
+              </div>
+              <div class="col-sm-1 col-sm-push-5">
+              <%= button_to "Disable Vacation Mode For All users", {controller: 'api/v2/users', action: 'walmart_active_accounts', status: 'false'}, class: 'btn btn-lg btn-danger', method: :post %>
+              </div>
+            </div>
+        <% end %>
       </div>
-    <% end %>
-
+    </div>
     <div class="panel panel-default">
       <div class="panel-heading">
         <div class="panel-title">Link For informed.co. </div>
