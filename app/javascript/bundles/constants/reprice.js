@@ -1,4 +1,4 @@
-const REPRICE_CHANGE_TREE_CODES = {
+export const REPRICE_CHANGE_TREE_CODES = {
   onlyLowest: {
     default: 1,
     belowMinimum: {
@@ -277,7 +277,7 @@ const REPRICE_MAPPING = {
   
 };
 
-const getChangeType = (obj, endValue) => {
+export const getChangeType = (obj, endValue) => {
   const keys = Object.keys(obj);
   const totalKeys = keys.length;
   for (let i = 0; i < totalKeys; i += 1) {
