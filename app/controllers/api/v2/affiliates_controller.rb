@@ -41,6 +41,20 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def all_affiliates
+    @users = User.affiliate_managers
+    render json: {
+      affiliate_managers: users_hash(@users)
+    }
+  end
+
+  def affiliate_users
+    @user  = User.find_by(id: params[:affiliate_manager_id])
+    render json: {
+      affiliate_users: users_hash(@user.affiliates)
+    }
+  end
+
   def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
