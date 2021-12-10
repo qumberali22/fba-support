@@ -616,7 +616,7 @@ class UploadForm extends React.Component {
                     />
                     <Switch
                       checkedChildren="Vacation Mode"
-                      unCheckedChildren="Something Else"
+                      unCheckedChildren="Vacation Mode"
                       checked={vacation_mode}
                       loading={fetching_vacation_mode}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '8rem' }}
