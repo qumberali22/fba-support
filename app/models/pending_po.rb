@@ -229,10 +229,13 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
+  def are_images_exist
+    work_orders.joins(:images).exists?
+  end
+
   def as_json(options={all_info: false, pending_po_index__not_required: false, list_pending: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       if options[:list_pending]
-        hash["are_images_exist"] = work_orders.joins(:images).exists?
         hash["missing"] = missing
         hash["created_at"] = created_at.strftime("%B %d, %Y")
         hash["pending_po_index"] = {po_code: pending_po_index.po_code, customer_code: pending_po_index.customer_code,  po_name: pending_po_index.po_name, order_id: pending_po_index.order_id}

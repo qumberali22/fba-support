@@ -490,7 +490,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po.as_json(
       root: true,
       methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
-                  confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+                  confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee are_images_exist],
       include: [
         {
           vendoritem: {

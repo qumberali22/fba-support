@@ -357,7 +357,8 @@ class ReceiveModal extends Component {
   footerContent = ({ sku_status }) => {
     const { fetching, selectedNode } = this.props || {};
     const { data } = selectedNode || {};
-    const { hold_for_pictures, are_images_exist } = data || {};
+    const { hold_for_pictures, pending_po } = data || {};
+    const { are_images_exist } = pending_po || {};
     console.log({ data });
     return (
       <div style={{ height: '33px' }}>
