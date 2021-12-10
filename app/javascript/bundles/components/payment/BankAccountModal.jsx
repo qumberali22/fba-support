@@ -9,20 +9,21 @@ const formItemStyle = {
 
 const stripe = Stripe(process.env.STRIPE_PUBLISHABLE_KEY);
 
-const BankAccountModal = ({
-  form,
-  isAddBankModalOpen,
-  onClose,
-  addBankAccountWithIntuit,
-  getCardsForUser,
-  current_user,
-  onSuccess,
-  getBankAccountToken,
-  allowOnSuccessFlag
-}) => {
+const BankAccountModal = (props) => {
+  const {
+    form,
+    isAddBankModalOpen,
+    onClose,
+    addBankAccountWithIntuit,
+    getCardsForUser,
+    current_user,
+    onSuccess,
+    getBankAccountToken,
+    allowOnSuccessFlag
+  } = props || {};
   const [loading, setLoading] = useState(false);
-  const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
-  const { id: userId } = current_user;
+  const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form || {};
+  const { id: userId } = current_user || {};
 
   const handleSubmitAccount = () => {
     validateFieldsAndScroll((err, values) => {

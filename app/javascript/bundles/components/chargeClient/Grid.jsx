@@ -1,8 +1,8 @@
 import React, { Fragment, useState, useEffect } from 'react';
-import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Alert, Form, Input, PageHeader } from 'antd';
+import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Alert, Form, Input, PageHeader, Drawer } from 'antd';
 import { round, isEmpty } from 'lodash';
-import { Elements, StripeProvider } from 'react-stripe-elements';
 import BankAccountModal from '../payment/BankAccountModal';
+import { getPreviewForPDF } from '../../../utils/invoices/poInvoice';
 
 const formatAmount = (amount) => {
   let value = '$0.00';
@@ -207,14 +207,9 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep, client)
         You will be charged total of <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
-        <Button style={{ marginRight: 5 }} onClick={() => {
-          setStep(0);
-          setCard({});
-
-
-
-        }} icon='left'>Change Card</Button>
-        <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
+        <Tooltip title='Already Charged ??????'>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
+        </Tooltip>
       </div>
     </div>
   );
@@ -277,31 +272,29 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
   });
 }
 
-const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data;
-  const { getPendingPos } = props || {};
+const handleViewPdf = (props, pending_po_index_id, setIsPdfDrawerVisible, setInvoicePdf) => {
+  const { combinedOrders, getPendingPos } = props || {};
+  const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
+  const { is_skip_surcharge: isSkipSurcharge, po_code, vendor } = pendingPoIndex || {};
+  const { user } = vendor || {};
   getPendingPos(pending_po_index_id).then(({ payload }) => {
     if (payload) {
-      const { pending_po_index } = payload || {};
-      const pdfType = 'salesOrder';
-      nodeToBeUpdated = node;
-      data['pending_pos'] = pending_po_index;
-      const pendingPoData = { ...data }
-      const { previewPDF, balanceDue } = getPreviewForPDF({
+      const pendingPoData = {
+        user: {
+          name: user?.full_name,
+          company: user?.company?.name
+        },
+        po_name: po_code,
+        pending_pos
+      };
+      const { previewPDF } = getPreviewForPDF({
         pendingPoData,
         isPdfSimple: false,
         isSkipSurcharge
       });
-      setDrawerExtras({
-        ...pendingPoData,
-        balanceDue,
-        pdfType
-      });
-      setNodeReference(node)
-      setInvoicePDF(previewPDF);
+      setInvoicePdf(previewPDF);
       setIsPdfDrawerVisible(true);
     }
-
   })
 }
 
@@ -312,7 +305,6 @@ const ChargeClientApp = (props) => {
     closeModal,
     currentUser,
     form,
-    paymentFormProps,
     combinedOrders
   } = props || {};
   const { full_name, id, email } = currentUser || {};
@@ -322,6 +314,8 @@ const ChargeClientApp = (props) => {
   const [client, setClient] = useState({});
   const [selectedCard, setSelectedCard] = useState({});
   const [loading, setLoading] = useState(false);
+  const [invoicePdf, setInvoicePdf] = useState(false);
+  const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
   const [isAddBankModalOpen, setIsAddBankModalOpen] = useState(false);
   const [isAddNewCreditCardModalVisible, setIsAddNewCreditCardModalVisible] = useState(false);
 
@@ -348,14 +342,12 @@ const ChargeClientApp = (props) => {
 
         <PageHeader
           style={{ height: '54px' }}
-          title={`PO#: ${po_code || 'N/A'}`}
+          title={<span>PO#: <span style={{ color: 'turquoise' }}>{po_code || 'N/A'}</span></span>}
           extra={[
             <Fragment>
-              <Tooltip title='Sales Confirmation'>
-                <Button onClick={() => handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
-                  <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
-                </Button>
-              </Tooltip>
+              <Button onClick={() => handleViewPdf(props, pending_po_index_id, setIsPdfDrawerVisible, setInvoicePdf)} size='small'>
+                <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' /> Sales Confirmation PDF
+              </Button>
             </Fragment>
           ]}
         />
@@ -463,11 +455,37 @@ const ChargeClientApp = (props) => {
           </div>
         </Modal>
 
-        {/* <BankAccountModal
-        {...(selectedCard, loading, isAddBankModalOpen, isAddNewCreditCardModalVisible)}
-        {...paymentFormProps}
-        onClose={() => setIsAddBankModalOpen(false)}
-      /> */}
+
+        <Drawer
+          style={{ marginTop: '55px' }}
+          maskClosable={false}
+          bodyStyle={{ height: 'calc(100% - 55px)' }}
+          title={
+            <div style={{ height: '22px' }}>
+              <div style={{ float: 'left' }}>
+                Sales Confirmation
+              </div>
+            </div>
+          }
+          width='70%'
+          onClose={() => setIsPdfDrawerVisible(false)}
+          visible={isPdfDrawerVisible}>
+          <div id='mainDivForCombinedOrderInvoicePdfPreview' style={{ height: 'calc(100% - 110px)' }}>
+            <iframe src={invoicePdf} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: 'calc(100% + 50px)'
+            }} />
+          </div>
+        </Drawer>
+
+
+        <BankAccountModal
+          {...{ isAddBankModalOpen }}
+          // allowOnSuccessFlag: false
+          paymentFormProps={{ ...props, current_user: currentUser }}
+          onClose={() => setIsAddBankModalOpen(false)}
+        />
 
         {/* <Modal
         width='50%'
