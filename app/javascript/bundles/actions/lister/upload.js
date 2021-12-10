@@ -422,29 +422,17 @@ export const getVacationStatus = ( client_id) => (dispatch) => {
   })
 }
 
-export const updateVacationMode = ({values}) => (dispatch) => {
-  const {admin, vacationModeValue, cunsumer_key} = values || {}
-  let data;
-
-  // if(admin){
-  //   data = {
-  //     is_admin: admin,
-  //     status: vacationModeValue
-  //   }
-  // }else {
-    data = {
-      is_admin: false,
-      status: vacationModeValue,
-      client_id: cunsumer_key
-    }
-  // }
-
+export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch) => {
   dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST'})
 
   return axios({
     method: 'POST',
     url:`${process.env.LISTER_BASE_URL}/api/update_active_accounts`,
-    data
+    data:{
+      is_admin: false,
+      status: vacationModeValue,
+      client_id: cunsumer_key
+    }
   }).then(({data}) => {
     return dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS', payload: {vacation_mode: vacationModeValue}})
   }).catch((error) => {
