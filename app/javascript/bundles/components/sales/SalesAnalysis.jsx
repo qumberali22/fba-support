@@ -62,7 +62,8 @@ let graphDataColumns = [
     stack: 'sale'
   }, {
     type: 'column',
-    name: 'Total Promotions Amount' || 'Gross Profit',
+    name: 'Total Promotions Amount',
+    // name: 'Total Promotions Amount' || 'Gross Profit',
     color: '#FA870C',
     data: [],
     stack: 'sale'
@@ -153,7 +154,8 @@ class SalesAnalysis extends React.Component {
 
   state = {
 
-    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Gross Profit', 'Net Profit'] },
+    //task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Gross Profit', 'Net Profit'] },
+    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Net Profit'] },
     chartOptions: {
       title: {
         text: 'Sales chart'
@@ -626,9 +628,10 @@ class SalesAnalysis extends React.Component {
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            {
+            current_marketPlace_filter === 'amazon' && {
               data: total_promotions,
-              name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
+              name: 'Total Promotions Amount',
+              //   name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
               color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
             },
             {
@@ -856,12 +859,12 @@ class SalesAnalysis extends React.Component {
         by_fba: '$0',
         by_fbm: '$0'
       },
-      {
-        name: 'Gross Profit',
-        total: '$0',
-        by_fba: '$0',
-        by_fbm: '$0'
-      },
+      // {
+      //   name: 'Gross Profit',
+      //   total: '$0',
+      //   by_fba: '$0',
+      //   by_fbm: '$0'
+      // },
       {
         name: 'Net Profit',
         total: '$0',
@@ -890,26 +893,26 @@ class SalesAnalysis extends React.Component {
           }
           break;
         }
-        case 'total_gross_profit':
-        case 'total_gross_profit_by_fba':
-        case 'total_gross_profit_by_fbm': {
-          let something = salesList[8];
-          if (key.includes('fba')) {
-            something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fbm')) {
-            something.by_fbm = this.formatAmount(value)
-          } else {
-            something.total = this.formatAmount(value)
-            if (current_marketPlace_filter === 'walmart') {
-              something.by_fbm = this.formatAmount(value)
-            }
-          }
-          break;
-        }
+        // case 'total_gross_profit':
+        // case 'total_gross_profit_by_fba':
+        // case 'total_gross_profit_by_fbm': {
+        //   let something = salesList[8];
+        //   if (key.includes('fba')) {
+        //     something.by_fba = this.formatAmount(value)
+        //   } else if (key.includes('fbm')) {
+        //     something.by_fbm = this.formatAmount(value)
+        //   } else {
+        //     something.total = this.formatAmount(value)
+        //     if (current_marketPlace_filter === 'walmart') {
+        //       something.by_fbm = this.formatAmount(value)
+        //     }
+        //   }
+        //   break;
+        // }
         case 'total_net_profit':
         case 'total_net_profit_by_fba':
         case 'total_net_profit_by_fbm': {
-          let something = salesList[9];
+          let something = salesList[8];
           if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
           } else if (key.includes('fbm')) {
