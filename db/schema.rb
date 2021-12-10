@@ -1421,6 +1421,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.text     "refresh_token", limit: 65535
     t.datetime "created_at",                  null: false
     t.datetime "updated_at",                  null: false
+    t.string   "aws_region"
     t.index ["user_id"], name: "index_stores_on_user_id", using: :btree
   end
 
