@@ -125,10 +125,10 @@
           
             <div class="actions row">
               <div class="col-sm-1">
-                <%= button_to "Enable Vacation Mode For All users", {controller: 'api/v2/users', action: 'walmart_active_accounts', status: 'true'}, class: 'btn btn-lg btn-primary', method: :post %>
+                <%= link_to "Enable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'true'), class: 'btn btn-lg btn-primary', method: :post %>
               </div>
               <div class="col-sm-1 col-sm-push-5">
-              <%= button_to "Disable Vacation Mode For All users", {controller: 'api/v2/users', action: 'walmart_active_accounts', status: 'false'}, class: 'btn btn-lg btn-danger', method: :post %>
+              <%= link_to "Disable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'false'), class: 'btn btn-lg btn-danger', method: :post %>
               </div>
             </div>
         <% end %>
