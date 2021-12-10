@@ -1,4 +1,4 @@
-export const REPRICE_CHANGE_TREE_CODES = {
+const REPRICE_CHANGE_TREE_CODES = {
   onlyLowest: {
     default: 1,
     belowMinimum: {
@@ -262,16 +262,22 @@ const REPRICE_MAPPING = {
   // ******************************       UP-DOWN STRATEGY CODES        ******************************
   
   upDownSearch: 'In Up-Down Search',
+  newPriceofProduct: "New Price of Product",
+  expectedPriceEqualToNewPrice: "Expected Price is equal to new Price",
+
   strategyIsNotUpDown: 'Strategy is not Up-Down',
   myOfferPriceEqualToMaximumSellPrice: 'Your offer price is equals to maximum sell price',
   manualPriceIncrement: "Increase price to increase profit",
   myOfferPriceToEqualMinimumSellPrice: 'Your Offer Price is equal to minimum sell price',
   matchNextBestOfferPrice: 'Match Next Best Offer Price',
   noNextBestOfferPrice: 'There is no best offer left',
+  decreasePriceBuyBoxIsSuppressed: "Decrease Price To Achieve buybox",
+  newPriceEqualToMyOfferPrice: "New Price of Product is equal to your offer price",
+
   
 };
 
-export const getChangeType = (obj, endValue) => {
+const getChangeType = (obj, endValue) => {
   const keys = Object.keys(obj);
   const totalKeys = keys.length;
   for (let i = 0; i < totalKeys; i += 1) {
