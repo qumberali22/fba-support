@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import { notification } from 'antd';
-import { findIndex } from 'lodash';
+import { findIndex, extend } from 'lodash';
 import moment from 'moment';
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
@@ -135,7 +135,7 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       latest_updated_at: latestUpdatedAt
     } = data;
 
-    const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
+    const isRegenerateInvoice = latestUpdatedAt && moment(latestUpdatedAt).add(1, 'hour') < moment();
 
     return dispatch({
       type: 'GET_AFFILIATE_INVOICES_SUCCESS',
@@ -167,15 +167,23 @@ export const setSelectedUser = (value) => (dispatch) => {
   });
 };
 
-export const getUsers = () => (dispatch, getState) => {
+export const getUsers = (isOwner) => (dispatch, getState) => {
   const { affiliate_manager_id } = getState().affiliateInvoices;
+
+  let params = {};
+  let url = '/api/v2/affiliates/all_affiliates';
+  if (affiliate_manager_id || !isOwner) {
+    url = '/api/v2/affiliates/affiliate_users'
+    extend(params, {
+      affiliate_manager_id
+    })
+  }
+
   dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates/all_users_of_affiliate',
-    params: {
-      affiliate_manager_id
-    }
+    url,
+    params
   }).then(({ data }) => {
     const { status, message } = data;
     if (status === 404) {
@@ -186,8 +194,12 @@ export const getUsers = () => (dispatch, getState) => {
       });
       return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED' });
     }
-
+    if (affiliate_manager_id || !isOwner) {
+      const { affiliate_users } = data || {}
+      return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_SUCCESS', payload: { users: affiliate_users } });
+    }
     return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_SUCCESS', payload: data });
+
   }).catch((error) => {
     notification.error({
       message: 'GET USERS',
@@ -215,7 +227,7 @@ export const regeneratePreviousMonthInvoices = () => (dispatch, getState) => {
     .then(({ data }) => {
       const { message, latest_updated_at: latestUpdatedAt } = data || {};
 
-      const isRegenerateInvoice = latestUpdatedAt &&  moment(latestUpdatedAt).add(1, 'hour') < moment();
+      const isRegenerateInvoice = latestUpdatedAt && moment(latestUpdatedAt).add(1, 'hour') < moment();
 
       notification.success({
         message: 'REGENERATE PREVIOUS MONTH AFFILIATE INVOICES',

@@ -1,4 +1,5 @@
 class Api::V2::AffiliatesController < ActionController::API
+  include ::UsersHelper
   before_action :authenticate_user!
   impersonates :user
 
@@ -49,9 +50,9 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def affiliate_users
-    @user  = User.find_by(id: params[:affiliate_manager_id])
+    user = current_user.is_owner? ? User.find_by(params[:affiliate_managaer_id]) : current_user
     render json: {
-      affiliate_users: users_hash(@user.affiliates)
+      affiliate_users: users_hash(user.affiliates)
     }
   end
 

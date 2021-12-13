@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -32,7 +31,6 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const params = window.location.search;
-
     let affiliateId = null;
     let userId = null;
     if (params) {
@@ -48,7 +46,7 @@ class Grid extends React.Component {
     const { getUsers, currentUser } = this.props;
 
     if (currentUser.isOwner) {
-      getUsers().then(({ payload }) => {
+      getUsers(currentUser.isOwner).then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
           if (affiliateId && userId) {
@@ -60,7 +58,7 @@ class Grid extends React.Component {
         }
       })
     } else {
-      getUsers().then(({ payload }) => {
+      getUsers(currentUser.isOwner).then(({ payload }) => {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
