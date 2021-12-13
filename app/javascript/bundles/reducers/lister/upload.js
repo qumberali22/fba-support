@@ -10,6 +10,8 @@ const initialState = {
   search_term: '',
   switchToggle: false,
   is_listing: true,
+  vacation_mode: false,
+  fetching_vacation_mode: false,
   loadingExportButton: false,
   suppliers: [],
   source_type: 'Amazon',
@@ -29,6 +31,36 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         fetching: true,
+        ...action.payload
+      }
+    }
+    case 'GET_VACATION_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetching_vacation_mode: true
+      }
+    }
+
+    case 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetching_vacation_mode: true
+      }
+    }
+    case 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS':
+    case 'UPDATE_ACTIVE_ACCOUNT_STATUS_FAILED': {
+      return {
+        ...state,
+        fetching_vacation_mode: false,
+        ...action.payload
+      }
+    }
+
+    case 'GET_VACATION_STATUS_SUCCESS':
+    case 'GET_VACATION_STATUS_FAILED': {
+      return {
+        ...state,
+        fetching_vacation_mode: false,
         ...action.payload
       }
     }
@@ -81,6 +113,12 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         is_listing: action.payload
+      }
+    }
+    case 'SET_SWITCH_VACTION_MODE': {
+      return {
+        ...state,
+        vacation_mode: action.payload
       }
     }
     case 'GET_LIST_MATCHES_REQUEST':
