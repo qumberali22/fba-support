@@ -500,7 +500,7 @@ class OrdersGrid extends React.Component {
               style={{ width: 200, marginLeft: 5 }}
             />
             <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
-              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Download Return Label Orders</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
             </div>
           </Row>
