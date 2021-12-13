@@ -10,6 +10,7 @@ class Api::V2::DistroChargesController < ActionController::API
     begin
       user.qb_accounts.find_or_create_by(name: 'distro')
       add_customer(user, "distro") if user.distro&.customer_id.blank?
+      ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if user.distro&.customer_id.blank?
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards/createFromToken")
       result = send_request(url, 'post', {value: params[:token]}, {}, "distro", user)
       user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
@@ -17,6 +18,19 @@ class Api::V2::DistroChargesController < ActionController::API
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
+  end
+
+  def add_bank
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
+    user.qb_accounts.find_or_create_by(name: 'distro')
+    add_customer(user, "distro") if user.distro&.customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if user.distro&.customer_id.blank?
+    url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts/createFromToken")
+    result = send_request(url, 'post', {value: params[:charge][:token]}, {}, "distro ", user)
+    user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
+    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+  rescue => e
+    render json: {success: false, error: e.message}, status: 200
   end
 
   def distro_history
@@ -50,6 +64,20 @@ class Api::V2::DistroChargesController < ActionController::API
       cards = send_request(url, 'get', {}, {}, "distro", user)
       cards = (cards[:result].blank?) ? [] : cards[:result]
       render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a}, status: 200
+    rescue => e
+      render json: {success: false, error: e.message}, status: 200
+    end
+  end
+
+  def list_banks
+    user = User.find_by(id: params[:user_id])
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
+    ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
+    begin
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts")
+      banks = send_request(url, 'get', {}, {}, "distro", user)
+      banks = (banks[:result].blank?) ? [] : banks[:result]
+      render json: {success: true, message: "Cards fetched Successfully!", banks: banks.to_a}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
