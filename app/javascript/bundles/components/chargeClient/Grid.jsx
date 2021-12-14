@@ -14,7 +14,9 @@ const formatAmount = (amount) => {
 }
 
 const submit = (props) => {
-  const { form, getCardAccessToken, drawerExtras, addNewCard, getUserCards, setisAddNewCard, closeModal } = props;
+  // console.log({ props });
+  const { form, getCardAccessToken, addNewCard, getUserCards, drawerExtras, setisAddNewCard, closeModal } = props || {};
+  // console.log({ drawerExtras });
   const { user } = drawerExtras || {};
   const { id } = user || {};
   const { validateFieldsAndScroll, resetFields } = form;
@@ -272,13 +274,38 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
   });
 }
 
-const handleViewPdf = (props, pending_po_index_id, setIsPdfDrawerVisible, setInvoicePdf) => {
-  const { combinedOrders, getPendingPos } = props || {};
+function convertImgToBase64(url, callback, outputFormat) {
+  return new Promise((resolve, reject) => {
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var img = new Image;
+    img.crossOrigin = 'Anonymous';
+    img.onload = function () {
+      canvas.height = img.height;
+      canvas.width = img.width;
+      ctx.drawImage(img, 0, 0);
+      var dataURL = canvas.toDataURL(outputFormat || 'image/jpeg');
+      callback.call(this, dataURL);
+      // Clean up
+      canvas = null;
+      resolve(dataURL);
+    };
+    img.src = url;
+  })
+}
+
+const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertingImageToBase64) => {
+  const { combinedOrders } = props || {};
   const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
-  const { is_skip_surcharge: isSkipSurcharge, po_code, vendor } = pendingPoIndex || {};
+  const { is_skip_surcharge: isSkipSurcharge, po_code, vendor, company } = pendingPoIndex || {};
+  const { logo } = company || {};
   const { user } = vendor || {};
-  getPendingPos(pending_po_index_id).then(({ payload }) => {
-    if (payload) {
+
+  let img64;
+  setConvertingImageToBase64(true);
+  convertImgToBase64(logo, (base_url) => { img64 = base_url })
+    .then(() => {
+      setConvertingImageToBase64(false);
       const pendingPoData = {
         user: {
           name: user?.full_name,
@@ -290,16 +317,24 @@ const handleViewPdf = (props, pending_po_index_id, setIsPdfDrawerVisible, setInv
       const { previewPDF } = getPreviewForPDF({
         pendingPoData,
         isPdfSimple: false,
-        isSkipSurcharge
+        isSkipSurcharge,
+        logo: img64
       });
+
       setInvoicePdf(previewPDF);
       setIsPdfDrawerVisible(true);
-    }
-  })
+    }).catch((err) => {
+      notification.error({
+        message: "View Sales Confirmation PDF",
+        description: 'Something went wrong !!',
+        top: 65,
+      });
+      setConvertingImageToBase64(false);
+      console.log({ err })
+    });
 }
 
 const ChargeClientApp = (props) => {
-  console.log({ props });
   const {
     isAddNewCard,
     closeModal,
@@ -313,39 +348,42 @@ const ChargeClientApp = (props) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [client, setClient] = useState({});
   const [selectedCard, setSelectedCard] = useState({});
-  const [loading, setLoading] = useState(false);
   const [invoicePdf, setInvoicePdf] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
   const [isAddBankModalOpen, setIsAddBankModalOpen] = useState(false);
   const [isAddNewCreditCardModalVisible, setIsAddNewCreditCardModalVisible] = useState(false);
+  const [convertingImageToBase64, setConvertingImageToBase64] = useState(false);
 
   const url = new URL(window.location.href);
   const pending_po_index_id = url.pathname.split('/')[3];
 
-  const { pendingPoIndex, fetching } = combinedOrders || {};
+  const { pendingPoIndex, fetching, fetchingForCards, fetchingForNewCard } = combinedOrders || {};
   const { po_code } = pendingPoIndex || {};
 
   useEffect(() => {
-    const { getPendingPos } = props || {};
+    const { getPendingPos, getUserCards } = props || {};
     getPendingPos(pending_po_index_id).then((res) => {
       const { payload } = res || {};
       const { pendingPoIndex } = payload || {};
       const { vendor } = pendingPoIndex || {};
       const { user } = vendor || {};
       setClient(user);
+      // getUserCards({ userId: user.id }).then((res) => {
+      //   console.log({ res });
+      // });
     });
   }, [])
 
   return (
     <div id='ChargeClientApp-parent-component'>
-      <Spin tip='Loading...' spinning={fetching}>
+      <Spin tip='Loading...' spinning={fetching || fetchingForCards || convertingImageToBase64}>
 
         <PageHeader
           style={{ height: '54px' }}
           title={<span>PO#: <span style={{ color: 'turquoise' }}>{po_code || 'N/A'}</span></span>}
           extra={[
             <Fragment>
-              <Button onClick={() => handleViewPdf(props, pending_po_index_id, setIsPdfDrawerVisible, setInvoicePdf)} size='small'>
+              <Button onClick={() => handleViewPdf(props, setIsPdfDrawerVisible, setInvoicePdf, setConvertingImageToBase64)} size='small'>
                 <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' /> Sales Confirmation PDF
               </Button>
             </Fragment>
@@ -363,7 +401,7 @@ const ChargeClientApp = (props) => {
           <div>
             <Card
               actions={[
-                <Button type='primary' loading={loading} onClick={() => submit()}>{loading ? 'Adding card' : 'Add Card'}</Button>
+                // <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
               ]}
               style={{ width: '100%' }}>
 

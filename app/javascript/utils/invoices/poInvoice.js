@@ -529,7 +529,7 @@ const generateCreditMemoPDF = (poData) => {
   };
 };
 
-const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped) => {
+const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped, logo) => {
   const {
     user,
     po_name: poName,
@@ -552,7 +552,8 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   pdfDoc.setFillColor(245, 245, 245);
   pdfDoc.rect(25, 40, 561, 100, 'F');
 
-  pdfDoc.addImage(imageDat, 'PNG', 33, 67, 35, 25);
+  // pdfDoc.addImage(imageDat, 'PNG', 33, 67, 35, 25);
+  pdfDoc.addImage(logo, 'PNG', 33, 67, 35, 25);
 
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
@@ -940,14 +941,14 @@ export const downloadAccountSummaryPDF = ({ payment_history, user_name }) => {
   return pdfDoc.output('save', `Account_Summary_${user_name}.pdf`);
 };
 
-export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge }) => {
-  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge);
+export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge, logo }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge, logo);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };
 
-export const updatePdfPreview = ({ pendingPoData, isPdfSimple, isSubChargeSkipped }) => {
-  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSubChargeSkipped);
+export const updatePdfPreview = ({ pendingPoData, isPdfSimple, isSubChargeSkipped, logo }) => {
+  const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSubChargeSkipped, logo);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };

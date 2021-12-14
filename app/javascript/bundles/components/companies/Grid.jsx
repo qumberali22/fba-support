@@ -18,6 +18,8 @@ import { find, findIndex } from "lodash";
 import AddressForm from "./AddressForm";
 import axios from 'axios';
 
+import Resizer from "react-image-file-resizer";
+
 class CompanyGrid extends React.Component {
   constructor() {
     super();
@@ -453,21 +455,39 @@ class CompanyGrid extends React.Component {
     })
   }
 
+  resizeFile = (file) =>
+    new Promise((resolve) => {
+      Resizer.imageFileResizer(
+        file,
+        500,
+        800,
+        "PNG",
+        100,
+        0,
+        (uri) => {
+          resolve(uri);
+        },
+        "file"
+      );
+    });
+
   handleUploadCompanyLogo = ({ file }) => {
     const { name, type } = file || {};
     this.setState({ uploadingLogo: true })
 
-    Promise.all([
-      this.getPresignedURL({ name, content_type: type }),
-      this.handleFileObjectToBuffer({ file })
-    ]).then(([{ presignedUrl }, buffer]) => {
-      this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => {
-        this.setState({ uploadingLogo: false })
-        notification.success({
-          top: 65,
-          message: 'UPLOAD COMPANY LOGO',
-          description: 'Successfully Uploaded!'
-        });
+    this.resizeFile(file).then((resizedFile) => {
+      Promise.all([
+        this.getPresignedURL({ name, content_type: type }),
+        this.handleFileObjectToBuffer({ file: resizedFile })
+      ]).then(([{ presignedUrl }, buffer]) => {
+        this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => {
+          this.setState({ uploadingLogo: false })
+          notification.success({
+            top: 65,
+            message: 'UPLOAD COMPANY LOGO',
+            description: 'Successfully Uploaded!'
+          });
+        })
       })
     }).catch((error) => {
       this.setState({ uploadingLogo: false })
