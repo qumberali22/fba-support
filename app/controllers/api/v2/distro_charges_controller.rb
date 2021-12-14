@@ -69,7 +69,7 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
-  def list_banks
+  def list_cards_and_banks
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
@@ -77,7 +77,10 @@ class Api::V2::DistroChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts")
       banks = send_request(url, 'get', {}, {}, "distro", user)
       banks = (banks[:result].blank?) ? [] : banks[:result]
-      render json: {success: true, message: "Cards fetched Successfully!", banks: banks.to_a}, status: 200
+      url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
+      cards = send_request(url, 'get', {}, {}, "distro", user)
+      cards = (cards[:result].blank?) ? [] : cards[:result]
+      render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a, banks: banks.to_a}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
