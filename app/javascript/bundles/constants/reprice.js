@@ -194,22 +194,26 @@ export const REPRICE_CHANGE_TREE_CODES = {
     pendingPriceHistory: 223,
     buyBoxWinner: {
       myOfferPriceEqualToMaximumSellPrice: 224,
-      manualPriceIncrement: 225
+      manualPriceIncrement: 225,
+
+      newPriceValid: {
+        decreasePriceBuyBoxIsSuppressed: 229,
+        priceMatchingOldPrice: 230,
+      }
     },
     notBuyBoxWinner: {
       myOfferPriceToEqualMinimumSellPrice: {
         matchNextBestOfferPrice: 226,
         noNextBestOfferPrice: 231
       },
-      manualPriceDecrement: 227
+
+
+      manualPriceDecrement: 227,
+      newPriceValid: {
+        decreasePriceBuyBoxIsSuppressed: 229,
+        priceMatchingOldPrice: 230,
+      }
     },
-    newPriceofProduct: {
-      expectedPriceEqualToNewPrice: {
-        expectedPriceEqualToNewPrice: 228,
-        newPriceEqualToMyOfferPrice: 229,
-        decreasePriceBuyBoxIsSuppressed: 230
-      },
-    }
   },
 };
 
@@ -262,8 +266,8 @@ const REPRICE_MAPPING = {
   // ******************************       UP-DOWN STRATEGY CODES        ******************************
 
   upDownSearch: 'In Up-Down Search',
-  newPriceofProduct: "New Price of Product",
   expectedPriceEqualToNewPrice: "Expected Price is equal to new Price",
+  newPriceValid: 'New Price Exists',
 
   strategyIsNotUpDown: 'Strategy is not Up-Down',
   myOfferPriceEqualToMaximumSellPrice: 'Your offer price is equals to maximum sell price',
@@ -273,6 +277,7 @@ const REPRICE_MAPPING = {
   noNextBestOfferPrice: 'There is no best offer left',
   decreasePriceBuyBoxIsSuppressed: "Decrease Price To Achieve buybox",
   newPriceEqualToMyOfferPrice: "New Price of Product is equal to your offer price",
+  priceMatchingOldPrice: "Current Price equals New Price, Stop Processing"
 
 };
 
