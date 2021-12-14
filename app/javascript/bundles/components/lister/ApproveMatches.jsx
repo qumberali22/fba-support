@@ -125,9 +125,19 @@ const ApproveMatching = (props) => {
         const { status, id } = data || {}
 
         return (
-          status == 'PENDING' ?
+
+          status == 'DISAPPROVED_BY_USER' ?
             <Group>
-              <Tooltip title="Approve">
+              <Tag color="#FF4848">Disapproved</Tag>
+            </Group>
+          : 
+          status == 'APPROVED_BY_USER' ? 
+            <Group>
+              <Tag color="#52c41a">Approved</Tag>
+            </Group>
+          : 
+          <Group>
+            <Tooltip title="Approve">
                 <Button
                   type="success"
                   style={{ color: '#fff', background: '#52c41a' }}
@@ -148,14 +158,44 @@ const ApproveMatching = (props) => {
                   DisApprove
                 </Button>
               </Tooltip>
-            </Group> : status == 'DISAPPROVED_BY_USER' ?
-              <Group>
-                <Tag color="#FF4848">Disapproved</Tag>
-              </Group>
-              :
-              <Group>
-                <Tag color="#52c41a">Approved</Tag>
-              </Group>
+          </Group>
+
+
+
+
+
+
+          // status == 'PENDING' ?
+          //   <Group>
+          //     <Tooltip title="Approve">
+          //       <Button
+          //         type="success"
+          //         style={{ color: '#fff', background: '#52c41a' }}
+          //         onClick={() => makeApproveHandler({ id, is_approved: 'APPROVED_BY_USER' })}
+          //         size="small"
+          //       >
+          //         Approve
+          //       </Button>
+          //     </Tooltip>
+          //     <Tooltip title="Disapprove">
+          //       <Button
+          //         type="success"
+          //         style={{ color: '#fff', background: '#FF4848' }}
+          //         size="small"
+          //         // onClick={() => makeDisapproveHandler({ id, is_approved: 'DISAPPROVED_BY_USER' })}
+          //         onClick={() => makeApproveHandler({ id, is_approved: 'DISAPPROVED_BY_USER' })}
+          //       >
+          //         DisApprove
+          //       </Button>
+          //     </Tooltip>
+          //   </Group> : status == 'DISAPPROVED_BY_USER' ?
+          //     <Group>
+          //       <Tag color="#FF4848">Disapproved</Tag>
+          //     </Group>
+          //     :
+          //     <Group>
+          //       <Tag color="#52c41a">Approved</Tag>
+          //     </Group>
         )
       }
 

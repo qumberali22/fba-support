@@ -318,6 +318,7 @@ Rails.application.routes.draw do
           get :users_for_pending_po_indices
           post :add_lms_id
           get :referral_users
+          post :walmart_active_accounts
         end
 
         member do

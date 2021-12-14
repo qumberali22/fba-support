@@ -30,7 +30,8 @@ class ShipmentInvoiceItem < ApplicationRecord
     super.tap do |hash|
       next unless inbound_shipment_item
       shipment_item_json = inbound_shipment_item.as_json
-      hash[:asin] = inbound_shipment_item&.vendoritem&.vendorasin.try(:asin)
+      vendoritem = inbound_shipment_item&.vendoritem
+      hash[:asin] = vendoritem ? vendoritem&.vendorasin.try(:asin) : inbound_shipment_item&.sellersku&.vendorasin&.asin
       hash[:prep_instructions] = shipment_item_json[:prep_instruction]
       hash[:title] = shipment_item_json[:title]
       hash[:cost] = cost

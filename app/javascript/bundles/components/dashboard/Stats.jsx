@@ -150,7 +150,7 @@ class Stats extends React.Component {
       { key: 5, name: 'Taxes', y: total_taxes },
       { key: 6, name: 'Promotions', y: total_promotions },
       { key: 7, name: 'Other Finance', y: total_other_finances },
-      { key: 8, name: 'Gross Profit', y: total_gross_profit },
+      // { key: 8, name: 'Gross Profit', y: total_gross_profit },
       { key: 9, name: 'Net Profit', y: total_net_profit }
     ];
 
