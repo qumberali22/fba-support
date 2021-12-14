@@ -942,12 +942,14 @@ export const downloadAccountSummaryPDF = ({ payment_history, user_name }) => {
 };
 
 export const getPreviewForPDF = ({ pendingPoData, isPdfSimple, isSkipSurcharge, logo }) => {
+  if (!logo) logo = imageDat;
   const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSkipSurcharge, logo);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
 };
 
 export const updatePdfPreview = ({ pendingPoData, isPdfSimple, isSubChargeSkipped, logo }) => {
+  if (!logo) logo = imageDat;
   const { pdfDoc, balanceDue } = generateCombinedOrdersPDF(pendingPoData, isPdfSimple, isSubChargeSkipped, logo);
   const previewPDF = pdfDoc.output('datauristring');
   return { previewPDF, balanceDue };
