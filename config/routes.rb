@@ -346,7 +346,9 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          post :add_bank
           get :list_cards
+          get :list_cards_and_banks
           post :create_charge
           post :mark_as_charged
           get :distro_history
