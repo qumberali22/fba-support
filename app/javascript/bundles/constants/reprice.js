@@ -170,7 +170,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
         lowerLimitLessThanUpperLimit: 203,
         isPreviousBuyBoxWinner: 204,
         firstTimeRepricing: 205,
-        decreasePriceIfSuppressedBuyBox:210,
+        decreasePriceIfSuppressedBuyBox: 210,
         simplyStopProcessing: 211
       },
       priceNotInRange: 206
@@ -243,38 +243,37 @@ const REPRICE_MAPPING = {
   priceDecreasedByBinarySearch: 'Decrease price by built in Algorithm',
 
   // ******************************       BINARY SEARCH CODES        ******************************
-  
+
   binarySearch: 'In Binary Search',
   buyBoxWinner: 'You are buybox winner',
   priceInRange: 'Your Offer Price is in range',
   priceNotInRange: 'Your Offer Price is not in range',
-  
+
   pendingPriceHistory: 'Price History is Pending',
   buyBoxSuppressed: 'BuyBox is Suppressed',
-  lowerLimitLessThanUpperLimit: 'Lower Limit is Less Than Upper Limit',
-  isPreviousBuyBoxWinner: 'You are a Previous BuyBox Winner',
-  firstTimeRepricing: 'First Time Product Repricing',
-  decreasePriceIfSuppressedBuyBox: 'BuyBox is Suppressed, So decrease price',
-  
+  lowerLimitLessThanUpperLimit: 'Lower Limit is Less Than Upper Limit, Increase amount by binary search',
+  isPreviousBuyBoxWinner: 'You are a Previous BuyBox Winner, Increase by percentage',
+  firstTimeRepricing: 'First Time Product Repricing, Increase by percentage',
+  decreasePriceIfSuppressedBuyBox: 'BuyBox is Suppressed, So decrease price by percentage',
+
   notBuyBoxWinner: 'You are not a buybox winner',
   repricingWhenCounterisNot0: 'Repricing when counter is not 0',
-  
+
   // ******************************       UP-DOWN STRATEGY CODES        ******************************
-  
+
   upDownSearch: 'In Up-Down Search',
   newPriceofProduct: "New Price of Product",
   expectedPriceEqualToNewPrice: "Expected Price is equal to new Price",
 
   strategyIsNotUpDown: 'Strategy is not Up-Down',
   myOfferPriceEqualToMaximumSellPrice: 'Your offer price is equals to maximum sell price',
-  manualPriceIncrement: "Increase price to increase profit",
-  myOfferPriceToEqualMinimumSellPrice: 'Your Offer Price is equal to minimum sell price',
+  manualPriceIncrement: "Increase price by percentage to increase profit",
+  myOfferPriceToEqualMinimumSellPrice: 'Your Offer Price is equal to minimum sell price, Increase price by percentage',
   matchNextBestOfferPrice: 'Match Next Best Offer Price',
   noNextBestOfferPrice: 'There is no best offer left',
   decreasePriceBuyBoxIsSuppressed: "Decrease Price To Achieve buybox",
   newPriceEqualToMyOfferPrice: "New Price of Product is equal to your offer price",
 
-  
 };
 
 export const getChangeType = (obj, endValue) => {
