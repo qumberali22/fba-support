@@ -16,6 +16,7 @@ const reducer = (state = initialState, action) => {
     case 'FETCHING_ORDERS_REQUEST': {
       return {
         ...state,
+        orders: [],
         fetching: true
       }
     }
