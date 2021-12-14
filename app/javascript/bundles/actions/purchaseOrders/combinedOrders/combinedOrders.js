@@ -56,6 +56,30 @@ export const getUserCards = ({ userId }) => (dispatch) => {
   });
 };
 
+export const getUserCardsAndBanks = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_USER_CARDS_AND_BANKS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/distro_charges/list_cards_and_banks?user_id=${userId}`
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      const { cards } = data;
+      return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: cards.data });
+    }
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET USER CARDS & BANKS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_FAILED' });
+  });
+};
+
 export const getCreditSummary = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_CREDIT_SUMMARY_REQUEST' });
 

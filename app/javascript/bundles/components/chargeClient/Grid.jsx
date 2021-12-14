@@ -14,9 +14,9 @@ const formatAmount = (amount) => {
 }
 
 const submit = (props) => {
-  // console.log({ props });
-  const { form, getCardAccessToken, addNewCard, getUserCards, drawerExtras, setisAddNewCard, closeModal } = props || {};
-  // console.log({ drawerExtras });
+  console.log({ props });
+  const { form, getCardAccessToken, addNewCard, getUserCardsAndBanks, drawerExtras, setisAddNewCard, closeModal } = props || {};
+  console.log({ drawerExtras });
   const { user } = drawerExtras || {};
   const { id } = user || {};
   const { validateFieldsAndScroll, resetFields } = form;
@@ -29,7 +29,7 @@ const submit = (props) => {
       addNewCard({ userId: id, token }).then(({ payload }) => {
         const { success, id } = payload || {};
         if (success) {
-          getUserCards({ userId: id });
+          getUserCardsAndBanks({ userId: id });
           setisAddNewCard(false);
         }
       });
@@ -361,16 +361,20 @@ const ChargeClientApp = (props) => {
   const { po_code } = pendingPoIndex || {};
 
   useEffect(() => {
-    const { getPendingPos, getUserCards } = props || {};
+    const { getPendingPos, getUserCardsAndBanks } = props || {};
     getPendingPos(pending_po_index_id).then((res) => {
       const { payload } = res || {};
       const { pendingPoIndex } = payload || {};
       const { vendor } = pendingPoIndex || {};
       const { user } = vendor || {};
       setClient(user);
-      // getUserCards({ userId: user.id }).then((res) => {
-      //   console.log({ res });
-      // });
+      getUserCardsAndBanks({ userId: user?.id }).then((res) => {
+
+
+
+
+        console.log({ res });
+      });
     });
   }, [])
 
@@ -400,8 +404,8 @@ const ChargeClientApp = (props) => {
           onCancel={() => setIsAddNewCreditCardModalVisible(false)}>
           <div>
             <Card
-              actions={[
-                // <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
+              actions={[       //fetchingForNewCard ?????
+                <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
               ]}
               style={{ width: '100%' }}>
 

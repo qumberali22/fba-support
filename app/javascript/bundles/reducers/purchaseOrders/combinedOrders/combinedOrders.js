@@ -32,7 +32,9 @@ const initialState = {
     pageSize: 25
   },
   token: '',
-  re_approved_invoice_count: 0
+  re_approved_invoice_count: 0,
+  fetchingForCardsAndBanks: false,
+  cardsAndBanks: []
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -41,6 +43,25 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForCards: true
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_REQUEST': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: true
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: false,
+        cardsAndBanks: action.payload
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_FAILED': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: false
       };
     }
     case 'GET_APPROVED_INVOICE_REQUEST': {
