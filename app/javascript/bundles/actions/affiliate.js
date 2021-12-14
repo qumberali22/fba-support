@@ -164,9 +164,14 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
       return dispatch({ type: "GET_AFFILIATES_GRAPH_DATA_FAILED", success });
     })
     .catch((error) => {
+
+      const { response } = error || {}
+      const { data } = response || {}
+      const { message } = data || {}
+
       notification.error({
         message: "GET GRAPH DATA",
-        description: error.message,
+        description: message || error.message,
         top: 65,
       });
       return dispatch({ type: "GET_AFFILIATES_GRAPH_DATA_FAILED" });

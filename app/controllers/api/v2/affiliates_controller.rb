@@ -49,10 +49,20 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  # def affiliate_users
+  #   user = current_user.is_owner? ? User.find_by(params[:affiliate_managaer_id]) : current_user
+  #   render json: {
+  #     affiliate_users: users_hash(user.affiliates)
+  #   }
+  # end
+
+
   def affiliate_users
-    user = current_user.is_owner? ? User.find_by(params[:affiliate_managaer_id]) : current_user
+    user = current_user.is_owner? ? User.find_by(id: params[:affiliate_manager_id]) : current_user
+    affiliates = user.affiliates
+    affiliates = affiliates.to_a.push(user) if user.mws_key_valid
     render json: {
-      affiliate_users: users_hash(user.affiliates)
+      affiliate_users: users_hash(affiliates)
     }
   end
 

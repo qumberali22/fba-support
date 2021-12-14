@@ -48,7 +48,8 @@ class Grid extends React.Component {
         }
       });
     } else {
-      getUsers();
+      this.onAffiliateManagerChange(currentUser._id)
+      // getUsers();
     }
   }
 
@@ -268,7 +269,7 @@ class Grid extends React.Component {
                       {unverified_order_items_count}
                     </a>
                   </Tooltip>
-                : 0
+                  : 0
                 }
               </div>
             );
@@ -305,7 +306,7 @@ class Grid extends React.Component {
                       {fullfilled_order_items}
                     </a>
                   </Tooltip>
-                : 0
+                  : 0
                 }
               </div>
             );
@@ -327,7 +328,7 @@ class Grid extends React.Component {
                       {issues_order_items}
                     </a>
                   </Tooltip>
-                : 0
+                  : 0
                 }
               </div>
             );
