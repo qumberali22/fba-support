@@ -435,7 +435,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
   });
 };
 
-export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatch) => {
+export const confirmPayment = ({ amount, pendingPoIndexId, cardId, source_type }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'post',
@@ -447,7 +447,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
       amount,
       pending_po_index_id: pendingPoIndexId,
       source: cardId,
-      source_type: 'card'
+      source_type
     }
   }).then(({ data }) => {
     const {

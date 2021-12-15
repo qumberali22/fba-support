@@ -135,14 +135,9 @@ const renderAddAndViewCards = (props, setSelectedCard, setIsAddNewCreditCardModa
   );
 };
 
-const renderPaymentInformation = (props, selectedCard, setCard, setStep, client) => {
-  const {
-    fetchingForCharging,
-    pending_po_index,
-    combinedOrders,
-    confirmPayment
-  } = props || {};
-  const { pending_po_index: pendingPos, pendingPoIndex } = combinedOrders || {};
+const renderPaymentInformation = (props, selectedCard, setCard, client) => {
+  const { combinedOrders } = props || {};
+  const { pending_po_index: pendingPos, pendingPoIndex, fetchingForCharging } = combinedOrders || {};
   const { is_skip_surcharge, charged } = pendingPoIndex || {};
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos, is_skip_surcharge) || {};
   const { credit_amount: creditAmount } = client || {};
@@ -164,34 +159,29 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep, client)
         You will be charged total of <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
-        <Tooltip title='Already Charged ??????'>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={charged || fetchingForCharging} type='primary'>Charge</Button>
-        </Tooltip>
+        <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged)} loading={fetchingForCharging} disabled={charged || fetchingForCharging} type='primary'>Charge</Button>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCard, setSelectedCard) => {
+const chargePayment = (props, selectedCard, setSelectedCard, balanceDue) => {
   const {
-    confirmPaymentForSalesConfirmationInvoice,
-    drawerExtras,
-    closeModal,
     nodeReference,
-    setDrawerExtras,
     subGridApi,
     gridApi,
     mainGridNodeReference,
-    confirmPayment
+
+    confirmPayment,
+    combinedOrders
   } = props;
-  const {
-    balanceDue,
-    pending_po_index_id: pendingPoIndexId
-  } = drawerExtras || {};
+  const { pendingPoIndex } = combinedOrders || {};
+  const { id: pendingPoIndexId } = pendingPoIndex || {};
   confirmPayment({
     amount: round(Number(balanceDue), 2),
     pendingPoIndexId,
-    cardId: selectedCard?.id
+    cardId: selectedCard?.id,
+    source_type: 'card'
   }).then(({ payload }) => {
     const { success, pendingPoIndex, orderData } = payload || {};
     const { charged_amount: amountCharged } = orderData || {};
@@ -210,21 +200,11 @@ const chargePayment = (props, selectedCard, setSelectedCard) => {
       nodeReference.data.charged_at = charged_at;
       nodeReference.data.charged_amount = charged_amount;
 
-      setDrawerExtras({
-        ...drawerExtras,
-        charged,
-        charged_at,
-        charged_amount,
-        user: {
-          ...updatedUser
-        }
-      });
       subGridApi.refreshCells({
         rowNodes: [nodeReference],
         force: true
       });
     }
-    closeModal();
     setSelectedCard({});
   });
 }
