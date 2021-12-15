@@ -435,6 +435,8 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          get :all_affiliates
+          get :affiliate_users
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
