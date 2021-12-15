@@ -446,7 +446,8 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
-      source: cardId
+      source: cardId,
+      source_type: 'card'
     }
   }).then(({ data }) => {
     const {

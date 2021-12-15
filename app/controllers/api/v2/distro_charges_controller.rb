@@ -21,12 +21,12 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def add_bank
-    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:token].blank?
     user.qb_accounts.find_or_create_by(name: 'distro')
     add_customer(user, "distro") if user.distro&.customer_id.blank?
     ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if user.distro&.customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts/createFromToken")
-    result = send_request(url, 'post', {value: params[:charge][:token]}, {}, "distro ", user)
+    result = send_request(url, 'post', {value: params[:token]}, {}, "distro ", user)
     user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   rescue => e
@@ -117,18 +117,28 @@ class Api::V2::DistroChargesController < ActionController::API
         distro_history.save
         ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
       end
-
-      payloads = {
-        amount: amount,
-        currency: "USD",
-        context: {
-          mobile: "false",
-          isEcommerce: "true"
-        },
-        description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
-        cardOnFile: @user.distro&.source_id
-      }
-
+      
+      if params[:source_type] == "card"
+        payloads = {
+          amount: amount,
+          currency: "USD",
+          context: {
+            mobile: "false",
+            isEcommerce: "true"
+          },
+          description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
+          cardOnFile: @user.distro&.source_id
+        } 
+        url = get_qb_payments_url("/quickbooks/v4/payments/charges")
+      else
+        payloads = { 
+          description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
+          paymentMode: "WEB",
+          amount: amount,
+          bankAccountOnFile: @user.distro&.source_id
+        }
+        url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
+      end
       payloads[:cardOnFile] = params[:source] if params[:source].present?
       url = get_qb_payments_url("/quickbooks/v4/payments/charges")
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
