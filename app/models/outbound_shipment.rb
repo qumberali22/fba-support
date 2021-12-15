@@ -177,7 +177,7 @@ class OutboundShipment < ApplicationRecord
             hash["work_order_detail"] =  work_order_detail
             hash["location_item"] =  location_item_id.present? ? LocationItem.find_by(id: location_item_id) : location_item
             hash["received_by"] = receiver
-            hash["workable"] = (workable.class.name == "PendingPo") ? { cost: workable.cost, warehouse_paid: workable.warehouse_paid, warehouse_invoiced_unit_cost: workable.warehouse_invoiced_unit_cost, stage_status: workable.status, pending_po_index: {po_code: workable.pending_po_index.po_code, po_code: workable.pending_po_index.po_name} } : workable
+            hash["workable"] = (workable.class.name == "PendingPo") ? { hold_for_pictures: workable.hold_for_pictures, cost: workable.cost, warehouse_paid: workable.warehouse_paid, warehouse_invoiced_unit_cost: workable.warehouse_invoiced_unit_cost, stage_status: workable.status, pending_po_index: {po_code: workable.pending_po_index.po_code, po_code: workable.pending_po_index.po_name} } : workable
             if options[:list_work_order]
               hash["vendoritem"] = {
                 id: vendoritem.id,
