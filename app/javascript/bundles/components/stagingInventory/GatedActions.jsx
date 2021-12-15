@@ -17,21 +17,23 @@ export default ({
 
   const {
     inbound_shipment_item,
-    workable_type
+    workable_type,
+    workable
   } = data;
 
   const { inbound_shipment } = inbound_shipment_item || {};
   const { shipment_id: shipmentId } = inbound_shipment || {};
+  const { hold_for_pictures } = workable || {};
   return (
     <Group compact>
-      <Tooltip title='Upload Pictures'>
+      {hold_for_pictures && <Tooltip title='Upload Pictures'>
         <Button
           style={{ width: 35 }}
           icon='upload'
           size='small'
           onClick={onClickUpload}
         />
-      </Tooltip>
+      </Tooltip>}
       <Tooltip title={recheckingSKU ? 'Checking...' : 'ReCheck SKU'}>
         <Button
           style={{ width: 35 }}

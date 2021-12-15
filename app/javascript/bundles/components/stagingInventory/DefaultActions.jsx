@@ -10,18 +10,22 @@ export default ({
   onClickLoosePackShipment,
   onClickMix2DLabel,
   onClickDelete,
-  onClickDownload
+  onClickDownload,
+  onClickUpload
 }) => {
   const {
     loose_box: looseBox,
     box_qty,
     inbound_shipment_item,
     printed_labels_count,
-    workable_type
+    workable_type,
+    workable,
+    images
   } = data;
 
   const { inbound_shipment } = inbound_shipment_item || {};
   const { shipment_id: shipmentId } = inbound_shipment || {};
+  const { hold_for_pictures } = workable || {};
   const maxLabels = box_qty - printed_labels_count;
   let userBoxQty = maxLabels;
   let printLocation = true;
@@ -94,6 +98,15 @@ export default ({
 
   return (
     <Group compact={true}>
+      {hold_for_pictures && <Tooltip title='Upload Pictures'>
+        <Button
+          style={{ width: 35 }}
+          icon='upload'
+          size='small'
+          onClick={onClickUpload}
+        />
+      </Tooltip>}
+
       <Popconfirm
         disabled={true}
         placement="left"
@@ -103,9 +116,9 @@ export default ({
         icon={<Icon type="question-circle" />}
         okText="Case Pack"
         cancelText="Loose Pack">
-        <Tooltip title='Add to Shipment'>
+        <Tooltip title={shipmentId ? 'Already Shipped' : (hold_for_pictures && !images.length) ? 'Please Upload Images first' : 'Add to Shipment'}>
           <Button
-            disabled={shipmentId}
+            disabled={shipmentId || (hold_for_pictures && !images?.length)}
             onClick={onClickLoosePackShipment}
             style={{ width: 35 }}
             icon='car'
@@ -126,7 +139,7 @@ export default ({
               </Button>
             </Tooltip>
           )
-          : 
+          :
           popover2D()
       }
 

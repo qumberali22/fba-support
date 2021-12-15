@@ -503,8 +503,12 @@ class Grid extends React.Component {
               let qty;
               loose_box ? qty = received_quantity : qty = (box_qty * case_qty);
               return this.handleGetSticker(id, qty, expired_date, labelType);
-            }
-            }
+            }}
+            onClickUpload={() => {
+              this.setState({ isUploadPuctureDrawerOpen: true });
+              this.UploadPictureDrawer.setState({ urls: images });
+              setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
+            }}
           />
         );
       }
@@ -590,7 +594,7 @@ class Grid extends React.Component {
 
       const { seller_sku, vendorasin, vendortitle } = vendoritem || {};
       const { fnsku, item_name, sku_status, stranded, user } = seller_sku || {};
-      const {full_name: userName,} = user || {}
+      const { full_name: userName, } = user || {}
       const hasDetails = work_order_detail != null;
       const { name } = vendorasin || {};
 

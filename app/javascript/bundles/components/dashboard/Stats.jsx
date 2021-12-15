@@ -22,7 +22,7 @@ class Stats extends React.Component {
     const { getUsersForFilter, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
 
     if (currentUser.isOwner) {
-      getUsersForFilter().then(({ payload }) => {
+      getUsersForFilter(currentUser.isOwner).then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
           const affiliate_manager_id = affiliate_managers[0].id
@@ -30,7 +30,7 @@ class Stats extends React.Component {
         }
       });
     } else {
-      getUsersForFilter().then(({ payload }) => {
+      getUsersForFilter(currentUser.isOwner).then(({ payload }) => {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
@@ -213,7 +213,6 @@ class Stats extends React.Component {
                       title: '',
                       tooltip: {
                         formatter: (params) => {
-                          console.log(params)
                           let i, temp = '';
                           const data = saleData;
                           for (i = 0; i < data.length; ++i) {

@@ -28,7 +28,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
-      include_prep_fee: includePrepFee
+      include_prep_fee: includePrepFee,
+      picture_cost
     } = invoiceItem;
     let { upc, vendor_sku: vendorSku, vendor_name: vendorName } = invoiceItem;
 
@@ -47,14 +48,11 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         else {
           let each = PREP_FEE_LIST[key] || 0;
           let value = ((packQuantity || 0) * each);
-
           const feeChangeDate = moment("2020-04-20").endOf('day');
-
           if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
             each = 0.34;
             value = ((packQuantity || 0) * each);
           }
-
           prepTotal += value;
           packString += `${upperFirst(key)}: $${formatValue(value)}\n`;
           prepRequiredTotal += value;
@@ -70,7 +68,13 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         packString += `Pack: $${formatValue(packFee)}\n`;
         prepTotal += packFee;
 
-        prepRequired += `Pack: $${formatValue(each)}`;
+        prepRequired += `Pack: $${formatValue(each)}\n`;
+      }
+
+      if(picture_cost){
+        packString += `Picture Cost: $${formatValue(picture_cost)}\n`;
+        prepRequiredTotal += picture_cost;
+        prepTotal += picture_cost
       }
 
       packString += `Total: $${formatValue(prepRequiredTotal)}`

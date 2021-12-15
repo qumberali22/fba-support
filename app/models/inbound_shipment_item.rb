@@ -196,12 +196,6 @@ class InboundShipmentItem < ApplicationRecord
     wo.workable.pending_po_index.warehouse_address
   end
 
-  def bundle_quantity
-    return 0 if outbound_shipments.blank?
-
-    outbound_shipments.last.bundle_quantity
-  end
-
   def prep_instructions
     item_sku&.prepinstruction.presence || vendoritem&.seller_sku&.prepinstruction
   end

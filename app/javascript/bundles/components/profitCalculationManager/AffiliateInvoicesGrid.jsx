@@ -48,7 +48,7 @@ class Grid extends React.Component {
     setYearFilter(exportYear);
 
     if (currentUser.isOwner) {
-      getUsers().then(({ payload }) => {
+      getUsers(currentUser.isOwner).then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
           const affiliate_manager_id = affiliate_managers[0].id
@@ -56,7 +56,7 @@ class Grid extends React.Component {
         }
       })
     } else {
-      getUsers().then(({ payload }) => {
+      getUsers(currentUser.isOwner).then(({ payload }) => {
         const { users, affiliate_managers } = payload;
         if (users.length) {
           this.onUserDropDownChange(null);
