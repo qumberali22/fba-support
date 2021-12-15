@@ -80,7 +80,7 @@ class Api::V2::DistroChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
       cards = send_request(url, 'get', {}, {}, "distro", user)
       cards = (cards[:result].blank?) ? [] : cards[:result]
-      render json: {success: true, message: "Cards fetched Successfully!", cards: cards.to_a, banks: banks.to_a}, status: 200
+      render json: {success: true, message: "Cards and Banks fetched Successfully!", cards: cards.to_a, banks: banks.to_a}, status: 200
     rescue => e
       render json: {success: false, error: e.message}, status: 200
     end
