@@ -540,9 +540,6 @@ export const setUpdatedDate = (updatedDate, shipment_id) => (dispatch) => {
 
 export const setRangeDate = (range, mode) => (dispatch, getState) => {
   const { filters } = getState().customerInvoices;
-  if(mode == 'created_at'){
-    filters.shift()
-  }
   const filterIndex = findIndex(filters, { field: mode });
   if (filterIndex === -1) {
     if (range && range.length > 0) {
