@@ -518,14 +518,15 @@ export const deleteAcount = () => (dispatch) => {
     });
 };
 
-export const addBankAccountWithIntuit = (token) => (dispatch) => {
+export const addBankAccountWithIntuit = ({ token, userId }) => (dispatch) => {
   dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST' });
 
   return axios({
     method: 'POST',
     url: '/api/v2/charges/add_bank',
     data: {
-      token
+      token,
+      user_id: userId
     }
   }).then(({ data }) => {
     const { success } = data || {};

@@ -17,8 +17,9 @@ const BankAccountModal = (props) => {
     addBankAccountWithIntuit,
     getCardsForUser,
     current_user,
-    onSuccess,
     getBankAccountToken,
+
+    onSuccess,
     allowOnSuccessFlag
   } = props || {};
   const [loading, setLoading] = useState(false);
@@ -32,27 +33,27 @@ const BankAccountModal = (props) => {
       getBankAccountToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          addBankAccountWithIntuit(token).then(({ payload: { isAdded } }) => {
+          addBankAccountWithIntuit({ token, userId }).then(({ payload: { isAdded } = {} }) => {
             if (!isAdded) {
               setLoading(false);
               return;
             };
             if (allowOnSuccessFlag) {
               onSuccess();
-              setLoading(false);
-              resetFields();
-              onClose();
             } else {
-              setLoading(false);
-              resetFields();
-              onClose();
               getCardsForUser(userId);
             }
+            setLoading(false);
+            resetFields();
+            onClose();
           })
         } else {
           setLoading(false)
         }
-      })
+      }).catch((err) => {
+        setLoading(false);
+        console.log({ err })
+      });
     });
   }
 

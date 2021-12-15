@@ -1,8 +1,9 @@
 import React, { Fragment, useState, useEffect } from 'react';
 import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Alert, Form, Input, PageHeader, Drawer } from 'antd';
 import { round, isEmpty } from 'lodash';
-import BankAccountModal from '../payment/BankAccountModal';
+import BankAccountModal from '../payment/BankAccountModal.jsx';
 import { getPreviewForPDF } from '../../../utils/invoices/poInvoice';
+import CreditCardModal from './CreditCardModal.jsx';
 
 const formatAmount = (amount) => {
   let value = '$0.00';
@@ -11,39 +12,6 @@ const formatAmount = (amount) => {
     value = `$${value}`;
   }
   return value;
-}
-
-const submit = (props) => {
-  console.log({ props });
-  const { form, getCardAccessToken, addNewCard, getUserCardsAndBanks, drawerExtras, setisAddNewCard, closeModal } = props || {};
-  console.log({ drawerExtras });
-  const { user } = drawerExtras || {};
-  const { id } = user || {};
-  const { validateFieldsAndScroll, resetFields } = form;
-
-  validateFieldsAndScroll((err, values) => {
-    if (err) return;
-
-    getCardAccessToken(values).then(({ payload }) => {
-      const { token } = payload || {};
-      addNewCard({ userId: id, token }).then(({ payload }) => {
-        const { success, id } = payload || {};
-        if (success) {
-          getUserCardsAndBanks({ userId: id });
-          setisAddNewCard(false);
-        }
-      });
-    })
-
-  })
-}
-
-const validateMonth = (rule, value, callback) => {
-  if (!(value > 0 && value < 13)) {
-    callback('Please Enter a valid Month !')
-  } else {
-    callback()
-  }
 }
 
 const getMappedInvoiceItemsForSales = ({
@@ -92,20 +60,14 @@ const calculateDueBalance = (pendingPos, isSubChargeSkipped) => {
   return { balanceDue: balanceDueForOrder };
 };
 
-const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen) => {
-  const {
-    cards,
-    fetchingForNewCard,
-    form,
-    combinedOrders
-  } = props || {};
-  const { fetchingForCards } = combinedOrders || {};
-  const { getFieldDecorator } = form || {};
+const renderAddAndViewCards = (props, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen) => {
+  const { combinedOrders } = props || {};
+  const { cardsAndBanks, fetchingForCardsAndBanks } = combinedOrders || {};
   return (
     <div style={{ height: 'calc(30rem)', width: '100%' }}>
       <PageHeader
         style={{ height: '54px' }}
-        title="Add and View Cards"
+        title="Add and View Cards / Banks"
         extra={[
           <Fragment>
             <Button
@@ -125,19 +87,12 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep, setIsAddN
         ]}
       />
 
-      {/* <Card
-        actions={[
-          <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
-        ]}
-      >
-      <Button type='primary' loading={loading} onClick={() => submit()}>{loading ? 'Adding card' : 'Add Card'}</Button>
-      </Card> */}
       <div style={{ marginTop: 7, border: '1px solid black', height: 'calc(100% - 54px)' }}>
-        <Spin tip='Loading...' spinning={fetchingForCards}>
+        <Spin tip='Loading...' spinning={fetchingForCardsAndBanks}>
           <List
             style={{ height: '100%', overflow: 'auto' }}
             grid={{ column: 1 }}
-            dataSource={cards}
+            dataSource={cardsAndBanks}
             renderItem={(item, index) => {
               const { id, object, bank_name, cardType, expYear, expMonth, accountNumber, number } = item || {};
               let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
@@ -155,7 +110,6 @@ const renderAddAndViewCards = (props, setSelectedCard, setCurrentStep, setIsAddN
                               id,
                               last4
                             });
-                            setCurrentStep(1);
                           }}
                           size='small'
                           type='primary'>
@@ -185,10 +139,11 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep, client)
   const {
     fetchingForCharging,
     pending_po_index,
-    combinedOrders
+    combinedOrders,
+    confirmPayment
   } = props || {};
   const { pending_po_index: pendingPos, pendingPoIndex } = combinedOrders || {};
-  const { is_skip_surcharge } = pendingPoIndex || {};
+  const { is_skip_surcharge, charged } = pendingPoIndex || {};
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos, is_skip_surcharge) || {};
   const { credit_amount: creditAmount } = client || {};
   return (
@@ -210,14 +165,14 @@ const renderPaymentInformation = (props, selectedCard, setCard, setStep, client)
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Tooltip title='Already Charged ??????'>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={fetchingForCharging} type='primary'>Charge</Button>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, setStep)} loading={fetchingForCharging} disabled={charged || fetchingForCharging} type='primary'>Charge</Button>
         </Tooltip>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => {
+const chargePayment = (props, selectedCard, setSelectedCard) => {
   const {
     confirmPaymentForSalesConfirmationInvoice,
     drawerExtras,
@@ -226,16 +181,17 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     setDrawerExtras,
     subGridApi,
     gridApi,
-    mainGridNodeReference
+    mainGridNodeReference,
+    confirmPayment
   } = props;
   const {
     balanceDue,
     pending_po_index_id: pendingPoIndexId
   } = drawerExtras || {};
-  confirmPaymentForSalesConfirmationInvoice({
+  confirmPayment({
     amount: round(Number(balanceDue), 2),
     pendingPoIndexId,
-    cardId: selectedCard.id
+    cardId: selectedCard?.id
   }).then(({ payload }) => {
     const { success, pendingPoIndex, orderData } = payload || {};
     const { charged_amount: amountCharged } = orderData || {};
@@ -270,7 +226,6 @@ const chargePayment = (props, selectedCard, setSelectedCard, setCurrentStep) => 
     }
     closeModal();
     setSelectedCard({});
-    setCurrentStep(0);
   });
 }
 
@@ -335,17 +290,8 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
 }
 
 const ChargeClientApp = (props) => {
-  const {
-    isAddNewCard,
-    closeModal,
-    currentUser,
-    form,
-    combinedOrders
-  } = props || {};
-  const { full_name, id, email } = currentUser || {};
-  const { getFieldDecorator } = form;
+  const { combinedOrders } = props || {};
 
-  const [currentStep, setCurrentStep] = useState(0);
   const [client, setClient] = useState({});
   const [selectedCard, setSelectedCard] = useState({});
   const [invoicePdf, setInvoicePdf] = useState(false);
@@ -357,7 +303,7 @@ const ChargeClientApp = (props) => {
   const url = new URL(window.location.href);
   const pending_po_index_id = url.pathname.split('/')[3];
 
-  const { pendingPoIndex, fetching, fetchingForCards, fetchingForNewCard } = combinedOrders || {};
+  const { pendingPoIndex, fetching, fetchingForCardsAndBanks } = combinedOrders || {};
   const { po_code } = pendingPoIndex || {};
 
   useEffect(() => {
@@ -380,7 +326,7 @@ const ChargeClientApp = (props) => {
 
   return (
     <div id='ChargeClientApp-parent-component'>
-      <Spin tip='Loading...' spinning={fetching || fetchingForCards || convertingImageToBase64}>
+      <Spin tip='Loading...' spinning={fetching || fetchingForCardsAndBanks || convertingImageToBase64}>
 
         <PageHeader
           style={{ height: '54px' }}
@@ -393,110 +339,6 @@ const ChargeClientApp = (props) => {
             </Fragment>
           ]}
         />
-
-        <Modal
-          width='60%'
-          title='Add New Card'
-          visible={isAddNewCreditCardModalVisible}
-          destroyOnClose={true}
-          maskClosable={false}
-          footer={null}
-          onCancel={() => setIsAddNewCreditCardModalVisible(false)}>
-          <div>
-            <Card
-              actions={[       //fetchingForNewCard ?????
-                <Button type='primary' loading={fetchingForNewCard} onClick={() => submit(props)}>{fetchingForNewCard ? 'Adding card' : 'Add Card'}</Button>
-              ]}
-              style={{ width: '100%' }}>
-
-              <Card.Grid style={{ 'width': '100%' }}>
-                <Input
-                  style={{ marginBottom: 10 }}
-                  defaultValue={full_name}
-                  disabled
-                  addonBefore='Name'>
-                </Input>
-                <Input
-                  disabled
-                  defaultValue={email}
-                  addonBefore='Email'>
-                </Input>
-              </Card.Grid>
-
-              <Card.Grid style={{ 'width': '100%' }}>
-                <div className='checkout'>
-                  <Form
-                    layout="vertical"
-                    name="basic"
-                    hideRequiredMark={true}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <div style={{ width: '30%' }}>
-                        <Form.Item
-                          name="cardNumber"
-                        >
-                          {getFieldDecorator('cardNumber', {
-                            rules: [
-                              { required: true, message: 'Please Enter the Card Number' }
-                            ]
-                          })(
-                            <Input placeholder="Card Number" />
-                          )}
-                        </Form.Item>
-                      </div>
-                      <div style={{ width: "22%" }}>
-                        <Form.Item
-                          name="cardDate"
-                        >
-                          {getFieldDecorator('expiryMonth', {
-                            rules: [
-                              { required: true, message: 'Please enter the correct card expiry Month!' },
-                              { min: 2, max: 2 },
-                              { validator: validateMonth }
-                            ]
-                          })(
-                            <Input placeholder="Expiry Month (MM)" />
-                          )}
-                        </Form.Item>
-                      </div>
-                      <div style={{ width: '22%' }}>
-                        <Form.Item
-                          name="cardDate"
-                        >
-                          {getFieldDecorator('expiryYear', {
-                            rules: [
-                              { required: true, message: 'Please enter the card expiry Year!' },
-                              { min: 4, max: 4 }
-                            ]
-                          })(
-                            <Input placeholder="Expiry Year (YYYY)" />
-                          )}
-                        </Form.Item>
-                      </div>
-                      <div style={{ width: '22%' }}>
-                        <Form.Item
-                          name="cvc"
-                        >
-                          {
-                            getFieldDecorator('cvc', {
-                              rules: [
-                                { required: true, message: 'Please enter the cvc number' },
-                                { min: 3, max: 4 }
-                              ]
-                            })(
-                              <Input placeholder="CVC (Three Digit number)" />
-                            )
-                          }
-                        </Form.Item>
-                      </div>
-                    </div>
-                  </Form>
-                </div>
-              </Card.Grid>
-            </Card>
-          </div>
-        </Modal>
-
 
         <Drawer
           style={{ marginTop: '55px' }}
@@ -521,35 +363,31 @@ const ChargeClientApp = (props) => {
           </div>
         </Drawer>
 
+        <CreditCardModal
+          {...props}
+          isAddNewCreditCardModalVisible={isAddNewCreditCardModalVisible}
+          closeCreditCardModal={() => setIsAddNewCreditCardModalVisible(false)}
+        />
 
         <BankAccountModal
           {...{ isAddBankModalOpen }}
           // allowOnSuccessFlag: false
-          paymentFormProps={{ ...props, current_user: currentUser }}
+          {...{ ...props, current_user: client }}
           onClose={() => setIsAddBankModalOpen(false)}
         />
 
         {/* <Modal
-        width='50%'
-        destroyOnClose={true}
-        footer={null}
-        maskClosable={false}
-        // visible={isAddNewCard}
-        visible={true}
         onCancel={() => {
           closeModal();
           setSelectedCard({});
-          setCurrentStep(0);
         }}
       > */}
-        {/* {currentStep === 0 && renderAddAndViewCards(props, setSelectedCard, setCurrentStep)} */}
-        {renderAddAndViewCards(props, setSelectedCard, setCurrentStep, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
-        {/* {(currentStep === 1 && (!isEmpty(selectedCard))) && renderPaymentInformation(props, selectedCard, setSelectedCard, setCurrentStep)} */}
-        {/* {currentStep === 0 && renderPaymentInformation(props, selectedCard, setSelectedCard, setCurrentStep)} */}
-        {renderPaymentInformation(props, selectedCard, setSelectedCard, setCurrentStep, client)}
+        {renderAddAndViewCards(props, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
+        {/* {(currentStep === 1 && (!isEmpty(selectedCard))) && renderPaymentInformation(props, selectedCard, setSelectedCard)} */}
+        {renderPaymentInformation(props, selectedCard, setSelectedCard, client)}
       </Spin>
     </div>
   );
 };
 
-export default Form.create({ name: 'chargeCardForm' })(ChargeClientApp);
+export default ChargeClientApp;
