@@ -1,4 +1,5 @@
 class Api::V2::UsersController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   before_action :set_user, only: [:update, :cc_info]
   impersonates :user
@@ -91,12 +92,12 @@ class Api::V2::UsersController < ActionController::API
             else
               []
             end
-    render json: {success: true, users: users.as_json({for_drop_down: true})}
+    render json: {success: true, users: users_hash(users)}
   end
 
   def users_for_pending_po_indices
     users = User.joins(vendors: :pending_po_indices).distinct
-    render json: {success: true, users: users.as_json({for_drop_down: true})}
+    render json: {success: true, users: users_hash(users)}
   end
 
   def referral_users

@@ -1,4 +1,5 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
   impersonates :user
@@ -295,7 +296,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def receiving_users
     users = User.joins(vendors: :pending_po_indices).where(pending_po_indices: {company_address_id: current_user.company.addresses.ids}).distinct
-    render json: {success: true, users: users}
+    render json: {success: true, users: users_hash(users)}
   end
 
   def companies
@@ -498,7 +499,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def users
     users = User.joins(vendors: :pending_po_indices).where(pending_po_indices: {po_for_distro: true}).distinct
-    render json: {success: true, users: users}, status: 200
+    render json: {success: true, users: users_hash(users)}, status: 200
   end
 
   def add_invoice_url

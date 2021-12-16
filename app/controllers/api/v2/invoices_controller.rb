@@ -1,4 +1,5 @@
 class Api::V2::InvoicesController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   before_action :generate_invoices_folder, only: :email_invoice
   impersonates :user
@@ -91,7 +92,7 @@ class Api::V2::InvoicesController < ActionController::API
     if current_user.admin?
       @users = User.joins(inbound_shipments: :shipment_invoice).distinct
       response = {
-        users: @users
+        users: users_hash(@users)
       }
     else
       response = {
