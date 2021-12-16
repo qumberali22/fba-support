@@ -94,7 +94,7 @@ const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNew
             grid={{ column: 1 }}
             dataSource={cardsAndBanks}
             renderItem={(item, index) => {
-              const { id, bank_name, cardType, expYear, expMonth, accountNumber, number } = item || {};
+              const { id, cardType, expYear, expMonth, accountNumber, number, accountType, bankName } = item || {};
               let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
               return (
                 <List.Item>
@@ -125,7 +125,8 @@ const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNew
                   >
                     <Row type="flex" justify="start">
                       <Col span={6}><b>{`Type: `}</b>{cardType ? 'Credit Card' : 'Bank Account'}</Col>
-                      {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
+                      {bankName ? <Col span={6}><b>Bank Name: </b>{bankName}</Col> : null}
+                      {bankName ? <Col span={6}><b>Account Type: </b>{accountType}</Col> : null}
                       {cardType ? <Col span={6}><b>Card Brand: </b>{cardType}</Col> : null}
                       {cardType ? <Col span={6}><b>{`Expiry date: `}</b>{`${expMonth}/${expYear}`}</Col> : null}
                     </Row>
@@ -152,14 +153,14 @@ const renderPaymentInformation = (props, selectedCard, setCard, client) => {
         style={{ height: '54px' }}
         title="Charge Payment"
       />
-      <p style={{ marginTop: '5px', fontSize: '16px' }}>Selected Card: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
+      <p style={{ marginTop: '5px', fontSize: '16px', marginLeft: 20 }}>Selected Card / Bank: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
       <div style={{ textAlign: 'center' }}>
         <Alert
           style={{ marginBottom: '12px' }}
           message={
             <div style={{ display: 'flex', justifyContent: 'center', margin: 0, padding: 0 }}>
               <p><b>User Credit: </b><span style={{ color: 'turquoise' }}>{formatAmount(creditAmount)}</span></p>
-              <p style={{ marginLeft: 25 }}><b>PO#: </b><span style={{ color: 'turquoise' }}>{formatAmount(amountToBeCharged)}</span></p>
+              <p style={{ marginLeft: 25 }}><b>PO Charges: </b><span style={{ color: 'turquoise' }}>{formatAmount(amountToBeCharged)}</span></p>
             </div>
           }
           description='Your credit amount will be given first priority while charging'
