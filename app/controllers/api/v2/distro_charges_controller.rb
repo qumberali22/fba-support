@@ -29,7 +29,7 @@ class Api::V2::DistroChargesController < ActionController::API
     url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts/createFromToken")
     result = send_request(url, 'post', {value: params[:token]}, {}, "distro", user)
     user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
-    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+    render json: {bank: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   rescue => e
     render json: {success: false, error: e.message}, status: 200
   end
