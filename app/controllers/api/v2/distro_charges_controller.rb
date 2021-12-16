@@ -21,6 +21,7 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def add_bank
+    user = User.find_by(id: params[:user_id])
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:token].blank?
     user.qb_accounts.find_or_create_by(name: 'distro')
     add_customer(user, "distro") if user.distro&.customer_id.blank?
