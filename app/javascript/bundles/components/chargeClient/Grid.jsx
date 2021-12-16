@@ -1,5 +1,5 @@
 import React, { Fragment, useState, useEffect } from 'react';
-import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Alert, Form, Input, PageHeader, Drawer } from 'antd';
+import { List, Row, Col, Card, Icon, Spin, Button, Tooltip, Alert, PageHeader, Drawer } from 'antd';
 import { round, isEmpty } from 'lodash';
 import BankAccountModal from '../payment/BankAccountModal.jsx';
 import { getPreviewForPDF } from '../../../utils/invoices/poInvoice';
@@ -60,7 +60,7 @@ const calculateDueBalance = (pendingPos, isSubChargeSkipped) => {
   return { balanceDue: balanceDueForOrder };
 };
 
-const renderAddAndViewCards = (props, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen) => {
+const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen) => {
   const { combinedOrders } = props || {};
   const { cardsAndBanks, fetchingForCardsAndBanks } = combinedOrders || {};
   return (
@@ -87,33 +87,38 @@ const renderAddAndViewCards = (props, setSelectedCard, setIsAddNewCreditCardModa
         ]}
       />
 
-      <div style={{ marginTop: 7, border: '1px solid black', height: 'calc(100% - 54px)' }}>
+      <div style={{ marginTop: 7, border: '1px solid black', height: 'calc(100% - 54px)', overflow: 'auto' }}>
         <Spin tip='Loading...' spinning={fetchingForCardsAndBanks}>
           <List
             style={{ height: '100%', overflow: 'auto' }}
             grid={{ column: 1 }}
             dataSource={cardsAndBanks}
             renderItem={(item, index) => {
-              const { id, object, bank_name, cardType, expYear, expMonth, accountNumber, number } = item || {};
+              const { id, bank_name, cardType, expYear, expMonth, accountNumber, number } = item || {};
               let last4 = accountNumber ? accountNumber.substr(-4) : number.substr(-4);
               return (
                 <List.Item>
-                  <Card
+                  <Card id={`card_bank_${id}`}
                     headStyle={{ height: 0 }}
                     bodyStyle={{ padding: 10 }}
-                    title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
+                    hoverable={true}
+                    bordered={true}
+                    title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={cardType ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                     extra={[
                       <div key='1' style={{ marginTop: '-7px' }}>
                         <Button
                           onClick={() => {
+                            !isEmpty(selectedCard) && (document.getElementById(`card_bank_${selectedCard.id}`).style.backgroundColor = 'white');
                             setSelectedCard({
                               id,
-                              last4
+                              last4,
+                              type: cardType ? 'card' : 'bank'
                             });
+                            document.getElementById(`card_bank_${id}`).style.backgroundColor = 'lightgray';
                           }}
                           size='small'
                           type='primary'>
-                          Select Card
+                          Select {cardType ? 'Card' : 'Bank'}
                         </Button>
                       </div>
                     ]}
@@ -142,71 +147,51 @@ const renderPaymentInformation = (props, selectedCard, setCard, client) => {
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos, is_skip_surcharge) || {};
   const { credit_amount: creditAmount } = client || {};
   return (
-    <div style={{ height: 'calc(28rem)', width: '100%', marginTop: '22px' }}>
+    <div style={{ height: 'calc(28rem)', width: '100%', marginTop: '20px' }}>
       <PageHeader
         style={{ height: '54px' }}
         title="Charge Payment"
       />
-      <p style={{ marginTop: '8px', fontSize: '16px' }}>Selected Card: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
+      <p style={{ marginTop: '5px', fontSize: '16px' }}>Selected Card: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
       <div style={{ textAlign: 'center' }}>
         <Alert
-          style={{ marginBottom: '20px' }}
-          message={`User Credit: ${formatAmount(creditAmount)}`}
+          style={{ marginBottom: '12px' }}
+          message={
+            <div style={{ display: 'flex', justifyContent: 'center', margin: 0, padding: 0 }}>
+              <p><b>User Credit: </b><span style={{ color: 'turquoise' }}>{formatAmount(creditAmount)}</span></p>
+              <p style={{ marginLeft: 25 }}><b>PO#: </b><span style={{ color: 'turquoise' }}>{formatAmount(amountToBeCharged)}</span></p>
+            </div>
+          }
           description='Your credit amount will be given first priority while charging'
           type='info'
           showIcon
         />
-        You will be charged total of <b>${round(Number(amountToBeCharged), 2)}</b> amount after adding card.
+        You will be charged total of <b style={{ color: 'turquoise' }}>${round(Number(amountToBeCharged - creditAmount), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
-        <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged)} loading={fetchingForCharging} disabled={charged || fetchingForCharging} type='primary'>Charge</Button>
+        <Tooltip title={isEmpty(selectedCard) ? 'Please Select Card / Bank' : charged ? 'Already Charged' : null}>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged - creditAmount)} loading={fetchingForCharging} disabled={isEmpty(selectedCard) || charged || fetchingForCharging} type='primary'>Charge</Button>
+        </Tooltip>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCard, setSelectedCard, balanceDue) => {
+const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge) => {
   const {
-    nodeReference,
-    subGridApi,
-    gridApi,
-    mainGridNodeReference,
-
     confirmPayment,
     combinedOrders
-  } = props;
+  } = props || {};
   const { pendingPoIndex } = combinedOrders || {};
   const { id: pendingPoIndexId } = pendingPoIndex || {};
   confirmPayment({
-    amount: round(Number(balanceDue), 2),
+    amount: round(Number(amountToCharge), 2),
     pendingPoIndexId,
     cardId: selectedCard?.id,
-    source_type: 'card'
-  }).then(({ payload }) => {
-    const { success, pendingPoIndex, orderData } = payload || {};
-    const { charged_amount: amountCharged } = orderData || {};
-    const { vendor, charged_amount, charged_at, charged } = pendingPoIndex || {};
-    const { user: updatedUser } = vendor || {};
-    if (success) {
-      mainGridNodeReference.data.charged_amount = amountCharged;
-      gridApi.refreshCells({
-        rowNodes: [mainGridNodeReference],
-        force: true
-      });
-
-      nodeReference.data.user.credit_amount = updatedUser.credit_amount;
-
-      nodeReference.data.charged = charged;
-      nodeReference.data.charged_at = charged_at;
-      nodeReference.data.charged_amount = charged_amount;
-
-      subGridApi.refreshCells({
-        rowNodes: [nodeReference],
-        force: true
-      });
-    }
+    source_type: selectedCard?.type
+  }).then(() => {
     setSelectedCard({});
-  });
+  }).catch((err) => console.log({ err }));
 }
 
 function convertImgToBase64(url, callback, outputFormat) {
@@ -294,14 +279,8 @@ const ChargeClientApp = (props) => {
       const { vendor } = pendingPoIndex || {};
       const { user } = vendor || {};
       setClient(user);
-      getUserCardsAndBanks({ userId: user?.id }).then((res) => {
-
-
-
-
-        console.log({ res });
-      });
-    });
+      getUserCardsAndBanks({ userId: user?.id })
+    }).catch((err) => console.log({ err }));
   }, [])
 
   return (
@@ -351,19 +330,12 @@ const ChargeClientApp = (props) => {
 
         <BankAccountModal
           {...{ isAddBankModalOpen }}
-          // allowOnSuccessFlag: false
           {...{ ...props, current_user: client }}
+          isClientCharge={true}
           onClose={() => setIsAddBankModalOpen(false)}
         />
 
-        {/* <Modal
-        onCancel={() => {
-          closeModal();
-          setSelectedCard({});
-        }}
-      > */}
-        {renderAddAndViewCards(props, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
-        {/* {(currentStep === 1 && (!isEmpty(selectedCard))) && renderPaymentInformation(props, selectedCard, setSelectedCard)} */}
+        {renderAddAndViewCards(props, selectedCard, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
         {renderPaymentInformation(props, selectedCard, setSelectedCard, client)}
       </Spin>
     </div>

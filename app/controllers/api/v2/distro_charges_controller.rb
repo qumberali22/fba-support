@@ -21,12 +21,13 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def add_bank
+    user = User.find_by(id: params[:user_id])
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:token].blank?
     user.qb_accounts.find_or_create_by(name: 'distro')
     add_customer(user, "distro") if user.distro&.customer_id.blank?
     ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if user.distro&.customer_id.blank?
     url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/bank-accounts/createFromToken")
-    result = send_request(url, 'post', {value: params[:token]}, {}, "distro ", user)
+    result = send_request(url, 'post', {value: params[:token]}, {}, "distro", user)
     user.qb_accounts.find_or_create_by(name: "distro").update_columns(source_id: result[:result]["id"], source_type: 'bank_account') if result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   rescue => e

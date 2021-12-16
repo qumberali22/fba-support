@@ -18,6 +18,8 @@ const BankAccountModal = (props) => {
     getCardsForUser,
     current_user,
     getBankAccountToken,
+    getUserCardsAndBanks,
+    isClientCharge,
 
     onSuccess,
     allowOnSuccessFlag
@@ -41,7 +43,7 @@ const BankAccountModal = (props) => {
             if (allowOnSuccessFlag) {
               onSuccess();
             } else {
-              getCardsForUser(userId);
+              isClientCharge ? getUserCardsAndBanks({ userId }) : getCardsForUser(userId);
             }
             setLoading(false);
             resetFields();
@@ -49,9 +51,11 @@ const BankAccountModal = (props) => {
           })
         } else {
           setLoading(false)
+          onClose();
         }
       }).catch((err) => {
         setLoading(false);
+        onClose();
         console.log({ err })
       });
     });

@@ -63,12 +63,8 @@ export const getUserCardsAndBanks = ({ userId }) => (dispatch) => {
     method: 'get',
     url: `/api/v2/distro_charges/list_cards_and_banks?user_id=${userId}`
   }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      const { cards } = data;
-      return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: cards.data });
-    }
-    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_FAILED' });
+    const { cards, banks } = data || {};
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: [...cards, ...banks] });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
@@ -1116,7 +1112,7 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
   dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
   return axios({
     method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -1138,6 +1134,12 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
       });
       return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
     }
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: 'Something went wrong !!',
+      top: 65
+    })
+    return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
   })
     .catch((error) => {
       let errorMessage = null;

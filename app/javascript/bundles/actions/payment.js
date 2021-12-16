@@ -523,7 +523,7 @@ export const addBankAccountWithIntuit = ({ token, userId }) => (dispatch) => {
 
   return axios({
     method: 'POST',
-    url: '/api/v2/charges/add_bank',
+    url: '/api/v2/distro_charges/add_bank',
     data: {
       token,
       user_id: userId
@@ -635,7 +635,7 @@ export const getAccessToken = ({ cardNumber, expiryMonth, expiryYear, cvc }) => 
 
   return axios({
     method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -710,7 +710,7 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
 
   return axios({
     method: 'POST',
-    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
@@ -733,6 +733,12 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
       })
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: 'Something went wrong !!',
+      top: 65
+    })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   }).catch((error) => {
 
     let errorMessage = null;

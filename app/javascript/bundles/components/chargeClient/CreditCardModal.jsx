@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Card, Button, Form, Input } from 'antd';
+import { Modal, Card, Button, Form, Input, notification } from 'antd';
 
 const submit = (props, userId) => {
   const { form, getCardAccessToken, addNewCard, getUserCardsAndBanks, closeCreditCardModal } = props || {};
@@ -11,15 +11,22 @@ const submit = (props, userId) => {
     getCardAccessToken(values).then(({ payload }) => {
       const { token } = payload || {};
       addNewCard({ userId, token }).then(({ payload }) => {
-        const { success, id } = payload || {};
+        const { success } = payload || {};
         if (success) {
-          getUserCardsAndBanks({ userId: id });
+          getUserCardsAndBanks({ userId });
         }
         resetFields();
         closeCreditCardModal();
       });
+    }).catch((err) => {
+      console.log(err);
+      notification.error({
+        message: "ADD NEW CREDIT CARD",
+        description: 'Something went wrong !!',
+        top: 65,
+      });
+      closeCreditCardModal();
     })
-
   })
 }
 
