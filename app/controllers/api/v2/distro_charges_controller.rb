@@ -72,6 +72,8 @@ class Api::V2::DistroChargesController < ActionController::API
 
   def list_cards_and_banks
     user = User.find_by(id: params[:user_id])
+    add_customer(user, "distro") if user.distro&.customer_id.blank?
+    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if user.distro&.customer_id.blank?
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.distro&.customer_id.blank?
     begin
@@ -87,7 +89,7 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
-  def create_charge
+  def create_charge(with_order_data = true)
     begin
       unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
@@ -116,9 +118,9 @@ class Api::V2::DistroChargesController < ActionController::API
       if amount <= 0
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
-        ((render json: {success: true, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 200);return)
+        ((render json: {success: true, pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data}, status: 200);return) unless with_order_data
+        ((render json: {success: true, pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true})}, status: 200);return)
       end
-      
       if params[:source_type] == "card"
         payloads = {
           amount: amount,
@@ -128,7 +130,7 @@ class Api::V2::DistroChargesController < ActionController::API
             isEcommerce: "true"
           },
           description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
-          cardOnFile: @user.distro&.source_id
+          cardOnFile: params[:source]
         } 
         url = get_qb_payments_url("/quickbooks/v4/payments/charges")
       else
@@ -136,24 +138,22 @@ class Api::V2::DistroChargesController < ActionController::API
           description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
           paymentMode: "WEB",
           amount: amount,
-          bankAccountOnFile: @user.distro&.source_id
+          bankAccountOnFile: params[:source]
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
       end
-      payloads[:cardOnFile] = params[:source] if params[:source].present?
-      url = get_qb_payments_url("/quickbooks/v4/payments/charges")
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
-
-      if charge[:result]["status"] == "CAPTURED"
+      if ['CAPTURED', 'PENDING'].include?(charge[:result]["status"])
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
       end
-
-      render json: {charge: charge[:result], pending_po_index: @pending_po_index.reload, order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code]
+      render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] unless with_order_data
+      render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] if with_order_data
     rescue => e
       @pending_po_index.update(charged: false)
       UserMailer.send_invalid_distro_card_notification(@user).deliver_now
-      render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 422
+      render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload, order_data: order_data}, status: 422 unless with_order_data
+      render json: {success: false, message: e.message, pending_po_index: @pending_po_index.reload}, status: 422 if with_order_data
     end
   end
 
