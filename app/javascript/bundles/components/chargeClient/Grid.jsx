@@ -189,7 +189,8 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge) => 
     amount: round(Number(amountToCharge), 2),
     pendingPoIndexId,
     cardId: selectedCard?.id,
-    source_type: selectedCard?.type
+    source_type: selectedCard?.type,
+    with_order_data: false
   }).then(() => {
     setSelectedCard({});
   }).catch((err) => console.log({ err }));
