@@ -1113,7 +1113,7 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
   dispatch({ type: 'CARD_ACCESS_TOKEN_REQUEST' });
   return axios({
     method: 'POST',
-    url: `https://sandbox.api.intuit.com/quickbooks/v4/payments/tokens`,
+    url: `https://api.intuit.com/quickbooks/v4/payments/tokens`,
     headers: {
       'Content-Type': 'application/json'
     },
