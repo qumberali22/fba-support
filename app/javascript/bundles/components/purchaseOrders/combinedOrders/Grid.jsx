@@ -737,17 +737,37 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
           rowNodes: [nodeReference]
         });
         setInvoicePDF(previewPDF);
-      }).catch((err) => {
-        notification.error({
-          message: "View Sales Confirmation PDF",
-          description: 'Something went wrong !!',
-          top: 65,
-        });
+      }).catch((error) => {
         setConvertingImageToBase64(false);
-        console.log({ err })
+        if (error) {
+          notification.error({
+            message: "View Sales Confirmation PDF",
+            description: 'Something went wrong !!',
+            top: 65,
+          });
+          console.log({ err })
+        }
+        else {
+          const { previewPDF, balanceDue } = updatePdfPreview({
+            pendingPoData,
+            isPdfSimple: false,
+            isSubChargeSkipped,
+            logo: img64
+          });
+          setDrawerExtras({
+            ...pendingPoData,
+            balanceDue,
+            pdfType
+          });
+          nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
+          subGridApi.redrawRows({
+            rowNodes: [nodeReference]
+          });
+          setInvoicePDF(previewPDF);
+        }
       })
     }
-  });
+  }).catch((err) => console.log({ err }));
 }
 
 const openPendinPosDrawer = (props, data, node, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
@@ -804,6 +824,10 @@ const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawer
 
 function convertImgToBase64(url, callback, outputFormat) {
   return new Promise((resolve, reject) => {
+    if (!url) {
+      reject(url);
+      return;
+    }
     var canvas = document.createElement('canvas');
     var ctx = canvas.getContext('2d');
     var img = new Image;
@@ -855,6 +879,32 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         setNodeReference(node)
         setInvoicePDF(previewPDF);
         setIsPdfDrawerVisible(true);
+      }).catch((error) => {
+        setConvertingImageToBase64(false);
+        if (error) {
+          notification.error({
+            message: "View Sales Confirmation PDF",
+            description: 'Something went wrong !!',
+            top: 65,
+          });
+          console.log({ error });
+        }
+        else {
+          const { previewPDF, balanceDue } = getPreviewForPDF({
+            pendingPoData,
+            isPdfSimple: false,
+            isSkipSurcharge,
+            logo: img64
+          });
+          setDrawerExtras({
+            ...pendingPoData,
+            balanceDue,
+            pdfType
+          });
+          setNodeReference(node)
+          setInvoicePDF(previewPDF);
+          setIsPdfDrawerVisible(true);
+        }
       })
     }
   }).catch((err) => {
@@ -920,14 +970,39 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     });
     setInvoicePDF(previewPDF);
     setIsPdfDrawerVisible(true);
-  }).catch((err) => {
-    notification.error({
-      message: "View Invoice PDF",
-      description: 'Something wnet wrong !!',
-      top: 65,
-    });
-    console.log({ err });
+  }).catch((error) => {
     setConvertingImageToBase64(false);
+    if (error) {
+      notification.error({
+        message: "View Invoice PDF",
+        description: 'Something wnet wrong !!',
+        top: 65,
+      });
+      console.log({ err });
+    }
+    else {
+      const { previewPDF, balanceDue } = getPreviewForPDF({
+        pendingPoData,
+        isPdfSimple: true,
+        logo: img64
+      });
+
+      disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
+        if (invoiceItem.warehouse_received_quantity_in_units > 0) {
+          return invoiceItem;
+        }
+      }).length > 0 ? false : true;
+
+      setDrawerExtras({
+        ...data,
+        pdfType,
+        balanceDue,
+        invoice_urls,
+        disableApprovedButton
+      });
+      setInvoicePDF(previewPDF);
+      setIsPdfDrawerVisible(true);
+    }
   });
 }
 

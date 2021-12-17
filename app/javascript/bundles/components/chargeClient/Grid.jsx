@@ -198,6 +198,10 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge) => 
 
 function convertImgToBase64(url, callback, outputFormat) {
   return new Promise((resolve, reject) => {
+    if (!url) {
+      reject(url);
+      return;
+    }
     var canvas = document.createElement('canvas');
     var ctx = canvas.getContext('2d');
     var img = new Image;
@@ -245,14 +249,35 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
 
       setInvoicePdf(previewPDF);
       setIsPdfDrawerVisible(true);
-    }).catch((err) => {
-      notification.error({
-        message: "View Sales Confirmation PDF",
-        description: 'Something went wrong !!',
-        top: 65,
-      });
+    }).catch((error) => {
       setConvertingImageToBase64(false);
-      console.log({ err })
+      if (error) {
+        notification.error({
+          message: "View Sales Confirmation PDF",
+          description: 'Something went wrong !!',
+          top: 65,
+        });
+        console.log({ error })
+      }
+      else {
+        const pendingPoData = {
+          user: {
+            name: user?.full_name,
+            company: user?.company?.name
+          },
+          po_name: po_code,
+          pending_pos
+        };
+        const { previewPDF } = getPreviewForPDF({
+          pendingPoData,
+          isPdfSimple: false,
+          isSkipSurcharge,
+          logo: img64
+        });
+
+        setInvoicePdf(previewPDF);
+        setIsPdfDrawerVisible(true);
+      }
     });
 }
 
