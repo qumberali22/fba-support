@@ -469,6 +469,7 @@ Rails.application.routes.draw do
           get :units_arrived_in_not_recieved_info
           get :invoice_numbers
           patch :amount_adjsutment
+          get :pending
         end
         member do
           post :send_email

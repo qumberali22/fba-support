@@ -1,5 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   include UsersHelper
+  include ::Api::V2::PendingPoIndicesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
   impersonates :user
@@ -28,6 +29,19 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                   { vendor: { include: [:warehouse_vendor, { user: { methods: :full_name } }] } }],
         user: current_user
       )
+    }
+  end
+
+  def pending
+    pending_po_indices = set_pending_po_indices
+
+    total_records = pending_po_indices.count
+    pending_po_indices = Kaminari.paginate_array(pending_po_indices).page(params[:page_num] || 1).per(params[:per_page] || 10)
+    records = pending_records(pending_po_indices)
+
+    render json: {
+      total_records: total_records,
+      pending_po_indices: records
     }
   end
 

@@ -392,7 +392,7 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'Vendor',
-      field: 'vendor.name',
+      field: 'vendor_name',
       width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
