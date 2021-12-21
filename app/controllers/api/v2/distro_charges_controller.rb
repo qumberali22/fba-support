@@ -143,7 +143,7 @@ class Api::V2::DistroChargesController < ActionController::API
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
       end
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
-      if ['CAPTURED', 'PENDING'].include?(charge[:result]["status"])
+      if ['CAPTURED', 'PENDING', 'SUCCEEDED'].include?(charge[:result]["status"])
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
       end
