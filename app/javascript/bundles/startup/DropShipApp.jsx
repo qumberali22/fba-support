@@ -42,9 +42,9 @@ class DropShipApp extends Component {
             <div id='dropShip-tabs' style={{ height: '100%' }}>
               <PageHeader
                 style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
-                title={<div style={{ paddingLeft: 10 }}>Drop Ship</div>}
+                title={<div style={{ paddingLeft: 10 }}>FBM</div>}
                 extra={
-                  <div>
+                  <div> 
                     <Button.Group onClick={(e) => this.setState({ activeTab: e.target.value })}>
                       <Button style={activeTab === 'Products' ? activeStyle : {}} value="Products">Listings</Button>
                       <Button style={activeTab === 'Orders' ? activeStyle : {}} value="Orders">Orders</Button>

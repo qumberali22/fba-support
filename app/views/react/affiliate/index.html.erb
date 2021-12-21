@@ -24,6 +24,7 @@
 <%= react_component("AffiliateApp", props: {
     currentUser: {
         name: current_user.full_name,
-        isOwner: current_user.is_owner?
+        isOwner: current_user.is_owner?,
+        _id: current_user.id
     }
 }, prerender: false, id: "AffiliateApp-parent-component") %>

@@ -1,5 +1,6 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
@@ -12,12 +13,14 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
     if current_user.admin? || current_user.owner_worker?
+      user = current_user
+      user = current_user.warehouse_manager if current_user.owner_worker?
       inbound_shipments = InboundShipment.all
     else
       user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
       inbound_shipments = user.inbound_shipments_for_work_order
     end
-
+    inbound_shipments = inbound_shipments.where(generated_by_id: user.id)
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
     inbound_shipments = inbound_shipments.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
@@ -56,7 +59,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
 
-    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'")
+    shipment_generated_by_user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    inbound_shipments = user.inbound_shipments.where(generated_by_id: shipment_generated_by_user.id).where("shipment_status = 'WORKING'")
     inbound_shipments = inbound_shipments.where(are_cases_required: @are_cases_required) if @are_cases_required == true || @are_cases_required == false
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
     inbound_shipments = inbound_shipments.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
@@ -297,7 +301,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     if current_user.admin?
       @users = User.joins(:inbound_shipments).distinct
       response = {
-        users: @users
+        users: users_hash(@users)
       }
     else
       response = {

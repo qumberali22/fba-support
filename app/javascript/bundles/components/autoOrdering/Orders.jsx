@@ -1,8 +1,8 @@
 import React from 'react';
 import XLSX from 'xlsx';
-import { Input, Space } from 'antd';
+import { Alert, Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Switch, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
 const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import { round, invert, isNull } from 'lodash'
@@ -18,6 +18,7 @@ import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 import VerifyMatchForm from './VerifyMatchForm';
+import { PACKAGING_COST } from '../../constants/aoStatus'
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -43,10 +44,12 @@ class OrdersGrid extends React.Component {
     orderStatus: "None",
     notes: "",
     activeMatchId: null,
-    activeTrackingOrderId: null
+    activeTrackingOrderId: null,
+    activeSource: 'All',
+    uploadLabelSwitch: false
   }
   componentDidMount() {
-    const { getOrders, resetFilters, addToFilters } = this.props || {};
+    const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
     resetFilters();
     const data = {
       field: "tab",
@@ -61,8 +64,28 @@ class OrdersGrid extends React.Component {
       data.value = "Issue";
     }
     addToFilters(data);
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returns, notFulfilled } = payload.counts;
+      if (returns > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+      if (notFulfilled > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${notFulfilled} order thats need to be fulfilled`,
+          top: 65,
+          duration: 0
+        });
+      }
+    });
+    getSupplierSetting();
   }
+
   closeVAModal = () => {
     this.setState({
       activeOrder: null,
@@ -332,12 +355,11 @@ class OrdersGrid extends React.Component {
           field: 'orders.warehouse.name',
           width: 130,
           cellRendererFramework: (params) => {
-            const { ssId } = params.data?.order;
-            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-            const  name = warehouseId ? warehouse.name : sourceOrderAddress.name;
+            const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
+            const  name = warehouseId ? ssId ? `${ssId}_${warehouse.name}` : warehouse.name : sourceOrderAddress.name;
             return (
               <div >
-                {ssId ? `${ssId}_${name}` : name}
+                {name}
               </div>
             )
           }
@@ -345,7 +367,14 @@ class OrdersGrid extends React.Component {
           headerName: 'Sale Support Id',
           field: 'order.ssId',
           width: 100,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
+          cellRendererFramework: (params) => {
+            const { warehouseId, ssId } = params.data?.order;
+            return (
+              <div >
+                {warehouseId && ssId ? ssId : "N/A"}
+              </div>
+            )
+          }
         }, {
         headerName: 'Line 1',
         field: 'order.warehouse.address1',
@@ -484,24 +513,47 @@ class OrdersGrid extends React.Component {
         )
       }
     }, {
+      headerName: 'Max Orderable Price',
+      width: 130,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { suppliers } = this.props;
+        const data = params.data;
+        const { price, shipping, tax, shippingFee} = data;
+        const priceWithTax = (price * 1) + shipping + tax;
+        const totalPrice = priceWithTax * 85 * 0.01;
+        let lossThreshold = 0;
+        if(suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
+          lossThreshold = suppliers.setting.lossThreshold;
+        }
+        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {round(maxPrice,2)}
+        </div>
+        )
+      }
+    }, {
       headerName: 'Actions',
       width: 250,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { order :{ returnLabelUrl }, orderId, status } = data;
-        const isUploadEnable = status === 'Cancelled' ? true : false;
+        const { order :{ returnLabelUrl, warehouseId }, orderId, status } = data;
+        const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "space-evenly"}}>
-          <Tooltip title='Mark Fulfilled By VA'>
-              <Button
-                  style={{ width:35, marginRight: '5px' }}
-                  size='small'
-                  onClick={() => this.showVAModal(data)}
-                  >
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-              </Button>
-          </Tooltip>
+        <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
+          {this.state.activeTab === "Issue" && 
+            <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                    style={{ width:35, marginRight: '5px' }}
+                    size='small'
+                    onClick={() => this.showVAModal(data)}
+                    >
+                    <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
+          }
           {this.state.activeTab === "All" &&
             <Tooltip title='Order Status'>
                 <Button
@@ -584,6 +636,17 @@ class OrdersGrid extends React.Component {
     }
   ]
 
+  getRowStyle = (params) => {
+    const { status, aoStatus, order: { labelUrl, returnLabelUrl, warehouseId } } = params.data;
+    if ( status === 'Cancelled' && !returnLabelUrl && warehouseId ) { // Upgrade
+      return { background: '#ffa39e' };
+    } 
+    if (status === 'Acknowledged' && labelUrl && ![ORDER_ITEM_STATES.FULFILLED, ORDER_ITEM_STATES.FULFILLED_BY_VA, ORDER_ITEM_STATES.PENDING].includes(aoStatus)) {
+      return { background: '#f9ce78' };
+    }
+    return { background: 'white' };
+  };
+
   onPageSizeChange = (current, per_page) => {
     const { setPerPage, getOrders } = this.props;
     setPerPage(per_page);
@@ -655,6 +718,7 @@ class OrdersGrid extends React.Component {
       operator: "equal",
       value: key
     }
+    if (key === 'All') this.setState({activeSource: key});
     setPageNum(1);
     resetFilters();
     const searchValue = this.searchInput.state.value;
@@ -692,6 +756,7 @@ class OrdersGrid extends React.Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle}  
                 />
               </div>
             </Spin>
@@ -741,19 +806,63 @@ class OrdersGrid extends React.Component {
   };
   handleSourceChange = (value) => {
     const { getOrders, addToFilters } = this.props;
+    const { activeSource } = this.state;
     const data = {
       field: "source",
       operator: "equal",
       value: value
     }
+    this.setState({activeSource: value})
     addToFilters(data);
     getOrders();
   };
+
+  toggleCancelledOrders = (showCancelled) => {
+    this.setState({uploadLabelSwitch: showCancelled});
+    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
+    const { activeTab } = this.state;
+    if(showCancelled) {
+      const data = {
+        field: "aoCancelled",
+        operator: "equal",
+        value: showCancelled
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+    } else {
+      const data = {
+        field: "tab",
+        operator: "equal",
+        value: activeTab
+      }
+      setPageNum(1);
+      resetFilters();
+      const searchValue = this.searchInput.state.value;
+      const searchdata = {
+        field: "searchText",
+        operator: "contains",
+        value: searchValue
+      }
+      addToFilters(searchdata);
+      addToFilters(data);
+
+    }
+    getOrders();
+  }
+
   render() {
-    const { orders: redOrder, markCompleted, getOrders } = this.props;
+    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
     const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -776,15 +885,23 @@ class OrdersGrid extends React.Component {
             <Select
               style={{ width: 200, marginLeft: 5 }}
               defaultValue="All"
+              value={activeSource}
               onChange={(value) => this.handleSourceChange(value)}
             >
               <Option value='All' key={'All'}>All</Option>
               <Option value='Amazon' key={'Amazon'}>Amazon</Option>
               <Option value='Homedepot' key={'Homedepot'}>Homedepot</Option>
             </Select>
+            { activeTab === 'All' ? 
+              <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+                <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
+                <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
+              </div>
+              : <></>
+            }
           </Row>
           <Row>
-            {activeTab === "Processed" &&
+            {activeTab === "Processed" ?
               <>
                 <RangePicker
                   onChange={this.handleChangeRange}
@@ -798,13 +915,13 @@ class OrdersGrid extends React.Component {
                     onClick={() => this.handleExportOrders(dateFilter.value)}
                   > Export </Button>
                 </Tooltip>
-              </>
+              </> : <></>
             }
           </Row>
         </div>
         { activeType === "Tab" ?
           <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
-            <TabPane tab={`All(${counts.allOrders || 0})`} key="All">
+            <TabPane tab={`All(${ uploadLabelSwitch ? counts.returns || 0 : counts.allOrders || 0})`} key="All">
               {this.ordersGrid()}
             </TabPane>
             <TabPane tab={`New(${counts.new || 0})`} key="New">
@@ -1007,6 +1124,7 @@ class OrdersGrid extends React.Component {
          getOrders={getOrders}
          activeTab={activeTab}
          activeOrder={activeOrder}
+         suppliers={suppliers}
         />
         <VerifyMatchForm
          isVerifyMatchVisible={isVerifyMatchVisible}

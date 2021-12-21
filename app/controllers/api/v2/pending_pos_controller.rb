@@ -1,5 +1,6 @@
 class Api::V2::PendingPosController < ActionController::API
   include ::SellerSkusHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   impersonates :user
 
@@ -249,25 +250,15 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def users
-    if current_user.admin? || current_user.owner_worker?
-      @users = User.joins(:pending_pos).distinct
-      response = {
-        users: @users,
-        message: "Users Fetched Successfully!"
-      }
-    elsif current_user.is_affiliate_manager?
-      @users = current_user.affiliates.joins(:pending_pos).distinct
-      response = {
-        users: @users,
-        message: "Users Fetched Successfully!"
-      }
-    else
-      response = {
-        users: [current_user],
-        message: "Users Fetched Successfully!"
-      }
-    end
-    render json: response, status: 200
+    @users = if current_user.admin? || current_user.owner_worker?
+                User.joins(:pending_pos).distinct
+             elsif current_user.is_affiliate_manager?
+                current_user.affiliates.joins(:pending_pos).distinct
+             else
+              [current_user]
+             end
+
+    render json: { users: users_hash(@users), message: "Users Fetched Successfully!" }, status: 200
   end
 
   def create_ship_plan
@@ -490,7 +481,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po.as_json(
       root: true,
       methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
-                  confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+                  confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee are_images_exist],
       include: [
         {
           vendoritem: {

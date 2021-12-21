@@ -157,7 +157,64 @@ export const REPRICE_CHANGE_TREE_CODES = {
   matchBuyboxIfNotFound: 86,
   decreasePriceIfSuppressed: 87,
   priceIncreasedByBinarySearch: 88,
-  priceDecreasedByBinarySearch: 89
+  priceDecreasedByBinarySearch: 89,
+
+
+
+  binarySearch: {
+    productOutOfStockSetMaximum: 200,
+    pendingPriceHistory: 201,
+    buyBoxSuppressed: 202,
+    buyBoxWinner: {
+      priceInRange: {
+        lowerLimitLessThanUpperLimit: 203,
+        isPreviousBuyBoxWinner: 204,
+        firstTimeRepricing: 205,
+        decreasePriceIfSuppressedBuyBox: 210,
+        simplyStopProcessing: 211
+      },
+      priceNotInRange: 206
+    },
+    notBuyBoxWinner: {
+      priceInRange: {
+        repricingWhenCounterisNot0: 207
+      },
+      priceNotInRange: {
+        isPreviousBuyBoxWinner: 208,
+        repricingWhenCounterisNot0: 209,
+        matchBuyboxIfNotFound: 212
+      },
+    },
+  },
+
+  upDownSearch: {
+    productOutOfStockSetMaximum: 220,
+    strategyIsNotUpDown: 221,
+    buyBoxSuppressed: 222,
+    pendingPriceHistory: 223,
+    buyBoxWinner: {
+      myOfferPriceEqualToMaximumSellPrice: 224,
+      manualPriceIncrement: 225,
+
+      newPriceValid: {
+        decreasePriceBuyBoxIsSuppressed: 229,
+        priceMatchingOldPrice: 230,
+      }
+    },
+    notBuyBoxWinner: {
+      myOfferPriceToEqualMinimumSellPrice: {
+        matchNextBestOfferPrice: 226,
+        noNextBestOfferPrice: 231
+      },
+
+
+      manualPriceDecrement: 227,
+      newPriceValid: {
+        decreasePriceBuyBoxIsSuppressed: 229,
+        priceMatchingOldPrice: 230,
+      }
+    },
+  },
 };
 
 const REPRICE_MAPPING = {
@@ -174,7 +231,6 @@ const REPRICE_MAPPING = {
   setMinimum: 'Set price to minimum',
   setMaximum: 'Set price to maximum',
   byCompetition: 'Reprice to competition above minimum price',
-  buyBoxWinner: 'You are buybox winner',
   competitionBelowBuyBoxExists: 'If offers below or equal buybox exist',
   competitionBelowBuyBoxNotExists: 'If offers below or equal buybox not exist',
   productOutOfStockSetMaximum: 'Set price to maximum because Out of stock',
@@ -188,7 +244,41 @@ const REPRICE_MAPPING = {
   matchBuyboxIfNotFound: 'Match best price if buybox not found',
   decreasePriceIfSuppressed: 'Buybox suppressed, Decreasing price',
   priceIncreasedByBinarySearch: 'Increase price by built in Algorithm',
-  priceDecreasedByBinarySearch: 'Decrease price by built in Algorithm'
+  priceDecreasedByBinarySearch: 'Decrease price by built in Algorithm',
+
+  // ******************************       BINARY SEARCH CODES        ******************************
+
+  binarySearch: 'In Binary Search',
+  buyBoxWinner: 'You are buybox winner',
+  priceInRange: 'Your Offer Price is in range',
+  priceNotInRange: 'Your Offer Price is not in range',
+
+  pendingPriceHistory: 'Price History is Pending',
+  buyBoxSuppressed: 'BuyBox is Suppressed',
+  lowerLimitLessThanUpperLimit: 'Lower Limit is Less Than Upper Limit, Increase amount by binary search',
+  isPreviousBuyBoxWinner: 'You are a Previous BuyBox Winner, Increase by percentage',
+  firstTimeRepricing: 'First Time Product Repricing, Increase by percentage',
+  decreasePriceIfSuppressedBuyBox: 'BuyBox is Suppressed, So decrease price by percentage',
+
+  notBuyBoxWinner: 'You are not a buybox winner',
+  repricingWhenCounterisNot0: 'Repricing when counter is not 0',
+
+  // ******************************       UP-DOWN STRATEGY CODES        ******************************
+
+  upDownSearch: 'In Up-Down Search',
+  expectedPriceEqualToNewPrice: "Expected Price is equal to new Price",
+  newPriceValid: 'New Price Exists',
+
+  strategyIsNotUpDown: 'Strategy is not Up-Down',
+  myOfferPriceEqualToMaximumSellPrice: 'Your offer price is equals to maximum sell price',
+  manualPriceIncrement: "Increase price by percentage to increase profit",
+  myOfferPriceToEqualMinimumSellPrice: 'Your Offer Price is equal to minimum sell price, Increase price by percentage',
+  matchNextBestOfferPrice: 'Match Next Best Offer Price',
+  noNextBestOfferPrice: 'There is no best offer left',
+  decreasePriceBuyBoxIsSuppressed: "Decrease Price To Achieve buybox",
+  newPriceEqualToMyOfferPrice: "New Price of Product is equal to your offer price",
+  priceMatchingOldPrice: "Current Price equals New Price, Stop Processing"
+
 };
 
 export const getChangeType = (obj, endValue) => {

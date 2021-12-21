@@ -229,6 +229,10 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
+  def are_images_exist
+    work_orders.joins(:images).exists?
+  end
+
   def as_json(options={all_info: false, pending_po_index__not_required: false, list_pending: false})
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       if options[:list_pending]

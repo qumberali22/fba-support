@@ -1,4 +1,5 @@
 class Api::V2::StorageInvoicesController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   before_action :generate_query, only: [:index, :user_invoices]
   impersonates :user
@@ -43,7 +44,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
     if current_user.admin?
       @users = User.joins(:storage_invoices).distinct
       response = {
-        users: @users
+        users: users_hash(@users)
       }
     else
       response = {

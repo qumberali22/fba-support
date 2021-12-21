@@ -228,6 +228,7 @@ Rails.application.routes.draw do
           get :show
           get :fulfilled
           get :check_valid_asin
+          get :users
         end
         member do
           post :relist
@@ -317,6 +318,7 @@ Rails.application.routes.draw do
           get :users_for_pending_po_indices
           post :add_lms_id
           get :referral_users
+          post :walmart_active_accounts
         end
 
         member do
@@ -436,6 +438,8 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          get :all_affiliates
+          get :affiliate_users
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
