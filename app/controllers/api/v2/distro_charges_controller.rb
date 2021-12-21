@@ -60,7 +60,7 @@ class Api::V2::DistroChargesController < ActionController::API
     ((render json: {message: " No charge ID present", success: false}, status: 422);return) if @pending_po_index.distro_qb_charge_id.nil?
     if @pending_po_index.distro_qb_charge_id.present?
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
-      charge = send_request(url, 'get', payload, {}, "distro", @user)
+      charge = send_request(url, 'get', {}, {}, "distro", @user)
       if charge[:result]["status"] == 'DECLINED'
         @pending_po_index.update(charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
         credit = @pending_po_index.distro_histories.last.credit_used 
