@@ -141,7 +141,7 @@ const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNew
   );
 };
 
-const renderPaymentInformation = (props, selectedCard, setCard, client) => {
+const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymentCharged, setIsPaymentCharged) => {
   const { combinedOrders } = props || {};
   const { pending_po_index: pendingPos, pendingPoIndex, fetchingForCharging } = combinedOrders || {};
   const { is_skip_surcharge, charged } = pendingPoIndex || {};
@@ -171,14 +171,14 @@ const renderPaymentInformation = (props, selectedCard, setCard, client) => {
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Tooltip title={isEmpty(selectedCard) ? 'Please Select Card / Bank' : charged ? 'Already Charged' : null}>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged - creditAmount)} loading={fetchingForCharging} disabled={isEmpty(selectedCard) || charged || fetchingForCharging} type='primary'>Charge</Button>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged - creditAmount, setIsPaymentCharged)} loading={fetchingForCharging} disabled={isEmpty(selectedCard) || (charged || isPaymentCharged) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
         </Tooltip>
       </div>
     </div>
   );
 };
 
-const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge) => {
+const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, setIsPaymentCharged) => {
   const {
     confirmPayment,
     combinedOrders
@@ -191,7 +191,10 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge) => 
     cardId: selectedCard?.id,
     source_type: selectedCard?.type,
     with_order_data: false
-  }).then(() => {
+  }).then(({ data }) => {
+    const { pending_po_index } = data || {};
+    const { charged } = pending_po_index || {};
+    setIsPaymentCharged(charged);
     setSelectedCard({});
   }).catch((err) => console.log({ err }));
 }
@@ -285,6 +288,7 @@ const ChargeClientApp = (props) => {
   const { combinedOrders } = props || {};
 
   const [client, setClient] = useState({});
+  const [isPaymentCharged, setIsPaymentCharged] = useState(false);
   const [selectedCard, setSelectedCard] = useState({});
   const [invoicePdf, setInvoicePdf] = useState(false);
   const [isPdfDrawerVisible, setIsPdfDrawerVisible] = useState(false);
@@ -363,7 +367,7 @@ const ChargeClientApp = (props) => {
         />
 
         {renderAddAndViewCards(props, selectedCard, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
-        {renderPaymentInformation(props, selectedCard, setSelectedCard, client)}
+        {renderPaymentInformation(props, selectedCard, setSelectedCard, client, isPaymentCharged, setIsPaymentCharged)}
       </Spin>
     </div>
   );
