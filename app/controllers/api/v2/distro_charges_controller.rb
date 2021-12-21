@@ -162,7 +162,7 @@ class Api::V2::DistroChargesController < ActionController::API
       end
       charge = send_request(url, 'post', payloads, {}, "distro", @user)
       if ['CAPTURED', 'PENDING', 'SUCCEEDED'].include?(charge[:result]["status"])
-        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
+        @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1), qb_source_type: params[:source_type])
         distro_history.save
       end
       render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] unless with_order_data
