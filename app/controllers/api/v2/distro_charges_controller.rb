@@ -1,7 +1,7 @@
 class Api::V2::DistroChargesController < ActionController::API
   include ::ChargesHelper
   before_action :authenticate_user!
-  before_action :set_pending_po_index, only: [:create_charge, :mark_as_charged]
+  before_action :set_pending_po_index, only: [:create_charge, :mark_as_charged, :payment_status]
   impersonates :user
 
   def add_card
@@ -54,6 +54,24 @@ class Api::V2::DistroChargesController < ActionController::API
       end
     end
     distro_histories
+  end
+
+  def payement_status
+    ((render json: {message: " No charge ID present", success: false}, status: 422);return) if @pending_po_index.distro_qb_charge_id.nil?
+    if @pending_po_index.distro_qb_charge_id.present?
+      url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
+      charge = send_request(url, 'get', payload, {}, "distro", @user)
+      if charge[:result]["status"] == 'DECLINED'
+        @pending_po_index.update(charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
+        credit = @pending_po_index.distro_histories.last.credit_used 
+        @user.update_columns(credit_amount: credit)
+        @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit, credit_used: credit)
+        render json: {success: true, message: 'Payment Declined!'}, status: 200
+      elsif charge[:result]["status"] == 'PENDING'
+        render json: {success: true, message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!'}, status: 200
+      end
+
+    end
   end
 
   def list_cards
