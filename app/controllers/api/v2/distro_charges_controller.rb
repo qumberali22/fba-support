@@ -56,7 +56,7 @@ class Api::V2::DistroChargesController < ActionController::API
     distro_histories
   end
 
-  def payement_status
+  def payment_status
     ((render json: {message: " No charge ID present", success: false}, status: 422);return) if @pending_po_index.distro_qb_charge_id.nil?
     if @pending_po_index.distro_qb_charge_id.present?
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
