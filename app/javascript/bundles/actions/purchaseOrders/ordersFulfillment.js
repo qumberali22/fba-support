@@ -106,6 +106,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     postalCode: sourcePostalCode,
     country: sourceCountry
   } = reqData.sourceOrderAddress;
+  if (sourceName.length >= 59) {
+    sourceName = sourceName.substr(0,59);
+  }
   let requestData = {};
   if (carrier === 'fedex' || carrier === 'ups') {
     requestData = {
