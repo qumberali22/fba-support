@@ -809,6 +809,20 @@ body.transparent-header {
 }
 /*=====  End of Sales Form  ======*/
 
+
+
+/*=============================================
+=            under_maintence            =
+=============================================*/
+
+.under_maintenace{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+
+}
 footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
