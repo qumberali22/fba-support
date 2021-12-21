@@ -95,7 +95,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     country: warehouseCountry,
     phoneNo: warehousePhoneNo
   } = reqData.warehouse;
-  const {
+  let {
     name: sourceName,
     address1: sourceAddress1,
     address2: sourceAddress2,
