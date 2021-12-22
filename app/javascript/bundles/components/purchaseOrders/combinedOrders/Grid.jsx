@@ -478,7 +478,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { data, node } = params;
         const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
-        const { getApprovedData, fetchingApprovedInvoices, getPendingPos } = props;
+        const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
 
@@ -548,8 +548,9 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Copy Invoice Link"}>
                   <Button size="small" icon="copy" disabled={downloadDisabled} onClick={() => handleCopyToClipboard(invoice_urls[0])} />
                 </Tooltip>
-                <Button size="small" icon="credit-card" href={`http://localhost:3000/react/charge_client/${pending_po_index_id}`} target='_blank' />
-                {/* <Button size="small" icon="credit-card" disabled={downloadDisabled} href={`https://sales.support/react/charge_client/${pending_po_index_id}`} target='_blank'/> */}
+                <Tooltip title='Send email to client for charges'>
+                  <Button size="small" icon="mail" onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
+                </Tooltip>
 
                 {/* {
                       (invoice_approved_at && charged) &&
@@ -1262,8 +1263,9 @@ const Grid = (props) => {
     payment_history,
     pendingPoStats,
     getRemainingReApprovedInvoices,
-    re_approved_invoice_count
-  } = props;
+    re_approved_invoice_count,
+    sendingEmailToClient
+  } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1342,7 +1344,7 @@ const Grid = (props) => {
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip='Loading...' spinning={fetching || convertingImageToBase64}>
+          <Spin tip='Loading...' spinning={fetching || convertingImageToBase64 || sendingEmailToClient}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1367,7 +1369,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}

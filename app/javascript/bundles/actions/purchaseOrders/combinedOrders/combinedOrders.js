@@ -86,7 +86,6 @@ export const getPaymentStatus = ({ poIndexId }) => (dispatch) => {
       pending_po_index_id: poIndexId
     }
   }).then(({ data }) => {
-    console.log({ data });
     return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: { paymentStatus: data } });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -96,6 +95,45 @@ export const getPaymentStatus = ({ poIndexId }) => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
+  });
+};
+
+export const emailClientToChargePayment = ({ user_id, po_id }) => (dispatch) => {
+  dispatch({ type: 'EMAIL_CHARGE_LINK_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/purchase_orders/email_charge_link`,
+    params: {
+      user_id,
+      po_id
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'EMAIL CHARGE LINK',
+        description: message || 'Email sent to the client successfully !!',
+        top: 65
+      });
+      return dispatch({ type: 'EMAIL_CHARGE_LINK_SUCCESS' });
+    }
+    else {
+      notification.error({
+        message: 'EMAIL CHARGE LINK',
+        description: 'Something went wrong !!',
+        top: 65
+      });
+      return dispatch({ type: 'EMAIL_CHARGE_LINK_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'EMAIL CHARGE LINK',
+      description: error.message || 'Something went wrong !!',
+      top: 65
+    });
+    return dispatch({ type: 'EMAIL_CHARGE_LINK_FAILED' });
   });
 };
 
