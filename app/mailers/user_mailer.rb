@@ -167,7 +167,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @link = link
     @po_name = po_name
-    mail(to: user.email, from: "info@sales.support", subject: "Distro Payment for #{po_name} Requested!")
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Distro Payment for #{po_name} Requested!")
   end
 
   def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
@@ -190,8 +190,8 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Invoice Approved")
   end
 
-  def get_to_address(emails)
-    Rails.env == 'staging' ? ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+   def get_to_address(emails)
+    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
