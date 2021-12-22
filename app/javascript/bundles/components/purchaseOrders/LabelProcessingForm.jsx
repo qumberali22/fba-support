@@ -57,17 +57,7 @@ class LabelModal extends React.Component {
       const { sku, userId } = orderItems[0];
       updateDimensions({ ...localDimensions, sku, userId });
     }
-    fetchShippingRates({ ...activeFulfillment, ...localDimensions }).then(({payload}) => {
-      const { rate } = payload?.selectedRate;
-      if (rate) {
-        const count = orderItems.length;
-        const perItemRate = rate / count;
-        for (let i = 0; i < count; i += 1) {
-          const { id } = orderItems[i];
-          updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
-        }
-      }
-    });
+    fetchShippingRates({ ...activeFulfillment, ...localDimensions });
   }
 
   handleOk = () => {

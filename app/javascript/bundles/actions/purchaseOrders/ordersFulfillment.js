@@ -214,12 +214,12 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         description: 'Successfully Generated Label',
         top: 65
       });
-      const { shipmentId, Location, trackingNumber, success } = data;
+      const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
       window.open(Location);
       dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
       return {
         payload: {
-          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, success
+          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, success
         }
       };
     }

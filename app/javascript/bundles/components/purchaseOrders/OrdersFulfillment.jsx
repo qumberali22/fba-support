@@ -129,12 +129,20 @@ class OrdersGrid extends React.Component {
   }
 
   generateLabel = (data) => {
-    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped } = this.props;
+    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
     createLabel(data).then(({ payload }) => {
       const { success } = payload;
       if (!success) {
         getOrders();
       } else {
+        const { orderItems } = data;
+        const { actualShippingFee } = payload;
+        const count = orderItems.length;
+        const perItemRate = actualShippingFee / count;
+        for (let i = 0; i < count; i += 1) {
+          const { id } = orderItems[i];
+          updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
+        }
         updateOrder(payload).then(({ payload: success }) => {
           if (success) {
             const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;

@@ -1153,7 +1153,7 @@ class SalesAnalysis extends React.Component {
 
   render() {
     const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
-
+    
     let salesList = [];
     let vendorNamesList = [];
     if (combined_data && (!isEmpty(combined_data))) {
@@ -1320,10 +1320,15 @@ class SalesAnalysis extends React.Component {
                 </Col>
               </Spin>
             </Row>
-            <Row style={{ margin: "20px 10px" }}>
-              <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
-            </Row>
-
+              { current_marketPlace_filter === 'amazon' ? 
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+                </Row>
+                :
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: {skus_without_cost}
+                </Row>
+              }
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
