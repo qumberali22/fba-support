@@ -190,7 +190,7 @@ class UserMailer < ApplicationMailer
   end
 
    def get_to_address(emails)
-    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+    ['staging', 'development'].include?(Rails.env) ? ['zain.asif@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
