@@ -377,7 +377,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def email_charge_link
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:po_id].blank? || params[:user_id].blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:po_id].blank? || params[:user_id].blank?
     user = User.find_by(id: params[:user_id])
     pending_po_index = PendingPoIndex.find_by(id: params[:po_id])
     UserMailer.distro_charge_link(user, pending_po_index)
