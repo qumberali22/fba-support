@@ -18,4 +18,24 @@ module Api::V2::PendingPoIndicesHelper
     end
     records
   end
+
+  def data_by_invoice_numbers(invoice_numbers)
+    data_array = []
+    pending_pos_records = []
+    pending_pos = PendingPo.where(invoice_number: invoice_numbers)
+    pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
+    grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
+
+    grouped_data.to_h.keys.each_with_index do |grouped_item, group_index|
+      sub_item = grouped_data.to_h[grouped_item]
+      pending_pos_records << {
+        invoice_number: sub_item.first["invoice #"],
+        total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
+        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] }.round(2),
+        total_quantity_received_in_warehouse: sub_item.sum{|s| s["total_quantity_received_in_warehouse"] },
+        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }.round(2)
+      }
+    end
+    pending_pos_records
+  end
 end
