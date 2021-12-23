@@ -85,6 +85,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
+  const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
   const {
     name: warehouseName,
     address1: warehouseAddress1,
@@ -121,14 +122,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       confirmation: 'delivery',
       shipDate: selectedDate,
       weight: {
-        value: weight_unit === 'oz' ? item_weight : item_weight * 16,
+        value: finalWeight === 0 ? 1 : finalWeight,
         units: 'ounces'
       },
       dimensions: {
         units: 'inches',
-        length: item_length,
-        width: item_width,
-        height: item_height
+        length: item_length === 0 ? 1 : item_length,
+        width: item_width === 0 ? 1 : item_width,
+        height: item_height === 0 ? 1 : item_height,
       },
       shipFrom: {
         name: warehouseName,
@@ -189,10 +190,10 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         },
         parcels: [
           {
-            length: item_length,
-            width: item_width,
-            height: item_height,
-            weight: weight_unit === 'oz' ? item_weight : item_weight * 16,
+            length: item_length === 0 ? 1 : item_length,
+            width: item_width === 0 ? 1 : item_width,
+            height: item_height === 0 ? 1 : item_height,
+            weight: finalWeight === 0 ? 1 : finalWeight,
             package_type: 'parcel'
           }
         ],
@@ -330,8 +331,9 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   const { postalCode: warehousePostalCode } = data.warehouse;
   const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
   const { item_height, item_length, item_weight, item_width, weight_unit } = data;
+  const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
   const reqData = {
-    weight: weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592,
+    weight: weight === 0 ? 1 : weight,
     dimensions: {
       length: item_length * 25.4,
       width: item_width * 25.4,
