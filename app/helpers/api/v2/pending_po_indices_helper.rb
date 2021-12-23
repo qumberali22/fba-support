@@ -7,7 +7,7 @@ module Api::V2::PendingPoIndicesHelper
       records << {
         id: pending_po_index.id,
         vendor_name: pending_po_index.vendor.name,
-        po_code: pending_po_index.po_code,
+        po_code: pending_po_index.po_code || pending_po_index.po_name,
         created_at: pending_po_index.created_at,
         sku_count:  pending_pos.count(:vendoritem_id),
         order_qty: pending_pos.sum(:order_quantity),
