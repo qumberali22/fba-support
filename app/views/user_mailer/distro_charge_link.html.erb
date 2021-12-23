@@ -1,4 +1,4 @@
 <p>Hi <%= @user.full_name %></p>
-<p>A payment for the distro po <%= @pending_po_index.formatted_po_name %> has been requested. You can check invoice and pay on this link: "<%= ENV['DOMAIN'] %>/react/charge_client/<%= @pending_po_index.id %>" </p>
+<p>A payment for the distro po <%= @pending_po_index.formatted_po_name %> has been requested. You can check invoice and pay </p><a href =  "<%= ENV['DOMAIN'] %>react/charge_client/<%= @pending_po_index.id %>">Here</a>
 <p>Regards</p>
 <p>Sales Support</p>
