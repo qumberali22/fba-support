@@ -189,7 +189,7 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Invoice Approved")
   end
 
-   def get_to_address(emails)
+  def get_to_address(emails)
     ['staging', 'development'].include?(Rails.env) ? ['zain.asif@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 

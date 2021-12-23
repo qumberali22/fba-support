@@ -165,7 +165,7 @@ const BankAccountModal = (props) => {
                 <Input
                   addonBefore='Phone Number'
                   style={{ width: '100%' }}
-                  placeholder='e.g 000123456789'
+                  placeholder='e.g 0123456789'
                 />
               )}
             </Form.Item>
