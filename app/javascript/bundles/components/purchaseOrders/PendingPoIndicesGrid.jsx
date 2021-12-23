@@ -880,7 +880,7 @@ class Grid extends React.Component {
       pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { invoice_file, received_quantity, id: pendingPoIndexId, po_for_distro, invoice_urls } = data || {};
+        const { invoice_file, received_quantity, id: pendingPoIndexId, po_for_distro, invoice_urls, charged } = data || {};
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
           return (
@@ -926,9 +926,10 @@ class Grid extends React.Component {
               onConfirm={() => this.handleDeletePoIndices(data)}
               okText="Yes"
               cancelText="No"
+              disabled={charged}
             >
-              <Tooltip title="Delete po">
-                <Button style={{ width: 35, marginRight: "5px" }} size="small">
+              <Tooltip title={charged ? 'You cannot delete as PO is already charged' : 'Delete po'}>
+                <Button style={{ width: 35, marginRight: "5px" }} size="small" disabled={charged}>
                   <Icon type="delete" />
                 </Button>
               </Tooltip>
