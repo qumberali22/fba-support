@@ -64,6 +64,7 @@ group :development do
   gem 'capistrano-rvm'
   gem 'capistrano-sidekiq'
   gem 'rswag-specs'
+  gem 'capistrano-maintenance', require: false
 end
 
 # Use debugger
