@@ -883,6 +883,7 @@ class User < ApplicationRecord
       if response.parsed_response["success"]
         return true
       else
+        errors.add(:base, response.parsed_response["message"])
         update_columns(informed_marketplace_id: nil, informed_marketplace_key: nil, informed_api_key_flag: false)
         throw :abort
       end
