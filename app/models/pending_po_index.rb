@@ -46,6 +46,7 @@
 #  adjustment_amount          :float(24)
 #  adjustment_reason          :text(65535)
 #  adjustment_date            :datetime
+#  added_at_for_distro        :datetime
 #  credit_charge              :float(24)        default(0.0)
 #  cpo_invoice_urls           :text(65535)
 #  case_packed                :boolean
