@@ -141,6 +141,7 @@ class PendingPoIndex < ApplicationRecord
 
   def as_json(opt = {required_for_arrived: false })
     super.tap do |hash|
+        hash[:po_code] = formatted_po_name
       unless opt[:required_for_arrived]
         hash[:vendor] = vendor.as_json
         hash[:company] = company_address.try(:addressable)
