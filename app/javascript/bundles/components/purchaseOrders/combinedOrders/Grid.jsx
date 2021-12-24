@@ -719,7 +719,7 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
 
       let img64;
       setConvertingImageToBase64(true);
-      convertImgToBase64(payload.pending_po_index?.company?.logo, (base_url) => { img64 = base_url }).then(() => {
+      convertImgToBase64(payload.pending_po_index?.vendor?.user?.company?.logo, (base_url) => { img64 = base_url }).then(() => {
         setConvertingImageToBase64(false);
 
         const { previewPDF, balanceDue } = updatePdfPreview({
@@ -855,7 +855,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
   getPendingPos(pending_po_index_id).then(({ payload }) => {
     if (payload) {
       const { pending_po_index, pendingPoIndex } = payload || {};
-      const { logo } = pendingPoIndex?.company || {};
+      const { logo } = pendingPoIndex?.vendor?.user?.company || {};
       const pdfType = 'salesOrder';
       nodeToBeUpdated = node;
       data['pending_pos'] = pending_po_index;
