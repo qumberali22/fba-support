@@ -368,7 +368,7 @@ const InvoicePdfPreview = (props) => {
                 pdfType === 'simple' &&
                 <Popconfirm
                   placement="left"
-                  title="Are you sure you want to approve Invoice even if no items received ?"
+                  title={`Are you sure you want to approve Invoice ${validProducts.length === 0 ? 'even if no items received' : ''} ?`}
                   onConfirm={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)}
                   okText="Yes"
                   cancelText="No"
