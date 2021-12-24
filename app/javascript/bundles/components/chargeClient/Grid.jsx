@@ -229,7 +229,7 @@ function convertImgToBase64(url, callback, outputFormat) {
 const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertingImageToBase64) => {
   const { combinedOrders } = props || {};
   const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
-  const { is_skip_surcharge: isSkipSurcharge, po_code, vendor, company } = pendingPoIndex || {};
+  const { is_skip_surcharge: isSkipSurcharge, po_code, po_name, vendor, company } = pendingPoIndex || {};
   const { logo } = company || {};
   const { user } = vendor || {};
 
@@ -243,7 +243,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
           name: user?.full_name,
           company: user?.company?.name
         },
-        po_name: po_code,
+        po_name: po_code || po_name,
         pending_pos
       };
       const { previewPDF } = getPreviewForPDF({
@@ -271,7 +271,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
             name: user?.full_name,
             company: user?.company?.name
           },
-          po_name: po_code,
+          po_name: po_code || po_name,
           pending_pos
         };
         const { previewPDF } = getPreviewForPDF({
@@ -304,7 +304,7 @@ const ChargeClientApp = (props) => {
   const pending_po_index_id = url.pathname.split('/')[3];
 
   const { pendingPoIndex, fetching, fetchingForCardsAndBanks, fetchingPaymentStatus } = combinedOrders || {};
-  const { po_code } = pendingPoIndex || {};
+  const { po_code, po_name } = pendingPoIndex || {};
 
   useEffect(() => {
     const { getPendingPos, getUserCardsAndBanks, getPaymentStatus } = props || {};
@@ -325,7 +325,7 @@ const ChargeClientApp = (props) => {
 
         <PageHeader
           style={{ height: '54px' }}
-          title={<span>PO#: <span style={{ color: 'turquoise' }}>{po_code || 'N/A'}</span></span>}
+          title={<span>PO#: <span style={{ color: 'turquoise' }}>{po_code || po_name || 'N/A'}</span></span>}
           extra={[
             <Fragment>
               <Button onClick={() => handleViewPdf(props, setIsPdfDrawerVisible, setInvoicePdf, setConvertingImageToBase64)} size='small'>

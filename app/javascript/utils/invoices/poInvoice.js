@@ -849,7 +849,7 @@ const getMappedAccountSummary = ({
   return [mappedData];
 };
 
-const generateAccountSummaryPDF = (payment_history, user_name) => {
+const generateAccountSummaryPDF = (payment_history, user_name, logo) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
 
   pdfDoc.setFont('Times');
@@ -865,7 +865,7 @@ const generateAccountSummaryPDF = (payment_history, user_name) => {
   pdfDoc.setFillColor(245, 245, 245);
   pdfDoc.rect(25, 40, 561, 100, 'F');
 
-  pdfDoc.addImage(imageDat, 'PNG', 33, 67, 35, 25);
+  pdfDoc.addImage(logo, 'PNG', 33, 67, 35, 25);
 
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
@@ -921,7 +921,6 @@ const generateAccountSummaryPDF = (payment_history, user_name) => {
       font: 'Times'
     },
     didParseCell(data) {
-      console.log({ data });
       if ((data.section === 'body')
         && (data.row.index >= totalDataRows)
         && (data.column.index === 0)) {
@@ -936,8 +935,9 @@ const generateAccountSummaryPDF = (payment_history, user_name) => {
   return { pdfDoc };
 };
 
-export const downloadAccountSummaryPDF = ({ payment_history, user_name }) => {
-  const { pdfDoc } = generateAccountSummaryPDF(payment_history, user_name);
+export const downloadAccountSummaryPDF = ({ payment_history, user_name, logo }) => {
+  if (!logo) logo = imageDat;
+  const { pdfDoc } = generateAccountSummaryPDF(payment_history, user_name, logo);
   return pdfDoc.output('save', `Account_Summary_${user_name}.pdf`);
 };
 
