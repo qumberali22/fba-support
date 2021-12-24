@@ -815,6 +815,12 @@ class Grid extends React.Component {
               <div style={{ float: 'right' }}>
                 <RangePicker
                   style={{ marginRight: '3px', width: 300 }}
+                  placeholder={["Shipment Creation Start Date", "End Date"]}
+                  onChange={(val) => this.handleRangeValue(val, 'created_at')}
+                  format={'YYYY MM DD'}
+                />
+                <RangePicker
+                  style={{ marginRight: '3px', width: 300 }}
                   placeholder={["Shipped Start Date", "End Date"]}
                   onChange={(val) => this.handleRangeValue(val, 'shipped_date')}
                   format={'YYYY MM DD'}
@@ -825,7 +831,6 @@ class Grid extends React.Component {
                   onChange={(val) => this.handleRangeValue(val, 'approval_date')}
                   format={'YYYY MM DD'}
                 />
-
               </div>
             </div>,
           ]}

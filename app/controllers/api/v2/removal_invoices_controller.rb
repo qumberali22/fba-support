@@ -1,4 +1,5 @@
 class Api::V2::RemovalInvoicesController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   impersonates :user
 
@@ -8,6 +9,7 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     sort_records
 
     total_records = @removal_invoices.count
+    @removal_invoices = @removal_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
     render json: {
       removal_invoices: @removal_invoices,
       total_records: total_records
@@ -50,7 +52,7 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     if current_user.admin?
       @users = User.joins(:removal_invoices).distinct
       response = {
-        users: @users
+        users: users_hash(@users)
       }
     else
       response = {
