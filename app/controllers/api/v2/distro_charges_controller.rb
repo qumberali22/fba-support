@@ -63,7 +63,7 @@ class Api::V2::DistroChargesController < ActionController::API
       charge = send_request(url, 'get', {}, {}, "distro", @user)
       if charge[:result]["status"] == 'DECLINED'
         @pending_po_index.update(charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
-        credit = @pending_po_index.distro_histories.last.credit_used 
+        credit = @pending_po_index.distro_histories.last.credit_used
         @user.update_columns(credit_amount: credit)
         @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit, credit_used: credit)
         ((render json: {success: false, message: 'Payment Declined!'}, status: 200);return)
@@ -116,16 +116,18 @@ class Api::V2::DistroChargesController < ActionController::API
       credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
-      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit: credit)
+      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit_before: credit)
       if credit > 0.0
         if credit >= amount
           @user.update_columns(credit_amount: (credit - amount))
           credit_used = amount
+          distro_history.credit = credit - amount
           amount = 0
         else
           @user.update_columns(credit_amount: 0.0)
           amount = amount - credit
           credit_used = credit
+          distro_history.credit = 0.0
         end
       else
         @user.update(credit_amount: 0.0)
