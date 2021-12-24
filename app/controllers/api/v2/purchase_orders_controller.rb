@@ -239,7 +239,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order("pending_po_indices.added_at_for_distro ASC").group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
     filters_array["filters"].each do |filter|
@@ -400,7 +400,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
         already_attached_pos.push(pending_po_index.po_code || pending_po_index.po_name)
       else
-        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id)
+        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id, added_at_for_distro:  DateTime.now)
       end
     end
     carry_distro_cost_from_storage(pending_po_indices)
