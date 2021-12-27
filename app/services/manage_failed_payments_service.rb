@@ -1,0 +1,23 @@
+class ManageFailedPaymentsService
+  include ::ChargesHelper
+  def initialize()
+    @pending_po_indices = PendingPoIndex.where(qb_source_type: 'bank').where.not(distro_qb_charge_id: nil)
+  end
+
+  def manage_payment_status
+    @pending_po_indices.each do |pending_po_index|
+      next if ((DateTime.now.to_i - pending_po_index.charged_at.to_time.to_i)/60/60/24) > 7
+      next unless pending_po_index.distro_qb_charge_id.present?
+      user = pending_po_index.vendor.user
+      url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{pending_po_index.distro_qb_charge_id}")
+      charge = send_request(url, 'get', {}, {}, "distro", user)
+      byebug
+      if charge[:result]["status"] == 'DECLINED'
+        pending_po_index.update(qb_source_type: nil, charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
+        credit = pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last.credit_used
+        user.update_columns(credit_amount: credit.abs)
+        pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit.abs, credit_used: credit.abs)
+      end
+    end
+  end
+end
