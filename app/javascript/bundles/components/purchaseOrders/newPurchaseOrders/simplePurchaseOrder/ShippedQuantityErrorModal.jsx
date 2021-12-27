@@ -4,7 +4,8 @@ import React, { Fragment } from 'react';
 const ShippedQuantityErrorModal = ({
   openShippedQuantityErrorModal,
   closeShippedQuantityErrorModal,
-  errorList
+  errorList,
+  continuePOConfirmation
 }) => {
 
   const columns = [{
@@ -31,9 +32,10 @@ const ShippedQuantityErrorModal = ({
       title='Order Quantity Error'
       destroyOnClose={true}
       closable={true}
-      okButtonProps={{ hidden: true }}
       cancelText='Close'
+      okText='Continue'
       onCancel={closeShippedQuantityErrorModal}
+      onOk={continuePOConfirmation}
     >
       <Fragment>
         <Table

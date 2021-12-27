@@ -2005,6 +2005,7 @@ class Grid extends React.Component {
               closeShippedQuantityErrorModal={() => this.setState({ isShippedQuantityErrorModalVisible: false })}
               errorList={shippedQuantityErrors}
               {...this.props}
+              continuePOConfirmation={() => this.setState({ isShippedQuantityErrorModalVisible: false, isFeedModalVisible: true })}
             />
           </div>
         </div>
