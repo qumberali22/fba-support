@@ -142,7 +142,6 @@ const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNew
 };
 
 const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymentCharged, setIsPaymentCharged, paymentStatus, setPaymentStatus) => {
-  console.log({ paymentStatus });
   const { combinedOrders } = props || {};
   const { pending_po_index: pendingPos, pendingPoIndex, fetchingForCharging } = combinedOrders || {};
   const { is_skip_surcharge, charged, qb_source_type } = pendingPoIndex || {};
@@ -229,9 +228,10 @@ function convertImgToBase64(url, callback, outputFormat) {
 const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertingImageToBase64) => {
   const { combinedOrders } = props || {};
   const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
-  const { is_skip_surcharge: isSkipSurcharge, po_code, po_name, vendor, company } = pendingPoIndex || {};
-  const { logo } = company || {};
+  const { is_skip_surcharge: isSkipSurcharge, po_code, po_name, vendor } = pendingPoIndex || {};
   const { user } = vendor || {};
+  const { company } = user || {};
+  const { logo } = company || {};
 
   let img64;
   setConvertingImageToBase64(true);
@@ -241,7 +241,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
       const pendingPoData = {
         user: {
           name: user?.full_name,
-          company: user?.company?.name
+          company: company?.name
         },
         po_name: po_code || po_name,
         pending_pos
@@ -269,7 +269,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setConvertin
         const pendingPoData = {
           user: {
             name: user?.full_name,
-            company: user?.company?.name
+            company: company?.name
           },
           po_name: po_code || po_name,
           pending_pos
