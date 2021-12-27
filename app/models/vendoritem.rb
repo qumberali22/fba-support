@@ -170,7 +170,7 @@ class Vendoritem < ApplicationRecord
     return unless vendorasin
     if vendorasin.amazon_selling
         "AMZ"
-    elsif vendorasin.fbaoffers > 0
+    elsif vendorasin.fbaoffers.to_i > 0
         "FBA"
     else
         "FBM"

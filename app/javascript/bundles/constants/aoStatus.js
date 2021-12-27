@@ -82,3 +82,5 @@ export const SERVICES = {
   'usps_priority':'Priority',
   'usps_first_class':'First Class',
 }
+
+export const PACKAGING_COST = 4;

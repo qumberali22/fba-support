@@ -16,14 +16,19 @@ const { TabPane } = Tabs;
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
 // This code here binds your smart component to the redux store.
-
 const url = new URL(window.location.href);
 const splitedURL = url.pathname.split('/');
-const currentTab = splitedURL[2] === 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
+let currentTab = splitedURL[2] === 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
 class DropShipAndAOCombinedApp extends Component {
-
   state = {
     currentComponent: currentTab
+  }
+
+  componentDidMount() {
+    const { mws_key_valid, authToken } = this.props?.currentUser || {};
+    mws_key_valid && (currentTab = 'Amazon', this.setState({ currentComponent: 'Amazon' }));
+    !mws_key_valid && authToken && currentTab !== 'Lister' && (currentTab = 'Walmart', this.setState({ currentComponent: 'Walmart' }));
+    !mws_key_valid && !authToken && (window.location = "https://sales.support/profile#edit-walmart-credentials");
   }
 
   tabChanges = (tab) => {
@@ -31,22 +36,27 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   render() {
-    const { authToken } = this.props?.currentUser || {};
+    const { authToken, mws_key_valid } = this.props?.currentUser || {};
+    const { currentComponent } = this.state || {};
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
-        <Tabs onChange={this.tabChanges} type="card" defaultActiveKey={currentTab} style={{ height: '100%' }}>
-          <TabPane tab="Amazon" key="Amazon" id='amazon' style={{ height: (this.state.currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
-            {this.state.currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
+        <Tabs onChange={this.tabChanges} type="card" activeKey={currentComponent} style={{ height: '100%' }}>
+          <TabPane disabled={!(mws_key_valid)} tab={
+            <Tooltip title={!mws_key_valid ? 'Please provide MWS credentials over Profile Page to view this tab!' : ''}>
+              Amazon
+            </Tooltip>
+          } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
+            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
           </TabPane>
           <TabPane disabled={!(authToken)} tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>
               Walmart
             </Tooltip>
-          } key="Walmart" id='walmart' style={{ height: (this.state.currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
-            {this.state.currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
+          } key="Walmart" id='walmart' style={{ height: (currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
+            {currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
           </TabPane>
-          <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (this.state.currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
-            {this.state.currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
+          <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
+            {currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
           </TabPane>
         </Tabs>
       </div>

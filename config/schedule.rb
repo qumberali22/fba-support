@@ -230,6 +230,10 @@ when 'production'
     rake "quickbooks:stats_about_qb_active_users", environment: :production
   end
 
+  every 1.hour do
+    runner "SaveAmazonCredentialService.new.perform", environment: :production
+  end
+
 when 'staging'
 
   every 4.hours do
@@ -274,7 +278,7 @@ when 'development'
 end
 
 # every 2.minutes do
-#   runner "User.send_notification", output: { error: "#{path}/log/error.log", standard: "#{path}/log/cron.log" }
+ #   runner "User.send_notification", output: { error: "#{path}/log/error.log", standard: "#{path}/log/cron.log" }
 # end
 
 # Learn more: http://github.com/javan/whenever

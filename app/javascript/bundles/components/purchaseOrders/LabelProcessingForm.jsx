@@ -23,7 +23,8 @@ class LabelModal extends React.Component {
       weight_unit: 'oz'
     },
     haveDimensions: false,
-    weightUnit: 'oz'
+    weightUnit: 'oz',
+    isImageModalActive: true
   }
 
   componentDidMount() {
@@ -65,6 +66,7 @@ class LabelModal extends React.Component {
     const { selectedRate } = shippingRates;
     generateLabel({ ...activeFulfillment, ...selectedRate, ...localDimensions, selectedDate });
     this.handleCancel();
+    this.setState({isImageModalActive: true})
   }
 
   handleCancel = () => {
@@ -82,6 +84,7 @@ class LabelModal extends React.Component {
         weight_unit: 'oz'
       },
       weightUnit: 'oz',
+      isImageModalActive: true
     });
   }
 
@@ -194,6 +197,7 @@ class LabelModal extends React.Component {
     const { selectedRate, rateList } = shippingRates;
     return (
       <div className={rateList ? "" : "div-disabled"} style={{ textAlign: 'start' }}>
+        <Divider style={{ margin: '15px 0' }} />
         <h4>Carriers List</h4>
         <List
           className='carriers-list'
@@ -245,6 +249,7 @@ class LabelModal extends React.Component {
     if(isSame) {
       const Quantity = orderItems.length;
       return (
+        <>
         <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <div style={{width: '85%'}}>
             <h4 >SKU: {orderItems[0].sku}</h4>
@@ -257,27 +262,41 @@ class LabelModal extends React.Component {
             src={orderItems[0].imageUrl ? orderItems[0].imageUrl : noImageFound}
           />
         </div>
+        <Divider style={{ margin: '15px 0' }} />
+          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
+          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+          </div>
+        </>
       )
     } else {
       return (
-        orderItems.map( (item) => (
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-            <div style={{width: '85%'}}>
-              <h4 >SKU: {item.sku}</h4>
-              <h4 >Title: {item.title}</h4>
-              <h4 >Source Order Id: {item.supplierOrder?.sourceOrderId}</h4>
+        <>
+        {
+          orderItems.map( (item) => (
+            <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <div style={{width: '85%'}}>
+                <h4 >SKU: {item.sku}</h4>
+                <h4 >Title: {item.title}</h4>
+                <h4 >Source Order Id: {item.supplierOrder?.sourceOrderId}</h4>
+              </div>
+              <img
+                style={{width: '15%', height: '90px'}}
+                src={item.imageUrl ? item.imageUrl : noImageFound}
+              />
             </div>
-            <img
-              style={{width: '15%', height: '90px'}}
-              src={item.imageUrl ? item.imageUrl : noImageFound}
-            />
+          ))
+        }
+        <Divider style={{ margin: '15px 0' }} />
+          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
+          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
-        ))
+        </>
       )
     }
   }
   render() {
     const { isLabelModalVisible } = this.props;
+    const { isImageModalActive } = this.state;
     return (
       <div style={{ height: isLabelModalVisible ? '100%' : '0px'}}>
         <Modal
@@ -292,15 +311,15 @@ class LabelModal extends React.Component {
           onCancel={this.handleCancel}
         >
           {
-            isLabelModalVisible && this.showPicture()
+            (isLabelModalVisible && isImageModalActive) && this.showPicture()
           }
-          <Divider style={{ margin: '15px 0' }} />
+          {/* <Divider style={{ margin: '15px 0' }} /> */}
           {
-            this.showDimensions()
+            !isImageModalActive && this.showDimensions()
           }
-          <Divider style={{ margin: '15px 0' }} />
+          {/* <Divider style={{ margin: '15px 0' }} /> */}
           {
-            this.showRates()
+            !isImageModalActive && this.showRates()
           }
         </Modal>
       </div>

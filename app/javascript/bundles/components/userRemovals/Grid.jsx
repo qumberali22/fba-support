@@ -119,7 +119,7 @@ class Grid extends React.Component {
       const { data, colDef, node } = params;
       const { field } = colDef;
       const { id } = data;
-      
+
       const { relist_asin, relist_status } = data;
       if (newValue === 'SHIP_BACK') {
         if (!relist_asin || (relist_asin && relist_status === 'Error')) {
@@ -132,7 +132,7 @@ class Grid extends React.Component {
         updateRemovalShipment(id, field, newValue).then(() => {
           getUserRemovals();
         });
-  
+
         data.inventory_action = newValue;
         return true;
       }
@@ -178,7 +178,7 @@ class Grid extends React.Component {
       ]
     }, {
       headerName: 'Recent Vendor',
-      field: 'seller_sku.recent_vendor.name',
+      field: 'seller_sku.recent_vendor',
       width: 130,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
@@ -196,8 +196,8 @@ class Grid extends React.Component {
           cellRendererFramework: ({value}) => {
             return (
               <div>
-                {value ? 
-                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                {value ?
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag>
                   : 'N/A'
                 }
               </div>
@@ -417,7 +417,7 @@ class Grid extends React.Component {
 
   renderDrawerContent = () => {
     const { selectedRow } = this.state;
-    const { 
+    const {
       tracking_number,
       seller_sku,
       request_date,

@@ -1,5 +1,6 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   include ::SellerSkusHelper
+  include ::UsersHelper
 
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:presigned_urls]
@@ -18,7 +19,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
-      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}}, not_required_for_removal_orders: true)
     }
   end
 
@@ -36,8 +37,24 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     }
   end
 
+  def users
+    if current_user.admin?
+      @users = User.joins(:fba_removal_shipments).distinct
+      render json: {
+        users: users_hash(@users)
+      }
+    else
+      render json: {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+
+  end
+
   def get_master_records
-    @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
+    @fba_removal_shipments = FbaRemovalShipment.joins(:seller_sku)
 
     filter_records
     sort_records
@@ -45,7 +62,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
-      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}}, not_required_for_removal_orders: true)
     }
   end
 

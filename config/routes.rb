@@ -234,6 +234,7 @@ Rails.application.routes.draw do
           get :show
           get :fulfilled
           get :check_valid_asin
+          get :users
         end
         member do
           post :relist
@@ -441,6 +442,7 @@ Rails.application.routes.draw do
           get :all_users_of_affiliate
           patch :update_profit_percentage
           get :list_all_users
+          get :presiged_url
         end
         member do
           get :by_user
@@ -710,28 +712,9 @@ Rails.application.routes.draw do
 
     end
     namespace :v3 do
-      resources :files do
-        collection do
-          get :fetch_all_users_clients
-          patch :update_mws_key_status
-          post :vendorasin_bulk_import
-          get :vendorasins_without_outter_category
-          get :vendorasins_with_outter_category
-          get :vendorasins
-          get :file_object
-          patch :update_service_time
-          patch :update_error_message
-          get :vendorasin_using_id_values
-          post :vendoritem_bulk_import
-          get :vendoritems
-          patch :update_output_url
-          post :brand_bulk_import
-          post :product_type_bulk_import
-          post :vendorasin_bulk_import_igonre
-          post :vendorasin_bulk_update_fees
-          patch :update_file_progress
-          patch :update_file_progress_status
-          patch :update_ecs_task_id
+      resources :amazon_files do
+        member do
+          put :update_file_status
         end
       end
       resources :walmart_files do

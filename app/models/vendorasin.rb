@@ -119,7 +119,7 @@ class Vendorasin < ApplicationRecord
   end
 
   def current_commissiionfee(price)
-    price.to_f * commissionpct * 0.01
+    price.to_f * commissionpct.to_i * 0.01
   end
 
   def buyboxprice

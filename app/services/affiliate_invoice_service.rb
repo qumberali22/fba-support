@@ -36,14 +36,17 @@ class AffiliateInvoiceService
 
   def create_pdf(month, year, affiliate, sales_data, invoice, invoice_type, sales_support_charges = 0)
     s3_pdf_object = nil
+    image_source = "#{Rails.root}/app/assets/images/sales_supports_logo.png"
+    affiliate_manager = affiliate.is_affiliate_manager? ? affiliate : affiliate.affiliate_manager
+    image_source = affiliate_manager&.pdf_image_url unless affiliate_manager&.pdf_image_url.blank?
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     if invoice_type == "Amazon"
       pdf = WickedPdf.new.pdf_from_string(
-        view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges})
+        view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, sales_support_charges: sales_support_charges, image_source: image_source})
       )
     else
       pdf = WickedPdf.new.pdf_from_string(
-        view.render(template: 'invoices/walmart_affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
+        view.render(template: 'invoices/walmart_affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice, image_source: image_source})
       )
     end
     s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__#{invoice_type}.pdf", body: pdf, acl: 'public-read'})
