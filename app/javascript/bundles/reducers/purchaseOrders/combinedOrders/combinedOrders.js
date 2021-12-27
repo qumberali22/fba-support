@@ -35,7 +35,6 @@ const initialState = {
   re_approved_invoice_count: 0,
   fetchingForCardsAndBanks: false,
   cardsAndBanks: [],
-  fetchingPaymentStatus: false,
   sendingEmailToClient: false
 };
 
@@ -64,24 +63,6 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForCardsAndBanks: false
-      };
-    }
-    case 'GET_PAYMENT_STATUS_REQUEST': {
-      return {
-        ...state,
-        fetchingPaymentStatus: true
-      };
-    }
-    case 'GET_PAYMENT_STATUS_SUCCESS': {
-      return {
-        ...state,
-        fetchingPaymentStatus: false
-      };
-    }
-    case 'GET_PAYMENT_STATUS_FAILED': {
-      return {
-        ...state,
-        fetchingPaymentStatus: false
       };
     }
     case 'EMAIL_CHARGE_LINK_REQUEST': {
