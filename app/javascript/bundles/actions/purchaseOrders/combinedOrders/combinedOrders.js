@@ -76,28 +76,6 @@ export const getUserCardsAndBanks = ({ userId }) => (dispatch) => {
   });
 };
 
-export const getPaymentStatus = ({ poIndexId }) => (dispatch) => {
-  dispatch({ type: 'GET_PAYMENT_STATUS_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/distro_charges/payment_status`,
-    params: {
-      pending_po_index_id: poIndexId
-    }
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: { paymentStatus: data } });
-  }).catch((error) => {
-    if (axios.isCancel(error)) return;
-    notification.error({
-      message: 'GET PAYMENT STATUS',
-      description: error.message,
-      top: 65
-    });
-    return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
-  });
-};
-
 export const emailClientToChargePayment = ({ user_id, po_id }) => (dispatch) => {
   dispatch({ type: 'EMAIL_CHARGE_LINK_REQUEST' });
 
