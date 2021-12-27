@@ -114,6 +114,8 @@ class UsersController < ApplicationController
 
   def stop_impersonating
     stop_impersonating_user
+    return redirect_to react_affiliate_index_path if params[:previous_route]
+
     if true_user.is_owner?
       redirect_to admin_users_path
     else
