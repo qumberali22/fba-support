@@ -14,8 +14,9 @@ class ManageFailedPaymentsService
       if charge[:result]["status"] == 'DECLINED'
         pending_po_index.update(qb_source_type: nil, charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
         credit = pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last.credit_used
+        credit_amount = user.credit_amount
         user.update_columns(credit_amount: user.credit_amount + credit.abs)
-        pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: user.credit_amount + credit.abs, credit_used: credit.abs, note: 'Payment method declined! User credit reversed')
+        pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit.abs, credit_used: credit.abs, note: 'Payment method declined! User credit reversed')
       end
     end
   end
