@@ -1231,3 +1231,55 @@ export const getRemainingReApprovedInvoices = () => (dispatch) => {
     dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' });
   })
 }
+
+export const getUsersList = () => (dispatch) => {
+  dispatch({ type: 'FETCH_USERS_LIST_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/users',
+  }).then(({ data }) => {
+    const { users, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'FETCH_USERS_LIST_SUCCESS', payload: { usersList: users } })
+    }
+    else {
+      notification.error({
+        message: 'GET USERS LIST',
+        description: 'Something went wrong !!',
+        top: 65
+      });
+
+      return dispatch({ type: 'FETCH_USERS_LIST_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET USERS LIST',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'FETCH_USERS_LIST_FAILED' });
+  })
+}
+
+export const applyFilter = (keyword, field) => (dispatch, getState) => {
+  const { filters } = getState().combinedOrders;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field,
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_FOR_DISTRO_PAGE', payload: { filters } });
+}

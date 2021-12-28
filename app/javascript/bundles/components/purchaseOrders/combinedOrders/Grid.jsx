@@ -1242,6 +1242,13 @@ const setReAprovedFilter = (val, setReAprovedFilterAction, getStatsByOrderId) =>
   // getCombinedOrders();
 }
 
+const selectUserFilter = (params, props) => {
+  const { setPageNumber, getStatsByOrderId, applyFilter } = props || {}
+  applyFilter(params, 'user');
+  setPageNumber(1);
+  getStatsByOrderId();
+}
+
 const Grid = (props) => {
   const {
     pagination,
@@ -1264,7 +1271,10 @@ const Grid = (props) => {
     pendingPoStats,
     getRemainingReApprovedInvoices,
     re_approved_invoice_count,
-    sendingEmailToClient
+    sendingEmailToClient,
+    usersList,
+    getUsersList,
+    fetchingUsersList
   } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1287,6 +1297,7 @@ const Grid = (props) => {
   useEffect(() => {
     getRemainingReApprovedInvoices();
     getStatsByOrderId();
+    getUsersList();
   }, []);
   return (
     <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -1325,6 +1336,30 @@ const Grid = (props) => {
             <Icon type='exclamation-circle' theme='filled' />
             Attach POs
           </Button>,
+          <Select
+            key='2'
+            maxTagTextLength={10}
+            showSearch
+            getPopupContainer={trigger => trigger.parentNode}
+            allowClear
+            optionFilterProp='label'
+            style={{ width: '200px', marginRight: '5px' }}
+            placeholder='Search by Users'
+            onChange={(params) => selectUserFilter(params, props)}
+          >
+            {
+              usersList && usersList.map((s, index) => {
+                return <Option key={s.id} value={s.id} label={`${s.full_name}${s.email}`}>
+                  <div>
+                    <div>
+                      {s.full_name}
+                    </div>
+                    {s.email}
+                  </div>
+                </Option>
+              })
+            }
+          </Select>,
           <Input
             key="3"
             onChange={(e) => {
@@ -1344,7 +1379,7 @@ const Grid = (props) => {
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip='Loading...' spinning={fetching || convertingImageToBase64 || sendingEmailToClient}>
+          <Spin tip='Loading...' spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1369,7 +1404,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64 || sendingEmailToClient}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}

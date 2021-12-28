@@ -35,7 +35,9 @@ const initialState = {
   re_approved_invoice_count: 0,
   fetchingForCardsAndBanks: false,
   cardsAndBanks: [],
-  sendingEmailToClient: false
+  sendingEmailToClient: false,
+  fetchingUsersList: false,
+  usersList: []
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -457,6 +459,31 @@ const combinedOrders = (state = initialState, action) => {
       }
     }
 
+    case 'FETCH_USERS_LIST_REQUEST': {
+      return {
+        ...state,
+        fetchingUsersList: true
+      }
+    }
+    case 'FETCH_USERS_LIST_SUCCESS': {
+      return {
+        ...state,
+        fetchingUsersList: false,
+        ...action.payload
+      }
+    }
+    case 'FETCH_USERS_LIST_FAILED': {
+      return {
+        ...state,
+        fetchingUsersList: false
+      }
+    }
+    case 'SET_FILTERS_FOR_DISTRO_PAGE': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
 
     default:
       return state;
