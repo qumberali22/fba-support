@@ -239,13 +239,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order("pending_po_indices.added_at_for_distro ASC").group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    filtered_records = PendingPo.joins(pending_po_index: :vendor).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order("pending_po_indices.added_at_for_distro ASC").group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: true, charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
+      filtered_records = filtered_records.where(pending_po_indices: { vendors: { user_id: filter["value"]}}) if filter["field"] == "user"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])
