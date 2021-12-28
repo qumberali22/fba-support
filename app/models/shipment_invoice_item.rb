@@ -18,6 +18,7 @@
 #  inbound_shipment_item_id :integer
 #  single                   :integer          default(0)
 #  include_prep_fee         :boolean          default(TRUE)
+#  picture_cost             :float(24)        default(0.0)
 #
 
 class ShipmentInvoiceItem < ApplicationRecord
@@ -30,7 +31,8 @@ class ShipmentInvoiceItem < ApplicationRecord
     super.tap do |hash|
       next unless inbound_shipment_item
       shipment_item_json = inbound_shipment_item.as_json
-      hash[:asin] = inbound_shipment_item&.vendoritem&.vendorasin.try(:asin)
+      vendoritem = inbound_shipment_item&.vendoritem
+      hash[:asin] = vendoritem ? vendoritem&.vendorasin.try(:asin) : inbound_shipment_item&.sellersku&.vendorasin&.asin
       hash[:prep_instructions] = shipment_item_json[:prep_instruction]
       hash[:title] = shipment_item_json[:title]
       hash[:cost] = cost
@@ -43,6 +45,11 @@ class ShipmentInvoiceItem < ApplicationRecord
   def set_single_quantity
     single = pack_quantity.to_i * quantity_in_case.to_i
     update_columns(single: single, total_price: single * cost)
+  end
+
+  def calculate_picture_cost
+    pending_pos_ids = inbound_shipment_item.outbound_shipments.group(:workable_type).pluck(:workable_id)
+    PendingPo.where(id: pending_pos_ids, hold_for_pictures: true).exists? ? 15 : 0
   end
 
   def prep_fee_total

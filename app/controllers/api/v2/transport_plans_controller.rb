@@ -1,4 +1,5 @@
 class Api::V2::TransportPlansController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   impersonates :user
 
@@ -22,7 +23,7 @@ class Api::V2::TransportPlansController < ActionController::API
   def users
     @users = current_user.admin? ? User.joins(:inbound_shipments).uniq : []
     render json: {
-      users: @users
+      users: users_hash(@users)
     }
   end
 

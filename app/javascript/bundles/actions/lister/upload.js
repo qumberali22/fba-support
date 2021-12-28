@@ -251,8 +251,12 @@ export const supplierFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_SUPPLIER_FILTER', payload: { source_type: value } })
 }
 
-export const setListingToggleValue = (val) => (dispatch) => {
-  dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
+export const setListingToggleValue = ({val, type}) => (dispatch) => {
+  if(type == 'listing'){
+    dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
+  }else {
+    dispatch({ type: 'SET_SWITCH_VACTION_MODE', payload: val })
+  }
 }
 
 export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue, client_id }) => (dispatch, getState) => {
@@ -381,6 +385,69 @@ export const searchSkuItemId = (keyword) => (dispatch) => {
 
     return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
 
+  })
+}
+
+export const getVacationStatus = ( client_id) => (dispatch) => {
+
+  dispatch({type: 'GET_VACATION_STATUS_REQUEST '})
+
+
+  return axios({
+    method: 'post',
+    url: `${process.env.LISTER_BASE_URL}/api/get_vaccation_mode_status`,
+    data: {
+      client_id
+    }
+  }).then(({data}) => {
+    const {status, sucess} = data || {}
+    if(sucess){
+      return dispatch({type: 'GET_VACATION_STATUS_SUCCESS', payload: {vacation_mode: status}})
+    }else {
+      return dispatch({type: 'GET_VACATION_STATUS_FAILED'})
+    }
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'VACATION STATUS',
+      description: message || error.message || "Failed To Get",
+      top: 65
+    })
+
+    return dispatch({type: 'GET_VACATION_STATUS_FAILED'})
+  })
+}
+
+export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch) => {
+  dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST'})
+
+  return axios({
+    method: 'POST',
+    url:`${process.env.LISTER_BASE_URL}/api/update_active_accounts`,
+    data:{
+      is_admin: false,
+      status: vacationModeValue,
+      client_id: cunsumer_key
+    }
+  }).then(({data}) => {
+    return dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS', payload: {vacation_mode: vacationModeValue}})
+  }).catch((error) => {
+
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE VACATION MODE',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+
+    return dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_FAILED'})
   })
 }
 

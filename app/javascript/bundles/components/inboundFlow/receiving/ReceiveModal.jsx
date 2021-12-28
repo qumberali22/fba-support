@@ -355,7 +355,11 @@ class ReceiveModal extends Component {
 
 
   footerContent = ({ sku_status }) => {
-    const { fetching } = this.props;
+    const { fetching, selectedNode } = this.props || {};
+    const { data } = selectedNode || {};
+    const { hold_for_pictures, pending_po } = data || {};
+    const { are_images_exist } = pending_po || {};
+    console.log({ data });
     return (
       <div style={{ height: '33px' }}>
         <div style={{ float: 'left' }}>
@@ -386,14 +390,16 @@ class ReceiveModal extends Component {
           {
             (sku_status == 'OK')
             && (
-              <Button
-                disabled={fetching}
-                onClick={(e) => {
-                  this.handleReceivingSubmit(e, true);
-                }}
-                type="primary">
-                Receive and Add to Shipment
-              </Button>
+              <Tooltip title={(hold_for_pictures && !are_images_exist) && 'Please Upload Images first'}>
+                <Button
+                  disabled={fetching || (hold_for_pictures && !are_images_exist)}
+                  onClick={(e) => {
+                    this.handleReceivingSubmit(e, true);
+                  }}
+                  type="primary">
+                  Receive and Add to Shipment
+                </Button>
+              </Tooltip>
             )
           }
         </div>

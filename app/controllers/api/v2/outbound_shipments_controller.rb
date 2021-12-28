@@ -14,6 +14,7 @@ $mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :print_fba_labels_for_new_users, :remove_from_belt, :check_sku, :put_to_storage]
   impersonates :user
@@ -542,7 +543,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     if current_user.admin?
       @users = User.joins(:work_orders).distinct
       response = {
-        users: @users
+        users: users_hash(@users)
       }
     else
       response = {

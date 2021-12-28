@@ -55,7 +55,7 @@ export const setPerPage = (per_page) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_FULFILLMENT_PER_PAGE', payload: { per_page } });
 };
 
-export const updateOrderItem = (reqData) => (dispatch, getState) => {
+export const updateOrder = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'UPDATING_ORDERS_FULFILLMENT_REQUEST' });
   return axios({
@@ -85,6 +85,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
+  const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
   const {
     name: warehouseName,
     address1: warehouseAddress1,
@@ -95,7 +96,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     country: warehouseCountry,
     phoneNo: warehousePhoneNo
   } = reqData.warehouse;
-  const {
+  let {
     name: sourceName,
     address1: sourceAddress1,
     address2: sourceAddress2,
@@ -106,6 +107,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     postalCode: sourcePostalCode,
     country: sourceCountry
   } = reqData.sourceOrderAddress;
+  if (sourceName.length >= 59) {
+    sourceName = sourceName.substr(0,59);
+  }
   let requestData = {};
   if (carrier === 'fedex' || carrier === 'ups') {
     requestData = {
@@ -118,14 +122,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       confirmation: 'delivery',
       shipDate: selectedDate,
       weight: {
-        value: weight_unit === 'oz' ? item_weight : item_weight * 16,
+        value: finalWeight === 0 ? 1 : finalWeight,
         units: 'ounces'
       },
       dimensions: {
         units: 'inches',
-        length: item_length,
-        width: item_width,
-        height: item_height
+        length: item_length === 0 ? 1 : item_length,
+        width: item_width === 0 ? 1 : item_width,
+        height: item_height === 0 ? 1 : item_height,
       },
       shipFrom: {
         name: warehouseName,
@@ -186,10 +190,10 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         },
         parcels: [
           {
-            length: item_length,
-            width: item_width,
-            height: item_height,
-            weight: weight_unit === 'oz' ? item_weight : item_weight * 16,
+            length: item_length === 0 ? 1 : item_length,
+            width: item_width === 0 ? 1 : item_width,
+            height: item_height === 0 ? 1 : item_height,
+            weight: finalWeight === 0 ? 1 : finalWeight,
             package_type: 'parcel'
           }
         ],
@@ -214,12 +218,12 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         description: 'Successfully Generated Label',
         top: 65
       });
-      const { shipmentId, Location, trackingNumber, success } = data;
+      const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
       window.open(Location);
       dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
       return {
         payload: {
-          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, success
+          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, success
         }
       };
     }
@@ -327,8 +331,9 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   const { postalCode: warehousePostalCode } = data.warehouse;
   const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
   const { item_height, item_length, item_weight, item_width, weight_unit } = data;
+  const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
   const reqData = {
-    weight: weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592,
+    weight: weight === 0 ? 1 : weight,
     dimensions: {
       length: item_length * 25.4,
       width: item_width * 25.4,
@@ -394,3 +399,26 @@ export const markAsShipped = (reqData) => (dispatch, getState) => {
     return { payload: { message, success } };
   });
 }
+
+export const updateOrderItem = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_ORDER_ITEM_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order-item`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'UPDATING_ORDER_ITEM_SUCCESS' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED' });
+    return { error };
+  });
+};
