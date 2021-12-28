@@ -8,6 +8,7 @@
 #  refresh_token :text(65535)
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
+#  aws_region    :string(255)
 #
 # Indexes
 #
