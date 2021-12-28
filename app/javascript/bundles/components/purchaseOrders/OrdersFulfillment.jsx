@@ -129,13 +129,21 @@ class OrdersGrid extends React.Component {
   }
 
   generateLabel = (data) => {
-    const { getOrders, generateLabel: createLabel, updateOrderItem, markAsShipped } = this.props;
+    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
     createLabel(data).then(({ payload }) => {
       const { success } = payload;
       if (!success) {
         getOrders();
       } else {
-        updateOrderItem(payload).then(({ payload: success }) => {
+        const { orderItems } = data;
+        const { actualShippingFee } = payload;
+        const count = orderItems.length;
+        const perItemRate = actualShippingFee / count;
+        for (let i = 0; i < count; i += 1) {
+          const { id } = orderItems[i];
+          updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
+        }
+        updateOrder(payload).then(({ payload: success }) => {
           if (success) {
             const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
             const { postalCode } = data.warehouse;
@@ -154,7 +162,7 @@ class OrdersGrid extends React.Component {
   }
 
   voidLabel = (data) => {
-    const { getOrders, deleteLabel, updateOrderItem } = this.props;
+    const { getOrders, deleteLabel, updateOrder } = this.props;
     const { id, shipmentId, trackingId, labelUrl, carrier } = data;
     if (labelUrl) {
       confirm({
@@ -167,7 +175,7 @@ class OrdersGrid extends React.Component {
             if (!success) {
               getOrders();
             } else {
-              updateOrderItem(payload).then(() => {
+              updateOrder(payload).then(() => {
                 getOrders();
               });
             };
@@ -181,9 +189,9 @@ class OrdersGrid extends React.Component {
   }
 
   markReturned = (id, returnLabelUrl) => {
-    const { getOrders, updateOrderItem } = this.props;
+    const { getOrders, updateOrder } = this.props;
     window.open(returnLabelUrl);
-    updateOrderItem({id, isReturned: true}).then(() => {
+    updateOrder({id, isReturned: true}).then(() => {
       getOrders();
     });
   }
@@ -476,7 +484,7 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions } = this.props;
+    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
     const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder } = this.state;
 
@@ -521,6 +529,7 @@ class OrdersGrid extends React.Component {
           fetching={fetching}
           fetchDimensions={fetchDimensions}
           updateDimensions={updateDimensions}
+          updateOrderItem={updateOrderItem}
         />
         <OrderItemsGrid
           isOrderItemsDrawerVisible= {isOrderItemsDrawerVisible}

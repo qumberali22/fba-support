@@ -50,7 +50,7 @@ class LabelModal extends React.Component {
 
   getshippingRates = (e) => {
     e.preventDefault();
-    const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions } = this.props;
+    const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions, updateOrderItem } = this.props;
     const { orderItems } = activeFulfillment;
     const { localDimensions, haveDimensions } = this.state;
     if (!isEqual(localDimensions, dimensions) && orderItems.length === 1 && haveDimensions) {

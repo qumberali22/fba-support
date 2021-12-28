@@ -88,11 +88,12 @@ const sales = (state = initialState, action) => {
     }
     case 'GET_FILTERED_MARKET_PLACE_PROD_SUCCESS': {
       const { data } = action.payload
-      const { products, count } = data;
+      const { products, count, missingCount } = data;
       return {
         ...state,
         products,
         total_records: count,
+        skus_without_cost: missingCount,
         fetchingForGrid: false
       };
     }
