@@ -1692,16 +1692,17 @@ class Grid extends React.Component {
               orderQuantity: orderedOversizeQuantity,
               availableStorage: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage
             },
-            isClothingQuantityExceeds && {
-              storageType: 'Clothing',
-              orderQuantity: orderedClothingQuantity,
-              availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
-            },
-            isFootwearQuantityExceeds && {
-              storageType: 'Footwear',
-              orderQuantity: orderedFootwearQuantity,
-              availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
-            }]
+            // isClothingQuantityExceeds && {
+            //   storageType: 'Clothing',
+            //   orderQuantity: orderedClothingQuantity,
+            //   availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
+            // },
+            // isFootwearQuantityExceeds && {
+            //   storageType: 'Footwear',
+            //   orderQuantity: orderedFootwearQuantity,
+            //   availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
+            // }
+          ]
         });
 
       this.setState({ isShippedQuantityErrorModalVisible: true });
@@ -1965,16 +1966,16 @@ class Grid extends React.Component {
                       value=' ' />
                   </Col>
                   <Col span={4}>
-                    <Statistic
+                    {/* <Statistic
                       title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Clothing Storage</div>}
                       prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
-                      value=' ' />
+                      value=' ' /> */}
                   </Col>
                   <Col span={4}>
-                    <Statistic
+                    {/* <Statistic
                       title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
                       prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
-                      value=' ' />
+                      value=' ' /> */}
                   </Col>
                   <Col span={4}>
                     <Statistic

@@ -94,7 +94,7 @@ const IpiStorageInfoModal = ({
                 type='number' addonBefore='Total Oversize Storage Limit: ' />
             )}
           </Form.Item>
-          <Form.Item style={{ marginBottom: '2rem' }}>
+          {/* <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_clothing_storage', {
               rules: [{ validator: (rule, value, callback) => validateIpiLimit(rule, value, callback, 'Clothing') }],
               initialValue: prev_total_clothing_storage
@@ -119,7 +119,7 @@ const IpiStorageInfoModal = ({
                 disabled={true}
                 type='number' addonBefore='Total Footwear Storage Limit: ' />
             )}
-          </Form.Item>
+          </Form.Item> */}
         </Form>
       </Spin>
     </Modal>
