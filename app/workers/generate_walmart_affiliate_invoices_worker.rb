@@ -50,6 +50,8 @@ class GenerateWalmartAffiliateInvoicesWorker
           profit_with_cost_by_fbm: combined_data["total_net_profit"].to_f,
           tirty_percent_profit_with_cost: combined_data["total_net_profit"].to_f * (affiliate.profit_percentage * 0.01),
           tirty_percent_profit_with_cost_by_fbm: combined_data["total_net_profit"].to_f * (affiliate.profit_percentage * 0.01),
+          total_shipping_fee: combined_data["total_shipping_fee"].to_f,
+          total_packaging_fee: combined_data["total_packaging_fee"].to_f,
           pdf_url: s3_pdf.try(:public_url),
           csv_url: s3_csv.try(:public_url))
       end

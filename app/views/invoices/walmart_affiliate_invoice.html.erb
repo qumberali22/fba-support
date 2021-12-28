@@ -164,6 +164,26 @@
 
           <tr class="item">
             <td class = "set_width">
+              2-Step Shipping Fee
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data["total_shipping_fee"].to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
+              Packaging Fee
+            </td>
+
+            <td class = "centered_text set_width">
+              $-<%= sales_data["total_packaging_fee"].to_f.round(2) %>
+            </td>
+          </tr>
+
+          <tr class="item">
+            <td class = "set_width">
               Profit
             </td>
 
