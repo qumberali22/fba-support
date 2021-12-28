@@ -7,7 +7,6 @@ class ManageFailedPaymentsService
   def manage_payment_status
     @pending_po_indices.each do |pending_po_index|
       next if ((DateTime.now.to_i - pending_po_index.charged_at.to_time.to_i)/60/60/24) > 7
-      next unless pending_po_index.distro_qb_charge_id.present?
       user = pending_po_index.vendor.user
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{pending_po_index.distro_qb_charge_id}")
       charge = send_request(url, 'get', {}, {}, "distro", user)

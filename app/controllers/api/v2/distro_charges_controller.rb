@@ -39,7 +39,7 @@ class Api::V2::DistroChargesController < ActionController::API
     distro_histories = map_filters(params[:filters_hash]).order("distro_histories.created_at")
     total_records = distro_histories.count
     distro_histories = distro_histories.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
-    render json: {success: true, payment_history: distro_histories, total_records: total_records}, status: 200
+    render json: {success: true, payment_history: distro_histories, total_records: total_records, logo: @user.nil? ? '' : @user.company.logo}, status: 200
   end
 
   def map_filters(filters_hash)
@@ -49,6 +49,7 @@ class Api::V2::DistroChargesController < ActionController::API
       case filter[:field]
       when "user_id"
         distro_histories = distro_histories.where(users: {id: filter[:value]})
+        @user = User.find_by(id: filter[:value])
       when "po_code"
         distro_histories = distro_histories.where("pending_po_indices.po_code = ? or pending_po_indices.po_name = ? ", filter[:value], filter[:value])
       end
@@ -89,12 +90,13 @@ class Api::V2::DistroChargesController < ActionController::API
     end
   end
 
-  def create_charge(with_order_data = true)
+  def create_charge
     begin
       unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
         ((render json: {success: false, message: 'User has not added the valid payment details!'}, status: 422);return)
       end
+      with_order_data = params[:with_order_data] == false ? false : true
       credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
