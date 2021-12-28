@@ -62,8 +62,8 @@ class Api::V2::DistroChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
       charge = send_request(url, 'get', {}, {}, "distro", @user)
       if charge[:result]["status"] == 'DECLINED'
-        @pending_po_index.update(charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
-        credit = @pending_po_index.distro_histories.last.credit_used
+        @pending_po_index.update(qb_source_type: nil, charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
+        credit = @pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last.credit_used
         @user.update_columns(credit_amount: credit.abs)
         @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit.abs, credit_used: credit.abs)
         ((render json: {success: false, message: 'Payment Declined!'}, status: 200);return)
@@ -116,7 +116,7 @@ class Api::V2::DistroChargesController < ActionController::API
       credit_used = 0.0
       credit = @user.credit_amount.to_f
       amount = params[:amount].to_f
-      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit_before: credit)
+      distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit_before: credit, source: params[:source_type])
       if credit > 0.0
         if credit >= amount
           @user.update_columns(credit_amount: (credit - amount))
@@ -135,6 +135,7 @@ class Api::V2::DistroChargesController < ActionController::API
       end
       distro_history.amount = params[:amount].to_f
       distro_history.credit_used = credit_used
+      distro_history.charge_by_qb = amount
       if amount <= 0
         @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
         distro_history.save
@@ -202,7 +203,7 @@ class Api::V2::DistroChargesController < ActionController::API
     @pending_po_index.update(charged: true, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
     if @pending_po_index.save
       @user.save
-      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "mark as charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
     end
     render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
