@@ -65,11 +65,19 @@ class OrdersGrid extends React.Component {
     }
     addToFilters(data);
     getOrders().then(({ payload }) => {
-      const { returns } = payload.counts;
+      const { returns, notFulfilled } = payload.counts;
       if (returns > 0) {
         notification.warning({
           message: `Warning`,
           description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+      if (notFulfilled > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${notFulfilled} order thats need to be fulfilled`,
           top: 65,
           duration: 0
         });
@@ -629,9 +637,12 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    const { status, aoStatus, order: { labelUrl, returnLabelUrl, warehouseId } } = params.data;
     if ( status === 'Cancelled' && !returnLabelUrl && warehouseId ) { // Upgrade
       return { background: '#ffa39e' };
+    } 
+    if (status === 'Acknowledged' && labelUrl && ![ORDER_ITEM_STATES.FULFILLED, ORDER_ITEM_STATES.FULFILLED_BY_VA, ORDER_ITEM_STATES.PENDING].includes(aoStatus)) {
+      return { background: '#f9ce78' };
     }
     return { background: 'white' };
   };

@@ -1,4 +1,5 @@
 class Api::V2::UsersController < ActionController::API
+  include UsersHelper
   before_action :authenticate_user!
   before_action :set_user, only: [:update, :cc_info]
   impersonates :user
@@ -20,6 +21,26 @@ class Api::V2::UsersController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def walmart_active_accounts
+    payload = {
+      client_id: current_user.walmart_consumer_key,
+      is_admin: current_user.is_owner?,
+      status: params[:status]
+    }
+    if Rails.env.production?
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/update_active_accounts", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      puts response.parsed_response
+    else
+      return true
+    end
+    if response.parsed_response["success"]
+      return true
+    else
+      errors.add(:base, response.parsed_response["message"])
+      return false
+    end
   end
 
   def update
@@ -71,12 +92,12 @@ class Api::V2::UsersController < ActionController::API
             else
               []
             end
-    render json: {success: true, users: users.as_json({for_drop_down: true})}
+    render json: {success: true, users: users_hash(users)}
   end
 
   def users_for_pending_po_indices
     users = User.joins(vendors: :pending_po_indices).distinct
-    render json: {success: true, users: users.as_json({for_drop_down: true})}
+    render json: {success: true, users: users_hash(users)}
   end
 
   def referral_users

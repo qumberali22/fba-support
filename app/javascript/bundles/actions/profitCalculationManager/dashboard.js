@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import { notification } from 'antd';
-import { findIndex } from 'lodash';
+import { findIndex, extend } from 'lodash';
 import ReactOnRails from 'react-on-rails';
 
 export const getSkus = (userId) => (dispatch, getState) => {
@@ -102,15 +102,22 @@ export const setSelectedUser = (value) => (dispatch) => {
   });
 };
 
-export const getUsers = () => (dispatch, getState) => {
+export const getUsers = (isOwner) => (dispatch, getState) => {
   const { affiliate_manager_id } = getState().profitCalculationManagerDashboard;
   dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_REQUEST' });
+  let params = {};
+  let url = '/api/v2/affiliates/all_affiliates';
+  if (affiliate_manager_id || !isOwner) {
+    url = '/api/v2/affiliates/affiliate_users'
+    extend(params, {
+      affiliate_manager_id
+    })
+  }
+
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates/all_users_of_affiliate',
-    params: {
-      affiliate_manager_id
-    }
+    url,
+    params
   }).then(({ data }) => {
     const { status, message } = data;
     if (status === 404) {
@@ -120,6 +127,10 @@ export const getUsers = () => (dispatch, getState) => {
         top: 65
       });
       return dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_FAILED' });
+    }
+    if (affiliate_manager_id || !isOwner) {
+      const { affiliate_users } = data || {}
+      return dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_SUCCESS', payload: { users: affiliate_users } });
     }
 
     return dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_SUCCESS', payload: data });

@@ -218,6 +218,10 @@ when 'production'
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
   end
 
+  every 6.hour do
+    runner " SyncShipByDateOfMwsOrdersService.new.sync_ship_by_date", environment: :production
+  end
+
   every 7.hour do
     runner "SyncEstimatedFeeForAllUsersService.new.sync_fees", environment: :production
   end

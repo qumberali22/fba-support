@@ -13,6 +13,7 @@ require "capistrano/yarn"
 require "capistrano/bundler"
 require 'capistrano/sidekiq'
 require "whenever/capistrano"
+require 'capistrano/maintenance'
 
 # Load the SCM plugin appropriate to your project:
 #

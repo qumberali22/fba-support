@@ -62,7 +62,8 @@ let graphDataColumns = [
     stack: 'sale'
   }, {
     type: 'column',
-    name: 'Total Promotions Amount' || 'Gross Profit',
+    name: 'Total Promotions Amount',
+    // name: 'Total Promotions Amount' || 'Gross Profit',
     color: '#FA870C',
     data: [],
     stack: 'sale'
@@ -153,7 +154,8 @@ class SalesAnalysis extends React.Component {
 
   state = {
 
-    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Gross Profit', 'Net Profit'] },
+    //task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Gross Profit', 'Net Profit'] },
+    task: { options: ['Total', 'FBA', 'FBM'], extras: ['Units Sold', "Sale", 'Cost Price', 'Amazon', 'Promotion', 'Others', 'Miscellaneous Charges', 'Prep Fee', 'Net Profit'] },
     chartOptions: {
       title: {
         text: 'Sales chart'
@@ -338,7 +340,6 @@ class SalesAnalysis extends React.Component {
         }
       ]
     },
-
     {
       headerName: 'Price',
       children: [
@@ -359,17 +360,40 @@ class SalesAnalysis extends React.Component {
       ]
     },
     {
-      headerName: 'Total Fees',
-      field: 'total_fees',
+      headerName: 'Prep Fee',
+      field: 'additional_fee',
       width: 100,
       sortable: false,
       cellRenderer: (params) => {
         const value = Math.abs(params.value);
         return this.formatAmount(value);
       }
-    }, {
+    },
+    {
+      headerName: 'Shipping Fees',
+      width: 120,
+      field: 'total_shipping_fee',
+      sortable: false,
+      sortingOrder: ['desc', 'asc', null],
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value)
+      }
+    },
+    {
       headerName: 'Prep Fee',
-      field: 'additional_fee',
+      field: 'total_packaging_fee',
+      width: 120,
+      sortable: false,
+      sortingOrder: ['desc', 'asc', null],
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value);
+      }
+    },
+    {
+      headerName: 'Total Fees',
+      field: 'total_fees',
       width: 100,
       sortable: false,
       cellRenderer: (params) => {
@@ -626,9 +650,10 @@ class SalesAnalysis extends React.Component {
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_net_profit, name: 'Net Profit', color: '#16AA3A', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] } },
-            {
+            current_marketPlace_filter === 'amazon' && {
               data: total_promotions,
-              name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
+              name: 'Total Promotions Amount',
+              //   name: current_marketPlace_filter === 'amazon' ? 'Total Promotions Amount' : 'Gross Profit',
               color: '#FA870C', dataGrouping: { forced: true, units: [[groupPeriod, [1]]] }
             },
             {
@@ -689,6 +714,8 @@ class SalesAnalysis extends React.Component {
       this.columnApi.setColumnVisible('others', false);
       this.columnApi.setColumnVisible('promotions', false);
       this.columnApi.setColumnVisible('additional_fee', false);
+      this.columnApi.setColumnVisible('total_shipping_fee', true);
+      this.columnApi.setColumnVisible('total_packaging_fee', true);
       this.columnApi.setColumnVisible('asin', false);
       this.columnApi.setColumnVisible('fulfillable_quantity', false);
 
@@ -725,6 +752,8 @@ class SalesAnalysis extends React.Component {
       this.columnApi.setColumnVisible('others', true);
       this.columnApi.setColumnVisible('promotions', true);
       this.columnApi.setColumnVisible('additional_fee', true);
+      this.columnApi.setColumnVisible('total_shipping_fee', false);
+      this.columnApi.setColumnVisible('total_packaging_fee', false);
       this.columnApi.setColumnVisible('asin', true);
       this.columnApi.setColumnVisible('fulfillable_quantity', true);
 
@@ -856,12 +885,12 @@ class SalesAnalysis extends React.Component {
         by_fba: '$0',
         by_fbm: '$0'
       },
-      {
-        name: 'Gross Profit',
-        total: '$0',
-        by_fba: '$0',
-        by_fbm: '$0'
-      },
+      // {
+      //   name: 'Gross Profit',
+      //   total: '$0',
+      //   by_fba: '$0',
+      //   by_fbm: '$0'
+      // },
       {
         name: 'Net Profit',
         total: '$0',
@@ -872,6 +901,7 @@ class SalesAnalysis extends React.Component {
 
     const { current_marketPlace_filter } = this.state;
     Object.entries(combined_data).forEach(([key, value]) => {
+    console.log("🚀 ~ file: SalesAnalysis.jsx ~ line 900 ~ SalesAnalysis ~ Object.entries ~ combined_data", combined_data)
 
       switch (key) {
         case 'total_amazon_fees':
@@ -890,26 +920,26 @@ class SalesAnalysis extends React.Component {
           }
           break;
         }
-        case 'total_gross_profit':
-        case 'total_gross_profit_by_fba':
-        case 'total_gross_profit_by_fbm': {
-          let something = salesList[8];
-          if (key.includes('fba')) {
-            something.by_fba = this.formatAmount(value)
-          } else if (key.includes('fbm')) {
-            something.by_fbm = this.formatAmount(value)
-          } else {
-            something.total = this.formatAmount(value)
-            if (current_marketPlace_filter === 'walmart') {
-              something.by_fbm = this.formatAmount(value)
-            }
-          }
-          break;
-        }
+        // case 'total_gross_profit':
+        // case 'total_gross_profit_by_fba':
+        // case 'total_gross_profit_by_fbm': {
+        //   let something = salesList[8];
+        //   if (key.includes('fba')) {
+        //     something.by_fba = this.formatAmount(value)
+        //   } else if (key.includes('fbm')) {
+        //     something.by_fbm = this.formatAmount(value)
+        //   } else {
+        //     something.total = this.formatAmount(value)
+        //     if (current_marketPlace_filter === 'walmart') {
+        //       something.by_fbm = this.formatAmount(value)
+        //     }
+        //   }
+        //   break;
+        // }
         case 'total_net_profit':
         case 'total_net_profit_by_fba':
         case 'total_net_profit_by_fbm': {
-          let something = salesList[9];
+          let something = salesList[8];
           if (key.includes('fba')) {
             something.by_fba = this.formatAmount(value)
           } else if (key.includes('fbm')) {
@@ -1123,7 +1153,7 @@ class SalesAnalysis extends React.Component {
 
   render() {
     const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
-
+    
     let salesList = [];
     let vendorNamesList = [];
     if (combined_data && (!isEmpty(combined_data))) {
@@ -1290,10 +1320,15 @@ class SalesAnalysis extends React.Component {
                 </Col>
               </Spin>
             </Row>
-            <Row style={{ margin: "20px 10px" }}>
-              <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
-            </Row>
-
+              { current_marketPlace_filter === 'amazon' ? 
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+                </Row>
+                :
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: {skus_without_cost}
+                </Row>
+              }
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
