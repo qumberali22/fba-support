@@ -11,7 +11,6 @@ class ManageFailedPaymentsService
       user = pending_po_index.vendor.user
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{pending_po_index.distro_qb_charge_id}")
       charge = send_request(url, 'get', {}, {}, "distro", user)
-      byebug
       if charge[:result]["status"] == 'DECLINED'
         pending_po_index.update(qb_source_type: nil, charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
         credit = pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last.credit_used
