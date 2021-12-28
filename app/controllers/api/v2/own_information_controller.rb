@@ -7,7 +7,7 @@ class Api::V2::OwnInformationController < ActionController::API
     if OwnInformation.find_or_create_by(user_id: current_user.id).update(
       ipi_storage_params
     )
-      response = { success: true, own_information: current_user.own_information.as_json }
+      response = { success: true, own_information: current_user.own_information }
     else
       response = { success: false, message: 'Could not update! An error occured' }
     end
@@ -16,7 +16,7 @@ class Api::V2::OwnInformationController < ActionController::API
 
   def ipi_storage_information
     response =  { success: false, message: 'Storage Information not available yet!' } if current_user.own_information.nil?
-    response =  { success: true, own_information: current_user.own_information.as_json } unless current_user.own_information.nil?
+    response =  { success: true, own_information: current_user.own_information } unless current_user.own_information.nil?
     render json: response
   end
 
