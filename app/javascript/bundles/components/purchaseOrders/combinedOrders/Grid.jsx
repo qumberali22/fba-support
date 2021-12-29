@@ -1236,8 +1236,9 @@ const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, se
 };
 
 
-const setReAprovedFilter = (val, setReAprovedFilterAction, getStatsByOrderId) => {
+const setReAprovedFilter = (val, setReAprovedFilterAction, getStatsByOrderId, setPageNumber) => {
   setReAprovedFilterAction(val);
+  setPageNumber(1);
   getStatsByOrderId()
   // getCombinedOrders();
 }
@@ -1274,7 +1275,8 @@ const Grid = (props) => {
     sendingEmailToClient,
     usersList,
     getUsersList,
-    fetchingUsersList
+    fetchingUsersList,
+    setPageNumber
   } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1315,7 +1317,7 @@ const Grid = (props) => {
                 key="switch"
                 checkedChildren="Invoices to Re-approve"
                 unCheckedChildren="Invoices to Re-approve"
-                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)}
+                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId, setPageNumber)}
               />
             </Badge>
           </Tooltip>,
