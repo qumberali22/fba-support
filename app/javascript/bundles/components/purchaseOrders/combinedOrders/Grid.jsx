@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message, Popover } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -176,7 +176,7 @@ const handleCopyToClipboard = (text) => {
     .catch((err) => message.error(err.message));
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices) => {
   return [
     {
       headerName: 'PO #',
@@ -543,13 +543,24 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   </Tooltip>
                 }
                 <Tooltip title={downloadDisabled ? "No Invoice Is Approved against this PO" : "Download Approved Invoices"}>
-                  <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls)} />
+                  <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls, po_name, setDownloadApprovedInvoices)} />
                 </Tooltip>
-                <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Copy Invoice Link"}>
-                  <Button size="small" icon="copy" disabled={downloadDisabled} onClick={() => handleCopyToClipboard(invoice_urls[0])} />
+                <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Get Invoice Link(s)"}>
+                  <Popover content={invoice_urls?.map((element) => {
+                    return (
+                      <div>
+                        {element}
+                        <Tooltip title='Copy Link'>
+                          <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(element)} />
+                        </Tooltip>
+                      </div>
+                    )
+                  })} title="Approved Invoice Link(s)" trigger="click">
+                    <Button size="small" icon="link" disabled={downloadDisabled} />
+                  </Popover>
                 </Tooltip>
-                <Tooltip title='Send email to client for charges'>
-                  <Button size="small" icon="mail" onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
+                <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
+                  <Button size="small" icon="mail" disabled={charged} onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
                 </Tooltip>
 
                 {/* {
@@ -588,8 +599,8 @@ const openPendingPoDrawer = (props, data, setDrawerExtras, setIsPendingPoDrawerO
 
 
 
-const handleClicked = (invoice_urls) => {
-
+const handleClicked = (invoice_urls, po_name, setDownloadApprovedInvoices) => {
+  setDownloadApprovedInvoices(true);
   const promises = invoice_urls && invoice_urls.map((url) => {
     return axios({
       method: 'GET',
@@ -599,7 +610,15 @@ const handleClicked = (invoice_urls) => {
         'Content-Type': 'application/pdf',
         'Access-Control-Allow-Origin': '*'
       }
-    }).catch(() => null)
+    }).catch((err) => {
+      console.log({ err });
+      setDownloadApprovedInvoices(false);
+      notification.error({
+        message: "Download Approved Invoices",
+        description: 'Something went wrong !!',
+        top: 65,
+      });
+    })
   })
   axios.all(promises).then((reponses) => {
     reponses.forEach((res, index) => {
@@ -607,10 +626,19 @@ const handleClicked = (invoice_urls) => {
       const { data } = res || {};
       if (data) {
         const blob = new Blob([data], { type: 'arraybuffer' });
-        FileSaver.saveAs(blob, `invoice_${index}.pdf`);
+        FileSaver.saveAs(blob, `${po_name}_invoice_${index}.pdf`);
       }
     });
-  })
+  }).then(() => setDownloadApprovedInvoices(false)
+  ).catch((err) => {
+    console.log({ err });
+    setDownloadApprovedInvoices(false)
+    notification.error({
+      message: "Download Approved Invoices",
+      description: 'Something went wrong !!',
+      top: 65,
+    });
+  });
 }
 
 const getPreSignedUrl = (invoice_name, invoice_type) => {
@@ -1290,10 +1318,11 @@ const Grid = (props) => {
   const [pending_pos_data, setPendingPOSData] = useState([]);
   const [pending_po_index_id, setPendingPoIndexId] = useState("");
   const [convertingImageToBase64, setConvertingImageToBase64] = useState(false);
+  const [downloadApprovedInvoices, setDownloadApprovedInvoices] = useState(false);
 
   const [user_id, selectedPoUserId] = useState('')
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices)
 
 
   useEffect(() => {
@@ -1381,7 +1410,7 @@ const Grid = (props) => {
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip='Loading...' spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList}>
+          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1406,7 +1435,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}
