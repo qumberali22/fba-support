@@ -147,6 +147,8 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
   const { is_skip_surcharge, charged, qb_source_type } = pendingPoIndex || {};
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos, is_skip_surcharge) || {};
   const { credit_amount: creditAmount } = client || {};
+  let totalAmount = amountToBeCharged - creditAmount;
+  totalAmount < 0 && (totalAmount = 0);
   return (
     <div style={{ height: 'calc(28rem)', width: '100%', marginTop: '20px' }}>
       <PageHeader
@@ -167,7 +169,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
           type='info'
           showIcon
         />
-        You will be charged total of <b style={{ color: 'turquoise' }}>${round(Number(amountToBeCharged - creditAmount), 2)}</b> amount after adding card.
+        You will be charged total of <b style={{ color: 'turquoise' }}>${round(Number(totalAmount), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Tooltip title={charged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
