@@ -13,7 +13,8 @@ task sync_unverified_order_items: :environment do
         unverified_order_items_count: record["unverified_order_items_count"].to_i,
         due_today_items: record["due_today_items"].to_i,
         fullfilled_order_items: record["fullfilled_order_items"].to_i,
-        issues_order_items: record["issues_order_items"].to_i)
+        issues_order_items: record["issues_order_items"].to_i,
+        return_order_items: record["return_order_items"].to_i )
     end
   end
   rescue => e
