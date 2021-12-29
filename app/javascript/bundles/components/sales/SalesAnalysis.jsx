@@ -517,9 +517,14 @@ class SalesAnalysis extends React.Component {
   }
 
   gridReady = (params) => {
+    const { current_marketPlace_filter } = this.state;
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+    if (current_marketPlace_filter === 'amazon') {
+      this.columnApi?.setColumnVisible('total_shipping_fee', false);
+      this.columnApi?.setColumnVisible('total_packaging_fee', false);
+    }
   }
 
   selectGroupPeriod = (groupPeriod) => {
@@ -901,7 +906,6 @@ class SalesAnalysis extends React.Component {
 
     const { current_marketPlace_filter } = this.state;
     Object.entries(combined_data).forEach(([key, value]) => {
-    console.log("🚀 ~ file: SalesAnalysis.jsx ~ line 900 ~ SalesAnalysis ~ Object.entries ~ combined_data", combined_data)
 
       switch (key) {
         case 'total_amazon_fees':
