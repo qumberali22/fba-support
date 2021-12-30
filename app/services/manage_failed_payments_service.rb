@@ -15,7 +15,7 @@ class ManageFailedPaymentsService
         credit = pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last.credit_before
         credit_amount = user.credit_amount
         user.update_columns(credit_amount: credit_amount + credit)
-        pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit, credit_used: credit, note: 'Payment method declined! User credit reversed')
+        pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit, credit_used: credit, note: 'Payment method declined! User credit reversed', credit_before: credit_amount)
       end
     end
   end

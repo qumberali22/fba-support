@@ -103,12 +103,12 @@ class Api::V2::DistroChargesController < ActionController::API
       distro_history = @pending_po_index.distro_histories.new(action_time: DateTime.now, action_type: "charge", credit_before: credit, source: params[:source_type])
       if credit > 0.0
         if credit >= amount
-          @user.update_columns(credit_amount: (credit - amount))
+          user_credit_amount = credit - amount
           credit_used = amount
           distro_history.credit = credit - amount
           amount = 0
         else
-          @user.update_columns(credit_amount: 0.0)
+          user_credit_amount = 0.0
           amount = amount - credit
           credit_used = credit
           distro_history.credit = 0.0
@@ -117,7 +117,7 @@ class Api::V2::DistroChargesController < ActionController::API
       else
         distro_history.credit_used = credit.abs
         amount = amount + credit.abs
-        @user.update(credit_amount: 0.0)
+        user_credit_amount = 0.0
       end
       distro_history.amount = params[:amount].to_f
       distro_history.charge_by_qb = amount
@@ -152,6 +152,7 @@ class Api::V2::DistroChargesController < ActionController::API
       if ['CAPTURED', 'PENDING', 'SUCCEEDED'].include?(charge[:result]["status"])
         @pending_po_index.update(charged: true, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1), qb_source_type: params[:source_type])
         distro_history.save
+        @user.update(credit_amount: user_credit_amount)
       end
       render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] unless with_order_data
       render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] if with_order_data
