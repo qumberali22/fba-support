@@ -313,7 +313,7 @@ class Grid extends React.Component {
           },
         },
         {
-          headerName: "Returns",
+          headerName: "Return Labels to be Uploaded",
           field: "return_order_items",
           sortable: true,
           width: 100,
