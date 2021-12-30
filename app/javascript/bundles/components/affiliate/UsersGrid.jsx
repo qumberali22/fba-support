@@ -313,6 +313,28 @@ class Grid extends React.Component {
           },
         },
         {
+          headerName: "Return Labels to be Uploaded",
+          field: "return_order_items",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { return_order_items, id } = data;
+            return (
+              <div>
+                {return_order_items && return_order_items > 0 ?
+                  <Tooltip title="Impersonate">
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=return_label&prev=affiliate_users`}>
+                      {return_order_items}
+                    </a>
+                  </Tooltip>
+                  : 0
+                }
+              </div>
+            );
+          },
+        },
+        {
           headerName: "Issue",
           field: "issues_order_items",
           sortable: true,

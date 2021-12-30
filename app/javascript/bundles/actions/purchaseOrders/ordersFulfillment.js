@@ -223,7 +223,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
       return {
         payload: {
-          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, success
+          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
         }
       };
     }
