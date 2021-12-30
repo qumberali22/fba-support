@@ -509,9 +509,11 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const walmartOrderTotal = data.price * data.quantity + data.tax + data.shipping;
+        const walmartOrderTotal = data.price * data.quantity +  data.shipping;
         const amazonOrderTotal = data.supplierOrder?.orderTotal;
-        const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
+        const profit = round( walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
               {this.formatAmount(profit)}

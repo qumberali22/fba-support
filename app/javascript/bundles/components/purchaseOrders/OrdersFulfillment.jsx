@@ -129,36 +129,46 @@ class OrdersGrid extends React.Component {
   }
 
   generateLabel = (data) => {
+    const { selectedDate } = data;
     const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
-    createLabel(data).then(({ payload }) => {
-      const { success } = payload;
-      if (!success) {
-        getOrders();
-      } else {
-        const { orderItems } = data;
-        const { actualShippingFee } = payload;
-        const count = orderItems.length;
-        const perItemRate = actualShippingFee / count;
-        for (let i = 0; i < count; i += 1) {
-          const { id } = orderItems[i];
-          updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
-        }
-        updateOrder(payload).then(({ payload: success }) => {
-          if (success) {
-            const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
-            const { postalCode } = data.warehouse;
-            const { trackingId: trackingNumber, carrier } = payload;
-            const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
-            const shipDateTime = new Date(selectedDate).getTime();
-            markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
-              getOrders();
-            })
-          } else {
-            getOrders();
+    if (!moment(selectedDate).isValid()) {
+      notification.warning({
+        message: `Warning`,
+        description: `Invalid Ship Date`,
+        top: 65,
+        duration: 0
+      });
+    } else {
+      createLabel(data).then(({ payload }) => {
+        const { success } = payload;
+        if (!success) {
+          getOrders();
+        } else {
+          const { orderItems } = data;
+          const { actualShippingFee } = payload;
+          const count = orderItems.length;
+          const perItemRate = actualShippingFee / count;
+          for (let i = 0; i < count; i += 1) {
+            const { id } = orderItems[i];
+            updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
           }
-        });
-      };
-    });
+          updateOrder(payload).then(({ payload: success }) => {
+            if (success) {
+              const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
+              const { postalCode } = data.warehouse;
+              const { trackingId: trackingNumber, carrier } = payload;
+              const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
+              const shipDateTime = new Date(selectedDate).getTime();
+              markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+                getOrders();
+              })
+            } else {
+              getOrders();
+            }
+          });
+        };
+      });
+    }
   }
 
   voidLabel = (data) => {
