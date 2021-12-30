@@ -115,9 +115,9 @@ class Api::V2::DistroChargesController < ActionController::API
         end
         distro_history.credit_used = credit_used
       else
-        @user.update(credit_amount: 0.0)
         distro_history.credit_used = credit.abs
         amount = amount + credit.abs
+        @user.update(credit_amount: 0.0)
       end
       distro_history.amount = params[:amount].to_f
       distro_history.charge_by_qb = amount
