@@ -306,12 +306,10 @@ class JournalGrid extends Component {
   }
 
   handleDownloadAccountSummary = () => {
-    const { getJournals, filters, users } = this.props || {};
+    const { getJournals, logo } = this.props || {};
     getJournals(true).then(({ payload }) => {
       const { payment_history } = payload || {};
       if (!payment_history || !payment_history.length) return;
-      const selectedUser = filters.find((element) => element.field === 'user_id');
-      const logo = users.find((element) => element.id === selectedUser?.value)?.logo;
 
       let img64;
       this.setState({ isImageConvertingToBase64: true });
