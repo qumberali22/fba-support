@@ -26,9 +26,6 @@ class DropShipAndAOCombinedApp extends Component {
   
   componentDidMount() {
     const { mws_key_valid, authToken } = this.props?.currentUser || {};
-    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 22 ~ currentTab", currentTab)
-    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 29 ~ DropShipAndAOCombinedApp ~ componentDidMount ~ mws_key_valid", mws_key_valid)
-    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 29 ~ DropShipAndAOCombinedApp ~ componentDidMount ~ authToken", authToken)
     if(mws_key_valid) {
       if(currentTab === 'Amazon') {
         this.setState({ currentComponent: 'Amazon' })
