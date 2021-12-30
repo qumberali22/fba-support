@@ -197,6 +197,7 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
     const { pending_po_index } = data || {};
     const { charged } = pending_po_index || {};
     setIsPaymentCharged(charged);
+    document.getElementById(`card_bank_${selectedCard.id}`).style.backgroundColor = 'white';
     setSelectedCard({});
   }).catch((err) => console.log({ err }));
 }
