@@ -26,16 +26,15 @@ class DropShipAndAOCombinedApp extends Component {
   
   componentDidMount() {
     const { mws_key_valid, authToken } = this.props?.currentUser || {};
+    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 22 ~ currentTab", currentTab)
+    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 29 ~ DropShipAndAOCombinedApp ~ componentDidMount ~ mws_key_valid", mws_key_valid)
+    console.log("🚀 ~ file: DropShipAndAOCombinedApp.jsx ~ line 29 ~ DropShipAndAOCombinedApp ~ componentDidMount ~ authToken", authToken)
     if(mws_key_valid) {
       if(currentTab === 'Amazon') {
         this.setState({ currentComponent: 'Amazon' })
       }
     } else {
-      if(authToken && currentTab === 'Walmart') {
-        this.setState({ currentComponent: 'Walmart' })
-      } else {
-        window.location = "https://sales.support/profile#edit-walmart-credentials";
-      }
+      this.setState({ currentComponent: 'Walmart' })
     }
   }
 
@@ -56,7 +55,7 @@ class DropShipAndAOCombinedApp extends Component {
           } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
             {currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
           </TabPane>
-          <TabPane disabled={!(authToken)} tab={
+          <TabPane tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>
               Walmart
             </Tooltip>
