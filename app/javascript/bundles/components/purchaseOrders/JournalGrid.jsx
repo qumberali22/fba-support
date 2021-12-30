@@ -204,8 +204,8 @@ class JournalGrid extends Component {
   selectUserFilter = (params) => {
     const { getJournals, setPage, applyFilter, users } = this.props
     applyFilter(params, 'user_id');
-    getJournals();
     setPage(1);
+    getJournals();
     const selectedUser = users.find(({ id }) => id === params) || {};
     this.setState({ selectedUserName: selectedUser.full_name || '' });
   }
