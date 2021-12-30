@@ -1,4 +1,4 @@
-import { Modal, Table } from 'antd';
+import { Modal, Table, Alert } from 'antd';
 import React, { Fragment } from 'react';
 
 const ShippedQuantityErrorModal = ({
@@ -14,22 +14,32 @@ const ShippedQuantityErrorModal = ({
     key: 'storageType',
   },
   {
+    title: 'Max Limit Over Amazon',
+    dataIndex: 'maxLimitOverAmazon',
+    key: 'maxLimitOverAmazon',
+  },
+  {
+    title: 'Utilized Limit',
+    dataIndex: 'utilizedLimit',
+    key: 'utilizedLimit',
+  },
+  {
+    title: 'Remaining Limit',
+    dataIndex: 'remainingLimit',
+    key: 'remainingLimit',
+  },
+  {
     title: 'Order Quantity',
     dataIndex: 'orderQuantity',
     key: 'orderQuantity',
-  },
-  {
-    title: 'Remaining Ship Quantity',
-    dataIndex: 'availableStorage',
-    key: 'availableStorage',
-  },];
+  }];
 
   return (
     <Modal
       visible={openShippedQuantityErrorModal}
       destroyOnClose
-      width='40%'
-      title='Order Quantity Error'
+      width='50%'
+      title='REVIEW RESTOCK LIMITS'
       destroyOnClose={true}
       closable={true}
       cancelText='Close'
@@ -44,9 +54,15 @@ const ShippedQuantityErrorModal = ({
           size="small"
           bordered
           pagination={false}
-          style={{ overflowY: 'auto', height: '100%' }}
+          style={{ overflowY: 'auto', height: '100%', marginTop: 15 }}
         />
-        <p style={{ color: 'crimson', marginTop: 25, textAlign: 'center', fontWeight: 'bolder' }}>So Please adjust your quantities before confirming a PO.</p>
+        <Alert
+          message="Warning !!"
+          description="Your Order Quantity is exceeding Max Storage limit over Amazon under Restock Limits, So please review / adjust quantity. Choose 'Continue' if you still want to continue with it."
+          type="warning"
+          showIcon
+          style={{ marginTop: 35 }}
+        />
       </Fragment>
     </Modal>
   )

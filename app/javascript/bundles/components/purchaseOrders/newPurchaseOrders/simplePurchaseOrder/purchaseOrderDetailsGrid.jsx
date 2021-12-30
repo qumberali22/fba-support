@@ -1684,23 +1684,31 @@ class Grid extends React.Component {
           shippedQuantityErrors: [
             isStandardQuantityExceeds && {
               storageType: 'Standard',
-              orderQuantity: orderedStandardQuantity,
-              availableStorage: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage
+              maxLimitOverAmazon: total_standard_storage,
+              utilizedLimit: used_standard_storage,
+              remainingLimit: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage,
+              orderQuantity: orderedStandardQuantity
             },
             isOversizeQuantityExceeds && {
               storageType: 'Oversize',
-              orderQuantity: orderedOversizeQuantity,
-              availableStorage: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage
+              maxLimitOverAmazon: total_oversize_storage,
+              utilizedLimit: used_oversize_storage,
+              remainingLimit: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage,
+              orderQuantity: orderedOversizeQuantity
             },
             // isClothingQuantityExceeds && {
             //   storageType: 'Clothing',
-            //   orderQuantity: orderedClothingQuantity,
-            //   availableStorage: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage
+            //   maxLimitOverAmazon: total_clothing_storage,
+            //   utilizedLimit: used_clothing_storage,
+            //   remainingLimit: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage,
+            //   orderQuantity: orderedClothingQuantity
             // },
             // isFootwearQuantityExceeds && {
             //   storageType: 'Footwear',
-            //   orderQuantity: orderedFootwearQuantity,
-            //   availableStorage: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage
+            //   maxLimitOverAmazon: total_footwear_storage,
+            //   utilizedLimit: used_footwear_storage,
+            //   remainingLimit: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage,
+            //   orderQuantity: orderedFootwearQuantity
             // }
           ]
         });
@@ -1953,6 +1961,9 @@ class Grid extends React.Component {
             <div style={{ margin: '-11px 8px 3px', padding: '2px 12px', height: '75px' }}>
               <Spin tip='Loading...' spinning={fetchingIpiStorageInformation}>
                 <Row>
+                  <Col span={5}>
+                    <Tag color="#2db7f5" style={{ fontSize: 18, fontWeight: 'bolder', padding: 8, margin: '0px 0px 5px' }}>IPI Storage Limits</Tag>
+                  </Col>
                   <Col span={4}>
                     <Statistic
                       title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Standard Storage</div>}
@@ -1971,15 +1982,15 @@ class Grid extends React.Component {
                       prefix={<div style={{ fontSize: 'medium' }}> {used_clothing_storage || 0} / {total_clothing_storage || 0}</div>}
                       value=' ' /> */}
                   </Col>
-                  <Col span={4}>
-                    {/* <Statistic
+                  {/* <Col span={4}>
+                  <Statistic
                       title={<div style={{ color: 'turquoise', fontSize: 'medium' }}>Total Footwear Storage</div>}
                       prefix={<div style={{ fontSize: 'medium' }}> {used_footwear_storage || 0} / {total_footwear_storage || 0}</div>}
-                      value=' ' /> */}
-                  </Col>
+                      value=' ' />
+                  </Col> */}
                   <Col span={4}>
                     <Statistic
-                      title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Added At</div>}
+                      title={<div style={{ color: 'crimson', fontSize: 'medium' }}>Last Updated At</div>}
                       prefix={<div style={{ fontSize: 'medium' }}>{last_updated_at ? moment(last_updated_at).format('YYYY-MM-DD, hh:mm:ss') : 'N/A'}</div>}
                       value=' ' />
                   </Col>

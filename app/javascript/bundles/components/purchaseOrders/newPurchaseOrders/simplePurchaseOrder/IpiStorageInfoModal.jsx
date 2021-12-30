@@ -69,6 +69,11 @@ const IpiStorageInfoModal = ({
       onCancel={closeIpiStorageModal}
     >
       <Spin tip='Updating...' spinning={isStorageLimitsUpdating}>
+        <h4>Instructions for Restock Limits over Amazon: </h4>
+        <div style={{ padding: '8px', margin: '5px 0px 20px' }}>
+          <p>Go to 'Seller Central' {'-->'} 'Inventory' {'-->'} 'Inventory Planning' {'-->'} 'Performance' OR <a href='https://sellercentral.amazon.com/inventory-performance/dashboard' target='_blank'>Click Here</a></p>
+          <p>Then Expand 'Restock Limit' from left bottom.</p>
+        </div>
         <Form>
           <Form.Item style={{ marginBottom: '2rem' }}>
             {getFieldDecorator('total_standard_storage', {
