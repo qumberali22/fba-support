@@ -320,13 +320,13 @@ export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) 
       client_id,
       dimensions: {
         item_length: length,
-        length_unit: "mm",
+        length_unit: dimenstion_unit,
         item_width: width,
-        width_unit: "mm",
+        width_unit: dimenstion_unit,
         item_height: height,
-        height_unit: "mm",
+        height_unit: dimenstion_unit,
         item_weight: weight,
-        weight_unit: "g"
+        weight_unit
       }
 
     }
