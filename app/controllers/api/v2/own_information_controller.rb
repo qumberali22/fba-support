@@ -20,6 +20,8 @@ class Api::V2::OwnInformationController < ActionController::API
     render json: response
   end
 
+  private
+
   def ipi_storage_params
     params.permit(:total_standard_storage, :total_oversize_storage, :total_clothing_storage, :total_footwear_storage, :last_updated_at)
   end
