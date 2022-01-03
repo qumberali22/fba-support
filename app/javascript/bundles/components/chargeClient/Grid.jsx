@@ -173,7 +173,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Tooltip title={charged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged)} loading={fetchingForCharging} disabled={isEmpty(selectedCard) || (charged || isPaymentCharged) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
         </Tooltip>
       </div>
     </div>
