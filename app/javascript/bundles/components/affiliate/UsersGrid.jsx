@@ -254,6 +254,21 @@ class Grid extends React.Component {
       headerName: 'Auto Ordering',
       children: [
         {
+          headerName: "Label Generated",
+          field: "labels_generated_count",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { labels_generated_count } = data;
+            return (
+              <div>
+                { labels_generated_count || 0 }
+              </div>
+            );
+          },
+        },
+        {
           headerName: "Waiting to be matched",
           field: "unverified_order_items_count",
           sortable: true,
