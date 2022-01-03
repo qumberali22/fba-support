@@ -148,7 +148,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos, is_skip_surcharge) || {};
   const { credit_amount: creditAmount } = client || {};
   let totalAmount = amountToBeCharged - creditAmount;
-  totalAmount < 0 && (totalAmount = 0);
+  totalAmount <= 0 && (totalAmount = 0);
   return (
     <div style={{ height: 'calc(28rem)', width: '100%', marginTop: '20px' }}>
       <PageHeader
@@ -172,8 +172,8 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
         You will be charged total of <b style={{ color: 'turquoise' }}>${round(Number(totalAmount), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
-        <Tooltip title={charged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
+        <Tooltip title={charged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : totalAmount === 0 ? 'Can be charged by user credit' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || totalAmount === 0 || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
         </Tooltip>
       </div>
     </div>
