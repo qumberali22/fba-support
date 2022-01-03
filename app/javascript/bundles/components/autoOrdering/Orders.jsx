@@ -86,6 +86,7 @@ class OrdersGrid extends React.Component {
           duration: 0
         });
       }
+      this.refreshGrid();
     });
     getSupplierSetting();
   }

@@ -346,7 +346,7 @@ class Grid extends React.Component {
               <div>
                 {issues_order_items && issues_order_items > 0 ?
                   <Tooltip title="Impersonate">
-                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=truetab=issues&prev=affiliate_users`}>
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=issues&prev=affiliate_users`}>
                       {issues_order_items}
                     </a>
                   </Tooltip>
