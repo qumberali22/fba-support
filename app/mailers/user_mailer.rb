@@ -179,7 +179,7 @@ class UserMailer < ApplicationMailer
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
     attachments["gated-skus-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: gated_items_csv}
     attachments["warehouse-workorders-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: warehouse_wise_work_orders_csv}
-    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "mike@sales.support"]), bcc: "usama.nasir@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "mike@sales.support"]), bcc: "zain.asif@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
@@ -190,7 +190,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    ['staging', 'development'].include?(Rails.env) ? ['zain.asif@qbatch.com', 'hunaid.nawaz@qbatch.com'] : emails
+    ['staging', 'development'].include?(Rails.env) ? ['zain.asif@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -249,7 +249,7 @@ class UserMailer < ApplicationMailer
   def notify_total_mismatch(invoice, chargeable_total)
     @invoice = invoice
     @chargeable_total = chargeable_total
-    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Total Mismatch notification")
+    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Total Mismatch notification")
   end
 
   def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem, user)
@@ -282,18 +282,18 @@ class UserMailer < ApplicationMailer
     @user = user
     @pending_po_index = pending_po_index
     attachments["#{@pending_po_index.po_code || @pending_po_index.po_name}.pdf"] = File.read("#{pending_po_index.invoice_file.file.path}")
-    mail(to: get_to_address(user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
+    mail(to: get_to_address(user.email), bcc: "zain.asif@qbatch.com", from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
   def financials_daily_log(file_path)
     mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
-    mail(to: ['usama.nasir@qbatch.com', 'hunaid.nawaz@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
+    mail(to: ['zain.asif@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
   def high_packcount_skus_notification(skus_csv)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     attachments["high-packcount-skus-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
-    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), bcc: get_to_address("usama.nasir@qbatch.com"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), bcc: get_to_address("zain.asif@qbatch.com"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
   end
 
   def missing_cost_skus_notification(skus_csv)
@@ -305,7 +305,7 @@ class UserMailer < ApplicationMailer
   def send_reorder_stats(file_path)
     attachments["re-order-stats-for-#{Date.current.to_s}.csv"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), bcc: "zain.asif@qbatch.com", from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
   end
 
   def affiliate_invoices_generated(month, invoice_type, user)
@@ -313,7 +313,7 @@ class UserMailer < ApplicationMailer
     @invoice_type = invoice_type
     @user = user
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(@user.email), bcc: "usama.nasir@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
+    mail(to: get_to_address(@user.email), bcc: "zain.asif@qbatch.com", from: "info@sales.support", subject: "Affiliate Invoices Regenerated")
   end
 
   def item_added_to_work_order_by_is(user, seller_sku, asin, quantity, location)
@@ -347,7 +347,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @stripe_invoice = stripe_invoice
     @additional_price = additional_price
-    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Missing Data which needs to be looked into regarding additional charge")
+    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Missing Data which needs to be looked into regarding additional charge")
   end
 
   def sales_confirmation(user, ppoi, file_name)
@@ -380,12 +380,12 @@ class UserMailer < ApplicationMailer
     @feed = feed
     @error_sku_create = error_sku_create
     @errored_skus = result[:error_skus] unless result.nil?
-    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+    mail(to: ["zain.asif@qbatch.com", "hunaid.nawaz@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
   end
 
   def enqueued_feeds(feeds)
     @feeds = feeds
-    mail(to: ["usama.nasir@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+    mail(to: ["zain.asif@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
   end
 
   def notify_for_lms_lifter(user)
@@ -400,7 +400,7 @@ class UserMailer < ApplicationMailer
 
   def notify_missing_lms_accounts(users)
     @users = users
-    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
   end
 
   def drop_ship_stuck_items(user, total_stuck)
