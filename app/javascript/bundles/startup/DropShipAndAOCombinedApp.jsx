@@ -18,17 +18,32 @@ const { TabPane } = Tabs;
 // This code here binds your smart component to the redux store.
 const url = new URL(window.location.href);
 const splitedURL = url.pathname.split('/');
-let currentTab = splitedURL[2] === 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
+let currentTab = splitedURL[2] == 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
 class DropShipAndAOCombinedApp extends Component {
   state = {
     currentComponent: currentTab
   }
-
+  
   componentDidMount() {
     const { mws_key_valid, authToken } = this.props?.currentUser || {};
-    mws_key_valid && (currentTab = 'Amazon', this.setState({ currentComponent: 'Amazon' }));
-    !mws_key_valid && authToken && currentTab !== 'Lister' && (currentTab = 'Walmart', this.setState({ currentComponent: 'Walmart' }));
-    !mws_key_valid && !authToken && (window.location = "https://sales.support/profile#edit-walmart-credentials");
+
+    if(mws_key_valid && currentTab === 'Amazon' ) {
+      currentTab ='Amazon'
+      this.setState({ currentComponent: 'Amazon' })
+    } else {
+      if (authToken && currentTab === 'Lister') {
+        currentTab = 'Lister';
+        this.setState({ currentComponent: 'Lister' })
+      } else if (authToken && currentTab === 'Walmart') {
+        currentTab = 'Walmart';
+        this.setState({ currentComponent: 'Walmart' })
+      } else if (authToken && currentTab === 'Amazon') {
+        currentTab = 'Walmart';
+        this.setState({ currentComponent: 'Walmart' })
+      } else if (!authToken) {
+        window.location = "https://sales.support/profile#edit-walmart-credentials"
+      }
+    }
   }
 
   tabChanges = (tab) => {

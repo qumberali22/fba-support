@@ -265,7 +265,7 @@ class Grid extends React.Component {
               <div>
                 {unverified_order_items_count && unverified_order_items_count > 0 ?
                   <Tooltip title="Impersonate">
-                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=verify_match`}>
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=verify_match&prev=affiliate_users`}>
                       {unverified_order_items_count}
                     </a>
                   </Tooltip>
@@ -302,8 +302,30 @@ class Grid extends React.Component {
               <div>
                 {fullfilled_order_items && fullfilled_order_items > 0 ?
                   <Tooltip title="Impersonate">
-                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=fulfilled`}>
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=fulfilled&prev=affiliate_users`}>
                       {fullfilled_order_items}
+                    </a>
+                  </Tooltip>
+                  : 0
+                }
+              </div>
+            );
+          },
+        },
+        {
+          headerName: "Return Labels to be Uploaded",
+          field: "return_order_items",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { return_order_items, id } = data;
+            return (
+              <div>
+                {return_order_items && return_order_items > 0 ?
+                  <Tooltip title="Impersonate">
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=return_label&prev=affiliate_users`}>
+                      {return_order_items}
                     </a>
                   </Tooltip>
                   : 0
@@ -324,7 +346,7 @@ class Grid extends React.Component {
               <div>
                 {issues_order_items && issues_order_items > 0 ?
                   <Tooltip title="Impersonate">
-                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=truetab=issues`}>
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=truetab=issues&prev=affiliate_users`}>
                       {issues_order_items}
                     </a>
                   </Tooltip>

@@ -340,7 +340,6 @@ class SalesAnalysis extends React.Component {
         }
       ]
     },
-
     {
       headerName: 'Price',
       children: [
@@ -361,17 +360,40 @@ class SalesAnalysis extends React.Component {
       ]
     },
     {
-      headerName: 'Total Fees',
-      field: 'total_fees',
+      headerName: 'Prep Fee',
+      field: 'additional_fee',
       width: 100,
       sortable: false,
       cellRenderer: (params) => {
         const value = Math.abs(params.value);
         return this.formatAmount(value);
       }
-    }, {
+    },
+    {
+      headerName: 'Shipping Fees',
+      width: 120,
+      field: 'total_shipping_fee',
+      sortable: false,
+      sortingOrder: ['desc', 'asc', null],
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value)
+      }
+    },
+    {
       headerName: 'Prep Fee',
-      field: 'additional_fee',
+      field: 'total_packaging_fee',
+      width: 120,
+      sortable: false,
+      sortingOrder: ['desc', 'asc', null],
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value);
+      }
+    },
+    {
+      headerName: 'Total Fees',
+      field: 'total_fees',
       width: 100,
       sortable: false,
       cellRenderer: (params) => {
@@ -495,9 +517,14 @@ class SalesAnalysis extends React.Component {
   }
 
   gridReady = (params) => {
+    const { current_marketPlace_filter } = this.state;
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+    if (current_marketPlace_filter === 'amazon') {
+      this.columnApi?.setColumnVisible('total_shipping_fee', false);
+      this.columnApi?.setColumnVisible('total_packaging_fee', false);
+    }
   }
 
   selectGroupPeriod = (groupPeriod) => {
@@ -692,6 +719,8 @@ class SalesAnalysis extends React.Component {
       this.columnApi.setColumnVisible('others', false);
       this.columnApi.setColumnVisible('promotions', false);
       this.columnApi.setColumnVisible('additional_fee', false);
+      this.columnApi.setColumnVisible('total_shipping_fee', true);
+      this.columnApi.setColumnVisible('total_packaging_fee', true);
       this.columnApi.setColumnVisible('asin', false);
       this.columnApi.setColumnVisible('fulfillable_quantity', false);
 
@@ -728,6 +757,8 @@ class SalesAnalysis extends React.Component {
       this.columnApi.setColumnVisible('others', true);
       this.columnApi.setColumnVisible('promotions', true);
       this.columnApi.setColumnVisible('additional_fee', true);
+      this.columnApi.setColumnVisible('total_shipping_fee', false);
+      this.columnApi.setColumnVisible('total_packaging_fee', false);
       this.columnApi.setColumnVisible('asin', true);
       this.columnApi.setColumnVisible('fulfillable_quantity', true);
 
@@ -1126,7 +1157,7 @@ class SalesAnalysis extends React.Component {
 
   render() {
     const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
-
+    
     let salesList = [];
     let vendorNamesList = [];
     if (combined_data && (!isEmpty(combined_data))) {
@@ -1293,10 +1324,15 @@ class SalesAnalysis extends React.Component {
                 </Col>
               </Spin>
             </Row>
-            <Row style={{ margin: "20px 10px" }}>
-              <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
-            </Row>
-
+              { current_marketPlace_filter === 'amazon' ? 
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+                </Row>
+                :
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: {skus_without_cost}
+                </Row>
+              }
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>

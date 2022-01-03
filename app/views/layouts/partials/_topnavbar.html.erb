@@ -53,7 +53,7 @@
       </ul>
       <% if true_user != current_user %>
 
-        <%= link_to  "Stop Impersonating #{current_user.first_name} ", stop_impersonating_users_path, method: :post, class: "btn btn-warning btn-sm impersonate-btn", :data => {:toggle=>"tooltip"}, 'data-original-title' => "#{current_user.full_name} - #{current_user.email}",'data-placement' => 'left'%>
+        <%= link_to  "Stop Impersonating #{current_user.first_name} ", stop_impersonating_users_path(previous_route: params[:prev]), method: :post, class: "btn btn-warning btn-sm impersonate-btn", :data => {:toggle=>"tooltip"}, 'data-original-title' => "#{current_user.full_name} - #{current_user.email}",'data-placement' => 'left'%>
       <% end %>
 
       <!-- END Left navbar-->
