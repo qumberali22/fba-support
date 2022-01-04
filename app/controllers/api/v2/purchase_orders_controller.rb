@@ -126,6 +126,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: {success: true, purchase_orders: purchase_orders.reload}
   end
 
+  def refresh_all
+    render json: {success: false, message: "Missing Params!"} if params[:vendor_id].nil?
+    PoRefreshWorker.new(params[:vendor_id]).perform_async
+    render json: {success: true, message: "Refresh Service has started! It may take some time to complete."}
+  end
+
   def check_purchase_order
     po_items = Po.where(id: params[:purchase_order_ids])
     if po_items.count == 0
