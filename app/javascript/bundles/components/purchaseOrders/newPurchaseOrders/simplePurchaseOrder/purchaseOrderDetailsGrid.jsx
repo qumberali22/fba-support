@@ -1663,6 +1663,11 @@ class Grid extends React.Component {
       return;
     }
 
+    if (!total_standard_storage && !total_oversize_storage) {
+      this.setState({ isFeedModalVisible: true });
+      return;
+    }
+
     let orderedStandardQuantity = 0, orderedOversizeQuantity = 0, orderedClothingQuantity = 0, orderedFootwearQuantity = 0;
     selectedItems.forEach(({ poItem: { order_quantity, size_tier } = {} }) => {
       size_tier?.toLowerCase()?.includes('standard') && (orderedStandardQuantity += order_quantity);
@@ -1677,35 +1682,35 @@ class Grid extends React.Component {
     orderedClothingQuantity !== 0 && (total_clothing_storage - used_clothing_storage < orderedClothingQuantity) && (isClothingQuantityExceeds = true);
     orderedFootwearQuantity !== 0 && (total_footwear_storage - used_footwear_storage < orderedFootwearQuantity) && (isFootwearQuantityExceeds = true);
 
-    if (isStandardQuantityExceeds || isOversizeQuantityExceeds || isClothingQuantityExceeds || isFootwearQuantityExceeds) {
+    if ((isStandardQuantityExceeds && total_standard_storage) || (isOversizeQuantityExceeds && total_oversize_storage) || (isClothingQuantityExceeds && total_clothing_storage) || (isFootwearQuantityExceeds && total_footwear_storage)) {
 
       this.setState(
         {
           shippedQuantityErrors: [
             isStandardQuantityExceeds && {
               storageType: 'Standard',
-              maxLimitOverAmazon: total_standard_storage,
+              maxLimitOverAmazon: total_standard_storage || 0,
               utilizedLimit: used_standard_storage,
               remainingLimit: (total_standard_storage - used_standard_storage) < 0 ? 0 : total_standard_storage - used_standard_storage,
               orderQuantity: orderedStandardQuantity
             },
             isOversizeQuantityExceeds && {
               storageType: 'Oversize',
-              maxLimitOverAmazon: total_oversize_storage,
+              maxLimitOverAmazon: total_oversize_storage || 0,
               utilizedLimit: used_oversize_storage,
               remainingLimit: (total_oversize_storage - used_oversize_storage) < 0 ? 0 : total_oversize_storage - used_oversize_storage,
               orderQuantity: orderedOversizeQuantity
             },
             // isClothingQuantityExceeds && {
             //   storageType: 'Clothing',
-            //   maxLimitOverAmazon: total_clothing_storage,
+            //   maxLimitOverAmazon: total_clothing_storage || 0,
             //   utilizedLimit: used_clothing_storage,
             //   remainingLimit: (total_clothing_storage - used_clothing_storage) < 0 ? 0 : total_clothing_storage - used_clothing_storage,
             //   orderQuantity: orderedClothingQuantity
             // },
             // isFootwearQuantityExceeds && {
             //   storageType: 'Footwear',
-            //   maxLimitOverAmazon: total_footwear_storage,
+            //   maxLimitOverAmazon: total_footwear_storage || 0,
             //   utilizedLimit: used_footwear_storage,
             //   remainingLimit: (total_footwear_storage - used_footwear_storage) < 0 ? 0 : total_footwear_storage - used_footwear_storage,
             //   orderQuantity: orderedFootwearQuantity
