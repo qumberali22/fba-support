@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Checkbox, Drawer, Button, notification, Modal, Tooltip } from 'antd';
+import { Checkbox, Drawer, Button, notification, Modal, Tooltip, Popconfirm } from 'antd';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
@@ -367,11 +367,19 @@ const InvoicePdfPreview = (props) => {
                   {fetchingForCharging ? 'Adding Credit' : (isCreditAdded ? 'Credit Added' : 'Add Credit')}
                 </Button> :
                 pdfType === 'simple' &&
-                <Tooltip title={((invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0) ? 'No Items To Approve against this PO' : ''}>
-                  <Button loading={fetchingForApprove} disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton || validProducts.length == 0} onClick={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)} type='primary' icon='check-circle'>
-                    {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
-                  </Button>
-                </Tooltip>
+                <Popconfirm
+                  placement="left"
+                  title={`Are you sure you want to approve Invoice ${validProducts.length === 0 ? 'even if no items received' : ''} ?`}
+                  onConfirm={() => handleApproveInvoice(props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer)}
+                  okText="Yes"
+                  cancelText="No"
+                >
+                  <Tooltip title={((invoiceApprovedAt && disableApprovedButton) || disabledApproveButton) && 'No Items To Approve against this PO'}>
+                    <Button loading={fetchingForApprove} disabled={(invoiceApprovedAt && disableApprovedButton) || disabledApproveButton} type='primary' icon='check-circle'>
+                      {invoiceApprovedAt ? 'Approved' : fetchingForApprove ? 'Approving' : 'Approve'}
+                    </Button>
+                  </Tooltip>
+                </Popconfirm>
               )
           }
         </div>

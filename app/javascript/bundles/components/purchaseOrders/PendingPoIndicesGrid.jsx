@@ -514,7 +514,7 @@ class Grid extends React.Component {
         let values = [
           'N/A',
           'Order Submitted to Vendor',
-          'CONFIRMED',
+          'Confirmed',
           'Pending Payment',
           'Order Pending Shipment with Vendor',
           'Order Shipped by Vendor(Invoice Retrieved)',

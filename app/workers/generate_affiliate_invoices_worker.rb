@@ -13,7 +13,7 @@ class GenerateAffiliateInvoicesWorker
     if invoice_type == "Amazon"
       generate_amazon_invocies(date, month, year, user)
     else
-      GenerateWalmartAffiliateInvoicesWorker.new.perform(months_ago, user)
+      # GenerateWalmartAffiliateInvoicesWorker.new.perform(months_ago, user)
     end
 
     UserMailer.affiliate_invoices_generated(month, invoice_type, user).deliver_now unless user.blank?

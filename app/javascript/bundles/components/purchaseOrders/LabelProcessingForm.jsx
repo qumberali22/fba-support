@@ -50,7 +50,7 @@ class LabelModal extends React.Component {
 
   getshippingRates = (e) => {
     e.preventDefault();
-    const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions } = this.props;
+    const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions, updateOrderItem } = this.props;
     const { orderItems } = activeFulfillment;
     const { localDimensions, haveDimensions } = this.state;
     if (!isEqual(localDimensions, dimensions) && orderItems.length === 1 && haveDimensions) {
@@ -234,7 +234,7 @@ class LabelModal extends React.Component {
         </List>
         <Divider style={{ margin: '15px 0' }} />
         <h4>Ship Date</h4>
-        <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
+        <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} allowClear={false} disabledDate={(date) => date && date < moment().startOf('day')} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
         <Divider style={{ margin: '15px 0' }} />
         <Button icon='save' size='large' htmlType='submit' onClick={() => rateList && rateList.length ? this.handleOk() : "" } disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
       </div>

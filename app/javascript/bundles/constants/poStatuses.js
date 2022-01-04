@@ -1,7 +1,7 @@
 const pendingPoStatus = [
   { key: 0, value: 'NO STATUS' },
   { key: 1, value: 'Order Submitted to Vendor' },
-  { key: 2, value: 'CONFIRMED' },
+  { key: 2, value: 'Confirmed' },
   { key: 3, value: 'Pending Payment' },
   { key: 4, value: 'Order Pending Shipment with Vendor' },
   { key: 5, value: 'Order Shipped by Vendor(Invoice Retrieved)' },

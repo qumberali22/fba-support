@@ -64,5 +64,7 @@ class ReservedQuantityService < ApplicationService
     seller_skus.each_slice(400) do |seller_sku_batch|
       SellerSku.import(columns, seller_sku_batch, on_duplicate_key_update: [:reserved_quantity, :reserved_fc_processing, :reserved_fc_transfers, :reserved_customerorders])
     end
+
+    OwnInformation.find_or_create_by(user_id: user.id).calculate_used_storage
   end
 end

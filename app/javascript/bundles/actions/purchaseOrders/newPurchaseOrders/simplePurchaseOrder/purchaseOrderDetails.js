@@ -882,3 +882,98 @@ export const validatePoCode = (vendor_id, po_code) => (dispatch) => {
     return { error: error?.response?.data }
   })
 }
+
+export const getIpiStorageInformation = () => (dispatch) => {
+  dispatch({ type: 'GET_IPI_STORAGE_INFORMATION_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/own_information/ipi_storage_information'
+  }).then(({ data }) => {
+    const { own_information } = data || {};
+    const {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      last_updated_at
+    } = own_information || {};
+
+    const ipiStorageInformation = {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      last_updated_at
+    };
+    dispatch({ type: 'GET_IPI_STORAGE_INFORMATION_SUCCESS', payload: { ipiStorageInformation } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'GET IPI STORAGE INFORMATION',
+      description: message || error.message || 'Something went wrong !',
+      top: 65
+    });
+    dispatch({ type: 'GET_IPI_STORAGE_INFORMATION_FAILED' });
+  })
+}
+
+export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
+  dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/own_information/update_ipi_limits_for_storage',
+    params: {
+      ...ipiStorageInfo
+    }
+  }).then(({ data }) => {
+    const { own_information } = data || {};
+    const {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      last_updated_at
+    } = own_information || {};
+
+    const ipiStorageInformation = {
+      total_standard_storage,
+      total_oversize_storage,
+      total_clothing_storage,
+      total_footwear_storage,
+      used_standard_storage,
+      used_oversize_storage,
+      used_clothing_storage,
+      used_footwear_storage,
+      last_updated_at
+    };
+    dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS', payload: { ipiStorageInformation } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE IPI STORAGE LIMITS',
+      description: message || error.message || 'Something went wrong !',
+      top: 65
+    });
+    dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED' });
+  })
+}
