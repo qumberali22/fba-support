@@ -771,7 +771,7 @@ export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
+export const getStatsByOrderId = (po_id, title = '') => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
   const { filters, sortOptions } = getState().combinedOrders;
 
@@ -785,10 +785,11 @@ export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
-      }
+      },
+      po_id
     }
   }).then(({ data }) => {
-    if (filters.filter((obj) => obj.value == title).length > 0) {
+    if (filters.filter((obj) => obj.value == title).length > 0 || po_id) {
       return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE', payload: data });
     } else {
       return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });

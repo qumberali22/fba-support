@@ -517,7 +517,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           const { items } = payload;
                           pdfData.pending_pos = items;
                           setNodeReference(node);
-                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64);
+                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node);
                         })
                       } else {
                         setNodeReference(node);
@@ -525,7 +525,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           if (payload) {
                             const { pending_po_index } = payload || {};
                             pdfData.pending_pos = pending_po_index
-                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64);
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node);
                           }
                         })
                       }
@@ -813,29 +813,22 @@ const openPendinPosDrawer = (props, data, node, setveiwPendingPos, setPendingPOS
 }
 
 const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getStatsByOrderId) => {
-  const { setKeywordFilter } = props;
+  const { setKeywordFilter } = props || {};
   const { po_code } = pending_pos_data || {};
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
-  getStatsByOrderId(po_code).then(({ payload }) => {
+  getStatsByOrderId(po_id, po_code).then(({ payload }) => {
     const { records } = payload || {}
-
     if (records.length) {
-      const { data } = nodeToBeUpdated || {};
-      const { pending_po_index_id: id } = data || {};
-
-      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
-      nodeToBeUpdated.data = records[recordIndex];
-
+      nodeToBeUpdated.data = records[0];
       subGridApi.redrawRows({
         rowNodes: [nodeToBeUpdated]
       });
     }
-
   })
-
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
@@ -966,13 +959,14 @@ const handleDeleteOrder = (data, props) => {
   });
 };
 
-const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64) => {
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node) => {
   let disableApprovedButton = false;
   const pdfType = 'simple'
   const pendingPoData = {
     ...data,
     // order_id: orderIdValue
   }
+  nodeToBeUpdated = node;
 
   let img64;
   setConvertingImageToBase64(true);
@@ -1100,25 +1094,19 @@ const handleReconExportAsXslx = (props, data) => {
 };
 
 const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, drawerExtras) => {
-  const { setKeywordFilter, getStatsByOrderId } = props;
+  const { setKeywordFilter, getStatsByOrderId } = props || {};
   const { drawerTitle } = drawerExtras || {}
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setIsPendingPoDrawerOpen(false);
-  getStatsByOrderId(drawerTitle).then(({ payload }) => {
+  getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
     const { records } = payload || {};
-
     if (records.length) {
-      const { data } = nodeToBeUpdated || {};
-      const { pending_po_index_id: id } = data || {};
-
-      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
-      nodeToBeUpdated.data = records[recordIndex];
-
+      nodeToBeUpdated.data = records[0];
       subGridApi.redrawRows({
         rowNodes: [nodeToBeUpdated]
       });
     }
-
     setDrawerExtras({});
   })
 };
@@ -1126,18 +1114,20 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
 const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
   const { setKeywordFilter, revertDisAbledButton, getRemainingReApprovedInvoices } = props || {}
   const { po_name } = drawerExtras || {};
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  getStatsByOrderId(po_name).then(({ payload }) => {
+  getStatsByOrderId(po_id, po_name).then(({ payload }) => {
     getRemainingReApprovedInvoices();
     revertDisAbledButton();
     const { records } = payload || {}
-
-    nodeToBeUpdated.data = records[0];
-    subGridApi.redrawRows({
-      rowNodes: [nodeToBeUpdated]
-    });
+    if (records.length) {
+      nodeToBeUpdated.data = records[0];
+      subGridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
     setDrawerExtras({});
     setNodeReference({});
   });
