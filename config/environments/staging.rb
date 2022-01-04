@@ -103,7 +103,7 @@ Rails.application.configure do
     email: {
       email_prefix: "[#{Rails.env}] ",
       sender_address: "info@sales.support",
-      exception_recipients: %w{hassan.akram3282@gmail.com usama.nasir@qbatch.com qumber.ali@qbatch.com muhammad.muaz@qbatch.com hunaid.nawaz@qbatch.com m.adeel@qbatch.com}
+      exception_recipients: %w{hassan.akram3282@gmail.com zain.asif@qbatch.com qumber.ali@qbatch.com muhammad.muaz@qbatch.com hunaid.nawaz@qbatch.com m.adeel@qbatch.com}
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end
