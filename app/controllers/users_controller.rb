@@ -106,7 +106,7 @@ class UsersController < ApplicationController
     user = User.find(params[:id])
     if true_user.is_owner? || (true_user.is_affiliate_manager && true_user.has_affiliate?(user))
       impersonate_user(user)
-      redirect_to params[:auto_ordering] ? react_auto_ordering_path(tab: params[:tab]) : react_catalog_jobs_path
+      redirect_to params[:auto_ordering] ? react_auto_ordering_path(tab: params[:tab], prev: params[:prev]) : react_catalog_jobs_path
     else
       redirect_to react_catalog_jobs_path, flash: {notice: "You are not allowed to do this action!"}
     end
@@ -114,6 +114,8 @@ class UsersController < ApplicationController
 
   def stop_impersonating
     stop_impersonating_user
+    return redirect_to react_affiliate_index_path if params[:previous_route]
+
     if true_user.is_owner?
       redirect_to admin_users_path
     else

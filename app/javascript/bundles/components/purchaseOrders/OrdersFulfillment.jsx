@@ -129,32 +129,50 @@ class OrdersGrid extends React.Component {
   }
 
   generateLabel = (data) => {
-    const { getOrders, generateLabel: createLabel, updateOrderItem, markAsShipped } = this.props;
-    createLabel(data).then(({ payload }) => {
-      const { success } = payload;
-      if (!success) {
-        getOrders();
-      } else {
-        updateOrderItem(payload).then(({ payload: success }) => {
-          if (success) {
-            const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
-            const { postalCode } = data.warehouse;
-            const { trackingId: trackingNumber, carrier } = payload;
-            const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
-            const shipDateTime = new Date(selectedDate).getTime();
-            markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
-              getOrders();
-            })
-          } else {
-            getOrders();
+    const { selectedDate } = data;
+    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
+    if (!moment(selectedDate).isValid()) {
+      notification.warning({
+        message: `Warning`,
+        description: `Invalid Ship Date`,
+        top: 65,
+        duration: 0
+      });
+    } else {
+      createLabel(data).then(({ payload }) => {
+        const { success } = payload;
+        if (!success) {
+          getOrders();
+        } else {
+          const { orderItems } = data;
+          const { actualShippingFee } = payload;
+          const count = orderItems.length;
+          const perItemRate = actualShippingFee / count;
+          for (let i = 0; i < count; i += 1) {
+            const { id } = orderItems[i];
+            updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
           }
-        });
-      };
-    });
+          updateOrder(payload).then(({ payload: success }) => {
+            if (success) {
+              const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
+              const { postalCode } = data.warehouse;
+              const { trackingId: trackingNumber, carrier } = payload;
+              const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
+              const shipDateTime = new Date(selectedDate).getTime();
+              markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
+                getOrders();
+              })
+            } else {
+              getOrders();
+            }
+          });
+        };
+      });
+    }
   }
 
   voidLabel = (data) => {
-    const { getOrders, deleteLabel, updateOrderItem } = this.props;
+    const { getOrders, deleteLabel, updateOrder } = this.props;
     const { id, shipmentId, trackingId, labelUrl, carrier } = data;
     if (labelUrl) {
       confirm({
@@ -167,7 +185,7 @@ class OrdersGrid extends React.Component {
             if (!success) {
               getOrders();
             } else {
-              updateOrderItem(payload).then(() => {
+              updateOrder(payload).then(() => {
                 getOrders();
               });
             };
@@ -181,9 +199,9 @@ class OrdersGrid extends React.Component {
   }
 
   markReturned = (id, returnLabelUrl) => {
-    const { getOrders, updateOrderItem } = this.props;
+    const { getOrders, updateOrder } = this.props;
     window.open(returnLabelUrl);
-    updateOrderItem({id, isReturned: true}).then(() => {
+    updateOrder({id, isReturned: true}).then(() => {
       getOrders();
     });
   }
@@ -476,7 +494,7 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions } = this.props;
+    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
     const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder } = this.state;
 
@@ -521,6 +539,7 @@ class OrdersGrid extends React.Component {
           fetching={fetching}
           fetchDimensions={fetchDimensions}
           updateDimensions={updateDimensions}
+          updateOrderItem={updateOrderItem}
         />
         <OrderItemsGrid
           isOrderItemsDrawerVisible= {isOrderItemsDrawerVisible}

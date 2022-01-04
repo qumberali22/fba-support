@@ -1,6 +1,8 @@
 # config valid for current version and patch releases of Capistrano
 lock "~> 3.11.0"
 
+set :maintenance_template_path, File.expand_path("./public/maintenance.html.erb")
+before :deploy, :'maintenance:enable'
 set :application, "fba_support"
 set :repo_url, "git@github.com:hassanakram/fba_support.git"
 
@@ -49,6 +51,7 @@ namespace :deploy do
   after :finishing, :'deploy:update_cron'
   after :finishing, :'passenger:restart'
 end
+after :deploy, :'maintenance:disable'
 
 #
 # namespace :flock_assets do

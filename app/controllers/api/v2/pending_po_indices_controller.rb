@@ -1,5 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   include UsersHelper
+  include ::Api::V2::PendingPoIndicesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
   impersonates :user
@@ -28,6 +29,19 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                   { vendor: { include: [:warehouse_vendor, { user: { methods: :full_name } }] } }],
         user: current_user
       )
+    }
+  end
+
+  def pending
+    pending_po_indices = set_pending_po_indices
+
+    total_records = pending_po_indices.count
+    pending_po_indices = Kaminari.paginate_array(pending_po_indices).page(params[:page_num] || 1).per(params[:per_page] || 10)
+    records = pending_records(pending_po_indices)
+
+    render json: {
+      total_records: total_records,
+      pending_po_indices: records
     }
   end
 
@@ -339,11 +353,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     if user.is_owner?
       pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).distinct
     else
-      pending_pos = PendingPo.where.not(invoice_number: [nil, ""]).includes(pending_po_index: [vendor: :user]).where(pending_po_indices: {vendors: {users: {id: user.id}}}).distinct
+      pending_pos = user.pending_pos.where.not(invoice_number: [nil, ""]).distinct
     end
-
-    data_array = []
-    pending_pos_records = []
 
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     filters = params[:filters_hash][:filters] || []
@@ -352,21 +363,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       pending_pos = pending_pos.where("pending_pos.invoice_number Like ?", "%#{filter[:value]}%") if filter[:field] == "invoice_number" && filter[:value]
     end
 
-    pending_pos.each { |pending_po| data_array << pending_po.invoice_numbers_data }
-    grouped_data = data_array.group_by { |d| d.values_at("invoice #")}
-    total_records = grouped_data.count
-    grouped_data = Kaminari.paginate_array(grouped_data.to_a).page(params[:page] || 1).per(params[:per_page] || 10)
+    grouped_data = pending_pos.group(:invoice_number)
+    total_records = grouped_data.count.count
+    grouped_data = Kaminari.paginate_array(grouped_data).page(params[:page] || 1).per(params[:per_page] || 10)
+    invoice_numbers = grouped_data.pluck(:invoice_number)
+    pending_pos_records = data_by_invoice_numbers(invoice_numbers)
 
-    grouped_data.to_h.keys.each_with_index do |grouped_item, group_index|
-      sub_item = grouped_data.to_h[grouped_item]
-      pending_pos_records << {
-        invoice_number: sub_item.first["invoice #"],
-        total_order_quantity: sub_item.sum{|s| s["total_order_quantity"] },
-        total_order_quantity_cost: sub_item.sum{|s| s["total_order_quantity_cost"] }.round(2),
-        total_quantity_received_in_warehouse: sub_item.sum{|s| s["total_quantity_received_in_warehouse"] },
-        total_quantity_received_in_warehouse_cost: sub_item.sum{|s| s["total_quantity_received_in_warehouse_cost"] }.round(2)
-      }
-    end
     render json: {
       success: true,
       total_records: total_records,

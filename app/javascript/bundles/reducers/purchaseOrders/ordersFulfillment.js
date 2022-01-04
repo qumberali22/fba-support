@@ -199,6 +199,21 @@ const reducer = (state = initialState, action) => {
         ...state
       };
     }
+    case 'UPDATING_ORDER_ITEM_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_ORDER_ITEM_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_ORDER_ITEM_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

@@ -20,11 +20,13 @@ const AutoOrderingApp = (props) => (
 
 const url = new URL(window.location.href);
 const pathname = url.pathname;
+const tab = url.searchParams.get('tab');
+let activeTab = tab ? "orders" : "stats";
 let urlPath = '';
 (pathname === '/react/auto_ordering' || pathname === '/react/drop-ships/upload') && (urlPath = pathname)
 class AO extends React.Component {
   state = {
-    activeTab: 'stats'
+    activeTab: activeTab
   }
 
   getContainer = () => {
