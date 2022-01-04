@@ -26,15 +26,16 @@ class DropShipAndAOCombinedApp extends Component {
   
   componentDidMount() {
     const { mws_key_valid, authToken } = this.props?.currentUser || {};
+    const { currentComponent } = this.state;
 
-    if(mws_key_valid && currentTab === 'Amazon' ) {
+    if(mws_key_valid && currentTab === 'Amazon' && currentComponent !== 'Amazon' ) {
       currentTab ='Amazon'
       this.setState({ currentComponent: 'Amazon' })
     } else {
-      if (authToken && currentTab === 'Lister') {
+      if (authToken && currentTab === 'Lister' && currentComponent !== 'Lister') {
         currentTab = 'Lister';
         this.setState({ currentComponent: 'Lister' })
-      } else if (authToken && currentTab === 'Walmart') {
+      } else if (authToken && currentTab === 'Walmart' && currentComponent !== 'Walmart') {
         currentTab = 'Walmart';
         this.setState({ currentComponent: 'Walmart' })
       } else if (authToken && currentTab === 'Amazon') {
