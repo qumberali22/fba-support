@@ -172,7 +172,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
         You will be charged total of <b style={{ color: 'turquoise' }}>${round(Number(totalAmount), 2)}</b> amount after adding card.
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
-        <Tooltip title={charged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : totalAmount === 0 ? 'Can be charged by user credit' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
+        <Tooltip title={charged || isPaymentCharged ? qb_source_type === 'bank' ? paymentStatus?.message : 'Charged' : totalAmount === 0 ? 'Can be charged by user credit' : isEmpty(selectedCard) ? 'Please Select Card / Bank' : null}>
           <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || totalAmount === 0 || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
         </Tooltip>
       </div>
@@ -193,9 +193,9 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
     cardId: selectedCard?.id,
     source_type: selectedCard?.type,
     with_order_data: false
-  }).then(({ data }) => {
-    const { pending_po_index } = data || {};
-    const { charged } = pending_po_index || {};
+  }).then(({ payload }) => {
+    const { pendingPoIndex } = payload || {};
+    const { charged } = pendingPoIndex || {};
     setIsPaymentCharged(charged);
     document.getElementById(`card_bank_${selectedCard.id}`).style.backgroundColor = 'white';
     setSelectedCard({});
