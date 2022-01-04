@@ -555,7 +555,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                         </Tooltip>
                       </div>
                     )
-                  })} title="Approved Invoice Link(s)" trigger="click">
+                  })} title="Approved Invoice Link(s)" trigger={!downloadDisabled ? "click" : ''}>
                     <Button size="small" icon="link" disabled={downloadDisabled} />
                   </Popover>
                 </Tooltip>
