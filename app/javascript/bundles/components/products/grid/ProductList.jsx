@@ -714,6 +714,25 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Excess Units",
           filter: false,
+        }, {
+          headerName: 'Status',
+          field: 'restock_status',
+          width: 100,
+          headerTooltip: "SKU Current Restock Status",
+          cellRendererFramework: (params) => {
+            const { data } = params || {};
+            const { restock_status, id } = data || {};
+            const { setEnableStatusForRestock } = this.props || {};
+
+            return (
+              <Switch
+                unCheckedChildren='Disabled'
+                checkedChildren='Enabled'
+                defaultChecked={restock_status}
+                onChange={(value) => setEnableStatusForRestock({ restock_status: value, id })}
+              />
+            );
+          }
         }]
     }, {
       headerName: 'Sale in Last',
@@ -1017,7 +1036,7 @@ class Grid extends React.Component {
     const { allInventory } = this.state;
 
     setStrandedFilter(false);
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'researching_quantity' || columns.colId === 'reserved_fc_processing' || columns.colId === 'reserved_fc_transfers' || columns.colId === 'reserved_customerorders' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'researching_quantity' || columns.colId === 'reserved_fc_processing' || columns.colId === 'reserved_fc_transfers' || columns.colId === 'reserved_customerorders' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'restock_status' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
     this.gridApi.setSortModel([{

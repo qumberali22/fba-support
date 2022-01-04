@@ -3,24 +3,24 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const syncInventory = () => (dispatch, getState) => {
-  dispatch({ type: 'SYNC_INVENTORY_REQUEST' });
-  return axios({
-    method: 'post',
-    url: '/api/v2/seller_skus/sync',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
+export const syncInventory = () => (dispatch, getState) => {
+  dispatch({ type: 'SYNC_INVENTORY_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/seller_skus/sync',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
-  }).then(({ data }) => {
-    const { status } = data;
-    return dispatch({ type: 'SYNC_INVENTORY_SUCCESS', status });
-  }).catch((error) => {
+  }).then(({ data }) => {
+    const { status } = data;
+    return dispatch({ type: 'SYNC_INVENTORY_SUCCESS', status });
+  }).catch((error) => {
     notification.error({
-      message: 'Sync Inventory',
-      description: error.message,
-      top: 65
+      message: 'Sync Inventory',
+      description: error.message,
+      top: 65
     });
-    return dispatch({ type: 'SYNC_INVENTORY_FAILED' });
+    return dispatch({ type: 'SYNC_INVENTORY_FAILED' });
   });
 };
 
@@ -137,7 +137,7 @@ export const placeOrder = ({ id, reorder_quantity }) => (dispatch, getState) => 
   });
   notification['success']({
     message: 'Order placed successfully!',
-    duration:3,
+    duration: 3,
     top: 65
   });
 };
@@ -256,11 +256,11 @@ export const setStrandedFilter = (stranded) => (dispatch, getState) => {
       });
     }
   } else {
-      if (stranded === false) {
-        filters.splice(filterIndex, 1);
-      } else if (!stranded) {
-        filters.splice(filterIndex, 1);
-      }
+    if (stranded === false) {
+      filters.splice(filterIndex, 1);
+    } else if (!stranded) {
+      filters.splice(filterIndex, 1);
+    }
   }
 
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
@@ -268,8 +268,8 @@ export const setStrandedFilter = (stranded) => (dispatch, getState) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().products;
-  
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
@@ -397,4 +397,28 @@ export const getExportProducts = ({ inventoryOf, withoutPagination }) => (dispat
 
       return { error };
     });
+};
+
+export const setEnableStatusForRestock = ({ restock_status, id }) => (dispatch) => {
+  return axios({
+    method: 'put',
+    url: `/api/v2/seller_skus/${id}`,
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      seller_sku: {
+        restock_status
+      }
+    }
+  }).then(({ data }) => {
+    console.log({ data });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification['error']({
+      message: 'GET RESTOCK STATUS FOR SKU',
+      description: error.message,
+      top: 65
+    });
+  });
 };
