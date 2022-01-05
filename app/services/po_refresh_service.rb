@@ -26,6 +26,7 @@ class PoRefreshService
         GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles).generate_shipment_plan
       end
       pos.update_all(is_refresh_first_time: true)
+      @vendor.update(last_refreshed_at: DateTime.now)
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")
                   "Please click on settings and authorize your marketplace to begin."
