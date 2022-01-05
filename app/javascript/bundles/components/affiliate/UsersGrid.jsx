@@ -254,6 +254,21 @@ class Grid extends React.Component {
       headerName: 'Auto Ordering',
       children: [
         {
+          headerName: "Label Generated",
+          field: "labels_generated_count",
+          sortable: true,
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { labels_generated_count } = data;
+            return (
+              <div>
+                { labels_generated_count || 0 }
+              </div>
+            );
+          },
+        },
+        {
           headerName: "Waiting to be matched",
           field: "unverified_order_items_count",
           sortable: true,
@@ -346,7 +361,7 @@ class Grid extends React.Component {
               <div>
                 {issues_order_items && issues_order_items > 0 ?
                   <Tooltip title="Impersonate">
-                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=truetab=issues&prev=affiliate_users`}>
+                    <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate?auto_ordering=true&tab=issues&prev=affiliate_users`}>
                       {issues_order_items}
                     </a>
                   </Tooltip>

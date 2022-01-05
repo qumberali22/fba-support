@@ -218,6 +218,12 @@ Rails.application.routes.draw do
           get :fulfillments
         end
       end
+      resources :own_information do
+        collection do
+          get :ipi_storage_information
+          post :update_ipi_limits_for_storage
+        end
+      end
       resources :fba_removal_shipments do
         collection do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
