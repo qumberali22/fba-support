@@ -719,17 +719,26 @@ class Grid extends React.Component {
           field: 'restock_status',
           width: 100,
           headerTooltip: "SKU Current Restock Status",
-          cellRendererFramework: (params) => {
-            const { data } = params || {};
+          cellRendererFramework: ({ data, node } = {}) => {
             const { restock_status, id } = data || {};
             const { setEnableStatusForRestock } = this.props || {};
+            let nodeToBeUpdated = node;
 
             return (
               <Switch
                 unCheckedChildren='Disabled'
                 checkedChildren='Enabled'
-                defaultChecked={restock_status}
-                onChange={(value) => setEnableStatusForRestock({ restock_status: value, id })}
+                defaultChecked={restock_status === '1' ? true : false}
+                onChange={(value) => {
+                  setEnableStatusForRestock({ restock_status: value, id }).then(({ data: { seller_sku } = {} } = {}) => {
+                    if (seller_sku) {
+                      nodeToBeUpdated.data = seller_sku;
+                      this.gridApi.redrawRows({
+                        rowNodes: [nodeToBeUpdated]
+                      });
+                    }
+                  });
+                }}
               />
             );
           }

@@ -411,12 +411,17 @@ export const setEnableStatusForRestock = ({ restock_status, id }) => (dispatch) 
         restock_status
       }
     }
-  }).then(({ data }) => {
-    console.log({ data });
+  }).then(({ data } = {}) => {
+    if (data) return { data };
+    notification['error']({
+      message: 'SET RESTOCK STATUS FOR SKU',
+      description: 'Something went wrong !!',
+      top: 65
+    });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification['error']({
-      message: 'GET RESTOCK STATUS FOR SKU',
+      message: 'SET RESTOCK STATUS FOR SKU',
       description: error.message,
       top: 65
     });
