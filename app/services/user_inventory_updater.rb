@@ -102,6 +102,8 @@ class UserInventoryUpdater < ApplicationService
         seller_sku_id: seller_sku&.id }
     end
 
+    OwnInformation.find_or_create_by(user_id: user.id).calculate_used_storage
+
     inventory_histories.each_slice(400) do |inventory_history_batch|
       InventoryHistory.import(columns_for_inventory_histories, inventory_history_batch, on_duplicate_key_update: [:fulfillable_quantity, :unsellable_quantity, :total_quantity, :inbound_working_quantity, :inbound_shipped_quantity, :inbound_receiving_quantity])
     end

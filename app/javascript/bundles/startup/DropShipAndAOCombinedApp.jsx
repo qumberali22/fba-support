@@ -28,21 +28,25 @@ class DropShipAndAOCombinedApp extends Component {
     const { mws_key_valid, authToken } = this.props?.currentUser || {};
     const { currentComponent } = this.state;
 
-    if(mws_key_valid && currentTab === 'Amazon' && currentComponent !== 'Amazon' ) {
-      currentTab ='Amazon'
-      this.setState({ currentComponent: 'Amazon' })
+    if(mws_key_valid && currentTab === 'Amazon' ) {
+      if(currentComponent !== 'Amazon') {
+        currentTab ='Amazon'
+        this.setState({ currentComponent: 'Amazon' })
+      }
     } else {
-      if (authToken && currentTab === 'Lister' && currentComponent !== 'Lister') {
-        currentTab = 'Lister';
-        this.setState({ currentComponent: 'Lister' })
-      } else if (authToken && currentTab === 'Walmart' && currentComponent !== 'Walmart') {
-        currentTab = 'Walmart';
-        this.setState({ currentComponent: 'Walmart' })
-      } else if (authToken && currentTab === 'Amazon') {
-        currentTab = 'Walmart';
-        this.setState({ currentComponent: 'Walmart' })
-      } else if (!authToken) {
+      if (!authToken) {
         window.location = "https://sales.support/profile#edit-walmart-credentials"
+      } else {
+        if (currentTab === 'Lister' && currentComponent !== 'Lister') {
+          currentTab = 'Lister';
+          this.setState({ currentComponent: 'Lister' })
+        } else if (currentTab === 'Walmart' && currentComponent !== 'Walmart') {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        } else if (currentTab === 'Amazon') {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        }
       }
     }
   }
