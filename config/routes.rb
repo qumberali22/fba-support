@@ -218,6 +218,12 @@ Rails.application.routes.draw do
           get :fulfillments
         end
       end
+      resources :own_information do
+        collection do
+          get :ipi_storage_information
+          post :update_ipi_limits_for_storage
+        end
+      end
       resources :fba_removal_shipments do
         collection do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
@@ -318,6 +324,7 @@ Rails.application.routes.draw do
           get :users_for_pending_po_indices
           post :add_lms_id
           get :referral_users
+          post :walmart_active_accounts
         end
 
         member do
@@ -434,6 +441,8 @@ Rails.application.routes.draw do
           get :users_to_be_affiliated
           get :affiliate_managers
           get :all_users_of_affiliate
+          get :all_affiliates
+          get :affiliate_users
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
@@ -466,6 +475,7 @@ Rails.application.routes.draw do
           get :units_arrived_in_not_recieved_info
           get :invoice_numbers
           patch :amount_adjsutment
+          get :pending
         end
         member do
           post :send_email

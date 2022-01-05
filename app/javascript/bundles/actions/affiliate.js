@@ -1,19 +1,18 @@
 import axios from "axios";
-import { findIndex, round } from "lodash";
+import { findIndex, round, extend } from "lodash";
 import { notification } from "antd";
 
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliate.pagination;
-  const { filters, sortOptions, affiliate_manager_id, userGridDateRange } =
-    getState().affiliate;
+  const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
   dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
 
   const { startDate, endDate } = userGridDateRange;
 
-  return axios({
-    method: "get",
-    url: "/api/v2/affiliates",
-    params: {
+  let params = {};
+  let url = '/api/v2/affiliates/all_affiliates';
+  if (affiliate_manager_id) {
+    extend(params, {
       affiliate_manager_id,
       page: pageNumber || 1,
       per_page: pageSize || 25,
@@ -23,7 +22,14 @@ export const getUsers = () => (dispatch, getState) => {
       },
       start_date: startDate.format("DD/MM/YYYY"),
       end_date: endDate.format("DD/MM/YYYY"),
-    },
+    })
+    url = `/api/v2/affiliates`
+  }
+
+  return axios({
+    method: "get",
+    url,
+    params
   })
     .then(({ data }) => {
       const { status, message } = data;
@@ -51,18 +57,26 @@ export const getUsers = () => (dispatch, getState) => {
     });
 };
 
-export const getUsersForFilter = () => (dispatch, getState) => {
+export const getUsersForFilter = (isOwner) => (dispatch, getState) => {
   const { affiliate_manager_id } = getState().affiliate;
   dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
 
+  let params = {};
+  let url = '/api/v2/affiliates/all_affiliates';
+  if (affiliate_manager_id || !isOwner) {
+    url = '/api/v2/affiliates/affiliate_users'
+    extend(params, {
+      affiliate_manager_id
+    })
+  }
+
   return axios({
     method: "get",
-    url: "/api/v2/affiliates/all_users_of_affiliate",
-    params: {
-      affiliate_manager_id,
-    },
+    url,
+    params
   })
     .then(({ data }) => {
+
       const { status, message } = data;
       if (status === 404) {
         notification.error({
@@ -71,6 +85,14 @@ export const getUsersForFilter = () => (dispatch, getState) => {
           top: 65,
         });
         return dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
+      }
+
+      if (affiliate_manager_id || !isOwner) {
+        const { affiliate_users } = data || {}
+        return dispatch({
+          type: "GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
+          payload: { users: affiliate_users },
+        });
       }
 
       return dispatch({
@@ -142,9 +164,14 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
       return dispatch({ type: "GET_AFFILIATES_GRAPH_DATA_FAILED", success });
     })
     .catch((error) => {
+
+      const { response } = error || {}
+      const { data } = response || {}
+      const { message } = data || {}
+
       notification.error({
         message: "GET GRAPH DATA",
-        description: error.message,
+        description: message || error.message,
         top: 65,
       });
       return dispatch({ type: "GET_AFFILIATES_GRAPH_DATA_FAILED" });

@@ -108,6 +108,9 @@ class User < ApplicationRecord
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
+
+  has_one :own_information
+
   has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
@@ -885,6 +888,7 @@ class User < ApplicationRecord
       if response.parsed_response["success"]
         return true
       else
+        errors.add(:base, response.parsed_response["message"])
         update_columns(informed_marketplace_id: nil, informed_marketplace_key: nil, informed_api_key_flag: false)
         throw :abort
       end

@@ -46,7 +46,7 @@ class OrdersGrid extends React.Component {
     activeMatchId: null,
     activeTrackingOrderId: null,
     activeSource: 'All',
-    uploadLabelSwitch: false
+    uploadLabelSwitch: tab == "return_label"
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
@@ -62,14 +62,26 @@ class OrdersGrid extends React.Component {
       data.value = "Processed";
     } else if(tab == "issues") {
       data.value = "Issue";
+    } else if(tab == "return_label") {
+      this.setState({ uploadLabelSwitch: true });
+      data.field = "aoCancelled";
+      data.value = true
     }
     addToFilters(data);
     getOrders().then(({ payload }) => {
-      const { returns } = payload.counts;
+      const { returns, notFulfilled } = payload.counts;
       if (returns > 0) {
         notification.warning({
           message: `Warning`,
           description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+      if (notFulfilled > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${notFulfilled} order thats need to be fulfilled`,
           top: 65,
           duration: 0
         });
@@ -322,16 +334,6 @@ class OrdersGrid extends React.Component {
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Lister Price',
-      field: 'listerPrice',
-      width: 100,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    }, {
-      headerName: 'Lister Stock',
-      field: 'listerStock',
-      width: 100,
-      cellRenderer: ({ value }) => value ? value : "N/A"
-    }, {
       headerName: 'Price After Walmart Fees',
       width: 200,
       cellRendererFramework: (params) => {
@@ -440,6 +442,18 @@ class OrdersGrid extends React.Component {
       headerName: 'Source Order',
       children: [
         {
+          headerName: 'Source Price',
+          field: 'listerPrice',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Source Stock',
+          field: 'listerStock',
+          width: 100,
+          cellRenderer: ({ value }) => value ? value : "N/A"
+        },
+        {
           headerName: 'Shipping Cost',
           width: 120,
           cellRendererFramework: (params) => {
@@ -495,9 +509,11 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const walmartOrderTotal = data.price * data.quantity + data.tax + data.shipping;
+        const walmartOrderTotal = data.price * data.quantity +  data.shipping;
         const amazonOrderTotal = data.supplierOrder?.orderTotal;
-        const profit = round( walmartOrderTotal - amazonOrderTotal, 2);
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
+        const profit = round( walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
               {this.formatAmount(profit)}
@@ -629,9 +645,12 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    const { status, aoStatus, order: { labelUrl, returnLabelUrl, warehouseId } } = params.data;
     if ( status === 'Cancelled' && !returnLabelUrl && warehouseId ) { // Upgrade
       return { background: '#ffa39e' };
+    } 
+    if (status === 'Acknowledged' && labelUrl && ![ORDER_ITEM_STATES.FULFILLED, ORDER_ITEM_STATES.FULFILLED_BY_VA, ORDER_ITEM_STATES.PENDING].includes(aoStatus)) {
+      return { background: '#f9ce78' };
     }
     return { background: 'white' };
   };
@@ -701,7 +720,7 @@ class OrdersGrid extends React.Component {
   }
   tabsCallback = (key) => {
     const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
-    this.setState({ activeTab: key });
+    this.setState({ activeTab: key, uploadLabelSwitch: false });
     const data = {
       field: "tab",
       operator: "equal",
@@ -849,7 +868,7 @@ class OrdersGrid extends React.Component {
 
   render() {
     const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
-    const { filters, infoData, trackingInfoData , fetching, counts } = redOrder;
+    const { filters, infoData, trackingInfoData , fetching, counts, total } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
     const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
@@ -884,7 +903,7 @@ class OrdersGrid extends React.Component {
             { activeTab === 'All' ? 
               <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
                 <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
-                <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
+                <Switch key='2' style={{ marginRight: 5 }} defaultChecked={uploadLabelSwitch} onChange={this.toggleCancelledOrders} />
               </div>
               : <></>
             }
@@ -910,7 +929,7 @@ class OrdersGrid extends React.Component {
         </div>
         { activeType === "Tab" ?
           <Tabs defaultActiveKey={activeTab} onChange={this.tabsCallback}>
-            <TabPane tab={`All(${ uploadLabelSwitch ? counts.returns || 0 : counts.allOrders || 0})`} key="All">
+            <TabPane tab={`All(${ uploadLabelSwitch ? total || 0 : counts.allOrders || 0})`} key="All">
               {this.ordersGrid()}
             </TabPane>
             <TabPane tab={`New(${counts.new || 0})`} key="New">

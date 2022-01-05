@@ -157,8 +157,8 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_packs
-    return 0 if vendoritem.blank?
-    (received_quantity / bundle_quantity).to_i
+    return 0 if vendoritem.blank? || bundle_quantity.to_i == 0
+    (received_quantity.to_i / bundle_quantity.to_i )
   end
 
   def confirmed_cost
@@ -227,6 +227,10 @@ class PendingPo < ApplicationRecord
 
   def bundle_cost
     [bundle_quantity.to_i, 1].max * cost
+  end
+
+  def are_images_exist
+    work_orders.joins(:images).exists?
   end
 
   def as_json(options={all_info: false, pending_po_index__not_required: false, list_pending: false})

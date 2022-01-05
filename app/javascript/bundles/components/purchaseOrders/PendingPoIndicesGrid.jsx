@@ -511,7 +511,7 @@ class Grid extends React.Component {
         let values = [
           'N/A',
           'Order Submitted to Vendor',
-          'CONFIRMED',
+          'Confirmed',
           'Pending Payment',
           'Order Pending Shipment with Vendor',
           'Order Shipped by Vendor(Invoice Retrieved)',
@@ -558,7 +558,7 @@ class Grid extends React.Component {
           }
           return value;
         }
-        return "N/A"; 
+        return "N/A";
       },
     }, {
       headerName: '@Vendor',
@@ -1023,7 +1023,7 @@ class Grid extends React.Component {
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    sortingOrder: ['desc', 'asc', null]  
+    sortingOrder: ['desc', 'asc', null]
   };
 
   gridReady = (params) => {
