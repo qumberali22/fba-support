@@ -131,7 +131,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendor = Vendor.find_by(id: params[:vendor_id])
     vendor.update(last_refreshed_at: DateTime.now) if vendor.present?
     PoRefreshWorker.perform_async(vendor.id)
-    render json: {success: true, message: "Refresh Service has started! It may take some time to complete."}
+    render json: {success: true, last_refreshed_at: vendor.last_refreshed_at, message: "Refresh Service has started! It may take some time to complete."}
   end
 
   def check_purchase_order
