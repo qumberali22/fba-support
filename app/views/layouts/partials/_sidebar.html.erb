@@ -436,6 +436,12 @@
 							</li>
 						<% end %>
 
+						<% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/two_step_invoices') && action?('index') %>">
+								<%= link_to 'Two Step Invoices', react_two_step_invoices_path %>
+							</li>
+						<% end %>
+
 						<li class="<%= 'active' if controller?('react/subscription_invoices') && action?('index') %>">
 							<%= link_to 'Subscription', react_subscription_invoices_path %>
 						</li>

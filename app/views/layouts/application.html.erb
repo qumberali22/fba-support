@@ -84,6 +84,9 @@
     <% if controller?("react/user_removals") %>
       <%= javascript_pack_tag 'user-removals-bundle' %>
     <% end %>
+    <% if controller?("react/two_step_invoices") %>
+      <%= javascript_pack_tag 'two-step-invoices-bundle' %>
+    <% end %>
     <% if controller?("react/received_removal_orders") %>
       <%= javascript_pack_tag 'master-removal-orders-bundle' %>
     <% end %>

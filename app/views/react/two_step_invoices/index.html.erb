@@ -1,0 +1,15 @@
+<style>
+    #TwoStepInvoicesApp-parent-component {
+        height: 100%
+    }
+
+    #mainDivForTwoStepInvoices .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForTwoStepInvoices .ant-spin-nested-loading{
+        height: calc(100% - 54px - 23px);
+    }
+</style>
+
+<%= react_component("TwoStepInvoicesApp", props: { currentUser: { id: current_user.id, authToken: current_user.auto_ordering_auth_token } }, prerender: false, id: "TwoStepInvoicesApp-parent-component") %>
