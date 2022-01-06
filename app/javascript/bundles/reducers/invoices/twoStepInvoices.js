@@ -1,11 +1,9 @@
-import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
   invoices: [],
   total_records: 0,
   filters: [],
-  sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -15,16 +13,16 @@ const initialState = {
 
 const twoStepInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTERS_USER_REMOVAL_INVOICES': {
+    case 'ADD_TWO_STEP_INVOICES_FILTERS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_USER_REMOVAL_INVOICES': {
+    case 'RESET_TWO_STEP_INVOICES_FILTERS': {
       return {
         ...state,
-        ...action.payload
+        filters: []
       };
     }
     case 'GET_TWO_STEP_INVOICES_FOR_USER_REQUEST': {
@@ -46,7 +44,7 @@ const twoStepInvoices = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_PAGINATION_USER_REMOVAL_INVOICES': {
+    case 'SET_PAGINATION_TWO_STEP_INVOICES': {
       return {
         ...state,
         pagination: {
@@ -60,6 +58,4 @@ const twoStepInvoices = (state = initialState, action) => {
   }
 };
 
-const twoStepInvoicesReducer = combineReducers({ twoStepInvoices, currentUser: (state = '') => state });
-
-export default twoStepInvoicesReducer;
+export default twoStepInvoices;

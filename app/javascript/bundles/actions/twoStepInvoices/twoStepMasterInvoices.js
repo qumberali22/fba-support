@@ -4,10 +4,11 @@ import { notification } from 'antd';
 
 export const getTwoStepInvoices = () => (dispatch, getState) => {
   const { currentUser: { authToken }, twoStepInvoices: { pagination, filters } } = getState();
+  console.log("🚀 ~ file: twoStepMasterInvoices.js ~ line 7 ~ getTwoStepInvoices ~ getState()", getState())
   dispatch({ type: 'GET_TWO_STEP_INVOICES_FOR_USER_REQUEST' });
   return axios({
     method: 'POST',
-    url: `${process.env.AO_API_URL}/order/get-two-step-invoices?pagenum=${pagination.pageNumber}&perpage=${pagination.pageSize}`,
+    url: `${process.env.AO_API_URL}/order/get-all-two-step-invoices?pagenum=${pagination.pageNumber}&perpage=${pagination.pageSize}`,
     params: { filters: JSON.stringify(filters || []) },
     headers: {
       'Authorization': `Bearer ${authToken}`

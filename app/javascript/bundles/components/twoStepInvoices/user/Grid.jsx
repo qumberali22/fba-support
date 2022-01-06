@@ -1,10 +1,9 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
+import { getTwoStepInvoicePDF, downloadRemovalInvoice } from '../../../actions/utils/generatePDF';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
@@ -13,15 +12,16 @@ const { Text } = Typography;
 
 
 class Grid extends React.Component {
+
   componentDidMount() {
-    const { getTwoStepInvoices, setKeywordFilter } = this.props;
-
-    const query = new URLSearchParams(this.props.location.search);
-    if (query) {
-      const keyword = query.get('name');
-      if (keyword) setKeywordFilter(keyword);
+    const { getTwoStepInvoices, resetFilters, addToFilters } = this.props || {};
+    resetFilters();
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: 'All'
     }
-
+    addToFilters(data);
     getTwoStepInvoices();
   }
 
@@ -50,70 +50,84 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Name',
-      field: 'name',
-      width: 200,
-      sortable: true,
+      headerName: 'User',
+      field: 'user.loginEmail',
+      width: 250,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Generated Date',
+      field: 'generatedAt',
+      width: 180,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { generatedAt } = data;
+        if (generatedAt) {
+          return `${moment(generatedAt).format('MM/DD/YYYY')}`;
         }
         return 'N/A';
       }
     }, {
       headerName: 'Status',
       field: 'isPaid',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return 'Yes';
-        }
-        return 'No';
-      }
-    },{
-      headerName: 'User',
-      field: 'user.loginEmail',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
-          return value;
+          return 'Paid';
         }
-        return 'N/A';
+        return 'Not Paid';
       }
     }, {
-      headerName: 'Date',
-      field: 'generatedAt',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { generatedAt } = data;
-        if (generatedAt) {
-          // return `${month}, ${year}`;
-          return `${moment(generatedAt).format('MM/DD/YYYY')}`;
-        }
-        return 'N/A';
-      }
-    },{
       headerName: 'Paid Date',
       field: 'paidDate',
-      width: 170,
+      width: 180,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
+      headerName: 'Item Count',
+      field: 'invoiceItems',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { invoiceItems } = data;
+        if (invoiceItems) {
+          return `${invoiceItems.length}`;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Created At',
+      field: 'createdAt',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
+      headerName: 'Updated At',
+      field: 'updatedAt',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
       headerName: 'Actions',
-      width: 85,
+      width: 180,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-                
+        const { id } = data;
+        console.log("🚀 ~ file: Grid.jsx ~ line 120 ~ Grid ~ data", data)
+
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  if (data.id){
+                  if (data.id) {
                     this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
@@ -123,16 +137,16 @@ class Grid extends React.Component {
                     });
                   }
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
-    
+          const [pdfDoc, previewPDF] = getTwoStepInvoicePDF(data);
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -141,23 +155,23 @@ class Grid extends React.Component {
           return (
             <Tooltip title='View invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
+                  if (id) {
+                    previewPDF();
+                    this.setState({
+                      isDrawerVisible: true
+                    })
+                  } else {
+                    notification.error({
+                      message: 'DOWNLOAD INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
+                }}>
+                <Icon type='file-text' />
               </Button>
             </Tooltip>
           );
@@ -178,31 +192,16 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getUserRemovalInvoices } = this.props;
-
+    const { setPageNumber, setPageSize, getTwoStepInvoices } = this.props;
     setPageNumber(1);
     setPageSize(pageSize);
-    getUserRemovalInvoices();
+    getTwoStepInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    const { getUserRemovalInvoices,setPageNumber } = this.props;
+    const { getTwoStepInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getUserRemovalInvoices();
-  }
-
-  onSortChange = (params) => {
-    const { setSortOptions, getUserRemovalInvoices } = this.props;
-    const sort = params.api.getSortModel();
-    let sortOptions = {};
-    if (sort.length > 0) {
-      sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
-      });
-    }
-
-    setSortOptions(sortOptions);
-    getUserRemovalInvoices();
+    getTwoStepInvoices();
   }
 
   refreshGrid = () => {
@@ -236,8 +235,8 @@ class Grid extends React.Component {
         <Drawer
           title='Invoice'
           width='50%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -245,59 +244,73 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <div style={{height:'100%'}}>
-              <iframe src={ previewPDF } type='application/pdf' style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: '100%'
-                }} internalinstanceid='30' >
-              </iframe>              
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
-              </Button>
-            </div>
+          <div style={{ height: '100%' }}>
+            <iframe src={previewPDF} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: '100%'
+            }} internalinstanceid='30' >
+            </iframe>
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
+            </Button>
+          </div>
         </Drawer>
       </div>
     );
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getUserRemovalInvoices } = this.props;
-    const keyword = event.target.value;
-
-    setKeywordFilter(keyword);
-    setPageNumber(1);
-    getUserRemovalInvoices();
+    const { addToFilters, getTwoStepInvoices } = this.props;
+    const searchText = event.target.value;
+    const data = {
+      field: "searchText",
+      operator: "contains",
+      value: searchText
+    }
+    addToFilters(data);
+    getTwoStepInvoices();
   }, 500)
 
-  onMonthChange = (date) => {
-    const { setMonthFilter, setYearFilter, setPageNumber, getUserRemovalInvoices } = this.props;
-    if (date){
-      setMonthFilter(moment(date).format('MMMM'));
-      setYearFilter(moment(date).year());
+  onDateChange = (date) => {
+    const { addToFilters, setPageNumber, getTwoStepInvoices, resetFilters } = this.props;
+    if (date) {
+      const data = {
+        field: "date",
+        operator: "equal",
+        value: date
+      }
+      setPageNumber(1);
+      resetFilters();
+      addToFilters(data);
     } else {
-      setMonthFilter(null);
-      setYearFilter(null);
+      const data = {
+        field: "all",
+        operator: "equal",
+        value: true
+      }
+      setPageNumber(1);
+      resetFilters();
+      addToFilters(data);
     }
-    setPageNumber(1);
-    getUserRemovalInvoices();
+    getTwoStepInvoices();
   }
 
   render() {
@@ -309,8 +322,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Two Step Invoices'
           extra={[
-            <DatePicker key='1' format='DD/MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select Date' />,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
+            <DatePicker key='1' format='DD/MMMM/YYYY' onChange={this.onDateChange} style={{ width: 150, marginRight: 5 }} placeholder='Select Date' />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

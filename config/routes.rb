@@ -858,7 +858,8 @@ Rails.application.routes.draw do
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
-  get '/react/two_step_invoices' => 'react/two_step_invoices#index'
+  get '/react/two_step_invoices' => 'react/invoices#two_step_invoices'
+  get '/react/two_step_master_invoices' => 'react/invoices#two_step_master_invoices'
 
 
   get '/react/transport_plans' => 'react/shipments#index'
