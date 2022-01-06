@@ -79,7 +79,8 @@ class Grid extends React.Component {
     poNameErrorMessage: '',
     isIpiStorageModalVisible: false,
     isShippedQuantityErrorModalVisible: false,
-    shippedQuantityErrors: []
+    shippedQuantityErrors: [],
+    lastRefreshedAt: undefined
   }
 
   componentDidMount() {
@@ -87,14 +88,14 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId, validatePoCode, getIpiStorageInformation } = this.props;
+    const { getFeedJobs, getPurchaseOrderDetails, getCompanyAddresses, setVendorId, validatePoCode, getIpiStorageInformation } = this.props || {};
     setVendorId(vendorId);
 
     getFeedJobs(vendorId);
     getIpiStorageInformation();
     getPurchaseOrderDetails().then(({ payload }) => {
       const { vendor_addresses, company, vendor } = payload || {};
-      const { id, file_as_po_name } = vendor || {};
+      const { id, file_as_po_name, last_refreshed_at } = vendor || {};
       validatePoCode(id, file_as_po_name).then((res) => {
         const { tag, message, success } = res || {}
         this.setState({ tag })
@@ -118,6 +119,8 @@ class Grid extends React.Component {
           }
         }
       });
+
+      this.setState({ lastRefreshedAt: last_refreshed_at });
     });
   }
 
@@ -1594,6 +1597,13 @@ class Grid extends React.Component {
     }
   }
 
+  handleRefreshAllPoItems = () => {
+    const { refreshAllPoItems, vendorId } = this.props;
+    refreshAllPoItems({ vendorId }).then((last_refreshed_at) => {
+      last_refreshed_at && this.setState({ lastRefreshedAt: last_refreshed_at });
+    });
+  }
+
   handleDelete = () => {
     const { selectedItems, clearSelectedItems } = this.props;
     const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
@@ -1809,20 +1819,20 @@ class Grid extends React.Component {
         last_updated_at
       } = {}
     } = this.props || {};
-    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation } = this.props;
-    const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors } = this.state;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation } = this.props || {};
+    const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors, lastRefreshedAt } = this.state;
 
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ height: '143px', padding: '10px' }}>
+        <div style={{ height: '123px', padding: '10px' }}>
           <ScheduledFeedJob
             setDrawerVisibleForConfirmation={this.viewDrawerForConfirmation}
             {...this.props}
           />
         </div>
-        <div style={{ height: 'calc(100% - 152px)' }}>
+        <div style={{ height: 'calc(100% - 123px)' }}>
           <PageHeader
-            style={{ height: '54px' }}
+            style={{ height: '48px' }}
             title={vendorName}
             extra={[
               <Tooltip key='1' title="Uploaded or Reorders type:">
@@ -1830,7 +1840,7 @@ class Grid extends React.Component {
                   defaultValue='Only Uploaded'
                   getPopupContainer={trigger => trigger.parentNode}
                   style={{
-                    width: '150px'
+                    width: '137px'
                   }}
                   placeholder='Select Uploaded or Reorders type'
                   onChange={this.handleUploadedOrReorders}>
@@ -1844,7 +1854,7 @@ class Grid extends React.Component {
                   defaultValue={reOrderSuggestionDays}
                   getPopupContainer={trigger => trigger.parentNode}
                   style={{
-                    width: '105px'
+                    width: '96px'
                   }}
                   placeholder='Select Reorder Suggestion Days'
                   onChange={this.handleReOrderSuggestionDays}>
@@ -1863,14 +1873,6 @@ class Grid extends React.Component {
                 Delete
               </Button>,
               <Button
-                key='4'
-                type='primary'
-                disabled={!(selectedItems.length)}
-                onClick={this.handleRefresh}
-                icon='reload'>
-                Refresh
-              </Button>,
-              <Button
                 key='5'
                 type='primary'
                 disabled={!(selectedItems.length)}
@@ -1882,7 +1884,6 @@ class Grid extends React.Component {
                 key='8'
                 type='primary'
                 disabled={!(selectedItems.length)}
-                style={{ marginRight: 10 }}
                 onClick={() => this.handleSelectedCreateStorage()}>
                 Create Storage Po
               </Button>,
@@ -1890,7 +1891,7 @@ class Grid extends React.Component {
                 key='6'
                 onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
                 placeholder="Search ..."
-                style={{ width: 200 }}
+                style={{ width: 175 }}
                 suffix={
                   <Tooltip key='5a' title="Search by ASIN/UPC/Vendor UPC/Vendor title">
                     <Icon type="question-circle" />
@@ -1908,11 +1909,38 @@ class Grid extends React.Component {
               </Tooltip>
             ]}
           />
+          <PageHeader
+            style={{ height: '40px' }}
+            extra={[
+              <span style={{ fontSize: 'small' }}>
+                <b>Last Refreshed At: </b>
+                {lastRefreshedAt ? moment(lastRefreshedAt).format('DD/MM/YYYY, hh:mm:ss') : 'N/A'}
+              </span>,
+              <Tooltip title={!(purchaseOrders.length) ? 'No PO data is available' : Math.floor((new Date() - new Date(lastRefreshedAt)) / (1000 * 60 * 60)) < 2 ? 'You can refresh once in two hours' : ''}>
+                <Button
+                  key='9'
+                  type='primary'
+                  onClick={this.handleRefreshAllPoItems}
+                  disabled={!(purchaseOrders.length) || Math.floor((new Date() - new Date(lastRefreshedAt)) / (1000 * 60 * 60)) < 2}
+                  icon='reload'>
+                  Refresh All
+                </Button>
+              </Tooltip>,
+              <Button
+                key='4'
+                type='primary'
+                disabled={!(selectedItems.length)}
+                onClick={this.handleRefresh}
+                icon='reload'>
+                Refresh
+              </Button>
+            ]}
+          />
           <p style={{ paddingLeft: 10, marginBottom: 0, fontWeight: 'bold', backgroundColor: 'white' }}>
             TO CONFIRM YOUR PURCHASE ORDER,
             PLEASE SELECT THE SKUS BELOW AND CLICK CONFIRM.
           </p>
-          <div style={{ height: 'calc(100% - 54px - 100px)' }}>
+          <div style={{ height: 'calc(100% - 54px - 150px)' }}>
             <Spin tip='Loading...' spinning={fetching}>
               <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
