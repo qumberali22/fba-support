@@ -63,6 +63,7 @@ class AffiliateInvoiceService
     work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
       sheet.add_row ["Description", "Total"], b: true, sz: 15, a: true
       sheet.add_row ["Total Units", combined_data["total_units_sold"].to_i], b: true, sz: 15, a: true
+      sheet.add_row ["Total Units Refunded", combined_data["total_units_refunded"].to_i], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales", combined_data["total_sales"].to_f.round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Total Cost", (combined_data["total_sale_costs"].to_f * -1).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Total Fees", (combined_data["total_amazon_fees"].to_f * -1).round(2)], b: true, sz: 15, a: true
