@@ -361,6 +361,7 @@ Rails.application.routes.draw do
           post :mark_as_charged
           get :distro_history
           get :payment_status
+          post :update_charge_amount
         end
       end
       resources :companies do
