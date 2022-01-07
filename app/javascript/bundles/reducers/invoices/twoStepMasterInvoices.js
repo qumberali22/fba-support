@@ -3,8 +3,8 @@ const initialState = {
   fetching: false,
   invoices: [],
   total_records: 0,
+  users: [],
   filters: [],
-  sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -14,38 +14,57 @@ const initialState = {
 
 const twoStepMasterInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTERS_USER_REMOVAL_INVOICES': {
+    case 'ADD_FILTERS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_USER_REMOVAL_INVOICES': {
+    case 'RESET_FILTERS': {
       return {
         ...state,
-        ...action.payload
+        filters: []
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_REQUEST': {
+    case 'GET_TWO_STEP_INVOICES_FOR_MASTER_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_SUCCESS': {
+    case 'GET_TWO_STEP_INVOICES_FOR_MASTER_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_FAILED': {
+    case 'GET_TWO_STEP_INVOICES_FOR_MASTER_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'SET_PAGINATION_USER_REMOVAL_INVOICES': {
+    case 'GET_TWO_STEP_INVOICE_USERS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_TWO_STEP_INVOICE_USERS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_TWO_STEP_INVOICE_USERS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_PAGINATION': {
       return {
         ...state,
         pagination: {

@@ -1,9 +1,9 @@
 import React from 'react';
-import { round } from 'lodash';
+import { round, uniq } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../../actions/utils/generatePDF';
+import { getTwoStepInvoicePDF, downloadTwoStepInvoice } from '../../../actions/utils/generatePDF';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
@@ -12,16 +12,18 @@ const { Text } = Typography;
 
 
 class Grid extends React.Component {
+
   componentDidMount() {
-    const { getTwoStepInvoices, setKeywordFilter } = this.props;
-
-    const query = new URLSearchParams(this.props.location.search);
-    if (query) {
-      const keyword = query.get('name');
-      if (keyword) setKeywordFilter(keyword);
+    const { getTwoStepInvoiceUsers, getTwoStepMasterInvoices, resetFilters, addToFilters } = this.props || {};
+    resetFilters();
+    const data = {
+      field: "tab",
+      operator: "equal",
+      value: 'All'
     }
-
-    getTwoStepInvoices();
+    addToFilters(data);
+    getTwoStepInvoiceUsers();
+    getTwoStepMasterInvoices();
   }
 
   state = {
@@ -116,15 +118,15 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-                
+
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  if (data.id){
+                  if (data.id) {
                     this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
@@ -134,16 +136,16 @@ class Grid extends React.Component {
                     });
                   }
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
-    
+          const [pdfDoc, previewPDF] = getTwoStepInvoicePDF(data);
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -152,23 +154,23 @@ class Grid extends React.Component {
           return (
             <Tooltip title='View invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
+                  if (data.id) {
+                    previewPDF();
+                    this.setState({
+                      isDrawerVisible: true
+                    })
+                  } else {
+                    notification.error({
+                      message: 'DOWNLOAD INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
+                }}>
+                <Icon type='file-text' />
               </Button>
             </Tooltip>
           );
@@ -185,40 +187,49 @@ class Grid extends React.Component {
   ];
 
   handleDownloadInvoice = (invoice) => {
-    downloadRemovalInvoice(invoice);
+    downloadTwoStepInvoice(invoice);
+  }
+
+  changeInvoiceStatus = (invoiceStatus) => {
+    const { addToFilters, getTwoStepMasterInvoices } = this.props;
+    const data = {
+      field: "statusTab",
+      operator: "equal",
+      value: invoiceStatus === 'paid' ? true : false
+    }
+    addToFilters(data);
+    getTwoStepMasterInvoices();
+  }
+
+  selectUserFilter = (id) => {
+    const { addToFilters, setPageNumber, getTwoStepMasterInvoices } = this.props;
+    const data = {
+      field: "userTab",
+      operator: "equal",
+      value: id
+    }
+    setPageNumber(1);
+    addToFilters(data);
+    getTwoStepMasterInvoices();
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getUserRemovalInvoices } = this.props;
-
+    const { setPageNumber, setPageSize, getTwoStepMasterInvoices } = this.props;
     setPageNumber(1);
     setPageSize(pageSize);
-    getUserRemovalInvoices();
+    getTwoStepMasterInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    const { getUserRemovalInvoices,setPageNumber } = this.props;
+    const { getTwoStepMasterInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getUserRemovalInvoices();
-  }
-
-  onSortChange = (params) => {
-    const { setSortOptions, getUserRemovalInvoices } = this.props;
-    const sort = params.api.getSortModel();
-    let sortOptions = {};
-    if (sort.length > 0) {
-      sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
-      });
-    }
-
-    setSortOptions(sortOptions);
-    getUserRemovalInvoices();
+    getTwoStepMasterInvoices();
   }
 
   refreshGrid = () => {
-    const { getTwoStepInvoices } = this.props;
-    getTwoStepInvoices();
+    const { getTwoStepMasterInvoices, resetFilters } = this.props;
+    resetFilters();
+    getTwoStepMasterInvoices();
   }
 
   defaultColDef = {
@@ -247,8 +258,8 @@ class Grid extends React.Component {
         <Drawer
           title='Invoice'
           width='50%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -256,72 +267,106 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <div style={{height:'100%'}}>
-              <iframe src={ previewPDF } type='application/pdf' style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: '100%'
-                }} internalinstanceid='30' >
-              </iframe>              
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
-              </Button>
-            </div>
+          <div style={{ height: '100%' }}>
+            <iframe src={previewPDF} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: '100%'
+            }} internalinstanceid='30' >
+            </iframe>
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
+            </Button>
+          </div>
         </Drawer>
       </div>
     );
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getUserRemovalInvoices } = this.props;
-    const keyword = event.target.value;
-
-    setKeywordFilter(keyword);
-    setPageNumber(1);
-    getUserRemovalInvoices();
+    const { addToFilters, getTwoStepMasterInvoices } = this.props;
+    const searchText = event.target.value;
+    const data = {
+      field: "searchText",
+      operator: "contains",
+      value: searchText
+    }
+    addToFilters(data);
+    getTwoStepMasterInvoices();
   }, 500)
 
-  onMonthChange = (date) => {
-    const { setMonthFilter, setYearFilter, setPageNumber, getUserRemovalInvoices } = this.props;
-    if (date){
-      setMonthFilter(moment(date).format('MMMM'));
-      setYearFilter(moment(date).year());
-    } else {
-      setMonthFilter(null);
-      setYearFilter(null);
+  onDateChange = (date) => {
+    const { addToFilters, setPageNumber, getTwoStepMasterInvoices } = this.props;
+    const data = {
+      field: "date",
+      operator: "equal",
+      value: date
     }
     setPageNumber(1);
-    getUserRemovalInvoices();
+    addToFilters(data);
+    getTwoStepMasterInvoices();
   }
 
   render() {
-    const { pagination, total_records, invoices, fetching } = this.props;
-    console.log("🚀 ~ file: Grid.jsx ~ line 323 ~ Grid ~ render ~ invoices", invoices)
+    const { pagination, total_records, invoices, fetching, users } = this.props;
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({ id, loginEmail }) => {
+        return (
+          <Option key={id} value={id} >
+            <div style={{ fontSize: "13px" }}>{loginEmail}</div>
+          </Option>
+        );
+      });
+    }
+
     return (
       <div id='mainDivForTwoStepMasterInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Two Step Invoices'
           extra={[
-            <DatePicker key='1' format='DD/MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select Date' />,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
+            <Select
+              key='1'
+              allowClear
+              style={{ width: '125px' }}
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder='Select Status'
+              onChange={this.changeInvoiceStatus}>
+              <Option value='paid'>Paid</Option>
+              <Option value='notPaid'>Not Paid</Option>
+            </Select>,
+            <Select
+              key='2'
+              maxTagTextLength={10}
+              getPopupContainer={trigger => trigger.parentNode}
+              showSearch
+              allowClear
+              optionFilterProp='label'
+              style={{ width: '200px', marginRight: 5 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}>
+              {usersList && usersList}
+            </Select>,
+            <DatePicker key='3' format='DD/MMMM/YYYY' onChange={this.onDateChange} style={{ width: 150, marginRight: 5 }} placeholder='Select Date' />,
+            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

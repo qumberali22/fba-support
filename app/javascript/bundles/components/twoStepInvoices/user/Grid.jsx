@@ -3,7 +3,7 @@ import { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getTwoStepInvoicePDF, downloadRemovalInvoice } from '../../../actions/utils/generatePDF';
+import { getTwoStepInvoicePDF, downloadTwoStepInvoice } from '../../../actions/utils/generatePDF';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
@@ -117,8 +117,6 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id } = data;
-        console.log("🚀 ~ file: Grid.jsx ~ line 120 ~ Grid ~ data", data)
 
         const showDownloadInvoiceButton = () => {
           return (
@@ -158,7 +156,7 @@ class Grid extends React.Component {
                 style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  if (id) {
+                  if (data.id) {
                     previewPDF();
                     this.setState({
                       isDrawerVisible: true
@@ -188,7 +186,7 @@ class Grid extends React.Component {
   ];
 
   handleDownloadInvoice = (invoice) => {
-    downloadRemovalInvoice(invoice);
+    downloadTwoStepInvoice(invoice);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -315,7 +313,6 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total_records, invoices, fetching } = this.props;
-    console.log("🚀 ~ file: Grid.jsx ~ line 323 ~ Grid ~ render ~ invoices", invoices)
     return (
       <div id='mainDivForTwoStepInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader

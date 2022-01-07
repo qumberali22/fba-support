@@ -22,17 +22,16 @@ export const getTwoStepInvoices = () => (dispatch, getState) => {
       description: error.message,
       top: 65
     });
-
-    return dispatch({ type: 'GET_TWO_STEP_INVOICES_FOR_USER_FAILED`' });
+    return dispatch({ type: 'GET_TWO_STEP_INVOICES_FOR_USER_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {//
-  dispatch({ type: 'SET_PAGINATION_TWO_STEP_INVOICES', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {//
-  dispatch({ type: 'SET_PAGINATION_TWO_STEP_INVOICES', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION', payload: { pageSize } });
 };
 
 export const addToFilters = ({ field, operator, value }) => (dispatch, getState) => {
@@ -47,10 +46,10 @@ export const addToFilters = ({ field, operator, value }) => (dispatch, getState)
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'ADD_TWO_STEP_INVOICES_FILTERS', payload: { filters } });
+  dispatch({ type: 'ADD_FILTERS', payload: { filters } });
 };
 
 export const resetFilters = () => (dispatch) => {
-  dispatch({ type: 'RESET_TWO_STEP_INVOICES_FILTERS', payload: { filters: [] } });
+  dispatch({ type: 'RESET_FILTERS', payload: { filters: [] } });
 };
 

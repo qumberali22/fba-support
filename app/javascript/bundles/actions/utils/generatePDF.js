@@ -808,6 +808,11 @@ export const downloadRemovalInvoice = (invoice) => {
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 }
 
+export const downloadTwoStepInvoice = (invoice) => {
+  const pdfDoc = generateTwoStepInvoicePDF(invoice);
+  pdfDoc.save(`${invoice?.user?.loginEmail || 'TWO-STEP-INVOICE'}.pdf`);
+}
+
 export const getPOPDF = ({ orderInformation, orderLineItems }) => {
   let pdfDoc = generatePurchaseOrderPDF({ orderInformation, orderLineItems });
   pdfDoc = pdfDoc.output('datauristring');
@@ -1060,7 +1065,7 @@ const generateTwoStepInvoicePDF = (invoice) => {
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('Daily Distro', 75, 75);
-  pdfDoc.text('INVOICE', 370, 75);
+  pdfDoc.text('TWO STEP INVOICE', 370, 75);
 
   const invoiceCreatedAt = moment(createdAt).format('MMMM DD, YYYY');
   pdfDoc.setFontSize(10);
@@ -1079,8 +1084,7 @@ const generateTwoStepInvoicePDF = (invoice) => {
   pdfDoc.text(invoiceEmail, 25, 185);
 
   const columns = [
-    { title: 'Item No.', dataKey: 'count' },
-    { title: 'Order Id', dataKey: 'orderId' },
+    { title: 'No.', dataKey: 'count' },
     { title: 'Purchase Order Id', dataKey: 'purchaseOrderId' },
     { title: 'No of Items', dataKey: 'itemCount' },
     { title: 'Packing Fee', dataKey: 'packagingFee' },
@@ -1091,7 +1095,6 @@ const generateTwoStepInvoicePDF = (invoice) => {
   let count = 1;
   const arr = twoStepInvoices.map(({
     itemCount,
-    orderId,
     order,
     packagingFee,
     shippingFee,
@@ -1099,11 +1102,10 @@ const generateTwoStepInvoicePDF = (invoice) => {
   }) => ({
     count: count++,
     itemCount,
-    orderId,
     purchaseOrderId: order.marketplaceOrderId,
-    packagingFee: formatValue(packagingFee),
-    shippingFee: formatValue(shippingFee),
-    totalAmount: formatValue(totalAmount)
+    packagingFee: `$${formatValue(packagingFee)}`,
+    shippingFee: `$${formatValue(shippingFee)}`,
+    totalAmount: `$${formatValue(totalAmount)}`
   }));
 
   let totalUnitsAmount = 0;
@@ -1122,13 +1124,12 @@ const generateTwoStepInvoicePDF = (invoice) => {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      count: { cellWidth: 60 },
-      orderId: { cellWidth: 65 },
-      purchaseOrderId: { cellWidth: 120 },
-      itemCount: { cellWidth: 90 },
-      packagingFee: { cellWidth: 80 },
-      shippingFee: { cellWidth: 80 },
-      totalAmount: { cellWidth: 60 }
+      count: { cellWidth: 70 },
+      purchaseOrderId: { cellWidth: 130 },
+      itemCount: { cellWidth: 100 },
+      packagingFee: { cellWidth: 90 },
+      shippingFee: { cellWidth: 90 },
+      totalAmount: { cellWidth: 80 }
     },
     startY: 230,
     styles: {

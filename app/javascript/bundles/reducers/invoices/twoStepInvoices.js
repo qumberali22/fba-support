@@ -13,13 +13,13 @@ const initialState = {
 
 const twoStepInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'ADD_TWO_STEP_INVOICES_FILTERS': {
+    case 'ADD_FILTERS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'RESET_TWO_STEP_INVOICES_FILTERS': {
+    case 'RESET_FILTERS': {
       return {
         ...state,
         filters: []
@@ -44,7 +44,7 @@ const twoStepInvoices = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_PAGINATION_TWO_STEP_INVOICES': {
+    case 'SET_PAGINATION': {
       return {
         ...state,
         pagination: {
