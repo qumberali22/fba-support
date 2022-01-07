@@ -3,6 +3,7 @@ const initialState = {
   fetching: false,
   invoices: [],
   total_records: 0,
+  users: [],
   filters: [],
   pagination: {
     pageNumber: 1,
@@ -25,20 +26,39 @@ const twoStepInvoices = (state = initialState, action) => {
         filters: []
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_REQUEST': {
+    case 'GET_TWO_STEP_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_SUCCESS': {
+    case 'GET_TWO_STEP_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'GET_TWO_STEP_INVOICES_FOR_USER_FAILED': {
+    case 'GET_TWO_STEP_INVOICES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_TWO_STEP_INVOICE_USERS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_TWO_STEP_INVOICE_USERS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_TWO_STEP_INVOICE_USERS_FAILED': {
       return {
         ...state,
         fetching: false

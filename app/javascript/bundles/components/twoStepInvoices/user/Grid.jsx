@@ -22,7 +22,7 @@ class Grid extends React.Component {
       value: 'All'
     }
     addToFilters(data);
-    getTwoStepInvoices();
+    getTwoStepInvoices(false);
   }
 
   state = {
@@ -190,21 +190,21 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getTwoStepInvoices } = this.props;
-    setPageNumber(1);
-    setPageSize(pageSize);
-    getTwoStepInvoices();
+    const { setPagination, getTwoStepInvoices } = this.props;
+    setPagination({ pageNumber: 1 });
+    setPagination({ pageSize })
+    getTwoStepInvoices(false);
   }
 
   onPageChange = (pageNumber) => {
-    const { getTwoStepInvoices, setPageNumber } = this.props;
-    setPageNumber(pageNumber);
-    getTwoStepInvoices();
+    const { getTwoStepInvoices, setPagination } = this.props;
+    setPagination({ pageNumber })
+    getTwoStepInvoices(false);
   }
 
   refreshGrid = () => {
     const { getTwoStepInvoices } = this.props;
-    getTwoStepInvoices();
+    getTwoStepInvoices(false);
   }
 
   defaultColDef = {
@@ -284,31 +284,19 @@ class Grid extends React.Component {
       value: searchText
     }
     addToFilters(data);
-    getTwoStepInvoices();
+    getTwoStepInvoices(false);
   }, 500)
 
   onDateChange = (date) => {
-    const { addToFilters, setPageNumber, getTwoStepInvoices, resetFilters } = this.props;
-    if (date) {
-      const data = {
-        field: "date",
-        operator: "equal",
-        value: date
-      }
-      setPageNumber(1);
-      resetFilters();
-      addToFilters(data);
-    } else {
-      const data = {
-        field: "all",
-        operator: "equal",
-        value: true
-      }
-      setPageNumber(1);
-      resetFilters();
-      addToFilters(data);
+    const { addToFilters, setPagination, getTwoStepInvoices } = this.props;
+    const data = {
+      field: "date",
+      operator: "equal",
+      value: date
     }
-    getTwoStepInvoices();
+    setPagination({ pageNumber: 1 });
+    addToFilters(data);
+    getTwoStepInvoices(false);
   }
 
   render() {
@@ -352,7 +340,7 @@ class Grid extends React.Component {
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
+                pageSizeOptions={['2', '5', '100']}
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper

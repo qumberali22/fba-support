@@ -5,7 +5,6 @@ import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Pagination, Icon,
 import { AgGridReact } from 'ag-grid-react';
 import { getTwoStepInvoicePDF, downloadTwoStepInvoice } from '../../../actions/utils/generatePDF';
 
-const { MonthPicker } = DatePicker;
 const { Option } = Select;
 const { confirm } = Modal;
 const { Text } = Typography;
@@ -14,7 +13,7 @@ const { Text } = Typography;
 class Grid extends React.Component {
 
   componentDidMount() {
-    const { getTwoStepInvoiceUsers, getTwoStepMasterInvoices, resetFilters, addToFilters } = this.props || {};
+    const { getTwoStepInvoiceUsers, getTwoStepInvoices, resetFilters, addToFilters } = this.props || {};
     resetFilters();
     const data = {
       field: "tab",
@@ -23,7 +22,7 @@ class Grid extends React.Component {
     }
     addToFilters(data);
     getTwoStepInvoiceUsers();
-    getTwoStepMasterInvoices();
+    getTwoStepInvoices(true);
   }
 
   state = {
@@ -191,18 +190,18 @@ class Grid extends React.Component {
   }
 
   changeInvoiceStatus = (invoiceStatus) => {
-    const { addToFilters, getTwoStepMasterInvoices } = this.props;
+    const { addToFilters, getTwoStepInvoices } = this.props;
     const data = {
       field: "statusTab",
       operator: "equal",
       value: invoiceStatus === 'paid' ? true : false
     }
     addToFilters(data);
-    getTwoStepMasterInvoices();
+    getTwoStepInvoices(true);
   }
 
   selectUserFilter = (id) => {
-    const { addToFilters, setPageNumber, getTwoStepMasterInvoices } = this.props;
+    const { addToFilters, setPageNumber, getTwoStepInvoices } = this.props;
     const data = {
       field: "userTab",
       operator: "equal",
@@ -210,26 +209,25 @@ class Grid extends React.Component {
     }
     setPageNumber(1);
     addToFilters(data);
-    getTwoStepMasterInvoices();
+    getTwoStepInvoices(true);
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getTwoStepMasterInvoices } = this.props;
-    setPageNumber(1);
-    setPageSize(pageSize);
-    getTwoStepMasterInvoices();
+    const { setPagination, getTwoStepInvoices } = this.props;
+    setPagination({pageNumber: 1});
+    setPagination({pageSize})
+    getTwoStepInvoices(true);
   }
 
   onPageChange = (pageNumber) => {
-    const { getTwoStepMasterInvoices, setPageNumber } = this.props;
-    setPageNumber(pageNumber);
-    getTwoStepMasterInvoices();
+    const { getTwoStepInvoices, setPagination } = this.props;
+    setPagination({pageNumber});
+    getTwoStepInvoices(true);
   }
 
   refreshGrid = () => {
-    const { getTwoStepMasterInvoices, resetFilters } = this.props;
-    resetFilters();
-    getTwoStepMasterInvoices();
+    const { getTwoStepInvoices } = this.props;
+    getTwoStepInvoices(true);
   }
 
   defaultColDef = {
@@ -301,7 +299,7 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { addToFilters, getTwoStepMasterInvoices } = this.props;
+    const { addToFilters, getTwoStepInvoices } = this.props;
     const searchText = event.target.value;
     const data = {
       field: "searchText",
@@ -309,19 +307,19 @@ class Grid extends React.Component {
       value: searchText
     }
     addToFilters(data);
-    getTwoStepMasterInvoices();
+    getTwoStepInvoices(true);
   }, 500)
 
   onDateChange = (date) => {
-    const { addToFilters, setPageNumber, getTwoStepMasterInvoices } = this.props;
+    const { addToFilters, setPagination, getTwoStepInvoices } = this.props;
     const data = {
       field: "date",
       operator: "equal",
       value: date
     }
-    setPageNumber(1);
+    setPagination({pageNumber: 1});
     addToFilters(data);
-    getTwoStepMasterInvoices();
+    getTwoStepInvoices(true);
   }
 
   render() {
