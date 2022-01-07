@@ -53,13 +53,6 @@ export const getTwoStepInvoiceUsers = () => (dispatch, getState) => {
 export const setPagination = (data) => (dispatch) => {//
   dispatch({ type: 'SET_PAGINATION', payload: { ...data } });
 };
-export const setPageNumber = (pageNumber) => (dispatch) => {//
-  dispatch({ type: 'SET_PAGINATION', payload: { pageNumber } });
-};
-
-export const setPageSize = (pageSize) => (dispatch) => {//
-  dispatch({ type: 'SET_PAGINATION', payload: { pageSize } });
-};
 
 export const addToFilters = ({ field, operator, value }) => (dispatch, getState) => {
   const { filters } = getState().twoStepInvoices;
