@@ -719,6 +719,7 @@ class Grid extends React.Component {
           field: 'restock_status',
           width: 100,
           headerTooltip: "SKU Current Restock Status",
+          pinned: 'right',
           cellRendererFramework: ({ data, node } = {}) => {
             const { restock_status, id } = data || {};
             const { setEnableStatusForRestock } = this.props || {};
