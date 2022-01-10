@@ -1,0 +1,227 @@
+.affilateDashboard{
+  display: block;
+  .ant-page-header{
+    padding: 21px 24px;
+    .ant-page-header-heading-title{
+      font-size: 18px;
+      color: #515253;
+    }
+  }
+  .add-scroll{
+    height: calc(100vh - 126px);
+    overflow:auto;
+  .summary{
+    background-color: #fff;
+    margin-top: 23px;
+    padding: 50px 0;
+    h4{
+      font-size: 24px;
+      color: #515253;
+      margin-bottom: 20px;
+    }
+    .inner-content{
+      width: 80%;
+      margin: 0 auto;
+      @media screen and (max-width:1200px) {
+        width: 98%;
+      }
+
+      .icons-portion{
+        display: flex;
+        justify-content: space-between;
+        div{
+          &.active{
+            svg{
+            color: #4bc4ea;
+            }
+          }
+          svg{
+            font-size: 45px;
+            color: #DDE3EC;
+          }
+        }
+      }
+      .info-portion{
+        display: flex;
+        justify-content: space-between;
+        div{
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          color: #DDE3EC;
+          &.active{
+            color: #515253;
+          }
+          span:nth-child(1){
+            font-size: 14px;
+          }
+          span:nth-Child(2){
+            font-size: 28px;
+
+          }
+          span:nth-Child(3){
+          font-size: 14px;
+            color: #BFC8D4;
+          }
+        }
+      }
+      .ant-progress {
+        .ant-progress-outer{
+          padding-right: 0;
+        }
+        .ant-progress-bg{
+          background-color: #4bc4ea;
+        }
+        .ant-progress-text{
+          display: none;
+        }
+      }
+    }
+  }
+  .date-picker{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 10px 0;
+  }
+  .arriving-today{
+    background-color: #fff;
+    border-radius: 3px;
+    text-align: center;
+    padding: 20px 0;
+     margin-bottom: 20px;
+    span{
+      font-size: 18px;
+    }
+    .shipped-detail{
+      display: flex;
+      justify-content: space-around;
+    .shipment{
+      display: flex;
+      flex-direction: column;
+      svg{
+        color: #54D033;
+        font-size: 45px;
+      }
+      span:nth-child(2){
+        font-size: 28px;
+      }
+      span:nth-child(3){
+        font-size: 14px;
+        color: #BFC8D4;
+      }
+        }
+    .units{
+      display: flex;
+      flex-direction: column;
+       svg{
+        color: #39CCFC;
+        font-size: 45px;
+      }
+      span:nth-child(2){
+        font-size: 28px;
+      }
+      span:nth-child(3){
+        font-size: 14px;
+        color: #BFC8D4;
+      }
+        }
+  }
+  }
+  .received-today{
+     background-color: #fff;
+    border-radius: 3px;
+    text-align: center;
+    padding: 22px 0;
+    margin-bottom: 20px;
+    span{
+      font-size: 18px;
+    }
+    .shipped-detail{
+      display: flex;
+      justify-content: space-around;
+        .shipment{
+      display: flex;
+      flex-direction: column;
+         span:nth-child(2){
+       font-size: 14px;
+        color: #BFC8D4;
+      }
+  }
+      .units{
+      display: flex;
+      flex-direction: column;
+      span:nth-child(2){
+       font-size: 14px;
+        color: #BFC8D4;
+      }
+  }
+}
+}
+.unit_received{
+  padding: 20px 0;
+  background-color: #fff;
+  .title{
+    font-size: 18px;
+    color: #515253;
+    }
+    .highcharts-subtitle{
+      background-color: #39CCFC;
+    }
+}
+.shipped_today{
+    background-color: #fff;
+    border-radius: 3px;
+    text-align: center;
+    padding: 20px 0;
+     margin-bottom: 20px;
+    span{
+      font-size: 18px;
+    }
+    .shipped-detail{
+      display: flex;
+      justify-content: space-around;
+    .shipment{
+      display: flex;
+      flex-direction: column;
+      svg{
+        color: #ff3051;
+        font-size: 45px;
+      }
+      span:nth-child(2){
+        font-size: 28px;
+      }
+      span:nth-child(3){
+        font-size: 14px;
+        color: #BFC8D4;
+      }
+        }
+    .units{
+      display: flex;
+      flex-direction: column;
+       svg{
+        color: #E68F21;
+        font-size: 45px;
+      }
+      span:nth-child(2){
+        font-size: 28px;
+      }
+      span:nth-child(3){
+        font-size: 14px;
+        color: #BFC8D4;
+      }
+        }
+  }
+  }
+}
+.ant-row{
+  margin-left: 0!important;
+  margin-right: 0!important;
+  .ant-col:nth-child(1){
+    padding-left: 0!important;
+  }
+    .ant-col:nth-child(2){
+    padding-right: 0!important;
+  }
+}
+}

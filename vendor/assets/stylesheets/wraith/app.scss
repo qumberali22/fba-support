@@ -81,7 +81,7 @@
 
 // Global definition of media queries
 @import "app/media-queries";
-// Utilities 
+// Utilities
 @import "app/utils-definitions";
 
 // Bootstrap reset
@@ -117,6 +117,7 @@
 @import "app/table-grid";
 @import "app/todo";
 @import "app/nestable";
+@import "app/dashboard.scss";
 
 // Charts
 @import "app/chart-flot";
