@@ -5,21 +5,10 @@ class GenerateWalmartAffiliateInvoicesWorker
 
   sidekiq_options retry: false, backtrace: true, queue: :default
 
-  def perform(months_ago, user_id = nil)
-    user = User.find_by(id: user_id)
+  def perform(months_ago = 1)
 
-    affiliate_managers = if user && !(user.is_owner?)
-      User.affiliate_managers.where(id: user_id).includes(:affiliates).walmart_users
-     else
-      User.affiliate_managers.includes(:affiliates).walmart_users
-    end
-
-    affiliate_managers.each do |manager|
-      affiliates = manager.affiliates
-      affiliates = manager.mws_key_valid? ? affiliates.to_a << manager : affiliates
-      generate_invoices(affiliates, months_ago)
-    end
-
+    affiliates = User.walmart_users
+    generate_invoices(affiliates, months_ago)
   end
 
   def generate_invoices(affiliates, months_ago)
