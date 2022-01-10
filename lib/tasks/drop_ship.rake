@@ -17,8 +17,8 @@ namespace :drop_ship do
           next
         end
         total_items = user.drop_ship_mappings.count
-        stuck_items = user.drop_ship_mappings.where(process_status: "Added")
-        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").count
+        stuck_items = user.drop_ship_mappings.where(process_status: "Added").where("updated_at < ?", 4.hours.ago)
+        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").where("updated_at < ?", 4.hours.ago).count
         if stuck_items.count > 0
           UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
           stuck_items.update_all(process_status: nil)
