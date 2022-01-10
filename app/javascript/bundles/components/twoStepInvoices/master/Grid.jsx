@@ -201,13 +201,13 @@ class Grid extends React.Component {
   }
 
   selectUserFilter = (id) => {
-    const { addToFilters, setPageNumber, getTwoStepInvoices } = this.props;
+    const { addToFilters, setPagination, getTwoStepInvoices } = this.props;
     const data = {
       field: "userTab",
       operator: "equal",
       value: id
     }
-    setPageNumber(1);
+    setPagination({pageNumber: 1});
     addToFilters(data);
     getTwoStepInvoices(true);
   }
