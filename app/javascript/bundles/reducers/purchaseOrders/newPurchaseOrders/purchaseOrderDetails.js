@@ -30,6 +30,18 @@ const initialState = {
   po_name: '',
   invoice_number: '',
   storagePurchaseOrders: [],
+  ipiStorageInformation: {
+    total_standard_storage: '',
+    total_oversize_storage: '',
+    total_clothing_storage: '',
+    total_footwear_storage: '',
+    used_standard_storage: '',
+    used_oversize_storage: '',
+    used_clothing_storage: '',
+    used_footwear_storage: '',
+    last_updated_at: ''
+  },
+  fetchingIpiStorageInformation: false
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -132,7 +144,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
     }
     case 'SET_VENDOR_ID':
     case 'SET_PO_NAME':
-    case 'SET_INVOICE_NAME': 
+    case 'SET_INVOICE_NAME':
     case 'SET_STORAGE_PURCHASE_ORDERS': {
       return {
         ...state,
@@ -200,6 +212,28 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_REQUEST': {
+      return {
+        ...state,
+        fetchingIpiStorageInformation: true
+      };
+    }
+    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetchingIpiStorageInformation: false,
+        ...action.payload
+      };
+    }
+    case 'GET_IPI_STORAGE_INFORMATION_FAILED': 
+    case 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED': {
+      return {
+        ...state,
+        fetchingIpiStorageInformation: false
       };
     }
     case 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE': {

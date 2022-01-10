@@ -106,6 +106,7 @@ class Po < ApplicationRecord
       sku: sku,
       sku_status: formatted_sku_status,
       vendorasin_id: vendoritem.vendorasin_id,
+      size_tier: vendoritem.vendorasin.size_tier,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee.to_f.round(2),
       suggested_order_quantity: ([vendoritem.seller_sku&.re_order_quantity(days_of_sale).to_i, 0].max  * vendoritem&.packcount.to_i),
