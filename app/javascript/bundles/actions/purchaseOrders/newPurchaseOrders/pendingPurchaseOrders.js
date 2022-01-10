@@ -9,7 +9,7 @@ export const getPendingPurchaseOrders = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices',
+    url: '/api/v2/pending_po_indices/pending',
     params: {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),

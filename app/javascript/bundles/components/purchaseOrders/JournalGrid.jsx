@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
-import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button, Modal, Form } from 'antd';
+import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button, Modal, Form, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
 import moment from 'moment';
 
@@ -53,6 +53,33 @@ class JournalGrid extends Component {
   setCreditAdjustment = () => {
     this.setState({ isModalOpen: true, })
   }
+
+  editChargedAmount = (params) => {
+    let isValueChanged = false;
+    const { data, newValue, oldValue } = params;
+    const { id, charge_by_qb } = data;
+    if (newValue != oldValue) {
+      if (newValue && !isNaN(newValue) && !isEmpty(newValue) && !(newValue.trim() === "")) {
+        const quantity = Number(newValue);
+        if (quantity > 0) {
+          const { updateChargedAmount } = this.props || {};
+          data.charge_by_qb = quantity;
+          isValueChanged = true;
+          updateChargedAmount({ id, amount: newValue });
+          return isValueChanged;
+        } else {
+          notification.error({
+            message: "Edit Charged Amount",
+            description: 'Invalid Amount',
+            top: 65,
+          });
+          isValueChanged = false;
+          return isValueChanged;
+        }
+      }
+    }
+    return isValueChanged;
+  };
 
   columnDefs = [
     {
@@ -119,12 +146,23 @@ class JournalGrid extends Component {
               headerName: 'Amount',
               field: 'charge_by_qb',
               width: 120,
-              cellRenderer: ({ value, data }) => {
+              editable: true,
+              valueSetter: this.editChargedAmount,
+              cellRendererFramework: ({ value, data }) => {
                 const { action_time } = data || {};
                 if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
-                  return this.formatAmount(value)
+                  return (
+                    <div>
+                      {this.formatAmount(value)}
+                      <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+                    </div>
+                  );
                 } else {
-                  return ''
+                  return (
+                    <div>
+                      <Icon type="edit" style={{ float: "right", fontSize: "16px", marginTop: "5px" }} />
+                    </div>
+                  )
                 }
               }
             }, {

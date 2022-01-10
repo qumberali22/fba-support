@@ -153,3 +153,44 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
     dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
   })
 }
+
+export const updateChargedAmount = ({ id, amount }) => (dispatch) => {
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/distro_charges/update_charge_amount',
+    params: {
+      amount,
+      id
+    }
+  }).then(({ data }) => {
+    const { success } = data || {};
+    if (!success) {
+      notification.error({
+        message: "Edit Charged Amount",
+        description: 'Something went wrong !!',
+        top: 65
+      });
+    }
+    else {
+      notification.success({
+        message: "Edit Charged Amount",
+        description: 'Successfully Updated !!',
+        top: 65
+      });
+    }
+    return { success };
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: "Edit Charged Amount",
+      description: message || error.message || 'Something went wrong !!',
+      top: 65
+    });
+
+    return { error };
+  });
+}

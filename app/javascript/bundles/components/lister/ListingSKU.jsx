@@ -76,6 +76,12 @@ const ListingSKU = (props) => {
       field: 'supplier',
       width: 220,
       cellRenderer: ({ value }) => value || 'N/A'
+    },
+    {
+      headerName: 'Status',
+      field: 'status',
+      width: 100,
+      cellRenderer: ({ value }) => value || 'N/A'
     }
   ]
 

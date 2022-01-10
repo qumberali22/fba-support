@@ -63,17 +63,21 @@ class AffiliateInvoiceService
     work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
       sheet.add_row ["Description", "Total"], b: true, sz: 15, a: true
       sheet.add_row ["Total Units", combined_data["total_units_sold"].to_i], b: true, sz: 15, a: true
+      sheet.add_row ["Total Units Refunded", combined_data["total_units_refunded"].to_i], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales", combined_data["total_sales"].to_f.round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Total Cost", (combined_data["total_sale_costs"].to_f * -1).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Total Fees", (combined_data["total_amazon_fees"].to_f * -1).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["2-Step Shipping Fee", (combined_data["total_shipping_fee"].to_f * -1).round(2)], b: true, sz: 15, a: true
+      sheet.add_row ["Packaging Fee", (combined_data["total_packaging_fee"].to_f * -1).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Profit", combined_data["total_net_profit"].to_f.round(2)], b: true, sz: 15, a: true
       sheet.add_row ["Sales Support", (combined_data["total_net_profit"].to_f * (affiliate.profit_percentage * 0.01)).round(2)], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
-      headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Fees", "Profit", "30\% profit"]
+      headers = ["Order Id", "Order Type", "Sku", "Channel", "Sales Units", "Sales Amount", "Product Cost", "Fees", "Shipping Fee", "Packaging Fee", "Profit", "30\% profit"]
       sheet.add_row headers, b: true, sz: 15, a: true
       detailed_data.each do |order|
-        sheet.add_row [order["orderId"], order["orderType"], order["sku"], order["channel"], order["saleUnit"], order["saleAmount"].to_f, (order["productCost"].to_f * -1), (order["taxes"].to_f * -1), order["netProfit"].to_f.round(3), (order["netProfit"].to_f * affiliate.profit_percentage * 0.01).round(3)]
+        sheet.add_row [order["orderId"], order["orderType"], order["sku"], order["channel"], order["saleUnit"], order["saleAmount"].to_f, (order["productCost"].to_f * -1), (order["taxes"].to_f * -1), (order["shippingFee"].to_f * -1), (order["packagingFee"].to_f * -1), order["netProfit"].to_f.round(3), (order["netProfit"].to_f * affiliate.profit_percentage * 0.01).round(3)] if order['orderType'] == 'Order'
+        sheet.add_row [order["orderId"], order["orderType"], order["sku"], order["channel"], order["saleUnit"], (order["saleAmount"].to_f * -1), order["productCost"].to_f, order["taxes"].to_f, order["shippingFee"].to_f, order["packagingFee"].to_f, order["netProfit"].to_f.round(3), (order["netProfit"].to_f * affiliate.profit_percentage * 0.01).round(3)] if order['orderType'] == 'Refund'
       end
     end
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Walmart.xlsx", body: xlsx_package.to_stream.read, acl: 'public-read'})

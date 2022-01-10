@@ -517,9 +517,14 @@ class SalesAnalysis extends React.Component {
   }
 
   gridReady = (params) => {
+    const { current_marketPlace_filter } = this.state;
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+    if (current_marketPlace_filter === 'amazon') {
+      this.columnApi?.setColumnVisible('total_shipping_fee', false);
+      this.columnApi?.setColumnVisible('total_packaging_fee', false);
+    }
   }
 
   selectGroupPeriod = (groupPeriod) => {
@@ -901,7 +906,6 @@ class SalesAnalysis extends React.Component {
 
     const { current_marketPlace_filter } = this.state;
     Object.entries(combined_data).forEach(([key, value]) => {
-    console.log("🚀 ~ file: SalesAnalysis.jsx ~ line 900 ~ SalesAnalysis ~ Object.entries ~ combined_data", combined_data)
 
       switch (key) {
         case 'total_amazon_fees':
@@ -1153,7 +1157,7 @@ class SalesAnalysis extends React.Component {
 
   render() {
     const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
-
+    
     let salesList = [];
     let vendorNamesList = [];
     if (combined_data && (!isEmpty(combined_data))) {
@@ -1320,10 +1324,15 @@ class SalesAnalysis extends React.Component {
                 </Col>
               </Spin>
             </Row>
-            <Row style={{ margin: "20px 10px" }}>
-              <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
-            </Row>
-
+              { current_marketPlace_filter === 'amazon' ? 
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+                </Row>
+                :
+                <Row style={{ margin: "20px 10px" }}>
+                  <b>Missing SKUs Cost</b>: {skus_without_cost}
+                </Row>
+              }
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>
