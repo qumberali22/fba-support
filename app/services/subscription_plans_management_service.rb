@@ -390,7 +390,7 @@ class SubscriptionPlansManagementService
   end
 
   def self.generate_mail_for_pricing(subject, body)
-    ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], subject: "#{subject} - #{Rails.env}", body: body).deliver_now
+    ActionMailer::Base.mail(from: UserMailer.default[:from], to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], subject: "#{subject} - #{Rails.env}", body: body).deliver_now
   end
 
 
