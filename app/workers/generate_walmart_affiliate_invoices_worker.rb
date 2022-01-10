@@ -6,10 +6,6 @@ class GenerateWalmartAffiliateInvoicesWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(months_ago, user_id = nil)
-    date = [months_ago, 1].max.month.ago
-    month = I18n.l(date, format: "%B")
-    year = I18n.l(date, format: "%Y")
-
     user = User.find_by(id: user_id)
 
     affiliate_managers = if user && !(user.is_owner?)
@@ -21,12 +17,15 @@ class GenerateWalmartAffiliateInvoicesWorker
     affiliate_managers.each do |manager|
       affiliates = manager.affiliates
       affiliates = manager.mws_key_valid? ? affiliates.to_a << manager : affiliates
-      generate_invoices(affiliates)
+      generate_invoices(affiliates, months_ago)
     end
 
   end
 
-  def generate_invoices(affiliates)
+  def generate_invoices(affiliates, months_ago)
+    date = [months_ago, 1].max.month.ago
+    month = I18n.l(date, format: "%B")
+    year = I18n.l(date, format: "%Y")
     affiliates.each do |affiliate|
       payload = {
         email: affiliate.email,
