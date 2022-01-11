@@ -139,7 +139,14 @@ class Api::V2::ChargesController < ActionController::API
         }
         url = get_qb_payments_url('/quickbooks/v4/payments/charges')
         charge = send_request(url, 'post', payloads, {}, c_name, user)
-        render json: { status: charge[:result]['status'], success: charge[:code] == 200, payment_id: charge[:result]['id'], payment_mode: 'Card' }, status: charge[:code]
+        status = if charge[:result]['status'] == 'AUTHORIZED'
+                   'INPROGRESS'
+                 elsif ['CAPTURED', 'SETTLED'].include?(charge[:result]['status'])
+                   'PAID'
+                 else
+                   'FAILED'
+                 end
+        render json: { status: status, success: charge[:code] == 200, payment_id: charge[:result]['id'], payment_mode: 'Card', paid_date: charge[:result]['created'] }, status: charge[:code]
       else
         payloads = {
           description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
@@ -149,7 +156,14 @@ class Api::V2::ChargesController < ActionController::API
         }
         url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
         charge = send_request(url, 'post', payloads, {}, c_name, user)
-        render json: { status: charge[:result]['status'], success: charge[:code] == 200, payment_id: charge[:result]['id'], last_four_digits: charge[:result]['bankAccount']['accountNumber'], payment_mode: 'Bank' }, status: charge[:code]
+        status = if charge[:result]['status'] == 'PENDING'
+                   'INPROGRESS'
+                 elsif charge[:result]['status'] == 'SUCCEEDED'
+                   'PAID'
+                 else
+                   'FAILED'
+                 end
+        render json: { status: status, success: charge[:code] == 200, payment_id: charge[:result]['id'], last_four_digits: charge[:result]['bankAccount']['accountNumber'], payment_mode: 'Bank', paid_date: charge[:result]['created'] }, status: charge[:code]
       end
     rescue => e
       ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
