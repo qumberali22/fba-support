@@ -158,9 +158,9 @@ when 'production'
     runner "GenerateAffiliateInvoicesWorker.new.perform(1)", :environment => :production
   end
 
-  # every 1.month, at: '12:00 am' do
-  #   runner "GenerateWalmartAffiliateInvoicesWorker.new.perform(1)", :environment => :production
-  # end
+  every 1.month, at: '12:00 am' do
+    runner "GenerateWalmartAffiliateInvoicesWorker.new.perform(1)", :environment => :production
+  end
 
   every 6.hour do
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production

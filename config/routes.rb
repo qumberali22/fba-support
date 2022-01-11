@@ -344,6 +344,7 @@ Rails.application.routes.draw do
           post :add_card
           post :add_bank
           post :create_charge
+          post :create_invoice_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
