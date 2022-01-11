@@ -112,7 +112,11 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_invoice_charge
-    user = User.find_by(email: params[:email])
+    render json: { success: false, message: 'Invalid Arguments!' }, status: 422 if params['amount'].blank?
+    auth_token = request.headers['Authorization']
+    email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+    user = User.find_by(email: email)
+    render json: { success: false, message: 'Invalid Auth Token' }, status: 422 if user.nil?
     qb_creds, c_name = user.qb_credentials
 
     if qb_creds&.customer_id.blank?
@@ -124,7 +128,7 @@ class Api::V2::ChargesController < ActionController::API
     begin
       if qb_creds&.source_type == 'card'
         payloads = {
-          amount: params[:amount] + params[:amount] * 0.035,
+          amount: params['amount'] + params['amount'] * 0.035,
           currency: 'USD',
           context: {
             mobile: 'false',
@@ -140,7 +144,7 @@ class Api::V2::ChargesController < ActionController::API
         payloads = {
           description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
           paymentMode: 'WEB',
-          amount: params[:amount],
+          amount: params['amount'],
           bankAccountOnFile: qb_creds&.source_id
         }
         url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
