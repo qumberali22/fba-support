@@ -202,7 +202,7 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 4.hour do
+  every 1.hour do
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 
