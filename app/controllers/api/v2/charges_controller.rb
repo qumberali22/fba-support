@@ -111,6 +111,50 @@ class Api::V2::ChargesController < ActionController::API
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
+  def create_invoice_charge
+    user = User.find_by(email: params[:email])
+    qb_creds, c_name = user.qb_credentials
+
+    if qb_creds&.customer_id.blank?
+      UserMailer.send_invalid_card_notification(user).deliver_now
+      render json: { success: false, message: 'User has not added the valid payment details!' }
+      return
+    end
+
+    begin
+      if qb_creds&.source_type == 'card'
+        payloads = {
+          amount: params[:amount] + params[:amount] * 0.035,
+          currency: 'USD',
+          context: {
+            mobile: 'false',
+            isEcommerce: 'true'
+          },
+          description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
+          cardOnFile: qb_creds&.source_id
+        }
+        url = get_qb_payments_url('/quickbooks/v4/payments/charges')
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
+        render json: { status: charge[:result]['status'], success: charge[:code] == 200, payment_id: charge[:result]['id'], payment_mode: 'Card' }, status: charge[:code]
+      else
+        payloads = {
+          description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
+          paymentMode: 'WEB',
+          amount: params[:amount],
+          bankAccountOnFile: qb_creds&.source_id
+        }
+        url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
+        render json: { status: charge[:result]['status'], success: charge[:code] == 200, payment_id: charge[:result]['id'], last_four_digits: charge[:result]['bankAccount']['accountNumber'], payment_mode: 'Bank' }, status: charge[:code]
+      end
+    rescue => e
+      invoice_object.update(declined: true)
+      UserMailer.send_invalid_card_notification(user).deliver_now
+      render json: {success: false, message: e.to_s}, status: 422
+      return
+    end
+  end
+
   def create_charge
 
     user = User.find_by(id: params[:id])
