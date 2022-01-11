@@ -251,6 +251,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: true, charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
       filtered_records = filtered_records.where(pending_po_indices: { vendors: { user_id: filter["value"]}}) if filter["field"] == "user"
+      filtered_records = filtered_records.where(pending_po_indices: { invoice_status: filter["value"]}) if filter["field"] == "invoice_status"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])

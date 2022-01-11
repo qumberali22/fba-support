@@ -91,6 +91,12 @@ class PendingPoIndex < ApplicationRecord
     "Order Pending at 3PL (Ready for Recon)",
     "All",
     "Completed"]
+    enum invoice_status: [
+      "UNPAID",
+      "PAID",
+      "REQUESTED",
+      "FAILED"
+    ]
   before_save :verify_addresses
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
