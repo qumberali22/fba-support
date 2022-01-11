@@ -111,6 +111,32 @@ class Api::V2::ChargesController < ActionController::API
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
+  def verify_invoice_charge
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email)
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      qb_creds, c_name = user.qb_credentials
+
+      if qb_creds&.customer_id.blank?
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        render json: { success: false, message: 'User has not added the valid payment details!' }
+        return
+      end
+      if params['paymentMethod'] == 'Bank'
+        url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{params['chargeId']}")
+      else
+        url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{params['chargeId']}")
+      end
+      charge = send_request(url, 'get', {}, {}, "distro", @user)
+      render json: { charge_id: params['chargeId'], status: charge[:result]['status']}, status: charge[:code]
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
+  end
+
   def create_invoice_charge
     ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
     auth_token = request.headers['Authorization']
