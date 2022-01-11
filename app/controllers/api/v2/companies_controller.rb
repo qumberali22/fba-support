@@ -89,13 +89,14 @@ class Api::V2::CompaniesController < ActionController::API
     params.require(:company).permit(
       :id,
       :name,
+      :distribution_logo,
+      :distribution_name,
       :logo,
       addresses_attributes: [
         :id,
         :addressable_type,
         :addressable_id,
         :title,
-        :logo,
         :address_line_1,
         :address_line_2,
         :city,

@@ -39,7 +39,7 @@ class Api::V2::DistroChargesController < ActionController::API
     distro_histories = map_filters(params[:filters_hash]).order("distro_histories.created_at")
     total_records = distro_histories.count
     distro_histories = distro_histories.page(params[:page_num] || 1).per(params[:per_page] || 10) unless params[:without_pagination].to_s.downcase == "true"
-    render json: {success: true, payment_history: distro_histories, total_records: total_records, logo: @user.nil? ? '' : @user.company.logo}, status: 200
+    render json: {success: true, payment_history: distro_histories, total_records: total_records, logo: @user.nil? ? '' : @user.company.distribution_logo}, status: 200
   end
 
   def map_filters(filters_hash)
