@@ -1,6 +1,6 @@
 class Api::V2::ChargesController < ActionController::API
   include ::ChargesHelper
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:create_invoice_charge]
   impersonates :user
 
   def index
@@ -112,20 +112,20 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_invoice_charge
-    render json: { success: false, message: 'Invalid Arguments!' }, status: 422 if params['amount'].blank?
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
     auth_token = request.headers['Authorization']
-    email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
-    user = User.find_by(email: email)
-    render json: { success: false, message: 'Invalid Auth Token' }, status: 422 if user.nil?
-    qb_creds, c_name = user.qb_credentials
-
-    if qb_creds&.customer_id.blank?
-      UserMailer.send_invalid_card_notification(user).deliver_now
-      render json: { success: false, message: 'User has not added the valid payment details!' }
-      return
-    end
-
     begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email)
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      qb_creds, c_name = user.qb_credentials
+
+      if qb_creds&.customer_id.blank?
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        render json: { success: false, message: 'User has not added the valid payment details!' }
+        return
+      end
+
       if qb_creds&.source_type == 'card'
         payloads = {
           amount: params['amount'] + params['amount'] * 0.035,
@@ -152,10 +152,7 @@ class Api::V2::ChargesController < ActionController::API
         render json: { status: charge[:result]['status'], success: charge[:code] == 200, payment_id: charge[:result]['id'], last_four_digits: charge[:result]['bankAccount']['accountNumber'], payment_mode: 'Bank' }, status: charge[:code]
       end
     rescue => e
-      invoice_object.update(declined: true)
-      UserMailer.send_invalid_card_notification(user).deliver_now
-      render json: {success: false, message: e.to_s}, status: 422
-      return
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
     end
   end
 
