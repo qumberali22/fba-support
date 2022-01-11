@@ -108,19 +108,19 @@ class Grid extends React.Component {
           headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'Refund',
           field: "refund_sales",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         }
       ],
     },
