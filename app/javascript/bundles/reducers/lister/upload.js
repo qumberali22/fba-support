@@ -21,7 +21,9 @@ const initialState = {
     source_item_identifier: '',
     source_url: '',
     platform: ''
-  }
+  },
+  fetching_account_manual_refreshing_status: false,
+  account_manual_refreshing_status: false
 };
 
 const reducer = (state = initialState, action) => {
@@ -198,6 +200,26 @@ const reducer = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      }
+    }
+
+    case 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetching_account_manual_refreshing_status: true
+      }
+    }
+    case 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_SUCCESS': {
+      return {
+        ...state,
+        fetching_account_manual_refreshing_status: false,
+        ...action.payload
+      }
+    }
+    case 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_FAILED': {
+      return {
+        ...state,
+        fetching_account_manual_refreshing_status: false,
       }
     }
 
