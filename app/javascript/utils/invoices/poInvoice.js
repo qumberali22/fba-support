@@ -935,6 +935,175 @@ const generateAccountSummaryPDF = (payment_history, user_name, logo) => {
   return { pdfDoc };
 };
 
+const generatePaymentPDF = (pendingPoData, logo, paymentData) => {
+  const { creditAmount, bankAccount, totalAmount, chargedTime } = paymentData;
+  const {
+    user,
+    po_name: poName,
+    pending_pos: pendingPos
+  } = pendingPoData;
+
+  const pdfDoc = new JsPDF('p', 'pt', 'letter');
+  const maxY = 765;
+
+  pdfDoc.setFont('Times');
+  pdfDoc.setFontSize(20);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setFillColor(7, 132, 172);
+  pdfDoc.rect(25, 15, 561, 32, 'F');
+  pdfDoc.setTextColor(255, 255, 255);
+  pdfDoc.text(50, 34, 'Payment Invoice');
+
+  pdfDoc.setTextColor(0);
+
+  pdfDoc.setFillColor(245, 245, 245);
+  pdfDoc.rect(25, 40, 561, 100, 'F');
+
+  pdfDoc.addImage(logo, 'PNG', 33, 67, 35, 25);
+
+  pdfDoc.setFont('Times');
+  pdfDoc.setFontSize(12);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text('1HR DELIVERIES INC', 75, 75);
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(['PO #:'], 400, 90);
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(['9-4PM(M-F)', '10 Milltown court Unit B', 'union NJ 07083', 'sales@1hrdelivery.com', '(973) 860-3860'], 75, 90);
+  pdfDoc.text([poName], 450, 90);
+
+  pdfDoc.line(25, 175, 585, 175);
+
+  pdfDoc.setFontSize(12);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text('BILL TO', 25, 170);
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(user && user.name && user.name.trim() ? `${user.name} - ${user.company || 'N/A'}` : 'N/A', 25, 185);
+
+  let mappedData, totalCost, tableHeight;
+  const totalDataRows = pendingPos.length;
+
+  [mappedData, totalCost] = getMappedInvoiceItemsForSales({
+    pendingPos,
+    isPdfSimple: false,
+    isSubChargeSkipped: true
+  });
+
+  const columns = [
+    { title: 'Description', dataKey: 'title', colSpan: 2 },
+    { title: 'Vendor SKU\nUPC', dataKey: 'vendorSku' },
+    { title: 'Vendor', dataKey: 'vendorName' },
+    { title: 'Cost/Unit', dataKey: 'cost' },
+    { title: 'Quantity', dataKey: 'orderQuantity' },
+    { title: 'Cost', dataKey: 'orderCost' }
+  ];
+
+  pdfDoc.setFillColor(255, 144, 43);
+  pdfDoc.rect(459, 230, 126, 19, 'F');
+
+  pdfDoc.setFontSize(11);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255, 255, 255);
+  pdfDoc.text('Order', 465, 242);
+
+  if (mappedData.length > 0) {
+    pdfDoc.autoTable(columns, mappedData, {
+      headStyles: {
+        fillColor: [69, 194, 233]
+      },
+      margin: { left: 25, right: 25 },
+      columnStyles: {
+        title: { cellWidth: 170 },
+        vendorSku: { cellWidth: 100 },
+        vendorName: { cellWidth: 95 },
+        cost: { cellWidth: 65 },
+        orderQuantity: { cellWidth: 55 },
+        orderCost: { cellWidth: 69 }
+      },
+      startY: 250,
+      styles: {
+        overflow: 'linebreak',
+        fontSize: 10,
+        minCellHeight: 'auto',
+        font: 'Times'
+      },
+      didParseCell(data) {
+        if ((data.section === 'body')
+          && (data.row.index >= totalDataRows)
+          && (data.column.index === 0)) {
+          data.cell.colSpan = 2;
+        }
+        if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
+          data.cell.styles.halign = 'center';
+          data.cell.text = ['--'];
+        }
+        const { cell, column, section } = data;
+        if (section === 'head') {
+          if (column.dataKey === 'orderCost' || column.dataKey === 'orderQuantity') {
+            cell.styles.fillColor = [255, 144, 43];
+          }
+        }
+      },
+      didDrawCell(hookData) {
+        const { row } = hookData;
+        tableHeight = (row.y + row.height);
+      }
+    });
+  }
+
+  tableHeight += 40;
+  const formattedTotalCost = formatAmount(totalCost || 0.0);
+
+  const paymentValueList = [
+    formattedTotalCost,
+    creditAmount,
+    totalAmount,
+    bankAccount,
+    chargedTime
+  ];
+
+  const paymentColumnList = [
+    'Total',
+    'Current Credit',
+    'Charged Amount',
+    'Bank #',
+    'Charged Time'
+  ];
+
+  pdfDoc.setTextColor(0, 0, 0);
+  pdfDoc.setFontSize(12);
+
+  let i = 0;
+  while (i < paymentColumnList.length) {
+    const key = paymentColumnList[i];
+    const value = paymentValueList[i];
+
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(key, 420, tableHeight, 'right');
+    pdfDoc.setFontStyle('normal');
+    pdfDoc.text(value, 440, tableHeight);
+
+    tableHeight += 15;
+    if (tableHeight >= maxY) {
+      pdfDoc.addPage();
+      tableHeight = 25;
+    }
+
+    i += 1;
+  }
+  return { pdfDoc };
+};
+
+export const getPaymentPDF = ({ pendingPoData, logo, paymentData }) => {
+  if (!logo) logo = imageDat;
+  return generatePaymentPDF(pendingPoData, logo, paymentData);
+};
+
 export const downloadAccountSummaryPDF = ({ payment_history, user_name, logo }) => {
   if (!logo) logo = imageDat;
   const { pdfDoc } = generateAccountSummaryPDF(payment_history, user_name, logo);

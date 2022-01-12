@@ -64,7 +64,8 @@ export const getUserCardsAndBanks = ({ userId }) => (dispatch) => {
     url: `/api/v2/distro_charges/list_cards_and_banks?user_id=${userId}`
   }).then(({ data }) => {
     const { cards, banks } = data || {};
-    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: [...cards, ...banks] });
+    // return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: [...cards, ...banks] });
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: banks });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
     notification.error({
