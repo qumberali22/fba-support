@@ -131,7 +131,7 @@ class Api::V2::ChargesController < ActionController::API
         url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{params['chargeId']}")
       end
       charge = send_request(url, 'get', {}, {}, c_name, @user)
-      ((render json: { success: false, message: charge[:result]['errors'][0]['message'] }, status: 422);return) if charge[:result]['status'].blank?
+      ((render json: { success: false, message: charge[:result]['errors'][0]['message'] }, status: 200);return) if charge[:result]['status'].blank?
       status = if ['AUTHORIZED', 'PENDING'].include?(charge[:result]['status'])
                   'INPROGRESS'
                 elsif ['CAPTURED', 'SETTLED', 'SUCCEEDED'].include?(charge[:result]['status'])
