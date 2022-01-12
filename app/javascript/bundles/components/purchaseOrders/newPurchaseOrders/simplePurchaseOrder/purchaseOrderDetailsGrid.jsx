@@ -80,7 +80,7 @@ class Grid extends React.Component {
     isIpiStorageModalVisible: false,
     isShippedQuantityErrorModalVisible: false,
     shippedQuantityErrors: [],
-    lastRefreshedAt: undefined
+    lastRefreshedAt: null
   }
 
   componentDidMount() {
@@ -1916,12 +1916,12 @@ class Grid extends React.Component {
                 <b>Last Refreshed At: </b>
                 {lastRefreshedAt ? moment(lastRefreshedAt).format('DD/MM/YYYY, hh:mm:ss') : 'N/A'}
               </span>,
-              <Tooltip title={!(purchaseOrders.length) ? 'No PO data is available' : Math.floor((new Date() - new Date(lastRefreshedAt)) / (1000 * 60 * 60)) < 2 ? 'You can refresh once in two hours' : ''}>
+              <Tooltip title={!(purchaseOrders.length) ? 'There are no POs to refresh' : moment().diff(moment(lastRefreshedAt), 'hours') < 2 ? 'You can refresh once in two hours' : ''}>
                 <Button
                   key='9'
                   type='primary'
                   onClick={this.handleRefreshAllPoItems}
-                  disabled={!(purchaseOrders.length) || Math.floor((new Date() - new Date(lastRefreshedAt)) / (1000 * 60 * 60)) < 2}
+                  disabled={!(purchaseOrders.length) || moment().diff(moment(lastRefreshedAt), 'hours') < 2}
                   icon='reload'>
                   Refresh All
                 </Button>
