@@ -114,6 +114,26 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
+    case 'FETCHING_ORDER_ADDRESS_REQUEST': {
+      return {
+        ...state,
+        orderAddressData: null,
+        fetching: true
+      }
+    }
+    case 'FETCHING_ORDER_ADDRESS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_ORDER_ADDRESS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     case 'ADD_TO_FILTERS': {
       return {
         ...state,

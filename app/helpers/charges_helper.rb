@@ -22,7 +22,7 @@ module ChargesHelper
       raise "Request Failed" if (result.to_json.include? "errors") || (result.to_json.include? "Duplicate Name Exists Error")
       {result: (result.present?) ? result : {} , message: "Completed Successfully", code: 200}
     rescue Exception => ex
-      error_response = result["errors"] || result["Fault"]["Error"]
+      error_response = result.dig("errors") || result.dig("Fault", "Error")
       error_response = error_response.present? ? error_response[0]["message"] || error_response[0]["Message"] : ""
       message = ex.message + " " + error_response.to_s
       message = "User: #{user&.email.to_s}" + message + "\n" + creds_for + "\n" + url

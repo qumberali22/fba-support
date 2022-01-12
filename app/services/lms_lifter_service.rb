@@ -26,7 +26,7 @@ class LmsLifterService
         UserMailer.notify_for_lms_lifter(@user).deliver_now if enrollment_response["post_id"]
       else
         ActionMailer::Base.mail(from: UserMailer.default[:from],
-                                to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"],
+                                to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"],
                                 subject: "Problem in LMS Lifter",
                                 body: "LMS LIFTER ERROR FOR #{@user.email}: #{response["code"]} - #{response["message"]}").deliver_now
       end

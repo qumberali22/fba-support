@@ -31,13 +31,14 @@ class UploadForm extends React.Component {
     selectedNode: {},
     openMissingProductsModal: false,
   }
-  
+
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus } = this.props || {};
-    const { id, cunsumer_key } = currentUser || {};
+    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus, fetchAndUpdateAccountManualRefreshingStatus } = this.props || {};
+    const { id, cunsumer_key, walmart_consumer_key: client_id } = currentUser || {};
     getDataForGrid(id);
     getSuppliers();
     getVacationStatus(cunsumer_key)
+    fetchAndUpdateAccountManualRefreshingStatus({ client_id, is_updated: false });
   }
 
   checkMultipleFileSelection = (file) => {
@@ -413,6 +414,37 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value
     },
     {
+      headerName: 'Update Manual Refreshing',
+      field: 'manual_refreshing_status',
+      width: 80,
+      pinned: 'right',
+      headerTooltip: "Update Manual Refreshing",
+      cellRendererFramework: ({ node }) => {
+        const { currentUser, updateManualRefreshingStatus } = this.props || {};
+        const { walmart_consumer_key: client_id } = currentUser || {};
+        const { data } = node || {};
+        const { manual_refreshing_status, listing_sku: sku, platform_name: supplier_name } = data || {};
+        let nodeToBeUpdated = node;
+
+        return (
+          <Switch
+            style={{ margin: '0px 8px' }}
+            unCheckedChildren=''
+            checkedChildren=''
+            defaultChecked={manual_refreshing_status}
+            onChange={(value) => {
+              updateManualRefreshingStatus({ client_id, sku, supplier_name, enable_manual_refresher: value }).then(() => {
+                nodeToBeUpdated.data.manual_refreshing_status = value;
+                this.gridApi.redrawRows({
+                  rowNodes: [nodeToBeUpdated]
+                });
+              });
+            }}
+          />
+        )
+      }
+    },
+    {
       headerName: 'Actions',
       width: 100,
       sortable: false,
@@ -564,14 +596,14 @@ class UploadForm extends React.Component {
 
   getVacationMode = (vacationModeValue) => {
     const { currentUser, updateVacationMode } = this.props
-    const {cunsumer_key} = currentUser || {};
-    updateVacationMode( cunsumer_key, vacationModeValue );
+    const { cunsumer_key } = currentUser || {};
+    updateVacationMode(cunsumer_key, vacationModeValue);
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus } = this.props;
     const { per_page, page_num } = pagination || {};
-    const { id } = currentUser || {};
+    const { id, walmart_consumer_key: client_id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
     const { getFieldDecorator } = form;
 
@@ -612,7 +644,7 @@ class UploadForm extends React.Component {
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
-                      onChange={(val) => setListingToggleValue({val, type: 'listing'})}
+                      onChange={(val) => setListingToggleValue({ val, type: 'listing' })}
                     />
                     <Switch
                       checkedChildren="Vacation Mode"
@@ -621,6 +653,14 @@ class UploadForm extends React.Component {
                       loading={fetching_vacation_mode}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '8rem' }}
                       onChange={(val) => this.getVacationMode(val)}
+                    />
+                    <Switch
+                      checkedChildren="Enabled Manual Refresher"
+                      unCheckedChildren="Disabled Manual Refresher"
+                      checked={account_manual_refreshing_status}
+                      loading={fetching_account_manual_refreshing_status}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '19.5rem' }}
+                      onClick={(val) => fetchAndUpdateAccountManualRefreshingStatus({ enable_manual_refresher: val, client_id, is_updated: true })}
                     />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>

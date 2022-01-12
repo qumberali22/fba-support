@@ -55,8 +55,8 @@ class FeedCreateWorker
         errored_shipment_items << po_item
       end
     end
-    UserMailer.feed_completion(feed).deliver_now if feed.pos.joins(vendoritem: :seller_sku).present?
     feed.update(error_message: error_sku_create.to_s.first(100), status: "processed")
+    UserMailer.feed_completion(feed).deliver_now if feed.pos.joins(vendoritem: :seller_sku).present?
   end
 
 end
