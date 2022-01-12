@@ -112,7 +112,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def verify_invoice_charge
-    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['chargeId'].blank?
     auth_token = request.headers['Authorization']
     begin
       email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
@@ -130,8 +130,16 @@ class Api::V2::ChargesController < ActionController::API
       else
         url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{params['chargeId']}")
       end
-      charge = send_request(url, 'get', {}, {}, "distro", @user)
-      render json: { charge_id: params['chargeId'], status: charge[:result]['status']}, status: charge[:code]
+      charge = send_request(url, 'get', {}, {}, c_name, @user)
+      ((render json: { success: false, message: charge[:result]['errors'][0]['message'] }, status: 200);return) if charge[:result]['status'].blank?
+      status = if ['AUTHORIZED', 'PENDING'].include?(charge[:result]['status'])
+                  'INPROGRESS'
+                elsif ['CAPTURED', 'SETTLED', 'SUCCEEDED'].include?(charge[:result]['status'])
+                  'PAID'
+                else
+                  'FAILED'
+                end
+      render json: { charge_id: params['chargeId'], status: status}, status: charge[:code]
     rescue => e
       ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
     end
