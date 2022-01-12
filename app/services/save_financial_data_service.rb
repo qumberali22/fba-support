@@ -148,13 +148,13 @@ class SaveFinancialDataService < BaseService
     puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
-    f_event = @user.financial_events.first_or_create_by(
+    f_event = @user.financial_events.where(
       amazon_order_id: financial_event['amazon_order_id'],
       amount_type: financial_event["amount_type"],
       posted_date: Time.parse(@datetime).getutc,
       seller_sku_id: seller_sku.try(:id),
       transaction_type: financial_event['transaction_type']
-    )
+    ).first_or_create
     f_event.update(
       quantity: financial_event["quantity"],
       amount: financial_event['amount'],
