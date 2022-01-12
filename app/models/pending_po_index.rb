@@ -52,6 +52,7 @@
 #  case_packed                :boolean
 #  distro_user_id             :integer
 #  storage_status             :string(255)
+#  invoice_status             :integer
 #
 # Indexes
 #
