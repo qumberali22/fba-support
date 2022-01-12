@@ -622,6 +622,7 @@ Rails.application.routes.draw do
           get :vendors_with_pos
           post :check_purchase_order
           post :refresh
+          post :refresh_all
           delete :multi_delete
           post :skip_gated
           get :stats_by_order_id
