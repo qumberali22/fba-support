@@ -13,7 +13,7 @@ class ManageFailedPaymentsService
       url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{pending_po_index.distro_qb_charge_id}")
       charge = send_request(url, 'get', {}, {}, "distro", user)
       if charge[:result]["status"] == 'DECLINED'
-        pending_po_index.update(qb_source_type: nil, charged: nil, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
+        pending_po_index.update(qb_source_type: nil, charged: nil, invoice_status: 3, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
         credit = distro_history.credit_before
         credit_amount = user.credit_amount
         user.update_columns(credit_amount: credit_amount + credit)
