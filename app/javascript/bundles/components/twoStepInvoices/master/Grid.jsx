@@ -61,26 +61,31 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Generated Date',
-      field: 'generatedAt',
+      field: 'generatedDate',
       width: 180,
       sortable: true,
       cellRenderer: ({ data }) => {
-        const { generatedAt } = data;
-        if (generatedAt) {
-          return `${moment(generatedAt).format('MM/DD/YYYY')}`;
+        const { generatedDate } = data;
+        if (generatedDate) {
+          return `${moment(generatedDate).format('MMM DD, YYYY')}`;
         }
         return 'N/A';
       }
     }, {
       headerName: 'Status',
-      field: 'isPaid',
+      field: 'paymentStatus',
       width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return 'Paid';
-        }
-        return 'Not Paid';
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Method',
+      field: 'paymentMethod',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }, {
+      headerName: 'Transaction Id',
+      field: 'chargeId',
+      width: 150,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     }, {
       headerName: 'Paid Date',
       field: 'paidDate',
