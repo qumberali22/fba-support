@@ -145,7 +145,7 @@
 				</ul>
 			</li>
 
-			<% if current_user.is_owner_warehouse %>
+			<% if current_user.is_owner_warehouse || current_user.email == 'mikeakrel@gmail.com' %>
 				<li class="<%= 'active' if controller?('react/orders_fulfillment') && action?('index') %>">
 					<%= link_to react_orders_fulfillment_path do  %>
 						<em class="fa fa-tags"></em>
