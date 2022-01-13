@@ -449,6 +449,7 @@ Rails.application.routes.draw do
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
+          get :manager
         end
         member do
           get :by_user
