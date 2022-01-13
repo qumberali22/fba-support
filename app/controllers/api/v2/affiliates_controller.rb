@@ -1,6 +1,6 @@
 class Api::V2::AffiliatesController < ActionController::API
   include ::UsersHelper
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:manager]
   impersonates :user
 
   def index
@@ -194,6 +194,13 @@ class Api::V2::AffiliatesController < ActionController::API
     render json: {
       url: url,
     }
+  end
+
+  def manager
+    user = User.find_by(email: params['email'])
+    ((render json: { success: false, message: 'User not found' }, status: 404);return) if user.nil?
+    ((render json: { success: true, affiliate_manager: 'mikeakrel@gmail.com'  }, status: 200);return) if user.affiliate_manager.email == 'mikeakrel@gmail.com'
+    ((render json: { success: true, affiliate_manager: 'steven@dailydistro.com'  }, status: 200);return)
   end
 
   private
