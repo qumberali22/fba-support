@@ -29,6 +29,7 @@
 #  inventory_action_completed :boolean          default(FALSE)
 #  assign_to_same_shipments   :boolean          default(FALSE)
 #  removal_order_type         :string(255)
+#  marketplace_id             :string(255)
 #
 # Indexes
 #

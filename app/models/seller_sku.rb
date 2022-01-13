@@ -103,6 +103,7 @@
 #  last_refresh_date_for_status             :datetime
 #  researching_quantity                     :integer          default(0)
 #  prep_fee                                 :float(24)
+#  marketplace_id                           :string(255)
 #
 # Indexes
 #

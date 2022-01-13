@@ -2,21 +2,22 @@
 #
 # Table name: pos
 #
-#  id                  :integer          not null, primary key
-#  order_quantity      :integer
-#  vendoritem_id       :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  received_qty        :integer          default(0)
-#  po_status_id        :integer          default(0)
-#  location_item_id    :integer
-#  bundle_quantity     :integer
-#  case_quantity       :integer
-#  sku_status          :string(255)
-#  automatic_generated :boolean          default(FALSE)
-#  ship_fee            :float(24)        default(0.0)
-#  list_price          :float(24)
-#  feed_id             :integer
+#  id                    :integer          not null, primary key
+#  order_quantity        :integer
+#  vendoritem_id         :integer
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  received_qty          :integer          default(0)
+#  po_status_id          :integer          default(0)
+#  location_item_id      :integer
+#  bundle_quantity       :integer
+#  case_quantity         :integer
+#  sku_status            :string(255)
+#  automatic_generated   :boolean          default(FALSE)
+#  ship_fee              :float(24)        default(0.0)
+#  list_price            :float(24)
+#  feed_id               :integer
+#  is_refresh_first_time :boolean          default(FALSE)
 #
 # Indexes
 #

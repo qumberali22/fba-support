@@ -277,6 +277,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.text     "relist_message",      limit: 65535
     t.string   "relist_asin"
     t.string   "relist_sku"
+    t.string   "marketplace_id"
     t.index ["seller_sku_id"], name: "index_fba_fulfillment_removal_order_details_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end
@@ -308,6 +309,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.boolean  "inventory_action_completed",               default: false
     t.boolean  "assign_to_same_shipments",                 default: false
     t.string   "removal_order_type"
+    t.string   "marketplace_id"
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
   end
@@ -558,6 +560,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.bigint   "seller_sku_id"
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
+    t.string   "marketplace_id"
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
@@ -1252,6 +1255,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.boolean  "stranded",                                                                        default: false
     t.integer  "quanity_to_be_expired_in_month"
     t.float    "ship_fee",                                 limit: 24,                             default: 0.0
+    t.string   "marketplace_id"
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -1680,6 +1684,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.string   "prep_instructions"
     t.string   "dm_status"
     t.text     "dm_message",               limit: 65535
+    t.string   "marketplace_id"
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
@@ -1712,6 +1717,7 @@ ActiveRecord::Schema.define(version: 20210804140519) do
     t.integer  "case_quantity"
     t.float    "inbound_fee",      limit: 24
     t.float    "catalog_cost",     limit: 24,                                default: 0.0
+    t.string   "marketplace_id"
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree

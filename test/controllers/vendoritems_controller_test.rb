@@ -23,6 +23,7 @@
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
 #  catalog_cost     :float(24)        default(0.0)
+#  marketplace_id   :string(255)
 #
 # Indexes
 #

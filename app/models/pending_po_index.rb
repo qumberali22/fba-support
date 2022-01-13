@@ -54,9 +54,9 @@
 #
 # Indexes
 #
-#  index_pending_po_indices_on_deleted_at       (deleted_at)
-#  index_pending_po_indices_on_order_id         (order_id)
-#  index_pending_po_indices_on_vendor_id        (vendor_id)
+#  index_pending_po_indices_on_deleted_at  (deleted_at)
+#  index_pending_po_indices_on_order_id    (order_id)
+#  index_pending_po_indices_on_vendor_id   (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
