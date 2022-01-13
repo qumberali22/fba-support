@@ -9,7 +9,7 @@ class AutoGeneratePosWorker
     return if vendor.name.include?("Removal")
 
     skus = vendor.pos.joins(vendoritem: :seller_sku).pluck("seller_skus.sku")
-    seller_skus = vendor.user.seller_skus.valid.where(restock_status: true).where.not(sku: skus).joins(:vendoritems).where(vendoritems: {vendor_id: vendor.id}).distinct
+    seller_skus = vendor.user.seller_skus.valid.where.not(sku: skus).joins(:vendoritems).where(vendoritems: {vendor_id: vendor.id}).distinct
     seller_skus.each do |sku|
       next unless sku.re_order_quantity_for_po(30) > 0
 
