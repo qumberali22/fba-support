@@ -730,7 +730,7 @@ class Grid extends React.Component {
               <Switch
                 unCheckedChildren='Disabled'
                 checkedChildren='Enabled'
-                defaultChecked={restock_status === '1' ? true : false}
+                defaultChecked={restock_status}
                 onChange={(value) => {
                   setEnableStatusForRestock({ restock_status: value, id }).then(({ data: { seller_sku } = {} } = {}) => {
                     if (seller_sku) {
