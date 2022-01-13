@@ -593,7 +593,8 @@ class GenerateFileOutputService
     user = vendor.user
     data_set["ship_to_addresses"] = ppoi.current_ship_to_addresses(user).map { |address| {id: address["id"], title: address["title"]} }
     data_set["vendor"] = {id: vendor.id, name: vendor.name}
-    data_set["user"] = {id: user.id, name: user.full_name, company: user.company&.name, credit_amount: user.credit_amount, distro_stripe_id: user.distro_stripe_id, logo: user.company.logo }
+    data_set["user"] = {id: user.id, name: user.full_name, company: user.company&.name, credit_amount: user.credit_amount, distro_stripe_id: user.distro_stripe_id }
+    data_set["distribution"] = { distribution_name: user.company.distribution_name, distribution_logo: user.company.distribution_logo }
     data_set
   end
 
