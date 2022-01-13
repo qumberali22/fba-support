@@ -5,7 +5,7 @@ class StatsForReOrderSkusWorker
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform()
-    seller_skus = SellerSku.where(restock_status: true).joins(:user, vendoritems: :po).where.not(users: {affiliate_manager_id: nil}).where(pos: {automatic_generated: true}).uniq
+    seller_skus = SellerSku.joins(:user, vendoritems: :po).where.not(users: {affiliate_manager_id: nil}).where(pos: {automatic_generated: true}).uniq
     file_path = "#{Date.today}-ReOrder-SKUs.csv"
     output_file_url = "#{Rails.root}/#{file_path}"
 
