@@ -204,29 +204,48 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       }
     };
   }
-  return axios({
+  axios({
     method: 'POST',
-    data: requestData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
-    headers: {
-      'Authorization': `Bearer ${authToken}`
+    url: '/api/v2/affiliates/manager',
+    data: {
+      email: reqData.email
     }
-  }).then(({ data }) => {
-    if (data) {
-      notification.success({
-        message: 'Generating Label',
-        description: 'Successfully Generated Label',
+  }).then(({ data: { affiliate_manager: affiliateId } }) => {
+    return axios({
+      method: 'POST',
+      data: { affiliateId, ...requestData },
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        notification.success({
+          message: 'Generating Label',
+          description: 'Successfully Generated Label',
+          top: 65
+        });
+        const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
+        window.open(Location);
+        dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
+        return {
+          payload: {
+            id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
+          }
+        };
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success } = data || {};
+      notification.error({
+        message: 'Generating Label FAILED',
+        description: message || 'Generating Label Failed',
         top: 65
       });
-      const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
-      window.open(Location);
-      dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
-      return {
-        payload: {
-          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
-        }
-      };
-    }
+      dispatch({ type: 'GENERATING_LABEL_FAILED' });
+      return { payload: { message, success } };
+    });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -342,18 +361,37 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     fromPostalCode: warehousePostalCode,
     toPostalCode: sourcePostalCode
   };
-  return axios({
+  axios({
     method: 'POST',
-    data: reqData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
-    headers: {
-      'Authorization': `Bearer ${authToken}`
+    url: '/api/v2/affiliates/manager',
+    data: {
+      email: data.email
     }
-  }).then(({ data }) => {
-    if (data) {
-      const { rateDetails } = data;
-      return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
-    }
+  }).then(({ data: { affiliate_manager: affiliateId } }) => {
+    return axios({
+      method: 'POST',
+      data: {...reqData, affiliateId},
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        const { rateDetails } = data;
+        return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success} = data || {};
+      notification.error({
+        message: 'Fetching Shipping Rates FAILED',
+        description: message || 'Fetching Shipping Rates Failed',
+        top: 65
+      });
+      dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+      return { payload: { message, success } };
+    });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
