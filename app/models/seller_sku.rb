@@ -778,7 +778,7 @@ class SellerSku < ApplicationRecord
       'bbs' => bbs,
       'days_of_sale' => item_available_in_inventory_for(days_for_data),
       'sales_velocity_for' => sales_velocity_for(days_for_data).to_f.round(2),
-      'reorder_quantity' => restock_status ? [re_order_quantity(days_for_data), 0].max : nil,
+      'reorder_quantity' => restock_status == "1" ? [re_order_quantity(days_for_data), 0].max : nil,
       'already_ordered_amount' => already_ordered_amount,
       'buy_box_price' => vendorasin.try(:buyboxprice),
       'lowest_fba_offer' => vendorasin.try(:lowestfbaoffer),
