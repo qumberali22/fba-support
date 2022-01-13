@@ -706,7 +706,8 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Reorder",
           filter: false,
-          cellStyle: { 'background-color': 'yellow' }
+          cellStyle: { 'background-color': 'yellow' },
+          cellRenderer: ({ value }) => (value === 0 || value ? value : 'N/A')
         }, {
           headerName: 'Excess Units',
           field: 'excess_units',
