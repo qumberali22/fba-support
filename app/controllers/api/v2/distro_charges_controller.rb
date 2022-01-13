@@ -145,6 +145,13 @@ class Api::V2::DistroChargesController < ActionController::API
     render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
 
+  def update_charge_amount
+    render json: {success: false, message: "Missing params"}, status: 422 if params[:id].blank? || params[:amount].blank?
+    distro_history = DistroHistory.find_by(id: params[:id])
+    distro_history.update(charge_by_qb: params[:amount])
+    render json: {success: true, distro_history: distro_history.reload}, status: 200
+  end
+
   private
 
   def order_data

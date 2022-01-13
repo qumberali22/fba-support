@@ -17,14 +17,14 @@ namespace :drop_ship do
           next
         end
         total_items = user.drop_ship_mappings.count
-        stuck_items = user.drop_ship_mappings.where(process_status: "Added")
-        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").count
+        stuck_items = user.drop_ship_mappings.where(process_status: "Added").where("updated_at < ?", 4.hours.ago)
+        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").where("updated_at < ?", 4.hours.ago).count
         if stuck_items.count > 0
-          UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
+          # UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
           stuck_items.update_all(process_status: nil)
         end
         if total_error_items > (total_items * 0.35).to_i
-          UserMailer.walmart_specific_error_notifier(user, total_error_items).deliver_now
+          # UserMailer.walmart_specific_error_notifier(user, total_error_items).deliver_now
         end
         drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
         next if drop_ship_mappings.count == 0

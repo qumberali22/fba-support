@@ -91,20 +91,18 @@ class Api::V2::AffiliatesController < ActionController::API
         status: 200,
         affiliate_manager: @affiliate_manager
       }
-    else
+    elsif @affiliate_manager.errors.full_messages.join(", ").include?('Email has already been taken')
       @affiliate_manager = User.find_by(email: @affiliate_manager.email)
-      if @affiliate_manager.present?
-        @affiliate_manager.update(is_affiliate_manager: true)
-        response = {
-          status: 200,
-          message: "#{@affiliate_manager.email} was already present! We have made that user an affiliate manager!"
-        }
-      else
-        response = {
-          status: 404,
-          message: @affiliate_manager.errors.full_messages.join(", ")
-        }
-      end
+      @affiliate_manager.update(is_affiliate_manager: true)
+      response = {
+        status: 200,
+        message: "#{@affiliate_manager.email} was already present! We have made that user an affiliate manager!"
+      }
+    else
+      response = {
+        status: 404,
+        message: @affiliate_manager.errors.full_messages.join(", ")
+      }
     end
     render json: response
   end
