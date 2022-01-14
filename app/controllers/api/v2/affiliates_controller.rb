@@ -197,6 +197,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def manager
+    ((render json: { success: false, message: "Incorrect Params!" }, status: 422);return) if params['emails'].blank?
     response = []
     emails = params['emails']
     emails.each do |email|
