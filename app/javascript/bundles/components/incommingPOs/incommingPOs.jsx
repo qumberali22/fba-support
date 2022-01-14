@@ -305,7 +305,7 @@ class IncommingPosComponent extends Component {
   }
 
   render() {
-    const { addresses, pending_po_indices, pagination, fetching, total, allusers, companies } = this.props;
+    const { addresses, pending_po_indices, pagination, total, allusers, companies, fetchingPOS } = this.props;
     const { openArrivalModal, modalData } = this.state || {};
 
 
@@ -400,7 +400,7 @@ class IncommingPosComponent extends Component {
           }
         />
         <div style={{ height: 'calc((100% - 54px) - 32px)', padding: '0 2rem' }}>
-          <Spin tip="Loading ....." spinning={fetching} size="large">
+          <Spin tip="Loading ....." spinning={fetchingPOS} size="large">
             <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
