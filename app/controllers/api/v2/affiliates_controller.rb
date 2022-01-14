@@ -198,7 +198,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def manager
     response = []
-    emails = JSON.parse(params['emails'])
+    emails = params['emails']
     emails.each do |email|
       user = User.find_by(email: email)
       message = if user.nil?

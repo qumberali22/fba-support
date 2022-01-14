@@ -208,10 +208,10 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     method: 'POST',
     url: '/api/v2/affiliates/manager',
     data: {
-      email: reqData.email
+      emails: [reqData.email]
     }
   }).then(({ data: { data } }) => {
-    const affiliateData = data?.find(item => item.email == email);
+    const affiliateData = data?.find(item => item.email == reqData.email);
     return axios({
       method: 'POST',
       data: { affiliateId: affiliateData?.affiliate_manager, ...requestData },
@@ -368,8 +368,8 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     data: {
       emails: [data.email]
     }
-  }).then(({ data: { data } }) => {
-    const affiliateData = data?.find(item => item.email == email);
+  }).then(({ data: { data: resData } }) => {
+    const affiliateData = resData?.find(item => item.email == data.email);
     return axios({
       method: 'POST',
       data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
