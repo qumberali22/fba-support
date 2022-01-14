@@ -210,10 +210,11 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     data: {
       email: reqData.email
     }
-  }).then(({ data: { affiliate_manager: affiliateId } }) => {
+  }).then(({ data: { data } }) => {
+    const affiliateData = data?.find(item => item.email == email);
     return axios({
       method: 'POST',
-      data: { affiliateId, ...requestData },
+      data: { affiliateId: affiliateData?.affiliate_manager, ...requestData },
       url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
       headers: {
         'Authorization': `Bearer ${authToken}`
@@ -365,12 +366,13 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     method: 'POST',
     url: '/api/v2/affiliates/manager',
     data: {
-      email: data.email
+      emails: [data.email]
     }
-  }).then(({ data: { affiliate_manager: affiliateId } }) => {
+  }).then(({ data: { data } }) => {
+    const affiliateData = data?.find(item => item.email == email);
     return axios({
       method: 'POST',
-      data: {...reqData, affiliateId},
+      data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
       url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
       headers: {
         'Authorization': `Bearer ${authToken}`
