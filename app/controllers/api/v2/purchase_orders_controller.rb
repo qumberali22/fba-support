@@ -260,6 +260,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
   end
 
+  def distribution_details
+    ((render json: {success: false, message: 'Missing required parameter!' }, status: 422); return) if params[:pending_po_index_id].blank?
+    pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])
+    company = pending_po_index.vendor.user.company
+    render json: { distribution: { distribution_name: company&.distribution_name, distribution_logo: company&.distribution_logo, distribution_address: company.addresses.where(default_address: true)&.last } }, status: 200
+  end
+
   def cost_by_order_id
     ((render json: {success: false, message: 'Missing required parameter Order Id!'}, status: 422); return) if params[:order_id].blank?
     vendorasins = Vendorasin.where(id: PendingPoIndex.where(order_id: params[:order_id]).joins(:vendorasins).pluck("vendorasins.id") )

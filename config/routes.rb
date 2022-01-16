@@ -635,6 +635,7 @@ Rails.application.routes.draw do
           get :detail_by_vendorasin_of_order_id
           get :re_approve_invoices_count
           post :email_charge_link
+          get :distribution_details
         end
         member do
           post :add_items_to_work_order
