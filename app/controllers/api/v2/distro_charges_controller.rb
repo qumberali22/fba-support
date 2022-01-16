@@ -87,11 +87,11 @@ class Api::V2::DistroChargesController < ActionController::API
         credit_amount = @user.credit_amount
         @user.update_columns(credit_amount: credit_amount + credit)
         @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit, credit_used: credit, note: 'Payment method declined! User credit reversed', credit_before: credit_amount)
-        ((render json: {success: false, message: 'Payment Declined!'}, status: 200);return)
+        ((render json: {success: false, charge: charge[:result], message: 'Payment Declined!'}, status: 200);return)
       elsif charge[:result]["status"] == 'PENDING'
-        ((render json: {success: true, message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!'}, status: 200);return)
+        ((render json: {success: true, charge: charge[:result], message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!'}, status: 200);return)
       end
-      ((render json: {message: "Payment Completed", success: true}, status: 200);return)
+      ((render json: {message: "Payment Completed", charge: charge[:result], success: true}, status: 200);return)
     end
   end
 
