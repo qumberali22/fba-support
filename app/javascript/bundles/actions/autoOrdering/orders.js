@@ -140,6 +140,31 @@ export const getTrackingInfo = (id) => (dispatch, getState) => {
     return { error };
   })
 }
+export const getOrderAddress = (id) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_ORDER_ADDRESS_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: { orderItemId: id },
+    url: `${process.env.AO_API_URL}/order/get-order-address`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { data: infoData } = data || {};
+      return dispatch({ type: 'FETCHING_ORDER_ADDRESS_SUCCESS', payload: { orderAddressData: infoData } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Order Address FAILED',
+      description: error.message || 'View Order Address Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_ORDER_ADDRESS_FAILED' });
+    return { error };
+  })
+}
 
 export const verifyMatch = (activeMatchId, sourceType) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();

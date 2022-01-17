@@ -45,6 +45,7 @@
 #  po_order_profit_info      :float(24)
 #  auto_po_order_profit_info :float(24)
 #  account_status            :string(255)
+#  last_refreshed_at         :datetime
 #
 # Indexes
 #

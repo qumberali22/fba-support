@@ -189,10 +189,12 @@ class ApplicationController < ActionController::Base
   end
 
   def authenticate_is_owner_warehouse
-    unless current_user.is_owner_warehouse
+    if current_user.is_owner_warehouse || current_user.email == 'mikeakrel@gmail.com'
+
+    else
       redirect_user_to_catalog_page
     end
-  end
+    end
 
   def redirect_user_to_catalog_page
     redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"

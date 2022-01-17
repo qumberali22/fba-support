@@ -11,6 +11,7 @@ import AWS from "aws-sdk";
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
+import EyeIcon from '@material-ui/icons/Visibility';
 import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import InfoIcon from '@material-ui/icons/Info';
 import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
@@ -39,12 +40,14 @@ class OrdersGrid extends React.Component {
     activeTab: tab == "verify_match" ? "Verify Match" : tab == "fulfilled" ? "Processed" : tab == "issues" ? "Issue" : "All",
     activeType: "Tab",
     isTrackingInfoModalVisible: false,
+    isOrderAddressModalVisible: false,
     isOrderStatusModalVisible: false,
     activeOrderStatusOrderId: null,
     orderStatus: "None",
     notes: "",
     activeMatchId: null,
-    activeTrackingOrderId: null,
+    activeTrackingOrderItemId: null,
+    activeAddressOrderId: null,
     activeSource: 'All',
     uploadLabelSwitch: tab == "return_label"
   }
@@ -342,80 +345,97 @@ class OrdersGrid extends React.Component {
           <span>{ this.formatAmount(price + tax + shipping) }</span>
         )
       }
-    }, {
-      headerName: 'Ship To',
-      children: [{
-          headerName: 'Name',
-          field: 'orders.warehouse.name',
-          width: 130,
-          cellRendererFramework: (params) => {
-            const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
-            const  name = warehouseId ? ssId ? `${ssId}_${warehouse.name}` : warehouse.name : sourceOrderAddress.name;
-            return (
-              <div >
-                {name}
-              </div>
-            )
-          }
-        }, {
-          headerName: 'Sale Support Id',
-          field: 'order.ssId',
-          width: 100,
-          cellRendererFramework: (params) => {
-            const { warehouseId, ssId } = params.data?.order;
-            return (
-              <div >
-                {warehouseId && ssId ? ssId : "N/A"}
-              </div>
-            )
-          }
-        }, {
-        headerName: 'Line 1',
-        field: 'order.warehouse.address1',
-        width: 100,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  address1 = warehouseId ? warehouse.address1 : sourceOrderAddress.address1;
-          return <span>{address1}</span>         
-        }
-      }, {
-        headerName: 'Line 2',
-        field: 'order.warehouse.address2',
-        width: 100,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  address2 = warehouseId ? warehouse.address2 : sourceOrderAddress.address2;
-          return <span>{address2 ? address2 : "N/A"}</span>         
-        }
-      }, {
-        headerName: 'Zip Code',
-        field: 'order.warehouse.postalCode',
-        width: 80,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  postalCode = warehouseId ? warehouse.postalCode : sourceOrderAddress.postalCode;
-          return <span>{postalCode}</span>         
-        }
-      }, {
-        headerName: 'City',
-        field: 'order.warehouse.city',
-        width: 90,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  city = warehouseId ? warehouse.city : sourceOrderAddress.city;
-          return <span>{city}</span>         
-        }
-      }, {
-        headerName: 'State',
-        field: 'order.warehouse.state',
-        width: 70,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
-          const  state = warehouseId ? warehouse.state : sourceOrderAddress.state;
-          return <span>{state}</span>         
-        }
-      }]
-    }, {
+    }, 
+    {
+      headerName: 'Sale Support Id',
+      field: 'order.ssId',
+      width: 100,
+      cellRendererFramework: (params) => {
+        const { warehouseId, ssId } = params.data?.order;
+        return (
+          <div >
+            {/* {warehouseId && ssId ? ssId : "N/A"} */}
+            { ssId || "N/A" }
+          </div>
+        )
+      }
+    }, 
+    // {
+    //   headerName: 'Ship To',
+    //   children: [{
+    //       headerName: 'Name',
+    //       field: 'orders.warehouse.name',
+    //       width: 130,
+    //       cellRendererFramework: (params) => {
+    //         const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
+    //         const  name = warehouseId ? ssId ? `${ssId}_${warehouse.name}` : warehouse.name : sourceOrderAddress.name;
+    //         return (
+    //           <div >
+    //             {name}
+    //           </div>
+    //         )
+    //       }
+    //     }, {
+    //       headerName: 'Sale Support Id',
+    //       field: 'order.ssId',
+    //       width: 100,
+    //       cellRendererFramework: (params) => {
+    //         const { warehouseId, ssId } = params.data?.order;
+    //         return (
+    //           <div >
+    //             {warehouseId && ssId ? ssId : "N/A"}
+    //           </div>
+    //         )
+    //       }
+    //     }, 
+    //{
+    //     headerName: 'Line 1',
+    //     field: 'order.warehouse.address1',
+    //     width: 100,
+    //     cellRendererFramework: (params) => {
+    //       const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+    //       const  address1 = warehouseId ? warehouse.address1 : sourceOrderAddress.address1;
+    //       return <span>{address1}</span>         
+    //     }
+    //   }, {
+    //     headerName: 'Line 2',
+    //     field: 'order.warehouse.address2',
+    //     width: 100,
+    //     cellRendererFramework: (params) => {
+    //       const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+    //       const  address2 = warehouseId ? warehouse.address2 : sourceOrderAddress.address2;
+    //       return <span>{address2 ? address2 : "N/A"}</span>         
+    //     }
+    //   }, {
+    //     headerName: 'Zip Code',
+    //     field: 'order.warehouse.postalCode',
+    //     width: 80,
+    //     cellRendererFramework: (params) => {
+    //       const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+    //       const  postalCode = warehouseId ? warehouse.postalCode : sourceOrderAddress.postalCode;
+    //       return <span>{postalCode}</span>         
+    //     }
+    //   }, {
+    //     headerName: 'City',
+    //     field: 'order.warehouse.city',
+    //     width: 90,
+    //     cellRendererFramework: (params) => {
+    //       const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+    //       const  city = warehouseId ? warehouse.city : sourceOrderAddress.city;
+    //       return <span>{city}</span>         
+    //     }
+    //   }, {
+    //     headerName: 'State',
+    //     field: 'order.warehouse.state',
+    //     width: 70,
+    //     cellRendererFramework: (params) => {
+    //       const { warehouseId, warehouse, sourceOrderAddress } = params.data.order;
+    //       const  state = warehouseId ? warehouse.state : sourceOrderAddress.state;
+    //       return <span>{state}</span>         
+    //     }
+    //   }]
+    // }, 
+    {
       headerName: 'Date',
       children: [
         {
@@ -552,6 +572,16 @@ class OrdersGrid extends React.Component {
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
           {this.state.activeTab === "Issue" && 
+            <>
+            <Tooltip title='View Address'>
+                <Button
+                    style={{ width:35, marginRight: '5px' }}
+                    size='small'
+                    onClick={() => this.showAddressModal(data.id)}
+                    >
+                    <EyeIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+            </Tooltip>
             <Tooltip title='Mark Fulfilled By VA'>
                 <Button
                     style={{ width:35, marginRight: '5px' }}
@@ -561,6 +591,7 @@ class OrdersGrid extends React.Component {
                     <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
                 </Button>
             </Tooltip>
+            </>
           }
           {this.state.activeTab === "All" &&
             <Tooltip title='Order Status'>
@@ -799,10 +830,20 @@ class OrdersGrid extends React.Component {
   showTrackingInfoModal = (orderId) => {
     const { getTrackingInfo } = this.props;
     getTrackingInfo(orderId);
-    this.setState({isTrackingInfoModalVisible : true, activeTrackingOrderId: orderId});
+    this.setState({isTrackingInfoModalVisible : true, activeTrackingOrderItemId: orderId});
+  }
+  showAddressModal = (orderItemId) => {
+    const { getOrderAddress } = this.props;
+    getOrderAddress(orderItemId);
+    this.setState({isOrderAddressModalVisible : true, activeAddressOrderId: orderItemId});
   }
   handleCancelTrackingInfo = () => {
-    this.setState({isTrackingInfoModalVisible : false, activeTrackingOrderId: null});
+    this.setState({isTrackingInfoModalVisible : false, activeTrackingOrderItemId: null});
+  };
+  handleCancelOrderAddress = () => {
+    const { getOrders } = this.props;
+    getOrders();
+    this.setState({isOrderAddressModalVisible : false, activeAddressOrderId: null});
   };
   handleVerifyMatch = () => {
     const { verifyMatch, getOrders, orders: { infoData } } = this.props;
@@ -868,9 +909,9 @@ class OrdersGrid extends React.Component {
 
   render() {
     const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
-    const { filters, infoData, trackingInfoData , fetching, counts, total } = redOrder;
+    const { filters, infoData, trackingInfoData, orderAddressData , fetching, counts, total } = redOrder;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
+    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isOrderAddressModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -1093,6 +1134,40 @@ class OrdersGrid extends React.Component {
               :
               <>
                 <p style={{marginBottom: 0, fontSize: 20}}>Opps, we didn't find any tracking info against this order</p>
+              </>
+            }
+          </Spin>
+        </Modal>
+        <Modal title="Order Address" visible={isOrderAddressModalVisible} okText = "Ok" onOk={() => this.handleCancelOrderAddress()} onCancel={() => this.handleCancelOrderAddress()}>
+          <Spin spinning={fetching}>
+            {orderAddressData?.status ?
+              <>
+                <p><b>Order Status: </b>{orderAddressData?.status}</p>
+                {orderAddressData?.status !== "Cancelled" && 
+                  <>
+                    <div className="order-item-info-box2">
+                  <h1 className="order-item-info-box-heading">Customer Info</h1>
+                  <br />
+                  <div>
+                    <h3 className="info-item-heading">Shipping Name</h3>
+                    <p className="info-item-sub-heading">{orderAddressData?.order?.warehouseId ? orderAddressData?.order?.ssId ? `${orderAddressData?.order?.ssId}_${orderAddressData?.order?.warehouse?.name}` : orderAddressData?.order?.warehouse?.name : orderAddressData?.address?.name}</p>
+                  </div>
+                    <p className="info-item-sub-heading" ><b> Address Line 1: </b> {orderAddressData?.order?.warehouse?.address1}</p>
+                    <p className="info-item-sub-heading" ><b> Address Line 2: </b> {orderAddressData?.order?.warehouse?.address2 || "---"}</p>
+                    <p className="info-item-sub-heading" ><b> City: </b> {orderAddressData?.order?.warehouse?.city}</p>
+                    <p className="info-item-sub-heading" ><b> State: </b> {orderAddressData?.order?.warehouse?.state}</p>
+                    <p className="info-item-sub-heading" ><b> PostalCode: </b> {orderAddressData?.order?.warehouse?.postalCode}</p>
+                    <p className="info-item-sub-heading" ><b> Country: </b>{orderAddressData?.order?.warehouse?.country}</p>
+                    <p className="info-item-sub-heading" ><b> PhoneNo: </b>{orderAddressData?.order?.warehouse?.phoneNo}</p>
+                  </div>
+                </>
+              }
+              </>
+              :
+              <>
+                {!fetching &&
+                  <p style={{marginBottom: 0, fontSize: 20}}>Opps, Something went wrong</p>
+                }
               </>
             }
           </Spin>

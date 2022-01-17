@@ -344,6 +344,8 @@ Rails.application.routes.draw do
           post :add_card
           post :add_bank
           post :create_charge
+          post :create_invoice_charge
+          post :verify_invoice_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
@@ -451,6 +453,7 @@ Rails.application.routes.draw do
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
+          post :manager
         end
         member do
           get :by_user
@@ -625,6 +628,7 @@ Rails.application.routes.draw do
           get :vendors_with_pos
           post :check_purchase_order
           post :refresh
+          post :refresh_all
           delete :multi_delete
           post :skip_gated
           get :stats_by_order_id

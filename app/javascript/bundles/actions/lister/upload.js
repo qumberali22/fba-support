@@ -251,10 +251,10 @@ export const supplierFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_SUPPLIER_FILTER', payload: { source_type: value } })
 }
 
-export const setListingToggleValue = ({val, type}) => (dispatch) => {
-  if(type == 'listing'){
+export const setListingToggleValue = ({ val, type }) => (dispatch) => {
+  if (type == 'listing') {
     dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
-  }else {
+  } else {
     dispatch({ type: 'SET_SWITCH_VACTION_MODE', payload: val })
   }
 }
@@ -388,9 +388,9 @@ export const searchSkuItemId = (keyword) => (dispatch) => {
   })
 }
 
-export const getVacationStatus = ( client_id) => (dispatch) => {
+export const getVacationStatus = (client_id) => (dispatch) => {
 
-  dispatch({type: 'GET_VACATION_STATUS_REQUEST '})
+  dispatch({ type: 'GET_VACATION_STATUS_REQUEST ' })
 
 
   return axios({
@@ -399,12 +399,12 @@ export const getVacationStatus = ( client_id) => (dispatch) => {
     data: {
       client_id
     }
-  }).then(({data}) => {
-    const {status, sucess} = data || {}
-    if(sucess){
-      return dispatch({type: 'GET_VACATION_STATUS_SUCCESS', payload: {vacation_mode: status}})
-    }else {
-      return dispatch({type: 'GET_VACATION_STATUS_FAILED'})
+  }).then(({ data }) => {
+    const { status, sucess } = data || {}
+    if (sucess) {
+      return dispatch({ type: 'GET_VACATION_STATUS_SUCCESS', payload: { vacation_mode: status } })
+    } else {
+      return dispatch({ type: 'GET_VACATION_STATUS_FAILED' })
     }
   }).catch((error) => {
 
@@ -418,23 +418,23 @@ export const getVacationStatus = ( client_id) => (dispatch) => {
       top: 65
     })
 
-    return dispatch({type: 'GET_VACATION_STATUS_FAILED'})
+    return dispatch({ type: 'GET_VACATION_STATUS_FAILED' })
   })
 }
 
 export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch) => {
-  dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST'})
+  dispatch({ type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST' })
 
   return axios({
     method: 'POST',
-    url:`${process.env.LISTER_BASE_URL}/api/update_active_accounts`,
-    data:{
+    url: `${process.env.LISTER_BASE_URL}/api/update_active_accounts`,
+    data: {
       is_admin: false,
       status: vacationModeValue,
       client_id: cunsumer_key
     }
-  }).then(({data}) => {
-    return dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS', payload: {vacation_mode: vacationModeValue}})
+  }).then(({ data }) => {
+    return dispatch({ type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS', payload: { vacation_mode: vacationModeValue } })
   }).catch((error) => {
 
     const { response } = error;
@@ -447,10 +447,80 @@ export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch
       top: 65
     });
 
-    return dispatch({type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_FAILED'})
+    return dispatch({ type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_FAILED' })
   })
 }
 
 export const clearFields = () => (dispatch) => {
   return dispatch({ type: 'GET_SOURCE_ITEM_IDENTIFIER_FAILED' })
+}
+
+export const updateManualRefreshingStatus = ({ client_id, sku, enable_manual_refresher, supplier_name }) => (dispatch) => {
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/matches/update_manual_refreshing`,
+    data: {
+      client_id,
+      sku: [sku],
+      enable_manual_refresher,
+      supplier_name
+    }
+  }).then(({ data }) => {
+    const { updated_records } = data || {};
+    if (!updated_records) {
+      notification.error({
+        message: 'UPDATE MANUAL REFRESHING STATUS',
+        description: 'No Listing Record Updated',
+        top: 65
+      });
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATE MANUAL REFRESHING STATUS',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+  })
+}
+
+export const fetchAndUpdateAccountManualRefreshingStatus = ({ enable_manual_refresher, client_id, is_updated }) => (dispatch) => {
+  dispatch({ type: 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/matches/account_manual_refreshing`,
+    data: {
+      enable_manual_refresher,
+      client_id,
+      is_updated
+    }
+  }).then(({ data }) => {
+    const { manual_refresh_status } = data || {};
+    dispatch({ type: 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_SUCCESS', payload: { account_manual_refreshing_status: manual_refresh_status } })
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+
+    if (!is_updated) {
+      notification.error({
+        message: 'Fetch Account Manual Refreshing Status',
+        description: message || error.message || 'Failed To Fetch',
+        top: 65
+      });
+    }
+    else {
+      notification.error({
+        message: 'Update Account Manual Refreshing Status',
+        description: message || error.message || 'Failed To Update',
+        top: 65
+      });
+    }
+
+    dispatch({ type: 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_FAILED' })
+  })
 }

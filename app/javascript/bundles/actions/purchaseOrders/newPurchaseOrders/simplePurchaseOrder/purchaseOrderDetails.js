@@ -258,6 +258,39 @@ export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) =>
   });
 };
 
+export const refreshAllPoItems = ({ vendorId }) => (dispatch) => {
+  return axios({
+    method: 'post',
+    url: '/api/v2/purchase_orders/refresh_all',
+    params: {
+      vendor_id: vendorId
+    }
+  }).then(({ data }) => {
+    const { success, message, last_refreshed_at } = data || {};
+    if (success) {
+      notification.success({
+        message: 'REFRESH ALL PURCHASE ORDER ITEMS',
+        description: message,
+        top: 65
+      });
+    }
+    else {
+      notification.warning({
+        message: 'REFRESH ALL PURCHASE ORDER ITEMS',
+        description: message,
+        top: 65
+      });
+    }
+    return last_refreshed_at;
+  }).catch((error) => {
+    notification.error({
+      message: 'REFRESH ALL PURCHASE ORDER ITEMS',
+      description: error.message,
+      top: 65
+    });
+  });
+};
+
 export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST' });
 

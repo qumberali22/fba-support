@@ -190,7 +190,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    ['staging', 'development'].include?(Rails.env) ? ['zain.asif@qbatch.com'] : emails
+    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'm.adeel@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -328,7 +328,7 @@ class UserMailer < ApplicationMailer
   def affiliates_performance_report(manager_email, file_path)
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
+    mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
   def notify_recieving_blocked(user)
@@ -380,12 +380,12 @@ class UserMailer < ApplicationMailer
     @feed = feed
     @error_sku_create = error_sku_create
     @errored_skus = result[:error_skus] unless result.nil?
-    mail(to: ["zain.asif@qbatch.com", "hunaid.nawaz@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
   end
 
   def enqueued_feeds(feeds)
     @feeds = feeds
-    mail(to: ["zain.asif@qbatch.com", "hunaid.nawaz@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+    mail(to: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
   end
 
   def notify_for_lms_lifter(user)
