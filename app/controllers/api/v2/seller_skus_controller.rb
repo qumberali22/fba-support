@@ -214,7 +214,7 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def seller_sku_params
     params[:seller_sku] = JSON.parse(params[:seller_sku])
-    params.require(:seller_sku).permit(:cost, :min_price, :max_price, :pack_count, :restock_status)
+    params.require(:seller_sku).permit(:cost, :min_price, :max_price, :pack_count)
   end
 
   def set_inventories user, for_profit_calculation=false
