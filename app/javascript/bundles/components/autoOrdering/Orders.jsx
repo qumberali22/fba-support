@@ -346,6 +346,20 @@ class OrdersGrid extends React.Component {
         )
       }
     }, 
+    {
+      headerName: 'Sale Support Id',
+      field: 'order.ssId',
+      width: 100,
+      cellRendererFramework: (params) => {
+        const { warehouseId, ssId } = params.data?.order;
+        return (
+          <div >
+            {/* {warehouseId && ssId ? ssId : "N/A"} */}
+            { ssId || "N/A" }
+          </div>
+        )
+      }
+    }, 
     // {
     //   headerName: 'Ship To',
     //   children: [{
@@ -373,7 +387,8 @@ class OrdersGrid extends React.Component {
     //           </div>
     //         )
     //       }
-    //     }, {
+    //     }, 
+    //{
     //     headerName: 'Line 1',
     //     field: 'order.warehouse.address1',
     //     width: 100,
