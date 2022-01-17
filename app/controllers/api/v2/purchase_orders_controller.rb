@@ -264,7 +264,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     ((render json: {success: false, message: 'Missing required parameter!' }, status: 422); return) if params[:pending_po_index_id].blank?
     pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])
     company = pending_po_index.vendor.user.company
-    render json: { distribution: { distribution_name: company&.distribution_name, distribution_logo: company&.distribution_logo, distribution_address: company.addresses.where(default_address: true)&.last } }, status: 200
+    render json: { distribution: { distribution_name: company&.distribution_name, distribution_logo: company&.distribution_logo, company_address: company.addresses.where(default_address: true)&.last, distribution_address: current_user.company.addresses.where(default_address: true)&.last } }, status: 200
   end
 
   def cost_by_order_id
