@@ -37,7 +37,9 @@ const initialState = {
   cardsAndBanks: [],
   sendingEmailToClient: false,
   fetchingUsersList: false,
-  usersList: []
+  usersList: [],
+  fetchingPaymentStatus: false,
+  fetchingDistributionDetails: false
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -482,6 +484,34 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      }
+    }
+
+    case 'GET_PAYMENT_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetchingPaymentStatus: true
+      }
+    }
+    case 'GET_PAYMENT_STATUS_SUCCESS':
+    case 'GET_PAYMENT_STATUS_FAILED': {
+      return {
+        ...state,
+        fetchingPaymentStatus: false
+      }
+    }
+
+    case 'GET_DISTRIBUTION_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetchingDistributionDetails: true
+      }
+    }
+    case 'GET_DISTRIBUTION_DETAILS_SUCCESS':
+    case 'GET_DISTRIBUTION_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetchingDistributionDetails: false
       }
     }
 

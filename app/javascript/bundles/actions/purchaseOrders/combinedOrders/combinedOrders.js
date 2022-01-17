@@ -1272,7 +1272,10 @@ export const applyFilter = (keyword, field) => (dispatch, getState) => {
   const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
     if (keyword) {
-      filters.push({
+      filters.push(field === 'invoice_status' ? {
+        field,
+        value: keyword
+      } : {
         field,
         operator: '=',
         value: keyword
@@ -1284,4 +1287,53 @@ export const applyFilter = (keyword, field) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_FOR_DISTRO_PAGE', payload: { filters } });
+}
+
+export const getPaymentStatus = ({ pending_po_index_id }) => (dispatch) => {
+  dispatch({ type: 'GET_PAYMENT_STATUS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/distro_charges/payment_status',
+    params: {
+      pending_po_index_id
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: data })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET PAYMENT STATUS',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
+  })
+}
+
+export const getDistributionDetails = ({ pending_po_index_id }) => (dispatch) => {
+  dispatch({ type: 'GET_DISTRIBUTION_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/purchase_orders/distribution_details',
+    params: {
+      pending_po_index_id
+    }
+  }).then(({ data }) => {
+    const { distribution } = data || {};
+    return dispatch({ type: 'GET_DISTRIBUTION_DETAILS_SUCCESS', payload: { distribution } })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET DISTRIBUTION DETAILS',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_DISTRIBUTION_DETAILS_FAILED' });
+  })
 }

@@ -17,6 +17,7 @@ import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
 import PendingPosDrawer from './PendingPosDrawer';
+import PaymentStatusModal from './PaymentStatusModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -176,7 +177,7 @@ const handleCopyToClipboard = (text) => {
     .catch((err) => message.error(err.message));
 }
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices) => {
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices, setIsPaymentStatusModalVisible, setPaymentStatusObj) => {
   return [
     {
       headerName: 'PO #',
@@ -306,13 +307,15 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     },
     {
       headerName: 'Invoice Status',
-      field: 'charged',
+      field: 'invoice_status',
       width: 125,
-      exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
       cellRendererFramework: ({ value }) => {
         return (
-          <div>
-            <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'PAID' : 'UNPAID'}</Tag>
+          <div style={{ textAlign: 'center' }}>
+            {value === 'PAID' && <Tag color='green'>PAID</Tag>}
+            {value === 'UNPAID' && <Tag color='orange'>UNPAID</Tag>}
+            {value === 'FAILED' && <Tag color='red'>FAILED</Tag>}
+            {value === 'REQUESTED' && <Tag color='yellow'>REQUESTED</Tag>}
           </div>
         );
       }
@@ -473,12 +476,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       headerName: 'Actions',
       field: 'actions',
       pinned: 'right',
-      width: 300,
+      width: 320,
       cellRendererFramework: (params) => {
         const { data, node } = params;
         const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
-        const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment } = props;
+        const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
 
@@ -502,7 +505,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
-                  <Button onClick={() => handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64)} size='small'>
+                  <Button onClick={() => {
+                    getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                      const { distribution } = payload || {};
+                      handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64, distribution);
+                    });
+                  }} size='small'>
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                   </Button>
                 </Tooltip>
@@ -517,7 +525,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           const { items } = payload;
                           pdfData.pending_pos = items;
                           setNodeReference(node);
-                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node);
+                          getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                            const { distribution } = payload || {};
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution);
+                          });
                         })
                       } else {
                         setNodeReference(node);
@@ -525,7 +536,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           if (payload) {
                             const { pending_po_index } = payload || {};
                             pdfData.pending_pos = pending_po_index
-                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node);
+                            getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                              const { distribution } = payload || {};
+                              handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution);
+                            });
                           }
                         })
                       }
@@ -561,6 +575,16 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 </Tooltip>
                 <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
                   <Button size="small" icon="mail" disabled={charged} onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
+                </Tooltip>
+                <Tooltip title={charged ? 'Verify Payment Status' : 'PO is not charged yet'}>
+                  <Button size="small" disabled={!charged} icon="question-circle" onClick={() => {
+                    getPaymentStatus({ pending_po_index_id }).then(({ payload } = {}) => {
+                      if (payload) {
+                        setPaymentStatusObj(payload)
+                        setIsPaymentStatusModalVisible(true)
+                      }
+                    });
+                  }} />
                 </Tooltip>
 
                 {/* {
@@ -730,7 +754,7 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
 
 
 
-const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64) => {
+const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64, distribution) => {
   const updateObj = {
     is_skip_surcharge: isSubChargeSkipped
   };
@@ -745,16 +769,24 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
         is_skip_surcharge: isSubChargeSkipped
       }
 
+      const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+
       let img64;
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address
+      }
       setConvertingImageToBase64(true);
-      convertImgToBase64(payload.pending_po_index?.vendor?.user?.company?.logo, (base_url) => { img64 = base_url }).then(() => {
+      convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
         setConvertingImageToBase64(false);
 
         const { previewPDF, balanceDue } = updatePdfPreview({
           pendingPoData,
           isPdfSimple: false,
           isSubChargeSkipped,
-          logo: img64
+          distributionData
         });
         setDrawerExtras({
           ...pendingPoData,
@@ -781,7 +813,7 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
             pendingPoData,
             isPdfSimple: false,
             isSubChargeSkipped,
-            logo: img64
+            distributionData
           });
           setDrawerExtras({
             ...pendingPoData,
@@ -868,15 +900,15 @@ function convertImgToBase64(url, callback, outputFormat) {
   })
 }
 
-const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64) => {
+const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64, distribution) => {
   const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data || {};
   const { getPendingPos } = props || {};
+  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
 
   let img64;
   getPendingPos(pending_po_index_id).then(({ payload }) => {
     if (payload) {
-      const { pending_po_index, pendingPoIndex } = payload || {};
-      const { logo } = pendingPoIndex?.vendor?.user?.company || {};
+      const { pending_po_index } = payload || {};
       const pdfType = 'salesOrder';
       nodeToBeUpdated = node;
       data['pending_pos'] = pending_po_index;
@@ -884,14 +916,20 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         ...data,
         // order_id: orderIdValue
       }
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address
+      }
       setConvertingImageToBase64(true);
-      convertImgToBase64(logo, (base_url) => { img64 = base_url }).then(() => {
+      convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
         setConvertingImageToBase64(false);
         const { previewPDF, balanceDue } = getPreviewForPDF({
           pendingPoData,
           isPdfSimple: false,
           isSkipSurcharge,
-          logo: img64
+          distributionData
         });
         setDrawerExtras({
           ...pendingPoData,
@@ -916,7 +954,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
             pendingPoData,
             isPdfSimple: false,
             isSkipSurcharge,
-            logo: img64
+            distributionData
           });
           setDrawerExtras({
             ...pendingPoData,
@@ -959,7 +997,7 @@ const handleDeleteOrder = (data, props) => {
   });
 };
 
-const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node) => {
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution) => {
   let disableApprovedButton = false;
   const pdfType = 'simple'
   const pendingPoData = {
@@ -968,14 +1006,21 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   }
   nodeToBeUpdated = node;
 
+  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
   let img64;
   setConvertingImageToBase64(true);
-  convertImgToBase64(data?.user?.logo, (base_url) => { img64 = base_url }).then(() => {
+  const distributionData = {
+    distribution_logo: img64,
+    distribution_name,
+    distribution_address
+  }
+  convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+    distributionData.distribution_logo = img64;
     setConvertingImageToBase64(false);
     const { previewPDF, balanceDue } = getPreviewForPDF({
       pendingPoData,
       isPdfSimple: true,
-      logo: img64
+      distributionData
     });
 
     disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
@@ -998,16 +1043,16 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
     if (error) {
       notification.error({
         message: "View Invoice PDF",
-        description: 'Something wnet wrong !!',
+        description: 'Something went wrong !!',
         top: 65,
       });
-      console.log({ err });
+      console.log({ error });
     }
     else {
       const { previewPDF, balanceDue } = getPreviewForPDF({
         pendingPoData,
         isPdfSimple: true,
-        logo: img64
+        distributionData
       });
 
       disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
@@ -1268,6 +1313,13 @@ const selectUserFilter = (params, props) => {
   getStatsByOrderId();
 }
 
+const selectInvoiceStatusFilter = (params, props) => {
+  const { setPageNumber, getStatsByOrderId, applyFilter } = props || {}
+  applyFilter(params, 'invoice_status');
+  setPageNumber(1);
+  getStatsByOrderId();
+}
+
 const Grid = (props) => {
   const {
     pagination,
@@ -1294,7 +1346,10 @@ const Grid = (props) => {
     usersList,
     getUsersList,
     fetchingUsersList,
-    setPageNumber
+    setPageNumber,
+    fetchingPaymentStatus,
+    fetchingDistributionDetails,
+    getDistributionDetails
   } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1309,11 +1364,14 @@ const Grid = (props) => {
   const [pending_po_index_id, setPendingPoIndexId] = useState("");
   const [convertingImageToBase64, setConvertingImageToBase64] = useState(false);
   const [downloadApprovedInvoices, setDownloadApprovedInvoices] = useState(false);
+  const [isPaymentStatusModalVisible, setIsPaymentStatusModalVisible] = useState(false);
+  const [paymentStatusObj, setPaymentStatusObj] = useState({});
 
   const [user_id, selectedPoUserId] = useState('')
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices, setIsPaymentStatusModalVisible, setPaymentStatusObj)
 
+  const invoiceStatus = ['PAID', 'UNPAID', 'REQUESTED', 'FAILED'];
 
   useEffect(() => {
     getRemainingReApprovedInvoices();
@@ -1381,6 +1439,23 @@ const Grid = (props) => {
               })
             }
           </Select>,
+          <Select
+            key='5'
+            maxTagTextLength={10}
+            showSearch
+            getPopupContainer={trigger => trigger.parentNode}
+            allowClear
+            optionFilterProp='label'
+            style={{ width: '200px', marginRight: '5px' }}
+            placeholder='Search by Invoice Status'
+            onChange={(params) => selectInvoiceStatusFilter(params, props)}
+          >
+            {
+              invoiceStatus?.map((status, index) => {
+                return <Option key={status} value={status} label={status}>{status}</Option>
+              })
+            }
+          </Select>,
           <Input
             key="3"
             onChange={(e) => {
@@ -1400,7 +1475,7 @@ const Grid = (props) => {
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices}>
+          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1425,7 +1500,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}
@@ -1486,7 +1561,12 @@ const Grid = (props) => {
           })}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
-          skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64)}
+          skipCreditSubCharge={(isChecked, pendingPoIndexId) => {
+            getDistributionDetails({ pending_po_index_id: pendingPoIndexId }).then(({ payload } = {}) => {
+              const { distribution } = payload || {};
+              skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64, distribution);
+            });
+          }}
           subGridApi={subGridApi}
           gridApi={gridApi}
           nodeReference={nodeReference}
@@ -1503,6 +1583,12 @@ const Grid = (props) => {
           addNewCard={addNewCard}
           invoicePdf={invoicePdf}
           {...props}
+        />
+
+        <PaymentStatusModal
+          viewModal={isPaymentStatusModalVisible}
+          closeModal={() => setIsPaymentStatusModalVisible(false)}
+          paymentStatusInfo={paymentStatusObj}
         />
       </div>
     </div>

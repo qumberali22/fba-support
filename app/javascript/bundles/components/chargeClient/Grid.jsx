@@ -117,7 +117,7 @@ const renderAddAndViewCards = (props, selectedCard, setSelectedCard, setIsAddNew
   );
 };
 
-const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymentCharged, setIsPaymentCharged, setChargePaymentLoading) => {
+const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymentCharged, setIsPaymentCharged, setChargePaymentLoading, distributionHash) => {
   const { combinedOrders } = props || {};
   const { pending_po_index: pendingPos, pendingPoIndex, fetchingForCharging } = combinedOrders || {};
   const { charged } = pendingPoIndex || {};
@@ -157,7 +157,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
       </div>
       <div style={{ textAlign: 'center', marginTop: '20px' }}>
         <Tooltip title={charged || isPaymentCharged ? 'Charged' : totalAmount === 0 ? 'Can be charged by user credit' : isEmpty(selectedCard) ? 'Please Select a Bank' : null}>
-          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged, setChargePaymentLoading, paymentData)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || totalAmount === 0 || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
+          <Button onClick={() => chargePayment(props, selectedCard, setCard, amountToBeCharged, setIsPaymentCharged, setChargePaymentLoading, paymentData, distributionHash)} loading={fetchingForCharging} disabled={(charged || isPaymentCharged) || totalAmount === 0 || isEmpty(selectedCard) || fetchingForCharging} type='primary'>{fetchingForCharging ? 'Charging' : 'Charge'}</Button>
         </Tooltip>
       </div>
     </div>
@@ -207,13 +207,13 @@ const uploadToS3 = ({ url, buffer, type, name }) => {
   });
 };
 
-const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, setIsPaymentCharged, setChargePaymentLoading, paymentData) => {
+const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, setIsPaymentCharged, setChargePaymentLoading, paymentData, distributionHash) => {
   const { confirmPayment, combinedOrders, saveApprovedInvoiceUrl } = props || {};
   const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
   const { id: pendingPoIndexId, vendor, po_code, po_name, invoice_urls } = pendingPoIndex || {};
   const { user } = vendor || {};
   const { company, id: userId } = user || {};
-  const { logo } = company || {};
+  const { distribution_logo, distribution_name, distribution_address } = distributionHash || {};
 
   const pendingPoData = {
     user: {
@@ -241,10 +241,16 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
 
     if (charged) {
       let img64;
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address
+      }
       setChargePaymentLoading(true);
-      convertImgToBase64(logo, (base_url) => { img64 = base_url })
+      convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url })
         .then(() => {
-          const { pdfDoc } = getPaymentPDF({ pendingPoData, logo: img64, paymentData });
+          distributionData.distribution_logo = img64;
+          const { pdfDoc } = getPaymentPDF({ pendingPoData, distributionData, paymentData });
           const invoicePdf = pdfDoc.output('datauristring');
 
           getPreSignedUrl(name).then((url) => {
@@ -271,7 +277,7 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
             setChargePaymentLoading(false);
           }
           else {
-            const { pdfDoc } = getPaymentPDF({ pendingPoData, logo: img64, paymentData });
+            const { pdfDoc } = getPaymentPDF({ pendingPoData, distributionData, paymentData });
             const invoicePdf = pdfDoc.output('datauristring');
 
             getPreSignedUrl(name).then((url) => {
@@ -319,18 +325,24 @@ function convertImgToBase64(url, callback, outputFormat) {
   })
 }
 
-const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePaymentLoading) => {
+const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePaymentLoading, distribution) => {
   const { combinedOrders } = props || {};
   const { pending_po_index: pending_pos, pendingPoIndex } = combinedOrders || {};
   const { po_code, po_name, vendor } = pendingPoIndex || {};
   const { user } = vendor || {};
   const { company } = user || {};
-  const { logo } = company || {};
+  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
 
   let img64;
   setChargePaymentLoading(true);
-  convertImgToBase64(logo, (base_url) => { img64 = base_url })
+  const distributionData = {
+    distribution_logo: img64,
+    distribution_name,
+    distribution_address
+  }
+  convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url })
     .then(() => {
+      distributionData.distribution_logo = img64;
       setChargePaymentLoading(false);
       const pendingPoData = {
         user: {
@@ -344,7 +356,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePay
         pendingPoData,
         isPdfSimple: false,
         isSkipSurcharge: true,
-        logo: img64
+        distributionData
       });
 
       setInvoicePdf(previewPDF);
@@ -372,7 +384,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePay
           pendingPoData,
           isPdfSimple: false,
           isSkipSurcharge: true,
-          logo: img64
+          distributionData
         });
 
         setInvoicePdf(previewPDF);
@@ -382,7 +394,7 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePay
 }
 
 const ChargeClientApp = (props) => {
-  const { combinedOrders } = props || {};
+  const { combinedOrders, getDistributionDetails } = props || {};
 
   const [client, setClient] = useState({});
   const [isPaymentCharged, setIsPaymentCharged] = useState(false);
@@ -392,15 +404,20 @@ const ChargeClientApp = (props) => {
   const [isAddBankModalOpen, setIsAddBankModalOpen] = useState(false);
   const [isAddNewCreditCardModalVisible, setIsAddNewCreditCardModalVisible] = useState(false);
   const [chargePaymentLoading, setChargePaymentLoading] = useState(false);
+  const [distributionHash, setDistributionHash] = useState({});
 
   const url = new URL(window.location.href);
   const pending_po_index_id = url.pathname.split('/')[3];
 
-  const { pendingPoIndex, fetching, fetchingForCardsAndBanks } = combinedOrders || {};
+  const { pendingPoIndex, fetching, fetchingForCardsAndBanks, fetchingDistributionDetails } = combinedOrders || {};
   const { po_code, po_name } = pendingPoIndex || {};
 
   useEffect(() => {
     const { getPendingPos, getUserCardsAndBanks } = props || {};
+    getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+      const { distribution } = payload || {};
+      setDistributionHash(distribution);
+    });
     getPendingPos(pending_po_index_id).then((res) => {
       const { payload } = res || {};
       const { pendingPoIndex } = payload || {};
@@ -413,14 +430,14 @@ const ChargeClientApp = (props) => {
 
   return (
     <div id='ChargeClientApp-parent-component'>
-      <Spin tip='Loading...' spinning={fetching || fetchingForCardsAndBanks || chargePaymentLoading}>
+      <Spin tip='Loading...' spinning={fetching || fetchingForCardsAndBanks || chargePaymentLoading || fetchingDistributionDetails}>
 
         <PageHeader
           style={{ height: '54px' }}
           title={<span>PO#: <span style={{ color: 'turquoise' }}>{po_code || po_name || 'N/A'}</span></span>}
           extra={[
             <Fragment>
-              <Button onClick={() => handleViewPdf(props, setIsPdfDrawerVisible, setInvoicePdf, setChargePaymentLoading)} size='small'>
+              <Button onClick={() => handleViewPdf(props, setIsPdfDrawerVisible, setInvoicePdf, setChargePaymentLoading, distributionHash)} size='small'>
                 <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' /> Sales Confirmation PDF
               </Button>
             </Fragment>
@@ -464,7 +481,7 @@ const ChargeClientApp = (props) => {
         />
 
         {renderAddAndViewCards(props, selectedCard, setSelectedCard, setIsAddNewCreditCardModalVisible, setIsAddBankModalOpen)}
-        {renderPaymentInformation(props, selectedCard, setSelectedCard, client, isPaymentCharged, setIsPaymentCharged, setChargePaymentLoading)}
+        {renderPaymentInformation(props, selectedCard, setSelectedCard, client, isPaymentCharged, setIsPaymentCharged, setChargePaymentLoading, distributionHash)}
       </Spin>
     </div>
   );

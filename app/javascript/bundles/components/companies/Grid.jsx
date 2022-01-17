@@ -32,14 +32,21 @@ class CompanyGrid extends React.Component {
       addresses_attributes: [],
       isAddressModalVisible: false,
       fileList: [],
-      uploadingLogo: false
+      uploadingLogo: false,
+      distributionNameInput: "",
+      currentDistributionLogo: null
     };
 
     this.handleNameInputChange = this.handleNameInputChange.bind(this);
+    this.handleDistributionNameInputChange = this.handleDistributionNameInputChange.bind(this);
   }
 
   handleNameInputChange = e => {
     this.setState({ nameInput: e.target.value });
+  };
+
+  handleDistributionNameInputChange = e => {
+    this.setState({ distributionNameInput: e.target.value });
   };
 
   addAddress = addressObj => {
@@ -89,11 +96,21 @@ class CompanyGrid extends React.Component {
     getCompanies().then(() => {
       const { companies } = this.props;
       const { company } = companies;
-      const { name } = company || {};
+      const { name, distribution_name, distribution_logo } = company || {};
       const { addresses } = company || {};
       if (name) {
         this.setState({
           nameInput: name
+        });
+      }
+      if (distribution_name) {
+        this.setState({
+          distributionNameInput: distribution_name
+        });
+      }
+      if (distribution_logo) {
+        this.setState({
+          currentDistributionLogo: distribution_logo
         });
       }
       if (addresses) {
@@ -371,7 +388,8 @@ class CompanyGrid extends React.Component {
         if (company) {
           var companyUpdateObj = {
             name: this.state.nameInput,
-            addresses_attributes: [...addresses_attributes]
+            addresses_attributes: [...addresses_attributes],
+            distribution_name: this.state.distributionNameInput
           };
           updateCompany(id, companyUpdateObj)
             .then(() => {
@@ -388,7 +406,8 @@ class CompanyGrid extends React.Component {
         } else {
           var companyObj = {
             name: this.state.nameInput,
-            addresses_attributes: [...addresses_attributes]
+            addresses_attributes: [...addresses_attributes],
+            distribution_name: this.state.distributionNameInput
           };
           createCompany(companyObj)
             .then(() => {
@@ -423,7 +442,7 @@ class CompanyGrid extends React.Component {
       method: 'PUT',
       url: `/api/v2/companies/${id}`,
       data: {
-        logo: onlyImageName?.[0] || ''
+        distribution_logo: onlyImageName?.[0] || ''
       }
     }).catch((error) => console.log(error));
   };
@@ -481,7 +500,7 @@ class CompanyGrid extends React.Component {
         this.handleFileObjectToBuffer({ file: resizedFile })
       ]).then(([{ presignedUrl }, buffer]) => {
         this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => {
-          this.setState({ uploadingLogo: false })
+          this.setState({ uploadingLogo: false, currentDistributionLogo: presignedUrl.split('?')?.[0] })
           notification.success({
             top: 65,
             message: 'UPLOAD COMPANY LOGO',
@@ -504,7 +523,7 @@ class CompanyGrid extends React.Component {
     const { companies } = this.props;
     const { company } = companies || {};
     const { name } = company || {};
-    const { selectedAddress, nameInput } = this.state;
+    const { selectedAddress, nameInput, distributionNameInput, currentDistributionLogo } = this.state;
     const { isAddressModalVisible, fileList, uploadingLogo } = this.state;
     // const { getFieldDecorator } = this.props.form;
 
@@ -516,32 +535,46 @@ class CompanyGrid extends React.Component {
               <Card>
                 <h4>My Company</h4>
                 <Card name="General Settings">
-                  <Form.Item label="Name" style={{ margin: 0 }}>
-                    <Input
-                      placeholder="Name"
-                      value={nameInput}
-                      onChange={this.handleNameInputChange}
-                    />
-                  </Form.Item>
-                  <Form.Item>
-                    <Upload
-                      listType='picture'
-                      accept='image/*'
-                      className="upload-list-inline"
-                      fileList={fileList}
-                      onChange={this.handleUploadCompanyLogo}
-                      beforeUpload={() => (false)}
-                      showUploadList={false}
-                      maxCount={1}
-                      multiple={false}
-                    >
-                      <Tooltip key='3' title='Upload Logo for PDF:'>
-                        <Button style={{ marginRight: 5 }}>
-                          <Icon type="upload" /> Upload Company Logo
-                        </Button>
-                      </Tooltip>
-                    </Upload>
-                  </Form.Item>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Form.Item style={{ width: '45%', margin: 0 }}>
+                      <Input
+                        placeholder="Company Name"
+                        value={nameInput}
+                        onChange={this.handleNameInputChange}
+                        addonBefore={<b>Company Name</b>}
+                      />
+                    </Form.Item>
+                    {currentDistributionLogo && <img src={currentDistributionLogo} width={120} height={80} style={{ marginRight: 55, marginBottom: 5 }} />}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Form.Item style={{ width: '45%', margin: 0 }}>
+                      <Input
+                        placeholder="Distribution Name"
+                        value={distributionNameInput}
+                        onChange={this.handleDistributionNameInputChange}
+                        addonBefore={<b>Distribution Name</b>}
+                      />
+                    </Form.Item>
+                    <Form.Item>
+                      <Upload
+                        listType='picture'
+                        accept='image/*'
+                        className="upload-list-inline"
+                        fileList={fileList}
+                        onChange={this.handleUploadCompanyLogo}
+                        beforeUpload={() => (false)}
+                        showUploadList={false}
+                        maxCount={1}
+                        multiple={false}
+                      >
+                        <Tooltip key='3' title='Upload Logo for PDF'>
+                          <Button style={{ marginRight: 5 }}>
+                            <Icon type="upload" /> {currentDistributionLogo ? 'Replace' : 'Upload'} Distribution Logo
+                          </Button>
+                        </Tooltip>
+                      </Upload>
+                    </Form.Item>
+                  </div>
                 </Card>
                 <Button
                   style={{ float: "right", marginTop: "3px" }}

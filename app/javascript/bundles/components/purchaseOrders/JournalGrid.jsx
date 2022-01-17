@@ -344,16 +344,23 @@ class JournalGrid extends Component {
   }
 
   handleDownloadAccountSummary = () => {
-    const { getJournals, logo } = this.props || {};
+    const { getJournals, distribution } = this.props || {};
+    const { distribution_logo, distribution_name, distribution_address } = distribution || {};
     getJournals(true).then(({ payload }) => {
       const { payment_history } = payload || {};
       if (!payment_history || !payment_history.length) return;
 
       let img64;
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address
+      }
       this.setState({ isImageConvertingToBase64: true });
-      this.convertImgToBase64(logo, (base_url) => { img64 = base_url }).then(() => {
+      this.convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
         this.setState({ isImageConvertingToBase64: false })
-        downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, logo: img64 });
+        downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, distributionData });
       }).catch((error) => {
         this.setState({ isImageConvertingToBase64: false })
         if (error) {
@@ -365,7 +372,7 @@ class JournalGrid extends Component {
           console.log({ error });
         }
         else {
-          downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, logo: img64 });
+          downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, distributionData });
         }
       })
     }).catch((err) => console.log({ err }));
