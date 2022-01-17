@@ -533,7 +533,7 @@ const generateCreditMemoPDF = (poData) => {
 };
 
 const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkipped, distributionData) => {
-  const { distribution_logo, distribution_name, distribution_address } = distributionData || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distributionData || {};
   let [logo, name, address] = [distribution_logo, distribution_name, distribution_address];
   let companyDefaultAddress;
   if (!logo) logo = imageDat;
@@ -541,6 +541,9 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
   else if (address) {
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = distribution_address || {};
     address = [`${address_line_1 || ''} ${address_line_2 || ''}`, `${city || ''} ${state_or_province || ''} ${zipcode || ''}`];
+  }
+  if (company_address){
+    const { address_line_1, address_line_2, city, state_or_province, zipcode } = company_address || {};
     companyDefaultAddress = `${address_line_1 || ''} ${address_line_2 || ''}, ${city || ''} ${state_or_province || ''} ${zipcode || ''}`;
   }
   if (!name) name = defaultName;
@@ -961,7 +964,7 @@ const generateAccountSummaryPDF = (payment_history, user_name, distributionData)
 };
 
 const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
-  const { distribution_logo, distribution_name, distribution_address } = distributionData || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distributionData || {};
   let [logo, name, address] = [distribution_logo, distribution_name, distribution_address];
   let companyDefaultAddress;
   if (!logo) logo = imageDat;
@@ -969,6 +972,9 @@ const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
   else if (address) {
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = distribution_address || {};
     address = [`${address_line_1 || ''} ${address_line_2 || ''}`, `${city || ''} ${state_or_province || ''} ${zipcode || ''}`];
+  }
+  if (company_address){
+    const { address_line_1, address_line_2, city, state_or_province, zipcode } = company_address || {};
     companyDefaultAddress = `${address_line_1 || ''} ${address_line_2 || ''}, ${city || ''} ${state_or_province || ''} ${zipcode || ''}`;
   }
   if (!name) name = defaultName;

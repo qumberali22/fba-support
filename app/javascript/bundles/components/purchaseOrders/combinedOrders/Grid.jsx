@@ -769,13 +769,14 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
         is_skip_surcharge: isSubChargeSkipped
       }
 
-      const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+      const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
 
       let img64;
       const distributionData = {
         distribution_logo: img64,
         distribution_name,
-        distribution_address
+        distribution_address,
+        company_address
       }
       setConvertingImageToBase64(true);
       convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
@@ -903,7 +904,7 @@ function convertImgToBase64(url, callback, outputFormat) {
 const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64, distribution) => {
   const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data || {};
   const { getPendingPos } = props || {};
-  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
 
   let img64;
   getPendingPos(pending_po_index_id).then(({ payload }) => {
@@ -919,7 +920,8 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
       const distributionData = {
         distribution_logo: img64,
         distribution_name,
-        distribution_address
+        distribution_address,
+        company_address
       }
       setConvertingImageToBase64(true);
       convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
@@ -1006,13 +1008,14 @@ const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDraw
   }
   nodeToBeUpdated = node;
 
-  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
   let img64;
   setConvertingImageToBase64(true);
   const distributionData = {
     distribution_logo: img64,
     distribution_name,
-    distribution_address
+    distribution_address,
+    company_address
   }
   convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
     distributionData.distribution_logo = img64;

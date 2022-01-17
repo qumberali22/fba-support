@@ -213,7 +213,7 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
   const { id: pendingPoIndexId, vendor, po_code, po_name, invoice_urls } = pendingPoIndex || {};
   const { user } = vendor || {};
   const { company, id: userId } = user || {};
-  const { distribution_logo, distribution_name, distribution_address } = distributionHash || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distributionHash || {};
 
   const pendingPoData = {
     user: {
@@ -244,7 +244,8 @@ const chargePayment = (props, selectedCard, setSelectedCard, amountToCharge, set
       const distributionData = {
         distribution_logo: img64,
         distribution_name,
-        distribution_address
+        distribution_address,
+        company_address
       }
       setChargePaymentLoading(true);
       convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url })
@@ -331,14 +332,15 @@ const handleViewPdf = (props, setIsPdfDrawerVisible, setInvoicePdf, setChargePay
   const { po_code, po_name, vendor } = pendingPoIndex || {};
   const { user } = vendor || {};
   const { company } = user || {};
-  const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
 
   let img64;
   setChargePaymentLoading(true);
   const distributionData = {
     distribution_logo: img64,
     distribution_name,
-    distribution_address
+    distribution_address,
+    company_address
   }
   convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url })
     .then(() => {
