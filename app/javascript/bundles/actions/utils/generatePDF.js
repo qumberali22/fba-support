@@ -1045,6 +1045,7 @@ const generateTwoStepInvoicePDF = (invoice) => {
     packagingFee: totalPackingFee,
     totalAmount: totalInvoiceAmount,
     invoiceItems: twoStepInvoices,
+    paymentMethod
   } = invoice;
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
@@ -1161,9 +1162,8 @@ const generateTwoStepInvoicePDF = (invoice) => {
 
   let totalAmount = totalInvoiceAmount;
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  let current_default_source_bank = {};
   let balanceDue = totalAmount;
-  if (!current_default_source_bank) {
+  if (paymentMethod === "Card") {
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
@@ -1182,7 +1182,7 @@ const generateTwoStepInvoicePDF = (invoice) => {
     totalAmount
   ];
 
-  if (!current_default_source_bank) {
+  if (paymentMethod === "Card") {
     aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
     aggregateValueList.push(creditCardSurcharge);
   };
@@ -1190,9 +1190,7 @@ const generateTwoStepInvoicePDF = (invoice) => {
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
 
-  if (invoice.current_default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
-  } else {
+  if (invoice.paymentMethod === "Card") {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
 
