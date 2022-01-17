@@ -8,6 +8,7 @@ import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
 import DimensionsModal from './DimensionsModal';
 import MissingProductsModal from './MissingProductsModal'
+import SourceModal from './SourceModal'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -30,6 +31,7 @@ class UploadForm extends React.Component {
     openDimensionModal: false,
     selectedNode: {},
     openMissingProductsModal: false,
+    isAddSourceModalVisible: false
   }
 
   componentDidMount() {
@@ -280,12 +282,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Soucrce Identifier',
+      headerName: 'Source Identifier',
       field: 'source_identifier',
       width: 150,
       cellRendererFramework: ({ value, data }) => {
         const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
+        return value ? <a href={source_path} target='_blank'>{value}</a> : <Button onClick={() => this.setState({ isAddSourceModalVisible: true })}>Add Source</Button>
       }
 
     },
@@ -604,7 +606,7 @@ class UploadForm extends React.Component {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -903,6 +905,11 @@ class UploadForm extends React.Component {
           {...this.state}
           {...this.props}
           closeMissingProductsModal={() => this.missingProductsModalHandler({ value: false })}
+        />
+
+        <SourceModal
+          openModal={isAddSourceModalVisible}
+          closeModal={() => this.setState({ isAddSourceModalVisible: false })}
         />
       </div>
     );
