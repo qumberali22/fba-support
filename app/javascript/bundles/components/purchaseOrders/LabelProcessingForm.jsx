@@ -24,7 +24,8 @@ class LabelModal extends React.Component {
     },
     haveDimensions: false,
     weightUnit: 'oz',
-    isImageModalActive: true
+    isImageModalActive: true,
+    email: ""
   }
 
   componentDidMount() {
@@ -51,20 +52,21 @@ class LabelModal extends React.Component {
   getshippingRates = (e) => {
     e.preventDefault();
     const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions, updateOrderItem } = this.props;
-    const { orderItems } = activeFulfillment;
+    const { orderItems, user: { loginEmail: email } } = activeFulfillment;
     const { localDimensions, haveDimensions } = this.state;
     if (!isEqual(localDimensions, dimensions) && orderItems.length === 1 && haveDimensions) {
       const { sku, userId } = orderItems[0];
       updateDimensions({ ...localDimensions, sku, userId });
     }
-    fetchShippingRates({ ...activeFulfillment, ...localDimensions });
+    this.setState({ email });
+    fetchShippingRates({ email, ...activeFulfillment, ...localDimensions });
   }
 
   handleOk = () => {
     const { shippingRates, activeFulfillment, generateLabel } = this.props;
-    const { selectedDate, localDimensions } = this.state;
+    const { selectedDate, localDimensions, email } = this.state;
     const { selectedRate } = shippingRates;
-    generateLabel({ ...activeFulfillment, ...selectedRate, ...localDimensions, selectedDate });
+    generateLabel({ email, ...activeFulfillment, ...selectedRate, ...localDimensions, selectedDate });
     this.handleCancel();
     this.setState({isImageModalActive: true})
   }

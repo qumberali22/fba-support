@@ -197,10 +197,21 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def manager
-    user = User.find_by(email: params['email'])
-    ((render json: { success: false, message: 'User not found' }, status: 422);return) if user.nil?
-    ((render json: { success: true, affiliate_manager: 'mikeakrel@gmail.com'  }, status: 200);return) if user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
-    ((render json: { success: true, affiliate_manager: 'steven@dailydistro.com'  }, status: 200);return)
+    ((render json: { success: false, message: "Incorrect Params!" }, status: 422);return) if params['emails'].blank?
+    response = []
+    emails = params['emails']
+    emails.each do |email|
+      user = User.find_by(email: email)
+      message = if user.nil?
+                  'User not found'
+                elsif user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
+                  'mikeakrel@gmail.com'
+                else
+                  'steven@dailydistro.com'
+                end
+      response << { email: email, affiliate_manager: message }
+    end
+    (render json: { success: true, data: response }, status: 200)
   end
 
   private
