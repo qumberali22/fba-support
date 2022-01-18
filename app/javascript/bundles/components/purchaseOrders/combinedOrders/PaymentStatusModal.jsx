@@ -68,7 +68,7 @@ const PaymentStatusModal = (props) => {
         </p>
         <p style={{ display: 'flex', justifyContent: 'space-between', margin: 0, padding: 2 }}>
           <span style={{ fontWeight: 'bolder', fontSize: 20 }}>Amount:</span>
-          <span>{`$${amount}` || 'N/A'}</span>
+          <span>{(amount && `$${amount}`) || 'N/A'}</span>
         </p>
         <p style={{ display: 'flex', justifyContent: 'space-between', margin: 0, padding: 2 }}>
           <span style={{ fontWeight: 'bolder', fontSize: 20 }}>ID:</span>
