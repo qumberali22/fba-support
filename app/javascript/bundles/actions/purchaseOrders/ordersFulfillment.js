@@ -167,6 +167,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      carrierCode: carrier,
       shipment: {
         to_location: {
           first_name: sourceName,
