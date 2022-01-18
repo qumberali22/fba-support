@@ -479,7 +479,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       width: 320,
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
+        const { charged, qb_charge_id, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
         const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
@@ -576,8 +576,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
                   <Button size="small" icon="mail" disabled={charged} onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
                 </Tooltip>
-                <Tooltip title={charged ? 'Verify Payment Status' : 'PO is not charged yet'}>
-                  <Button size="small" disabled={!charged} icon="question-circle" onClick={() => {
+                <Tooltip title={charged && qb_charge_id ? 'Verify Payment Status' : 'PO is not charged yet'}>
+                  <Button size="small" disabled={!(charged && qb_charge_id)} icon="question-circle" onClick={() => {
                     getPaymentStatus({ pending_po_index_id }).then(({ payload } = {}) => {
                       if (payload) {
                         setPaymentStatusObj(payload)

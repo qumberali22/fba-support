@@ -1299,7 +1299,17 @@ export const getPaymentStatus = ({ pending_po_index_id }) => (dispatch) => {
       pending_po_index_id
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: data })
+    const { charge, message, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: { ...charge, message } })
+    }
+    notification.error({
+      message: 'GET PAYMENT STATUS',
+      description: message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
   }).catch((error) => {
     if (axios.isCancel(error)) return;
 
