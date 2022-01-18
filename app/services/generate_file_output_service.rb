@@ -587,6 +587,7 @@ class GenerateFileOutputService
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
     data_set["is_credit_added"] = ppoi.is_credit_added
     data_set["is_skip_surcharge"] = ppoi.is_skip_surcharge
+    data_set['qb_charge_id'] = ppoi.distro_qb_charge_id
     company_address = ppoi.company_address
     data_set["ship_to"] = {id: company_address&.id, title: company_address&.title}
     vendor = ppoi.vendor
