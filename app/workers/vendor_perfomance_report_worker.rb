@@ -1,0 +1,50 @@
+require 'axlsx'
+class VendorPerfomanceReportWorker
+  include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+
+  sidekiq_options retry: false, backtrace: true, queue: :default
+
+  def perform()
+    generate_report
+  end
+
+  def generate_report
+    FileUtils::mkdir_p 'public/vendors_performance_reports' unless File.directory?('public/vendors_performance_reports')
+    dir_path = Rails.root.join('public/vendors_performance_reports')
+    save_path = dir_path.join("Vendors_Daily_Performance_Report_#{Date.current.to_s}.xlsx")
+
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+    xlsx_package.use_autowidth = true
+    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(seller_skus: { vendors: { name: vendors } }).select('vendors.name as vendor_name, SUM(amount) as sales, SUM(quantity) as units').group('vendors.name').sort{ |financial| financial['sales'] }
+    work_book.add_worksheet(name: "Vendor Sales") do |sheet|
+
+      headers = ["#", "Vendor", "Sales Amount", "Quantity"]
+      header_row = sheet.add_row headers, b: true, sz: 15, a: true
+
+        stats.each_with_index do |stat, index|
+          stat_row = [index, stat[:vendor_name], stat[:sales], stat[:units]]
+          sheet.add_row stat_row, sz: 15, a: true
+        end
+    end
+    File.write(save_path, xlsx_package.to_stream.read)
+    UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
+
+    `rm -fr public/vendors_performance_reports`
+  end
+
+  def vendors
+    [
+      'KEHE - 11111', 'Palko - 12222', 'Lee Distributors - 13333', 'UNFI - 14444', 'Kinray - 15555',
+      'Crow Shooting Supply - 16666', '1 Hour Delivery - 17777', 'Threshold Enterprises Ltd - 18888',
+      'Ultra/Standard Distributors - 19999', 'Gun Accessory Supply - 20000', "TONY CHACHERE’S - 21111", 
+      'Tweaker Energy - 22222', 'Jelly Belly - 23333', 'Innovation Natural - 24444', 'UPD inc. - 25555',
+      'BARGAIN WHOLESALE - 26666', 'STARWEST BOTANICAL INC - 27777', 'SHEPHER DISTRIBUTOR  - 28888',
+      'AURORA GIFTS - 29999', 'FRANKEL AND FRANKEL - 30000', 'FRONTIER-COOP - 311111', 'GREAT LAKES WHOLESALE - 32222',
+      'TROPICAL ISLE LIVING - 33333', 'NORPRO - 34444', 'Tropical Isle - 35555', 'Tweaker Energy - 36666'
+    ]
+  end
+
+end
