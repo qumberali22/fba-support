@@ -36,7 +36,7 @@ class VendorPerfomanceReportWorker
       end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    # UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
+    UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
 
     `rm -fr public/vendors_performance_reports`
   end
