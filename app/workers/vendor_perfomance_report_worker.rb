@@ -18,19 +18,25 @@ class VendorPerfomanceReportWorker
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
     xlsx_package.use_autowidth = true
-    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(seller_skus: { vendors: { name: vendors } }).select('vendors.name as vendor_name, SUM(amount) as sales, SUM(quantity) as units').group('vendors.name').sort{ |financial| financial['sales'] }
+    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(seller_skus: { vendors: { name: vendors } }).select('financial_events.*, vendors.name as vendor_name, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:seller_sku_id], sales: stat[:sales], units: stat[:units] }}
     work_book.add_worksheet(name: "Vendor Sales") do |sheet|
+      sheet.add_row ['', '', '', '']
+      sheet.add_row ['Vendor', 'Total Sales']
+      vendors.each do |vendor|
+        sheet.add_row [vendor, stats.select{ |stat| stat[:vendor] == vendor }.sum{ |stat| stat[:sales] }], b: true, sz: 15, a: true
+      end
 
-      headers = ["#", "Vendor", "Sales Amount", "Quantity"]
-      header_row = sheet.add_row headers, b: true, sz: 15, a: true
+      sheet.add_row ['', '', '', '']
+      headers = ["#", "SKU", "Vendor", "Sales Amount", "Quantity"]
+      sheet.add_row headers, b: true, sz: 15, a: true
 
-        stats.each_with_index do |stat, index|
-          stat_row = [index, stat[:vendor_name], stat[:sales], stat[:units]]
-          sheet.add_row stat_row, sz: 15, a: true
-        end
+      stats.each_with_index do |stat, index|
+        stat_row = [index, stat[:sku], stat[:vendor], stat[:sales], stat[:units]]
+        sheet.add_row stat_row, sz: 15, a: true
+      end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
+    # UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
 
     `rm -fr public/vendors_performance_reports`
   end
