@@ -111,7 +111,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups') {
+  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -162,7 +162,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else {
+  } else if (carrier === 'usps') {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -205,7 +205,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       }
     };
   }
-  axios({
+  return axios({
     method: 'POST',
     url: '/api/v2/affiliates/manager',
     data: {
