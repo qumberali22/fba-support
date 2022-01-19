@@ -320,8 +320,8 @@ class Grid extends React.Component {
     getUsers().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
-        setUserFilter();
-        this.onUserDropDownChange(null);
+        setUserFilter(users[0].id);
+        this.onUserDropDownChange(users[0].id);
       } else {
         this.onUserDropDownChange(null, true);
       }
@@ -395,7 +395,7 @@ class Grid extends React.Component {
           description: 'selected userID does not exist'
         });
       }
-      setUserFilter();
+      setUserFilter(null);
       getAffiliateInvoices(null);
     }
   }
