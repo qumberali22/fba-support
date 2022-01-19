@@ -108,19 +108,19 @@ class Grid extends React.Component {
           headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'Refund',
           field: "refund_sales",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         }
       ],
     },
@@ -320,8 +320,8 @@ class Grid extends React.Component {
     getUsers().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
-        setUserFilter();
-        this.onUserDropDownChange(null);
+        setUserFilter(users[0].id);
+        this.onUserDropDownChange(users[0].id);
       } else {
         this.onUserDropDownChange(null, true);
       }
@@ -395,7 +395,7 @@ class Grid extends React.Component {
           description: 'selected userID does not exist'
         });
       }
-      setUserFilter();
+      setUserFilter(null);
       getAffiliateInvoices(null);
     }
   }
