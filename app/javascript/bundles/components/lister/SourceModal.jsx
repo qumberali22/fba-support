@@ -89,6 +89,13 @@ const SourceModal = (props) => {
 
   const supplierChangeHandler = (event) => {
     setSelectedSupplier(event);
+    setFieldsValue({
+      length: null,
+      width: null,
+      height: null,
+      weight: null,
+      source_identifier: null
+    });
   }
   
   const suppliers_data = suppliers?.map(({ name }, index) => {
