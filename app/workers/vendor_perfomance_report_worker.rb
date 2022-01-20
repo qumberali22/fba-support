@@ -23,17 +23,22 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['', '', '', '']
       sheet.add_row ['Vendor', 'Total Sales']
       vendors.each do |vendor|
-        sheet.add_row [vendor, stats.select{ |stat| stat[:vendor] == vendor }.sum{ |stat| stat[:sales] }], b: true, sz: 15, a: true
+        sheet.add_row [vendor, stats.select{ |stat| stat[:vendor] == vendor }.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
       end
 
       sheet.add_row ['', '', '', '']
-      headers = ["#", "SKU", "Vendor", "Sales Amount", "Quantity"]
+      stats = stats.group_by{ |stat| stat[:vendor] }.values
+      stats = stats.each{ |stat| stat.sort_by!{|stat_per_vendor| stat_per_vendor[:sales]}}
+      headers = [ "SKU", "Vendor", "Sales Amount", "Quantity"]
       sheet.add_row headers, b: true, sz: 15, a: true
 
-      stats.each_with_index do |stat, index|
-        stat_row = [index, stat[:sku], stat[:vendor], stat[:sales], stat[:units]]
-        sheet.add_row stat_row, sz: 15, a: true
+      stats.each do |stat_per_vendor|
+        stat_per_vendor.each do |stat|
+          stat_row = [stat[:sku], stat[:vendor], stat[:sales].round(2), stat[:units]]
+          sheet.add_row stat_row, sz: 15, a: true
+        end
       end
+      sheet.add_row ['', '', '', '']
     end
     File.write(save_path, xlsx_package.to_stream.read)
     UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
