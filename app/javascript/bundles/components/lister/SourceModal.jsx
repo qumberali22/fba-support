@@ -16,19 +16,11 @@ const SourceModal = (props) => {
     selectedNode,
     updateSupplierDetails
   } = props;
-  const { getFieldDecorator, validateFieldsAndScroll, setFieldsValue, resetFields } = form;
+  const { getFieldDecorator, validateFieldsAndScroll, setFieldsValue, resetFields, getFieldsValue } = form;
   const { data } = selectedNode || {}
   const { listing_sku } = data || {};
   const { cunsumer_key, id } = currentUser || {}
   const { name } = suppliers[0] || {}
-  const [shippingStatus, setShippingStatus] = useState(false);
-  const [selectedSupplier, setSelectedSupplier] = useState(null)
-  const [dimensions, setDimensions] = useState({
-    length: null,
-    width: null,
-    height: null,
-    weight: null
-  })
 
   const populateSourceIdentifier = _.debounce(function (event) {
    const sourceId = event.target.value;
@@ -39,22 +31,7 @@ const SourceModal = (props) => {
 
   const closeAndResetModal = () => {
     closeModal();
-    resetFields({
-      length: null,
-      width: null,
-      height: null,
-      weight: null,
-      source_identifier: null,
-      two_level_ds: false,
-    })
-    setShippingStatus(false);
-    setSelectedSupplier(name);
-    setDimensions({
-      length: null,
-      width: null,
-      height: null,
-      weight: null
-    })
+    resetFields();
   }
 
   const updateSourceDetails = () => {
@@ -79,15 +56,15 @@ const SourceModal = (props) => {
             height_unit: dimenstion_unit,
           }
         }
-        updateSupplierDetails(data);
-        getDataForGrid(id);
-        closeAndResetModal();
+        updateSupplierDetails(data).then(() => {
+          getDataForGrid(id);
+          closeAndResetModal();
+        });       
       }
     })
   }
 
   const supplierChangeHandler = (event) => {
-    setSelectedSupplier(event);
     setFieldsValue({
       length: null,
       width: null,
@@ -101,48 +78,32 @@ const SourceModal = (props) => {
     return <Option value={name} key={index}>{name}</Option>
   })
 
-  const handleShippingStatus = (event) => {
-    setShippingStatus(event);
-  }
-
   const validate = ({ rule, value, callback, validatorType }) => {
-    if (value && value <= 0) {
-      return callback(`Invalid ${validatorType}`);
-    }
-    else {
-      return callback();
-    }
+    if (value && value <= 0) callback(`Invalid ${validatorType}`);
+    callback();
   }
 
-  const validateUnit = (rule, value, callback) => {
-    if (value !== '') {
-      return callback();
-    }
-  }
+  const validateUnit = (rule, value, callback) => !isEmpty(value) ? callback() : ''
 
   useEffect(() => {
-    if (isEmpty(selectedSupplier)) setSelectedSupplier(name);
+    setFieldsValue({
+      supplier_name: name   
+    });
   }, [suppliers])
 
   useEffect(() => {
   const { package_length, package_width, package_height, package_weight } = packageDimensions || {}
-    setDimensions({
-      length: package_length,
-      width: package_width,
-      height: package_height,
-      weight: package_weight
-    })
-
+    
     setFieldsValue({
       length: package_length,
       width: package_width,
       height: package_height,
-      weight: package_weight
+      weight: package_weight    
     });
 
   }, [packageDimensions])
-
-  const { length, width, height, weight } = dimensions;
+  
+  const { length, width, height, weight, two_level_ds, supplier_name } = getFieldsValue();
 
   return (
     <Modal
@@ -167,11 +128,11 @@ const SourceModal = (props) => {
             >
               <label style={{ width: '25%' }}>Supplier Name</label>
               <div
-                style={{ width: '50%', marginLeft: '0.5rem' }}
+                style={{ width: '60%', marginLeft: '0.5rem' }}
               >
                 <Form.Item>
                   {getFieldDecorator('supplier_name', {
-                    initialValue: selectedSupplier
+                    initialValue: supplier_name
                   })(
                     <Select
                     key="supplier"
@@ -188,7 +149,7 @@ const SourceModal = (props) => {
                 </div>
                 <label style={{ width: '30%', marginLeft: '0.5rem' }}>Source Identifier</label>
                 <div
-                style={{ width: '50%', marginLeft: '0.5rem' }}
+                style={{ width: '60%', marginLeft: '0.5rem' }}
               >
                   <Form.Item>
                     {getFieldDecorator('source_identifier', {
@@ -219,7 +180,7 @@ const SourceModal = (props) => {
                 <Form.Item >
                   {getFieldDecorator('dimenstion_unit', {
                     rules: [
-                      { required: selectedSupplier === 'Amazon' ? true: false, message: 'Select Dimension Unit' },
+                      { required: supplier_name === 'Amazon' ? true: false, message: 'Select Dimension Unit' },
                       { validator: validateUnit },
                     ],
                     initialValue: 'inches'
@@ -239,7 +200,7 @@ const SourceModal = (props) => {
                 <Form.Item >
                   {getFieldDecorator('length', {
                     rules: [
-                      { required: selectedSupplier === 'Amazon' ? true: false, message: 'Enter Length' },
+                      { required: supplier_name === 'Amazon' ? true: false, message: 'Enter Length' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Length' }) }
                     ],
                     initialValue: length || null,
@@ -256,7 +217,7 @@ const SourceModal = (props) => {
                 <Form.Item >
                   {getFieldDecorator('width', {
                     rules: [
-                      { required: selectedSupplier === 'Amazon' ? true: false, message: 'Enter Width' },
+                      { required: supplier_name === 'Amazon' ? true: false, message: 'Enter Width' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Width' }) }
 
                     ],
@@ -277,7 +238,7 @@ const SourceModal = (props) => {
                 <Form.Item >
                   {getFieldDecorator('height', {
                     rules: [
-                      { required: selectedSupplier === 'Amazon' ? true: false, message: 'Enter Height' },
+                      { required: supplier_name === 'Amazon' ? true: false, message: 'Enter Height' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Height' }) }
                     ],
                     initialValue: height || null,
@@ -320,7 +281,7 @@ const SourceModal = (props) => {
                 <Form.Item >
                   {getFieldDecorator('weight', {
                     rules: [
-                      { required: selectedSupplier === 'Amazon' ? true: false, message: 'Enter Weight' },
+                      { required: supplier_name === 'Amazon' ? true: false, message: 'Enter Weight' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Weight' }) }
                     ],
                     initialValue: weight || null,
@@ -339,11 +300,9 @@ const SourceModal = (props) => {
               {
                 initialValue: false
               })
-              (<Switch
-                onChange={(event) => handleShippingStatus(event)}
-              />)
+              (<Switch />)
               }
-              <label style={{ marginLeft: '0.5rem' }}>{shippingStatus? "Enabled": "Disabled"}</label>
+              <label style={{ marginLeft: '0.5rem' }}>{two_level_ds? "Enabled": "Disabled"}</label>
             </Form.Item>
             </div>
           </Form>
