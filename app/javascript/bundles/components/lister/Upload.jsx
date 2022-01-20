@@ -249,6 +249,10 @@ class UploadForm extends React.Component {
     this.setState({ openRemoveModal: false })
   }
 
+  setSourceModalOpen = (node) => {
+    this.setState({ isAddSourceModalVisible: true, selectedNode: node });
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -285,9 +289,9 @@ class UploadForm extends React.Component {
       headerName: 'Source Identifier',
       field: 'source_identifier',
       width: 150,
-      cellRendererFramework: ({ value, data }) => {
+      cellRendererFramework: ({ value, data, node }) => {
         const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : <Button onClick={() => this.setState({ isAddSourceModalVisible: true })}>Add Source</Button>
+        return value ? <a href={source_path} target='_blank'>{value}</a> : <a onClick={() => this.setSourceModalOpen(node)}>Add Source</a>
       }
 
     },
@@ -603,7 +607,7 @@ class UploadForm extends React.Component {
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, packageDimensions, updateSupplierDetails, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
@@ -909,7 +913,14 @@ class UploadForm extends React.Component {
 
         <SourceModal
           openModal={isAddSourceModalVisible}
+          currentUser={this.props.currentUser}
           closeModal={() => this.setState({ isAddSourceModalVisible: false })}
+          suppliers={suppliers}
+          getSourceDimensions={getSourceDimensions}
+          packageDimensions={packageDimensions}
+          updateSupplierDetails={updateSupplierDetails}
+          getDataForGrid={getDataForGrid}
+          {...this.state}
         />
       </div>
     );
