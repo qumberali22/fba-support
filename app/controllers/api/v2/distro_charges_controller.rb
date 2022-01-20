@@ -161,10 +161,15 @@ class Api::V2::DistroChargesController < ActionController::API
       #     },
       #     description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
       #     cardOnFile: params[:source]
-      #   } 
+      #   }
       #   url = get_qb_payments_url("/quickbooks/v4/payments/charges")
       # else
-        payloads = { 
+      if amount.zero?
+        @pending_po_index.update(charged: true, invoice_status: 1, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1))
+        distro_history.save
+        @user.update(credit_amount: user_credit_amount)
+      else
+        payloads = {
           description: "Pending Po Index Payment: #{@pending_po_index.formatted_po_name}",
           paymentMode: "WEB",
           amount: amount,
@@ -172,15 +177,16 @@ class Api::V2::DistroChargesController < ActionController::API
         }
         url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
       # end
-      charge = send_request(url, 'post', payloads, {}, "distro", @user)
-      if ['PENDING', 'SUCCEEDED'].include?(charge[:result]["status"])
-        @pending_po_index.update(charged: true, invoice_status: 2, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1), qb_source_type: params[:source_type])
-        @pending_po_index.update(invoice_status: 1) if ['SUCCEEDED'].include?(charge[:result]["status"])
-        distro_history.save
-        @user.update(credit_amount: user_credit_amount)
+        charge = send_request(url, 'post', payloads, {}, "distro", @user)
+        if ['PENDING', 'SUCCEEDED'].include?(charge[:result]["status"])
+          @pending_po_index.update(charged: true, invoice_status: 2, charged_at: Time.now, distro_qb_charge_id: charge[:result]["id"], charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used * (-1), qb_source_type: params[:source_type])
+          @pending_po_index.update(invoice_status: 1) if ['SUCCEEDED'].include?(charge[:result]["status"])
+          distro_history.save
+          @user.update(credit_amount: user_credit_amount)
+        end
       end
-      render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] unless with_order_data
-      render json: {charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] if with_order_data
+      render json: { charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), order_data: order_data, success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] unless with_order_data
+      render json: { charge: charge[:result], pending_po_index: @pending_po_index.as_json({required_for_arrived: true, required_for_distro_charge: true}), success: charge[:code] == 200, message: charge[:message]}, status: charge[:code] if with_order_data
     rescue => e
       @pending_po_index.update(charged: false)
       UserMailer.send_invalid_distro_card_notification(@user).deliver_now
