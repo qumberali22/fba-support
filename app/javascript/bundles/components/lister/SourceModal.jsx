@@ -45,7 +45,6 @@ const SourceModal = (props) => {
       height: null,
       weight: null,
       source_identifier: null,
-      is_default: true,
       two_level_ds: false,
     })
     setShippingStatus(false);
@@ -61,13 +60,13 @@ const SourceModal = (props) => {
   const updateSourceDetails = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { two_level_ds, source_identifier, is_default, supplier_name, height, weight, width, length, dimenstion_unit, weight_unit } = values;
+        const { two_level_ds, source_identifier, supplier_name, height, weight, width, length, dimenstion_unit, weight_unit } = values;
         const data = {
           client_id: cunsumer_key,
           two_level_ds,
           sku: listing_sku,
           source_identifier,
-          is_default,
+          is_default: true,
           supplier_name,
           package_dimensions: {
             package_height: parseInt(height),
@@ -205,18 +204,6 @@ const SourceModal = (props) => {
                         populateSourceIdentifier(e)}}
                       />
                     )}
-                  </Form.Item>
-                </div>
-                <label style={{ width: '25%', marginLeft: '0.5rem' }}>Is Default</label>
-                <div
-                 style={{ width: '20%', marginLeft: '0.5rem' }}
-                >
-                  <Form.Item>
-                    {getFieldDecorator('is_default', 
-                    {
-                      initialValue: true
-                    })
-                    (<Checkbox defaultChecked={true} />)}
                   </Form.Item>
                 </div>
             </div>
