@@ -1,6 +1,4 @@
 import { findIndex } from 'lodash';
-import { combineReducers } from 'redux';
-
 const invoiceId = location.pathname.split('/react/invoices/')[1];
 
 const initialState = {
@@ -229,6 +227,4 @@ const invoices = (state = initialState, action) => {
   }
 };
 
-const invoicesReducer = combineReducers({ invoices });
-
-export default invoicesReducer;
+export default invoices;
