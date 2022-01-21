@@ -59,19 +59,15 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getProducts, getAggregateDataForProducts, fetchVendorNames, setMissingCostFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
-
-    fetchVendorNames(null, true).then(() => {
-      getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
-        var url = new URL(window.location.href);
-        if (url.searchParams.get("missing-cost") == "active") {
-          this.setState({ missingCostText: 'All', missingCostFilter: true });
-          setMissingCostFilter(true);
-          setInventoryProdPageNumber(1);
-          getProducts(allInventory ? 'Affiliates' : null);
-        } else {
-          getProducts(allInventory ? 'Affiliates' : null);
-        }
-      });
+    fetchVendorNames(null, true);
+    getProducts(allInventory ? 'Affiliates' : null);
+    getAggregateDataForProducts(allInventory ? 'Affiliates' : null).then(() => {
+      var url = new URL(window.location.href);
+      if (url.searchParams.get("missing-cost") == "active") {
+        this.setState({ missingCostText: 'All', missingCostFilter: true });
+        setMissingCostFilter(true);
+        setInventoryProdPageNumber(1);
+      }
     });
   }
 

@@ -2,6 +2,7 @@ import { combineReducers } from "redux";
 
 const initialState = {
   fetching: false,
+  fetchingPOS: false,
   fetchingStats: false,
   fetchingForArrivedData: false,
   fetchingInternalStorageLocations: false,
@@ -73,9 +74,14 @@ const incommingPOs = (state = initialState, action) => {
         ...action.payload,
         disableAddToInternalStorage: false
       }
+    } 
+    case 'FETCHING_INCOMING_POS': {
+      return {
+        ...state,
+        fetchingPOS: true
+      };
     }
     case 'GET_COMPANIES_REQUEST':
-    case "FETCHING_INCOMING_POS":
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
     case "HIDE_INCOMMING_PO_REQUEST":
@@ -122,7 +128,7 @@ const incommingPOs = (state = initialState, action) => {
         ...state,
         addresses,
         pending_po_indices,
-        fetching: false,
+        fetchingPOS: false,
         total
       };
     }
