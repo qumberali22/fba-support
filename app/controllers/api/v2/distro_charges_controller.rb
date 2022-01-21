@@ -76,23 +76,22 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def payment_status
-    ((render json: {message: " No charge ID present", success: false}, status: 422);return) if @pending_po_index.distro_qb_charge_id.nil?
-    if @pending_po_index.distro_qb_charge_id.present?
-      url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
-      charge = send_request(url, 'get', {}, {}, "distro", @user)
-      if charge[:result]["status"] == 'DECLINED'
-        distro_history = @pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last
-        @pending_po_index.update(qb_source_type: nil, charged: nil, invoice_status: 3, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
-        credit = distro_history.credit_before
-        credit_amount = @user.credit_amount
-        @user.update_columns(credit_amount: credit_amount + credit)
-        @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit, credit_used: credit, note: 'Payment method declined! User credit reversed', credit_before: credit_amount)
-        ((render json: {success: false, charge: charge[:result], message: 'Payment Declined!'}, status: 200);return)
-      elsif charge[:result]["status"] == 'PENDING'
-        ((render json: {success: true, charge: charge[:result], message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!'}, status: 200);return)
-      end
-      ((render json: {message: "Payment Completed", charge: charge[:result], success: true}, status: 200);return)
+  ((render json: {message: " No charge ID present", success: false}, status: 422);return) if @pending_po_index.distro_qb_charge_id.nil?
+    url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{@pending_po_index.distro_qb_charge_id}")
+    @user = @pending_po_index.vendor.user
+    charge = send_request(url, 'get', {}, {}, "distro", @user)
+    if charge[:result]["status"] == 'DECLINED'
+      distro_history = @pending_po_index.distro_histories.where(action_type: "charge", source: 'bank').last
+      @pending_po_index.update(qb_source_type: nil, charged: nil, invoice_status: 3, distro_qb_charge_id: nil, charged_at: nil, charged_amount: nil, charged_by_card: nil, credit_used: nil)
+      credit = distro_history.credit_before
+      credit_amount = @user.credit_amount
+      @user.update_columns(credit_amount: credit_amount + credit)
+      @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "payment reversed", credit: credit_amount + credit, credit_used: credit, note: 'Payment method declined! User credit reversed', credit_before: credit_amount)
+      ((render json: {success: false, charge: charge[:result], message: 'Payment Declined!'}, status: 200);return)
+    elsif charge[:result]["status"] == 'PENDING'
+      ((render json: {success: true, charge: charge[:result], message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!'}, status: 200);return)
     end
+    ((render json: {message: "Payment Completed", charge: charge[:result], success: true}, status: 200);return)
   end
 
   def list_cards_and_banks
