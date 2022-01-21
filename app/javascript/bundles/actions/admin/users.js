@@ -152,7 +152,7 @@ export const createAffliliateUser = (email, first_name, last_name) => (dispatch)
         email,
         first_name,
         last_name,
-        password: Math.random().toString(36).substring(0, 10)
+        password: '14hkhwuOop0@erN'
       }
     }
   }).then(({ data }) => {
