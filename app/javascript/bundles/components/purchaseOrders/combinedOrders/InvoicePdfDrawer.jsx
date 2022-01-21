@@ -238,7 +238,8 @@ const InvoicePdfPreview = (props) => {
     fetchingForUpdate,
     subGridApi,
     nodeReference,
-    disabledApproveButton
+    disabledApproveButton,
+    setConvertingImageToBase64
   } = props;
   const {
     po_name,
@@ -398,6 +399,7 @@ const InvoicePdfPreview = (props) => {
           setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
           subGridApi={subGridApi}
           nodeReference={nodeReference}
+          setConvertingImageToBase64={setConvertingImageToBase64}
           {...props}
         />
       </Drawer>

@@ -1586,6 +1586,7 @@ const Grid = (props) => {
           addNewCard={addNewCard}
           invoicePdf={invoicePdf}
           {...props}
+          setConvertingImageToBase64={setConvertingImageToBase64}
         />
 
         <PaymentStatusModal
