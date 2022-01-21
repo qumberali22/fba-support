@@ -1,12 +1,14 @@
 import React, { Fragment, useState, useEffect } from 'react';
 import { isEmpty } from 'lodash';
-import { Modal, Form, Input, Select, Checkbox, Switch, Tooltip } from 'antd';
+import { Modal, Form, Input, Select, Checkbox, Switch, Tooltip, Spin } from 'antd';
 
 const SourceModal = (props) => {
   const { Option } = Select;
   const { 
     getDataForGrid,
     getSourceDimensions,
+    source_loading,
+    supplier_loading,
     packageDimensions,
     openModal,
     closeModal,
@@ -23,10 +25,8 @@ const SourceModal = (props) => {
   const { name } = suppliers[0] || {}
 
   const populateSourceIdentifier = _.debounce(function (event) {
-   const sourceId = event.target.value;
-   if (!isEmpty(sourceId)) {
-    getSourceDimensions(sourceId);
-   }
+    const sourceId = event.target.value;
+    if (supplier_name === 'Amazon' && !isEmpty(sourceId)) getSourceDimensions(sourceId);
   }, 2000);
 
   const closeAndResetModal = () => {
@@ -79,11 +79,13 @@ const SourceModal = (props) => {
   })
 
   const validate = ({ rule, value, callback, validatorType }) => {
-    if (value && value <= 0) callback(`Invalid ${validatorType}`);
-    callback();
+    if (value && value <= 0) {
+      return callback(`Invalid ${validatorType}`);
+    }
+    return callback();
   }
 
-  const validateUnit = (rule, value, callback) => !isEmpty(value) ? callback() : ''
+  const validateUnit = (rule, value, callback) => callback()
 
   useEffect(() => {
     setFieldsValue({
@@ -103,7 +105,7 @@ const SourceModal = (props) => {
 
   }, [packageDimensions])
   
-  const { length, width, height, weight, two_level_ds, supplier_name } = getFieldsValue();
+  const { length = null, width = null, height = null, weight = null, two_level_ds, supplier_name } = getFieldsValue();
 
   return (
     <Modal
@@ -114,7 +116,7 @@ const SourceModal = (props) => {
       destroyOnClose={true}
       closable={true}
 
-      okText={'Update'}
+      okText={supplier_loading? 'Update...': 'Update'}
       onOk={updateSourceDetails}
       cancelText='Cancel'
       onCancel={closeAndResetModal}
@@ -157,6 +159,7 @@ const SourceModal = (props) => {
                         { required: true, message: 'Enter Source Identifier' },
                         { validator: validateUnit },
                       ],
+                      initialValue: null
                     })(
                     <Input
                       placeholder='Enter Source Id'
@@ -171,6 +174,7 @@ const SourceModal = (props) => {
             <div>
               <label style={{ marginTop: '1rem' }}>Add Dimensions</label>
             </div>
+            <Spin tip="Fetching dimensions ..." spinning={source_loading}>
             <div
               style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.4rem' }}
             >
@@ -293,6 +297,7 @@ const SourceModal = (props) => {
                 </Form.Item>
               </div>
             </div>
+            </Spin>
             <div style={{ marginTop: '0.7rem', display: 'flex'  }}>
             <label style={{ marginRight: '0.7rem'  }}>2-Step Shipping</label>
             <Form.Item>

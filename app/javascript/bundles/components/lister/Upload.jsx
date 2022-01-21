@@ -607,7 +607,7 @@ class UploadForm extends React.Component {
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, packageDimensions, updateSupplierDetails, getDataForGrid } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
@@ -917,6 +917,8 @@ class UploadForm extends React.Component {
           closeModal={() => this.setState({ isAddSourceModalVisible: false })}
           suppliers={suppliers}
           getSourceDimensions={getSourceDimensions}
+          source_loading={source_loading}
+          supplier_loading={supplier_loading}
           packageDimensions={packageDimensions}
           updateSupplierDetails={updateSupplierDetails}
           getDataForGrid={getDataForGrid}
