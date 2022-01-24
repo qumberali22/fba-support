@@ -104,11 +104,11 @@ class Orders extends Component {
   columnDefinition = [
     {
       headerName: 'Title',
-      feild: 'item_name',
+      feild: 'title',
       width: 280,
       cellRenderer: ({ data }) => {
-        const { small_image, item_name, product_name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || product_name}`;
+        const { title, imageUrl, product_name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? imageUrl : '/assets/no-image.png'}' />${title || ''}`;
       },
       exportRenderer: ({ value }) => value || 'N/A'
     },
@@ -118,10 +118,10 @@ class Orders extends Component {
       width: 170,
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { mws_order } = data;
-        const { amazon_order_id } = mws_order;
-        if (amazon_order_id) {
-          return <div>{amazon_order_id}</div>
+        const { order } = data || {};
+        const { marketplaceOrderId } = order || {};
+        if (marketplaceOrderId) {
+          return <div>{marketplaceOrderId}</div>
         }
         return <div>N/A</div>
       }
@@ -151,64 +151,88 @@ class Orders extends Component {
     },
     {
       headerName: 'Sale Price',
-      field: 'item_price',
+      field: 'price',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Purchase Date',
-      field: 'purchase_date',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { mws_order } = data;
-        const { purchase_date } = mws_order;
-        if (purchase_date) {
-          return <div>{moment(purchase_date).format('LL hh:mm:ss')}</div>
-        }
-        return <div>N/A</div>
-      }
-    },
-    {
       headerName: 'Updated At',
-      field: 'updated_at',
+      field: 'updatedAt',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { mws_order } = data;
-        const { updated_at } = mws_order;
-        if (updated_at) {
-          return <div>{moment(updated_at).format('LL hh:mm:ss')}</div>
-        }
-        return <div>N/A</div>
+        const { updatedAt } = data || {};
+        return updatedAt ? moment(updatedAt).format('LL hh:mm:ss') : 'N/A'
       }
     },
     {
       headerName: 'Amazon Status',
-      field: 'order_status',
+      field: 'status',
       width: 150,
-      cellRendererFramework: ({ data }) => {
-        const { mws_order } = data || {};
-        const { order_status } = mws_order || {}
-        return (
-          <div>
-            { order_status ? order_status : 'N/A'}
-          </div>
-        )
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Ship By Date',
-      field: 'mws_order.shipped_date',
-      width: 150,
-      cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD HH:mm') : 'N/A'
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Purchase Date',
+          field: 'order.orderDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Estimated Delivery',
+          field: 'order.estimatedDeliveryDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Ship By Date',
+          field: 'order.estimatedShipDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        }
+      ]
     },
     {
-      headerName: 'Ship To Address',
-      field: 'shipped_address',
-      width: 200,
-      cellRenderer: ({ data: { mws_order } }) => {
-        const { ship_city, ship_country, ship_postal_code, ship_state } = mws_order || {};
-        return this.shipToAddress({ ship_city, ship_state, ship_postal_code, ship_country })
-      }
+      headerName: 'Ship To',
+      children: [{
+        headerName: 'Name',
+        field: 'order.sourceOrderAddress.name',
+        width: 130,
+        cellRendererFramework: ({data}) => {
+          const { name } = data.order?.sourceOrderAddress || {};
+          return (
+            <div >
+              {name || "N/A"}
+            </div>
+          )
+        }
+      }, {
+        headerName: 'Line 1',
+        field: 'order.sourceOrderAddress.address1',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Line 2',
+        field: 'order.sourceOrderAddress.address2',
+        width: 100,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Zip Code',
+        field: 'order.sourceOrderAddress.postalCode',
+        width: 80,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'City',
+        field: 'order.sourceOrderAddress.city',
+        width: 90,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'State',
+        field: 'order.sourceOrderAddress.state',
+        width: 70,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }]
     },
     {
       headerName: 'User Status',
@@ -298,14 +322,16 @@ class Orders extends Component {
 
   handleRangePicker = (val) => {
     const { setDateRange, getOrders, setPageNumber } = this.props;
-    const date = val.map((item) => moment(item).format('YYYY-MM-DD'));
+    const date = val.map((item) => moment(item));
+    console.log("🚀 ~ file: Orders.jsx ~ line 326 ~ Orders ~ date", date)
     setPageNumber(1);
     setDateRange(date);
     getOrders()
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combine_stats, fetchingCombinedStats } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, fetchingCombinedStats } = this.props;
+    console.log("🚀 ~ file: Orders.jsx ~ line 333 ~ Orders ~ render ~ this.props", this.props)
 
     return (
       <Fragment>
@@ -315,22 +341,22 @@ class Orders extends Component {
               <Row gutter={16}>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Purchased" value={combine_stats ? `$${combine_stats['total_purchased']}` : 'N/A'} />
+                    <Statistic title="Total Purchased" value={combined_stats.totalPurchased ? `${combined_stats['totalPurchased']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Refunded" value={combine_stats ? `$${combine_stats['total_refunded']}` : 'N/A'} />
+                    <Statistic title="Total Refunded" value={combined_stats.totalRefunded ? `${combined_stats['totalRefunded']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Profit" value={combine_stats ? `$${combine_stats['total_profit']}` : 'N/A'} />
+                    <Statistic title="Total Profit" value={combined_stats.totalSales ? `$${combined_stats['totalSales']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Sales" value={combine_stats ? `$${combine_stats['total_sales']}` : 'N/A'} />
+                    <Statistic title="Total Sales" value={combined_stats.totalSales ? `$${combined_stats['totalSales']}` : 'N/A'} />
                   </Card>
                 </Col>
               </Row>

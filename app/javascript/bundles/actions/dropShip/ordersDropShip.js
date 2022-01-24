@@ -3,38 +3,34 @@ import { notification } from 'antd';
 import { findIndex } from 'lodash'
 
 export const getOrders = () => (dispatch, getState) => {
-  const { pagination, filters } = getState().dropShipOrders;
-  const { page_no, per_page } = pagination;
+  const { currentUser: { authToken, id }, dropShipOrders: { pagination, filters } } = getState();
+  console.log("🚀 ~ file: ordersDropShip.js ~ line 33 ~ getOrders ~ authToken", authToken)
   dispatch({ type: 'GETTING_ORDERS_REQUEST' })
   return axios({
     method: "GET",
-    url: "/api/v2/drop_ships/orders",
-    params: {
-      page_no: (page_no || 1),
-      per_page: (per_page || 25),
-      filters_hash: {
-        filters: (filters || [])
-      }
+    url: `${process.env.AO_API_URL}/order/get-amazon-orders?pagenum=${pagination.page_no}&perpage=${pagination.per_page}`,
+    params: { filters: JSON.stringify(filters || []) },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
     }
-  })
-    .then(({ data }) => {
-      const { success } = data || {};
-      if (success) {
-        notification.success({
-          message: 'GETTING ORDERS SUCCESS',
-          description: 'Getting Orders successful',
-          top: 65
-        });
-
-        return dispatch({ type: 'GETTING_ORDERS_SUCCESS', payload: data });
-      }
-      notification.error({
-        message: 'GETTING ORDERS FAILED',
-        description: 'Getting Orders failed',
+  }).then(({ data }) => {
+    const { success } = data || {};
+    if (success) {
+      notification.success({
+        message: 'GETTING ORDERS SUCCESS',
+        description: 'Getting Orders successful',
         top: 65
-      })
-      return dispatch({ type: 'GETTING_ORDERS_FAILED' });
+      });
+
+      return dispatch({ type: 'GETTING_ORDERS_SUCCESS', payload: data });
+    }
+    notification.error({
+      message: 'GETTING ORDERS FAILED',
+      description: 'Getting Orders failed',
+      top: 65
     })
+    return dispatch({ type: 'GETTING_ORDERS_FAILED' });
+  })
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
@@ -52,36 +48,36 @@ export const getOrders = () => (dispatch, getState) => {
 
 export const combinedStats = () => (dispatch) => {
 
-  dispatch({ type: 'FETCH_COMBINED_STATS_REQUEST' });
+  // dispatch({ type: 'FETCH_COMBINED_STATS_REQUEST' });
 
-  return axios({
-    method: 'GET',
-    url: '/api/v2/drop_ships/combine_stats'
-  }).then(({ data }) => {
-    const { success, combine_stats } = data || {}
-    if (success) {
-      return dispatch({ type: 'FETCH_COMBINED_STATS_SUCCESS', payload: { combine_stats } })
-    } else {
-      notification.error({
-        message: 'GETTING COMBINE STATS FAILED',
-        description: 'Cannot get the combined stats',
-        top: 65
-      });
-      return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
-    }
-  }).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    const { message } = data || {};
+  // return axios({
+  //   method: 'GET',
+  //   url: '/api/v2/drop_ships/combine_stats'
+  // }).then(({ data }) => {
+  //   const { success, combine_stats } = data || {}
+  //   if (success) {
+  //     return dispatch({ type: 'FETCH_COMBINED_STATS_SUCCESS', payload: { combine_stats } })
+  //   } else {
+  //     notification.error({
+  //       message: 'GETTING COMBINE STATS FAILED',
+  //       description: 'Cannot get the combined stats',
+  //       top: 65
+  //     });
+  //     return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
+  //   }
+  // }).catch((error) => {
+  //   const { response } = error || {};
+  //   const { data } = response || {};
+  //   const { message } = data || {};
 
-    notification.error({
-      message: 'GETTING COMBINE STATS FAILED',
-      description: message || error.message || 'Cannot get the combined stats',
-      top: 65
-    });
+  //   notification.error({
+  //     message: 'GETTING COMBINE STATS FAILED',
+  //     description: message || error.message || 'Cannot get the combined stats',
+  //     top: 65
+  //   });
 
-    return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
-  })
+  //   return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
+  // })
 }
 
 export const setPageNumber = (page_no) => (dispatch) => {
@@ -102,26 +98,25 @@ export const resetPurchaseCost = (id, value) => (dispatch) => {
         retailer_purchase_cost: value
       }
     }
-  })
-    .then(({ data }) => {
-      const { success, message, mws_order_item } = data;
-      if (success === true) {
-        notification.success({
-          message: 'UPDATE RETAILER PURCHASE COST SUCCESS',
-          description: message,
-          tpop: 65
-        })
-        return dispatch({ type: 'UPDATE_RETAILER_PURCHASE_COST_SUCCESS', payload: { mws_order_item } });
-      }
-
-      notification.error({
+  }).then(({ data }) => {
+    const { success, message, mws_order_item } = data;
+    if (success === true) {
+      notification.success({
         message: 'UPDATE RETAILER PURCHASE COST SUCCESS',
         description: message,
-        top: 65
+        tpop: 65
       })
-      return dispatch({ type: 'UPDATE_RETAILER_PURCHASE_COST_FAILED' })
+      return dispatch({ type: 'UPDATE_RETAILER_PURCHASE_COST_SUCCESS', payload: { mws_order_item } });
+    }
 
+    notification.error({
+      message: 'UPDATE RETAILER PURCHASE COST SUCCESS',
+      description: message,
+      top: 65
     })
+    return dispatch({ type: 'UPDATE_RETAILER_PURCHASE_COST_FAILED' })
+
+  })
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
@@ -137,11 +132,11 @@ export const resetPurchaseCost = (id, value) => (dispatch) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().dropShipOrders;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
+  const filterIndex = findIndex(filters, { field: 'searchText' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
-        field: 'keyword',
+        field: 'searchText',
         value: keyword
       })
     }
@@ -180,16 +175,12 @@ export const setDateRange = (dateRange) => (dispatch, getState) => {
     if (dateRange && dateRange.length > 0) {
       filters.push({
         field: 'date_range',
-        value: {
-          start_date: dateRange[0],
-          end_date: dateRange[1]
-        }
+        value: dateRange
       })
     }
   } else {
     if (dateRange && dateRange.length > 1) {
-      filters[filterIndex].value.start_date = dateRange[0];
-      filters[filterIndex].value.end_date = dateRange[1];
+      filters[filterIndex].value = dateRange;
     } else if (!dateRange || dateRange.length === 0) {
       filters.splice(filterIndex, 1);
     }

@@ -3,6 +3,7 @@ const initialState = {
   fetchingCombinedStats: false,
   orders: [],
   total_records: 0,
+  combined_stats: {},
   pagination: {
     page_no: 1,
     per_page: 25,
