@@ -14,8 +14,8 @@ class Grid extends Component {
 
   constructor(props) {
     super(props);
-    this.incommingComponenetRef = createRef();
-    this.arrivalComponenetRef = createRef();
+    this.incommingComponentRef = createRef();
+    this.arrivalComponentRef = createRef();
   }
 
   state = {
@@ -33,13 +33,13 @@ class Grid extends Component {
     const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers, setPageNumber, setPageSize, clearFilters, getCompanies } = this.props;
     clearFilters();
     if (key == 1) {
-      this.incommingComponenetRef.current?.resetIncommingStates();
+      this.incommingComponentRef.current?.resetIncommingStates();
       setPageNumber(1);
       setPageSize(25)
       getAddresses();
       getAllUsers();
     } else {
-      this.arrivalComponenetRef.current?.resetArrivalStates();
+      this.arrivalComponentRef.current?.resetArrivalStates();
       setPageNumber(1);
       setPageSize(25);
       getArrivedData();
@@ -109,13 +109,13 @@ class Grid extends Component {
             <TabPane tab="Incomming" key="1" className="some" >
               <IncommingGrid
                 {...this.props}
-                ref={this.incommingComponenetRef}
+                ref={this.incommingComponentRef}
               />
             </TabPane>
             <TabPane tab="Arrived In" key="2">
               <ArrivalGrid
                 {...this.props}
-                ref={this.arrivalComponenetRef}
+                ref={this.arrivalComponentRef}
               />
             </TabPane>
           </Tabs>
