@@ -542,7 +542,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = distribution_address || {};
     address = [`${address_line_1 || ''} ${address_line_2 || ''}`, `${city || ''} ${state_or_province || ''} ${zipcode || ''}`];
   }
-  if (company_address){
+  if (company_address) {
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = company_address || {};
     companyDefaultAddress = `${address_line_1 || ''} ${address_line_2 || ''}, ${city || ''} ${state_or_province || ''} ${zipcode || ''}`;
   }
@@ -552,7 +552,7 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
     user,
     po_name: poName,
     pending_pos: pendingPos
-  } = pendingPoData;
+  } = pendingPoData || {};
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -973,18 +973,18 @@ const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = distribution_address || {};
     address = [`${address_line_1 || ''} ${address_line_2 || ''}`, `${city || ''} ${state_or_province || ''} ${zipcode || ''}`];
   }
-  if (company_address){
+  if (company_address) {
     const { address_line_1, address_line_2, city, state_or_province, zipcode } = company_address || {};
     companyDefaultAddress = `${address_line_1 || ''} ${address_line_2 || ''}, ${city || ''} ${state_or_province || ''} ${zipcode || ''}`;
   }
   if (!name) name = defaultName;
 
-  const { creditAmount, bankAccount, totalAmount, chargedTime } = paymentData;
+  const { creditAmount, bankAccount, totalAmount, chargedTime, remainingCredit, isAddSurchargePercentage } = paymentData || {};
   const {
     user,
     po_name: poName,
     pending_pos: pendingPos
-  } = pendingPoData;
+  } = pendingPoData || {};
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -1101,23 +1101,30 @@ const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
   }
 
   tableHeight += 40;
-  const formattedTotalCost = formatAmount(totalCost || 0.0);
 
   const paymentValueList = [
-    formattedTotalCost,
+    formatAmount(totalCost || 0.0),
     creditAmount,
     totalAmount,
+    remainingCredit,
     bankAccount,
     chargedTime
   ];
 
   const paymentColumnList = [
-    'Total',
+    'PO Amount',
     'Current Credit',
     'Charged Amount',
+    'Remaining Credit',
     'Bank #',
     'Charged Time'
   ];
+
+  isAddSurchargePercentage && paymentValueList.splice(1, 0, formatAmount((totalCost || 0.0) * 0.035));
+  isAddSurchargePercentage && paymentColumnList.splice(1, 0, 'Credit Card Surcharge (3.5%)');
+
+  isAddSurchargePercentage && paymentValueList.splice(2, 0, formatAmount((totalCost || 0.0) + (totalCost || 0.0) * 0.035));
+  isAddSurchargePercentage && paymentColumnList.splice(2, 0, 'Total');
 
   pdfDoc.setTextColor(0, 0, 0);
   pdfDoc.setFontSize(12);

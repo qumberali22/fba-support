@@ -124,13 +124,15 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
   const { balanceDue: amountToBeCharged } = calculateDueBalance(pendingPos) || {};
   const { credit_amount: creditAmount } = client || {};
   let totalAmount = amountToBeCharged - creditAmount;
+  let remainingCredit = totalAmount < 0 ? `${-totalAmount}` : '0';
   totalAmount <= 0 && (totalAmount = 0);
 
   const paymentData = {
     creditAmount: formatAmount(creditAmount),
-    bankAccount: `XXXX XXXX XXXX ${selectedCard.last4}`,
+    bankAccount: isEmpty(selectedCard) ? 'N/A' : `XXXX XXXX XXXX ${selectedCard?.last4}`,
     totalAmount: formatAmount(totalAmount),
-    chargedTime: moment().format('DD, MMMM YYYY hh:mm')
+    chargedTime: moment().format('DD, MMMM YYYY hh:mm'),
+    remainingCredit
   };
 
   return (
@@ -139,7 +141,7 @@ const renderPaymentInformation = (props, selectedCard, setCard, client, isPaymen
         style={{ height: '54px' }}
         title="Charge Payment"
       />
-      <p style={{ marginTop: '5px', fontSize: '16px', marginLeft: 20 }}>Selected Bank: <b>XXXX XXXX XXXX {selectedCard.last4}</b></p>
+      <p style={{ marginTop: '5px', fontSize: '16px', marginLeft: 20 }}>Selected Bank: <b>XXXX XXXX XXXX {selectedCard?.last4}</b></p>
       <div style={{ textAlign: 'center' }}>
         <Alert
           style={{ marginBottom: '12px' }}
