@@ -23,7 +23,13 @@ class IncommingPosComponent extends Component {
     addToInternalStorageGridData: [],
     locationsForSecondGrid: [],
     openArrivalModal: false,
-    pending_po_index_id: ''
+    pending_po_index_id: '',
+    filteredData: {
+      searchAddress: undefined,
+      searchCompany: undefined,
+      searchUser: undefined,
+      searchAll: undefined
+    }
   }
 
   componentDidMount() {
@@ -257,17 +263,35 @@ class IncommingPosComponent extends Component {
     setPageNumber(pageNumber);
     getAddresses();
   }
-  handleRoleFilter = (value) => {
-    const { setFilter, getAddresses } = this.props;
-    setFilter('address', value);
+  handleRoleFilter = (index) => {
+    const { setFilter, getAddresses, addresses } = this.props;
+    const { id = undefined, title = undefined } = addresses[index] || {};
+    this.setState({
+      filteredData: {
+        ...this.state.filteredData,
+        searchAddress: title
+      }
+    });
+    setFilter('address', id);
     getAddresses();
   }
-  setKeywordFilter = _.debounce(({ target: { value } }) => {
-    const { setFilter, getAddresses } = this.props;
+  setKeywordFilter = _.debounce((value) => {
+    const { setFilter, getAddresses, setPageNumber } = this.props;
     const keyword = value;
+    setPageNumber(1);
     setFilter('keyword', keyword);
     getAddresses()
   }, 500);
+
+  updateSearchState = ({ target: { value } }) => {
+    this.setState({
+      filteredData: {
+        ...this.state.filteredData,
+        searchAll: value
+      }
+    });
+    this.setKeywordFilter(value);
+  }
 
   refreshGrid = () => {
     const { getAddresses } = this.props;
@@ -286,9 +310,16 @@ class IncommingPosComponent extends Component {
   }
 
 
-  selectUserHandler = (userId) => {
-    const { setFilter, getAddresses } = this.props;
-    setFilter('user_id', userId);
+  selectUserHandler = (index) => {
+    const { setFilter, getAddresses, allusers } = this.props;
+    const { id = undefined, full_name = undefined} = allusers[index] || {};
+    this.setState({
+      filteredData: {
+        ...this.state.filteredData,
+        searchUser: full_name
+      }
+    });
+    setFilter('user_id', id);
     getAddresses();
   }
 
@@ -298,23 +329,43 @@ class IncommingPosComponent extends Component {
     getAddresses();
   }
 
-  handleCompanyNameFilter = (value) => {
-    const { setFilter, getAddresses } = this.props;
-    setFilter('company_id', value);
+  handleCompanyNameFilter = (index) => {
+    const { setFilter, getAddresses, companies } = this.props;
+    const { id = undefined, name = undefined } = companies[index] || {};
+    this.setState({
+      filteredData: {
+        ...this.state.filteredData,
+        searchCompany: name
+      }
+    });
+    setFilter('company_id', id);
     getAddresses();
+  }
+
+  resetIncommingStates = () => {
+    console.log('resetStates incoming')
+    this.setState({
+      filteredData: {
+        ...this.state.filteredData,
+        searchCompany: undefined,
+        searchAddress: undefined,
+        searchUser: undefined,
+        searchAll: undefined
+      }
+    });
   }
 
   render() {
     const { addresses, pending_po_indices, pagination, total, allusers, companies, fetchingPOS } = this.props;
-    const { openArrivalModal, modalData } = this.state || {};
+    const { openArrivalModal, modalData, filteredData } = this.state || {};
+    const { searchAddress, searchCompany, searchUser, searchAll} = filteredData;
 
-
-    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
+    const usersList = allusers && allusers.map(({ id, full_name, email }, index) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
       let label = email;
       if (full_name) label = `${full_name}${email}`;
       return (
-        <Option key={id} value={id} label={label}>
+        <Option key={id} value={index} label={label}>
           <div>{full_name}</div>
           <div style={{ fontSize: "13px" }}>{email}</div>
         </Option>
@@ -352,12 +403,13 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
+                value = {searchAddress || undefined}  
               >
                 {
-                  addresses.map((item) => {
+                  addresses.map((item, index) => {
                     const { title, id } = item;
                     return (
-                      <Option key={id} value={id}>{title}</Option>
+                      <Option key={id} value={index}>{title}</Option>
                     );
                   })
                 }
@@ -368,17 +420,19 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Company Name'
                 onChange={this.handleCompanyNameFilter}
                 allowClear
+                value = {searchCompany || undefined}
               >
-                {companies?.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>)}
+                {companies?.map(({ id, name }, item) => <Option key={id} value={item}>{name}</Option>)}
               </Select>,
               <Select
                 key="3"
-                style={{ width: 180, marginRight: 5 }}
+                style={{ width: 180, marginRight: 5, textAlign: 'left' }}
                 allowClear
                 showSearch
                 optionFilterProp="label"
                 placeholder="Search By Users"
                 onChange={this.selectUserHandler}
+                value = {searchUser || undefined}
               >
                 {usersList}
               </Select>,
@@ -391,10 +445,8 @@ class IncommingPosComponent extends Component {
                 key='2'
                 placeholder="Search"
                 style={{ width: '20rem', marginRight: 5 }}
-                onChange={(e) => {
-                  e.persist();
-                  this.setKeywordFilter(e);
-                }}
+                value = {searchAll || undefined}
+                onChange={this.updateSearchState}
               />
             ]
           }

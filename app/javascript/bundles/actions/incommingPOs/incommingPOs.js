@@ -209,18 +209,24 @@ export const setPageSize = (perPage) => (dispatch) => {
 
 export const setFilter = (field, keyword) => (dispatch, getState) => {
   const { filters } = getState().incommingPOs;
-  const filterIndex = findIndex(filters, { field });
-  if (filterIndex !== -1) {
-    if (!keyword) {
-      filters.splice(filterIndex, 1)
-    } else {
-      filters[filterIndex].value = keyword;
+  if (field !== 'empty') {
+    const filterIndex = findIndex(filters, { field });
+    if (filterIndex !== -1) {
+      if (!keyword) {
+        filters.splice(filterIndex, 1)
+      } else {
+        filters[filterIndex].value = keyword;
+      }
+    } else if (keyword) {
+      filters.push({ field, value: keyword });
     }
-  } else if (keyword) {
-    filters.push({ field, value: keyword });
+  } else {
+    for (let i = 0; i < filters.length; i += 1) {
+      filters.splice(i, 1);
+    }
   }
-  dispatch({ type: 'SET_FILTER' })
-}
+  dispatch({ type: 'SET_FILTER' });
+};
 
 export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => {
   return axios({

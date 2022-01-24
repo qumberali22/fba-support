@@ -1039,9 +1039,10 @@ class Grid extends React.Component {
   }
 
   renderGridForRestocks = () => {
-    const { setStrandedFilter } = this.props;
+    const { setStrandedFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
 
+    setInventoryProdPageNumber(1);
     setStrandedFilter(false);
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'researching_quantity' || columns.colId === 'reserved_fc_processing' || columns.colId === 'reserved_fc_transfers' || columns.colId === 'reserved_customerorders' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'restock_status' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForRestocks);
@@ -1054,9 +1055,10 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
-    const { setStrandedFilter } = this.props;
+    const { setStrandedFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
 
+    setInventoryProdPageNumber(1);
     setStrandedFilter(false);
     const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales' || columns.colId === 'bundle_cost' || columns.colId === 'pack_count' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory))
     this.columnApi.setColumnState(columnsListForSales);
@@ -1064,9 +1066,10 @@ class Grid extends React.Component {
 
   renderGridForInventory = () => {
     this.gridApi.setSortModel([{}]);
-    const { setStrandedFilter } = this.props;
+    const { setStrandedFilter, setInventoryProdPageNumber } = this.props;
     const { allInventory } = this.state;
 
+    setInventoryProdPageNumber(1);
     setStrandedFilter(false);
     const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'researching_quantity' || columns.colId === 'reserved_fc_processing' || columns.colId === 'reserved_fc_transfers' || columns.colId === 'reserved_customerorders' || columns.colId === 'amazon_selling' || columns.colId === 'vendor_upcs' || columns.colId === 'vendor_skus' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90' || (columns.colId == 'user' && allInventory) || (columns.colId == 'email' && allInventory) || (columns.colId == 'company' && allInventory) || (columns.colId == 'saturation' && allInventory) || columns.colId === 'actions' || columns.colId === 'quanity_to_be_expired_in_month')
     this.columnApi.setColumnState(columnsListForInventory);
