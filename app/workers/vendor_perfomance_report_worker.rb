@@ -18,19 +18,17 @@ class VendorPerfomanceReportWorker
     xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
     xlsx_package.use_autowidth = true
-    query = "vendors.name LIKE '%#{vendors.first}'"
-    vendors[2..-1].each do |vendor|
+    query = "vendors.name LIKE '%#{vendor_codes.first}'"
+    vendor_codes[2..-1].each do |vendor|
       query += " OR vendors.name LIKE '%#{vendor}'"
     end
-    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(query).select('financial_events.*, vendors.name as vendor_name, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:seller_sku_id], sales: stat[:sales], units: stat[:units] }}
+    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(query).select('financial_events.*, vendors.name as vendor_name, seller_skus.sku as sku, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:sku], sales: stat[:sales], units: stat[:units] }}
     work_book.add_worksheet(name: "Vendor Sales") do |sheet|
       sheet.add_row ['', '', '', '']
       sheet.add_row ['Vendor', 'Total Sales']
-      vendors.each do |vendor|
+      vendor_codes.each_with_index do |vendor, index|
         stat_per_vendor = stats.select { |stat| stat[:vendor].include?(vendor) }
-        next if stat_per_vendor.blank?
-
-        sheet.add_row [stat_per_vendor.first[:vendor], stat_per_vendor.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
+        sheet.add_row [vendors[index], stat_per_vendor.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
       end
 
       sheet.add_row ['', '', '', '']
@@ -53,7 +51,7 @@ class VendorPerfomanceReportWorker
     `rm -fr public/vendors_performance_reports`
   end
 
-  def vendors
+  def vendor_codes
     [
       '11111', '12222', '13333', '14444', '15555',
       '16666', '17777', '18888', '19999', '20000', '21111',
@@ -62,4 +60,15 @@ class VendorPerfomanceReportWorker
     ]
   end
 
+  def vendors
+    [
+      'KEHE - 11111', 'Palko - 12222', 'Lee Distributors - 13333', 'UNFI - 14444', 'Kinray - 15555',
+      'Crow Shooting Supply - 16666', '1 Hour Delivery - 17777', 'Threshold Enterprises Ltd - 18888',
+      'Ultra/Standard Distributors - 19999', 'Gun Accessory Supply - 20000', "TONY CHACHERE'S - 21111",
+      'Tweaker Energy - 22222', 'Jelly Belly - 23333', 'Innovation Natural - 24444', 'UPD inc. - 25555',
+      'BARGAIN WHOLESALE - 26666', 'STARWEST BOTANICAL INC - 27777', 'SHEPHER DISTRIBUTOR  - 28888',
+      'AURORA GIFTS - 29999', 'FRANKEL AND FRANKEL - 30000', 'FRONTIER-COOP - 311111', 'GREAT LAKES WHOLESALE - 32222',
+      'TROPICAL ISLE LIVING - 33333', 'NORPRO - 34444', 'Tropical Isle - 35555', 'Tweaker Energy - 36666'
+    ]
+  end
 end
