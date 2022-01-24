@@ -27,7 +27,10 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['', '', '', '']
       sheet.add_row ['Vendor', 'Total Sales']
       vendors.each do |vendor|
-        sheet.add_row [vendor, stats.select{ |stat| stat[:vendor] == vendor }.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
+        stat_per_vendor = stats.select { |stat| stat[:vendor].include?(vendor) }
+        next if stat_per_vendor.blank?
+
+        sheet.add_row [stat_per_vendor.first[:vendor], stat_per_vendor.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
       end
 
       sheet.add_row ['', '', '', '']
@@ -45,7 +48,7 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['', '', '', '']
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    UserMailer.vendors_performance_report('steven@wraithco.com', save_path).deliver_now
+    UserMailer.vendors_performance_report('zain.asif@qbatch.com', save_path).deliver_now
 
     `rm -fr public/vendors_performance_reports`
   end
