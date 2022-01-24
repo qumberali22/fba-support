@@ -143,6 +143,12 @@ const incommingPOs = (state = initialState, action) => {
         fetching: false,
       };
     }
+    case 'CLEAR_FILTERS': {
+      return {
+        ...state,
+        filters: []
+      };
+    }
     case "SET_WAREHOUSE_ADMIN":
     case "SET_KEYWORD_FILTER":
     case "SET_FILTER":

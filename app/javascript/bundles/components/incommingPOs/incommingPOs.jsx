@@ -24,11 +24,11 @@ class IncommingPosComponent extends Component {
     locationsForSecondGrid: [],
     openArrivalModal: false,
     pending_po_index_id: '',
-    filteredData: {
-      searchAddress: undefined,
-      searchCompany: undefined,
-      searchUser: undefined,
-      searchAll: undefined
+    filters: {
+      address: undefined,
+      company: undefined,
+      user: undefined,
+      searchAny: undefined
     }
   }
 
@@ -267,9 +267,9 @@ class IncommingPosComponent extends Component {
     const { setFilter, getAddresses, addresses } = this.props;
     const { id = undefined, title = undefined } = addresses[index] || {};
     this.setState({
-      filteredData: {
-        ...this.state.filteredData,
-        searchAddress: title
+      filters: {
+        ...this.state.filters,
+        address: title
       }
     });
     setFilter('address', id);
@@ -285,9 +285,9 @@ class IncommingPosComponent extends Component {
 
   updateSearchState = ({ target: { value } }) => {
     this.setState({
-      filteredData: {
-        ...this.state.filteredData,
-        searchAll: value
+      filters: {
+        ...this.state.filters,
+        searchAny: value
       }
     });
     this.setKeywordFilter(value);
@@ -314,9 +314,9 @@ class IncommingPosComponent extends Component {
     const { setFilter, getAddresses, allusers } = this.props;
     const { id = undefined, full_name = undefined} = allusers[index] || {};
     this.setState({
-      filteredData: {
-        ...this.state.filteredData,
-        searchUser: full_name
+      filters: {
+        ...this.state.filters,
+        user: full_name
       }
     });
     setFilter('user_id', id);
@@ -333,9 +333,9 @@ class IncommingPosComponent extends Component {
     const { setFilter, getAddresses, companies } = this.props;
     const { id = undefined, name = undefined } = companies[index] || {};
     this.setState({
-      filteredData: {
-        ...this.state.filteredData,
-        searchCompany: name
+      filters: {
+        ...this.state.filters,
+        company: name
       }
     });
     setFilter('company_id', id);
@@ -343,22 +343,21 @@ class IncommingPosComponent extends Component {
   }
 
   resetIncommingStates = () => {
-    console.log('resetStates incoming')
     this.setState({
-      filteredData: {
-        ...this.state.filteredData,
-        searchCompany: undefined,
-        searchAddress: undefined,
-        searchUser: undefined,
-        searchAll: undefined
+      filters: {
+        ...this.state.filters,
+        company: undefined,
+        address: undefined,
+        user: undefined,
+        searchAny: undefined
       }
     });
   }
 
   render() {
     const { addresses, pending_po_indices, pagination, total, allusers, companies, fetchingPOS } = this.props;
-    const { openArrivalModal, modalData, filteredData } = this.state || {};
-    const { searchAddress, searchCompany, searchUser, searchAll} = filteredData;
+    const { openArrivalModal, modalData, filters } = this.state || {};
+    const { address, company, user, searchAny} = filters;
 
     const usersList = allusers && allusers.map(({ id, full_name, email }, index) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -403,7 +402,7 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
-                value = {searchAddress || undefined}  
+                value = {address || undefined}  
               >
                 {
                   addresses.map((item, index) => {
@@ -420,7 +419,7 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Company Name'
                 onChange={this.handleCompanyNameFilter}
                 allowClear
-                value = {searchCompany || undefined}
+                value = {company || undefined}
               >
                 {companies?.map(({ id, name }, item) => <Option key={id} value={item}>{name}</Option>)}
               </Select>,
@@ -432,7 +431,7 @@ class IncommingPosComponent extends Component {
                 optionFilterProp="label"
                 placeholder="Search By Users"
                 onChange={this.selectUserHandler}
-                value = {searchUser || undefined}
+                value = {user || undefined}
               >
                 {usersList}
               </Select>,
@@ -445,7 +444,7 @@ class IncommingPosComponent extends Component {
                 key='2'
                 placeholder="Search"
                 style={{ width: '20rem', marginRight: 5 }}
-                value = {searchAll || undefined}
+                value = {searchAny || undefined}
                 onChange={this.updateSearchState}
               />
             ]
