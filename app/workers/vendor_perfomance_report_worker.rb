@@ -28,18 +28,18 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['Vendor', 'Total Sales']
       vendor_codes.each_with_index do |vendor, index|
         stat_per_vendor = stats.select { |stat| stat[:vendor].include?(vendor) }
-        sheet.add_row [vendors[index], stat_per_vendor.sum{ |stat| stat[:sales] }.round(2)], b: true, sz: 15, a: true
+        sheet.add_row [vendors[index], "#{stat_per_vendor.sum{ |stat| stat[:sales] }.round(2)}$"], b: true, sz: 15, a: true
       end
 
       sheet.add_row ['', '', '', '']
       stats = stats.group_by{ |stat| stat[:vendor] }.values
-      stats = stats.each{ |stat| stat.sort_by!{|stat_per_vendor| stat_per_vendor[:sales]}}
+      stats = stats.each{ |stat| stat.sort_by!{|stat_per_vendor| -stat_per_vendor[:sales]}}
       headers = [ "SKU", "Vendor", "Sales Amount", "Quantity"]
       sheet.add_row headers, b: true, sz: 15, a: true
 
       stats.each do |stat_per_vendor|
         stat_per_vendor.each do |stat|
-          stat_row = [stat[:sku], stat[:vendor], stat[:sales].round(2), stat[:units]]
+          stat_row = [stat[:sku], stat[:vendor], "#{stat[:sales].round(2)}$", stat[:units]]
           sheet.add_row stat_row, sz: 15, a: true
         end
       end
