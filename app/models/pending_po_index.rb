@@ -86,13 +86,13 @@ class PendingPoIndex < ApplicationRecord
     "Inbound to Amazon FBA",
     # "Order Cancelled",
     "Cancelled: Not Charged",
-    "Cancelled: Refunded to Card",
-    "Cancelled: Vendor Credit",
     "Sent to Client for Approval",
     "Order Paid (Waiting on shipment/invoice)",
     "Order Pending at 3PL (Ready for Recon)",
     "All",
-    "Completed"]
+    "Completed",
+    "Cancelled: Refunded to Card",
+    "Cancelled: Vendor Credit",]
   before_save :verify_addresses
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
