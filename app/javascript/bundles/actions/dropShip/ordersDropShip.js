@@ -4,7 +4,6 @@ import { findIndex } from 'lodash'
 
 export const getOrders = () => (dispatch, getState) => {
   const { currentUser: { authToken, id }, dropShipOrders: { pagination, filters } } = getState();
-  console.log("🚀 ~ file: ordersDropShip.js ~ line 33 ~ getOrders ~ authToken", authToken)
   dispatch({ type: 'GETTING_ORDERS_REQUEST' })
   return axios({
     method: "GET",
@@ -45,40 +44,6 @@ export const getOrders = () => (dispatch, getState) => {
       dispatch({ type: 'GETTING_ORDERS_FAILED' })
     })
 };
-
-export const combinedStats = () => (dispatch) => {
-
-  // dispatch({ type: 'FETCH_COMBINED_STATS_REQUEST' });
-
-  // return axios({
-  //   method: 'GET',
-  //   url: '/api/v2/drop_ships/combine_stats'
-  // }).then(({ data }) => {
-  //   const { success, combine_stats } = data || {}
-  //   if (success) {
-  //     return dispatch({ type: 'FETCH_COMBINED_STATS_SUCCESS', payload: { combine_stats } })
-  //   } else {
-  //     notification.error({
-  //       message: 'GETTING COMBINE STATS FAILED',
-  //       description: 'Cannot get the combined stats',
-  //       top: 65
-  //     });
-  //     return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
-  //   }
-  // }).catch((error) => {
-  //   const { response } = error || {};
-  //   const { data } = response || {};
-  //   const { message } = data || {};
-
-  //   notification.error({
-  //     message: 'GETTING COMBINE STATS FAILED',
-  //     description: message || error.message || 'Cannot get the combined stats',
-  //     top: 65
-  //   });
-
-  //   return dispatch({ type: 'FETCH_COMBINED_STATS_FAILED' })
-  // })
-}
 
 export const setPageNumber = (page_no) => (dispatch) => {
   dispatch({ type: 'SET_ORDERS_PAGE_NO_PAGINATION', payload: { page_no } })
@@ -239,5 +204,97 @@ export const updateStatus = (some) => (dispatch, getState) => {
     });
     return dispatch({ type: 'UPDATE_ROW_STATUS_FAILED', payload: { status: false } })
 
+  })
+}
+
+export const updateOrderItem = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_ORDER_ITEM_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order-item`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'STATUS UPDATE SUCCESSFULL',
+        description: 'Status has been successfully updated',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATING_ORDER_ITEM_SUCCESS', payload: { success } });
+    } else {
+      notification.error({
+        message: 'STATUS UPDATE FAILED',
+        description: 'Status cannot be updated',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED', payload: { success } })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'STATUS UPDATE FAILED',
+      description: message || 'Status cannot be updated',
+      top: 65
+    });
+    dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED', payload: { success: false } });
+    return { error };
+  });
+};
+
+export const getSupplierSetting = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
+  dispatch({ type: 'FETCHING_SUPPLIER_SETTING_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/supplier_setting/all`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { getRes: setting } = data || {};
+      return dispatch({ type: 'FETCHING_SUPPLIER_SETTING_SUCCESS', payload: { setting: setting[0] } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Supplier Settings FAILED',
+      description: error.message || 'Fetching Supplier Settings Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_SUPPLIER_SETTING_FALSE' });
+    return { error };
+  })
+}
+
+export const markCompleted = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
+  return axios({
+    method: 'POST',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/mark-completed`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'Mark completed FAILED',
+      description: error.message || 'Mark completed Failed',
+      top: 65
+    });
+    dispatch({ type: 'ORDER_COMPLETE_FAILED' });
+    return { error };
   })
 }

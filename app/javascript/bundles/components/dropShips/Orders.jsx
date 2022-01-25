@@ -1,8 +1,10 @@
 import React, { Component, Fragment } from 'react';
 import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
+import VAProcessingForm from './VAProcessingForm';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -10,13 +12,15 @@ const { Option } = Select;
 class Orders extends Component {
 
   state = {
-    status: {}
+    status: {},
+    isVAModalVisible: false,
+    activeOrder: null,
   }
 
   componentDidMount() {
-    const { getOrders, combinedStats } = this.props
+    const { getOrders, getSupplierSetting } = this.props
     getOrders();
-    combinedStats();
+    getSupplierSetting();
   }
 
   gridReady = (params) => {
@@ -29,32 +33,6 @@ class Orders extends Component {
     resizable: true
   }
 
-  setRetailCost = (params) => {
-    const { newValue, oldValue, data, node } = params;
-    const { id } = data;
-    const { resetPurchaseCost } = this.props;
-    const intNewValue = parseFloat(newValue, 10);
-    if (newValue !== oldValue) {
-      if (!intNewValue) {
-        notification.error({
-          message: 'RETAILOR PURCHASE COST',
-          description: "Please enter an invalid value",
-          top: 65
-        })
-        return;
-      }
-      params.data.somethign = params.newValue;
-      resetPurchaseCost(id, newValue).then((data) => {
-        const { mws_order_item } = data.payload;
-        node.data = mws_order_item;
-        this.gridApi.redrawRows({
-          rowNodes: [node]
-        })
-      })
-    }
-    return true;
-  }
-
   formatAmount = (amount) => {
     let value = 'N/A';
     if ((amount || amount === 0) && (amount !== 'N/A')) {
@@ -65,15 +43,13 @@ class Orders extends Component {
   }
 
   handleDropDownChange = (value, id) => {
-    const { updateStatus, getOrders } = this.props;
-    extend(this.state.status, { dropDownValue: value, mws_order_item_id: id })
-    updateStatus(this.state.status).then(({ payload }) => {
-      const { status } = payload || {};
-      if (status) {
+    const { updateOrderItem, getOrders } = this.props;
+    updateOrderItem({ id, status: value }).then(({ payload }) => {
+      const { success } = payload || {};
+      if (success) {
         getOrders()
       }
-
-    })
+    });
   }
 
   creditCardHandler = (params) => {
@@ -87,7 +63,6 @@ class Orders extends Component {
         if (status) {
           getOrders()
         }
-
       })
     }
   }
@@ -99,6 +74,22 @@ class Orders extends Component {
     ship_postal_code ? (addressStr = addressStr + `${ship_postal_code},`) : addressStr;
     ship_country ? (addressStr = addressStr + `${ship_country}`) : addressStr;
     return addressStr;
+  }
+
+  showVAModal = (data) => {
+    const { activeTab } = this.state;
+    let modalData = data;
+    this.setState({
+      activeOrder: modalData ,
+      isVAModalVisible: true,
+    })
+  }
+
+  closeVAModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVAModalVisible: false,
+    })
   }
 
   columnDefinition = [
@@ -270,27 +261,32 @@ class Orders extends Component {
       }
     },
     {
-      headerName: 'Retailer Purchase Cost',
-      field: 'retailer_purchase_cost',
-      pinned: 'right',
+      headerName: 'Actions',
       width: 100,
-      editable: true,
-      valueSetter: this.setRetailCost,
-      cellRendererFramework: ({ value }) => {
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
         return (
-          <div>
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            {value ? value : 'N/A'}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
+            <Tooltip title='Mark Fulfilled By VA'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.showVAModal(data)}
+              >
+                <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
           </div>
         )
-
       }
     }
   ]
 
   refreshGrid = () => {
-    const { getOrders } = this.props
+    const { getOrders, getSupplierSetting } = this.props
     getOrders();
+    getSupplierSetting();
   }
 
   changePage = (pageNumber) => {
@@ -330,14 +326,14 @@ class Orders extends Component {
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, fetchingCombinedStats } = this.props;
-    console.log("🚀 ~ file: Orders.jsx ~ line 333 ~ Orders ~ render ~ this.props", this.props)
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted } = this.props;
+    const { isVAModalVisible, activeOrder } = this.state;
 
     return (
       <Fragment>
         <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
           <div style={{ padding: '0 23px', marginBottom: '13px' }}>
-            <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
+            <Spin spinning={fetchingForOrders} tip="Loading ....." size="small">
               <Row gutter={16}>
                 <Col span={6}>
                   <Card size="small">
@@ -351,12 +347,12 @@ class Orders extends Component {
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Profit" value={combined_stats.totalSales ? `$${combined_stats['totalSales']}` : 'N/A'} />
+                    <Statistic title="Total Profit" value={combined_stats.totalSales ? `$${round(combined_stats['totalProfit'], 2)}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Sales" value={combined_stats.totalSales ? `$${combined_stats['totalSales']}` : 'N/A'} />
+                    <Statistic title="Total Sales" value={combined_stats.totalSales ? `$${round(combined_stats['totalSales'], 2)}` : 'N/A'} />
                   </Card>
                 </Col>
               </Row>
@@ -444,8 +440,15 @@ class Orders extends Component {
               </Col>
             </Row>
           </div>
-
         </div>
+        <VAProcessingForm
+         isVAModalVisible={isVAModalVisible}
+         closeVAModal={this.closeVAModal}
+         getOrders={getOrders}
+         activeOrder={activeOrder}
+         setting={setting}
+         markCompleted={markCompleted}
+        />
       </Fragment>
     );
   }
