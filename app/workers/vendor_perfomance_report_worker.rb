@@ -10,8 +10,8 @@ class VendorPerfomanceReportWorker
   end
 
   def generate_report
-    FileUtils::mkdir_p 'public/vendors_performance_reports' unless File.directory?('public/vendors_performance_reports')
-    dir_path = Rails.root.join('public/vendors_performance_reports')
+    FileUtils::mkdir_p 'public/vendors_sales_reports' unless File.directory?('public/vendors_sales_reports')
+    dir_path = Rails.root.join('public/vendors_sales_reports')
     save_path = dir_path.join("Vendors_Daily_Performance_Report_#{Date.current.to_s}.xlsx")
 
     xlsx_package = Axlsx::Package.new
@@ -46,9 +46,9 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['', '', '', '']
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    UserMailer.vendors_performance_report('martin@sales.support', save_path).deliver_now
+    UserMailer.vendors_sales_report('martin@sales.support', save_path).deliver_now
 
-    `rm -fr public/vendors_performance_reports`
+    `rm -fr public/vendors_sales_reports`
   end
 
   def vendor_codes
