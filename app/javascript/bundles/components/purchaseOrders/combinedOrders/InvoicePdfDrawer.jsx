@@ -98,9 +98,10 @@ const uploadToS3 = ({ url, buffer, type, name }) => {
 const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
   const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
 
-  let name = `${userId}_${po_name}_1.pdf`;
   let type = 'application/pdf';
   let invoice_version = invoice_urls.length + 1;
+  let name = `${userId}_${po_name}_${invoice_version}.pdf`;
+
   const { warehouse_received_cost_in_units, balanceDue } = drawerExtras || {};
 
   approveInvoice(pendingPoIndexId, balanceDue).then(({ payload }) => {
@@ -112,7 +113,7 @@ const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_
     };
 
     Promise.all([
-      getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
+      getPreSignedUrl(name, 'application/pdf'),
     ]).then(([url]) => {
       const buffer = handleFileObjectToBuffer(invoicePdf);
       uploadToS3({
@@ -237,7 +238,8 @@ const InvoicePdfPreview = (props) => {
     fetchingForUpdate,
     subGridApi,
     nodeReference,
-    disabledApproveButton
+    disabledApproveButton,
+    setConvertingImageToBase64
   } = props;
   const {
     po_name,
@@ -397,6 +399,7 @@ const InvoicePdfPreview = (props) => {
           setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
           subGridApi={subGridApi}
           nodeReference={nodeReference}
+          setConvertingImageToBase64={setConvertingImageToBase64}
           {...props}
         />
       </Drawer>

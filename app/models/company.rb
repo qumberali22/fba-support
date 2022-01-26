@@ -13,7 +13,7 @@
 #  aws_api_secretkey :string(255)
 #  aws_assoicate_tag :string(255)
 #  mws_api_key       :string(255)
-#  logo              :string(255)
+#  logo              :text
 #
 # Indexes
 #
