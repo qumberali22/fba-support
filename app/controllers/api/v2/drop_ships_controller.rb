@@ -39,6 +39,13 @@ class Api::V2::DropShipsController < ActionController::API
     render json: {status: true, message: @message}, status: 200
   end
 
+  def find_by_query
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:identifier].blank?
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    drop_ship_mappings = user.drop_ship_mappings.where(amazon_identifier: params[:identifier])
+    render json: {status: true, message: "Fetched Successfully!", drop_ship_mappings: drop_ship_mappings.as_json}, status: 200
+  end
+
   def update
     @drop_ship_mapping.update(drop_ship_params)
     render json: {status: true, message: "Updated Successfully", drop_ship_mapping: @drop_ship_mapping.as_json}, status: 200

@@ -696,6 +696,7 @@ Rails.application.routes.draw do
           get :orders
           get :combine_stats
           patch :update_user_status_and_card
+          get :find_by_query
         end
         member do
           put :walmart_account_status
@@ -921,7 +922,7 @@ Rails.application.routes.draw do
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
-  
+
   get '/react/charge_client/:id' => 'react/charge_client#index'
 
   namespace :react do
