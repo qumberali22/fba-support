@@ -331,6 +331,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
+  def vendors_performance_report(email, file_path)
+    attachments["vendors_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Vendors Performance Report")
+  end
+
   def notify_recieving_blocked(user)
     @user = user
     affiliate_manager_email = user.affiliate_manager&.email
