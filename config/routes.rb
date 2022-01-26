@@ -356,15 +356,19 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          post :add_bank
           get :list_cards
+          get :list_cards_and_banks
           post :create_charge
           post :mark_as_charged
           get :distro_history
+          get :payment_status
           post :update_charge_amount
         end
       end
       resources :companies do
         collection do
+          get :presigned_url
           get :my_company
         end
       end
@@ -634,6 +638,8 @@ Rails.application.routes.draw do
           get :cost_by_order_id
           get :detail_by_vendorasin_of_order_id
           get :re_approve_invoices_count
+          post :email_charge_link
+          get :distribution_details
         end
         member do
           post :add_items_to_work_order
@@ -915,6 +921,8 @@ Rails.application.routes.draw do
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
+  
+  get '/react/charge_client/:id' => 'react/charge_client#index'
 
   namespace :react do
     resources :seller_skus do

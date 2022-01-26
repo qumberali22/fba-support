@@ -1,0 +1,11 @@
+<style>
+   #ChargeClientApp-parent-component{
+    height: 100%;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+   }
+</style>
+<%= react_component("ChargeClientApp", props: {
+   currentUser: current_user
+}, prerender: false, id: "ChargeClientApp-parent-component") %>

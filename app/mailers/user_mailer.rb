@@ -163,6 +163,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
+  def distro_charge_link(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Distro Payment for #{pending_po_index.formatted_po_name} Requested!")
+  end
+
   def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
@@ -323,6 +329,12 @@ class UserMailer < ApplicationMailer
     attachments["affiliates_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
+  end
+
+  def vendors_performance_report(email, file_path)
+    attachments["vendors_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com", "m.adeel@qbatch.com"], from: "info@sales.support", subject: "Vendors Performance Report")
   end
 
   def notify_recieving_blocked(user)
