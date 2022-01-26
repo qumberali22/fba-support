@@ -220,20 +220,21 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Source',
       field: 'marketplaceCustomerOrderId',
-      width: 150,
+      width: 100,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
-        const data = orderItems.map(item => item.supplierOrder?.source)
+        const data = orderItems.map(item => item?.source)
         return (
           <div >
             {data.join(",")}
           </div>
         )
       }
-    }, {
+    },
+    {
       headerName: 'Source Order Id',
       field: 'marketplaceCustomerOrderId',
-      width: 150,
+      width: 160,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
         const data = orderItems.map(item => item.supplierOrder?.sourceOrderId)
@@ -243,7 +244,21 @@ class OrdersGrid extends React.Component {
           </div>
         )
       }
-    }, {
+    },
+    {
+      headerName: 'Marketplace Source',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const source = orderItems[0]?.marketplaceSource
+        return (
+          <div>
+            {source || 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Quantity',
       field: 'orderItems.length',
       width: 100,

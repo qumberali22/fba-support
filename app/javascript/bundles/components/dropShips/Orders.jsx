@@ -5,6 +5,7 @@ import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
 import VAProcessingForm from './VAProcessingForm';
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -147,42 +148,27 @@ class Orders extends Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
-      headerName: 'Updated At',
-      field: 'updatedAt',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { updatedAt } = data || {};
-        return updatedAt ? moment(updatedAt).format('LL hh:mm:ss') : 'N/A'
-      }
-    },
-    {
-      headerName: 'Amazon Status',
+      headerName: 'Status',
       field: 'status',
       width: 150,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Date',
-      children: [
-        {
-          headerName: 'Purchase Date',
-          field: 'order.orderDate',
-          width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
-        },
-        {
-          headerName: 'Estimated Delivery',
-          field: 'order.estimatedDeliveryDate',
-          width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
-        },
-        {
-          headerName: 'Ship By Date',
-          field: 'order.estimatedShipDate',
-          width: 190,
-          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
-        }
-      ]
+      headerName: 'Status Message',
+      field: 'aoStatus',
+      width: 400,
+      cellRendererFramework: (params) => {
+        const { aoStatus } = params.data;
+        return (
+          <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
+        )
+      }
+    },
+    {
+      headerName: 'Credit Card',
+      field: 'supplierOrder.creditCardNum',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Ship To',
@@ -226,6 +212,41 @@ class Orders extends Component {
       }]
     },
     {
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Purchase Date',
+          field: 'order.orderDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Estimated Delivery',
+          field: 'order.estimatedDeliveryDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Ship By Date',
+          field: 'order.estimatedShipDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        }
+      ]
+    },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      width: 190,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Updated At',
+      field: 'updatedAt',
+      width: 190,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
       headerName: 'User Status',
       field: 'user_status',
       pinned: 'right',
@@ -245,22 +266,6 @@ class Orders extends Component {
       }
     },
     {
-      headerName: 'Credit Card',
-      field: 'credit_card',
-      pinned: 'right',
-      width: 170,
-      editable: true,
-      valueSetter: this.creditCardHandler,
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            {value ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '10px' }} />
-          </div>
-        )
-      }
-    },
-    {
       headerName: 'Actions',
       width: 100,
       pinned: 'right',
@@ -268,15 +273,18 @@ class Orders extends Component {
         const data = params.data;
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
-            <Tooltip title='Mark Fulfilled By VA'>
-              <Button
-                style={{ width: 35, marginRight: '5px' }}
-                size='small'
-                onClick={() => this.showVAModal(data)}
-              >
-                <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-              </Button>
-            </Tooltip>
+          { !data.supplierOrderId ? 
+              <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                  onClick={() => this.showVAModal(data)}
+                >
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+              </Tooltip>
+            : ""
+          }
           </div>
         )
       }
@@ -319,7 +327,6 @@ class Orders extends Component {
   handleRangePicker = (val) => {
     const { setDateRange, getOrders, setPageNumber } = this.props;
     const date = val.map((item) => moment(item));
-    console.log("🚀 ~ file: Orders.jsx ~ line 326 ~ Orders ~ date", date)
     setPageNumber(1);
     setDateRange(date);
     getOrders()

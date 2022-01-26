@@ -1,8 +1,7 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
+import { Row, Col, Input, Typography, InputNumber, Button, Modal, Form, Select, Divider } from 'antd';
 const { Text } = Typography;
 import { round } from 'lodash';
-import { STATES } from '../../constants/vendors';
 import { PACKAGING_COST } from '../../constants/aoStatus'
 const { Option } = Select;
 
@@ -16,6 +15,7 @@ class VAModal extends React.Component {
       promotions: 0,
       tax: 0,
       orderTotal: 0,
+      creditCardNum: 0
     },
     formFilled: false,
     selectedAddress: null,
@@ -52,7 +52,7 @@ class VAModal extends React.Component {
       const { markCompleted, getOrders } = this.props;
       if (!err) {
         if (activeOrder) {
-          const data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id };
+          const data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
           markCompleted(data).then(() => {
             getOrders();
             this.cancelVAUpdate();
@@ -219,7 +219,7 @@ class VAModal extends React.Component {
           <Row gutter={24}>
             <Col span={12}>
               <Form.Item label="Credit Card">
-                {getFieldDecorator('creditCard', {
+                {getFieldDecorator('creditCardNum', {
                     rules: [
                     {
                       required: true,
@@ -228,7 +228,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={e => this.handleOnChange(e, 'creditCard')} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'creditCardNum')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
