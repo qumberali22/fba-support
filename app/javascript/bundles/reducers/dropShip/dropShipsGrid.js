@@ -7,7 +7,8 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  supplier: {}
 };
 
 const dropShipsGrid = (state = initialState, action) => {
@@ -52,6 +53,40 @@ const dropShipsGrid = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'FETCHING_SUPPLIER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
+    case 'FETCHING_SUPPLIER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      }
+    }
+    case 'FETCHING_SUPPLIER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+    case 'UPDATING_SUPPLIER_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_SUPPLIER_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_SUPPLIER_FAILED': {
+      return {
+        ...state
       };
     }
     default:

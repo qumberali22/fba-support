@@ -53,21 +53,6 @@ class Orders extends Component {
     });
   }
 
-  creditCardHandler = (params) => {
-    const { updateStatus, getOrders } = this.props;
-    const { newValue, oldValue, data, node } = params;
-    const { id } = data || {};
-    if (newValue !== oldValue) {
-      extend(this.state.status, { creditCardValue: newValue }, { mws_order_item_id: id })
-      updateStatus(this.state.status).then(({ payload }) => {
-        const { status } = payload || {};
-        if (status) {
-          getOrders()
-        }
-      })
-    }
-  }
-
   shipToAddress = ({ ship_city, ship_country, ship_postal_code, ship_state }) => {
     let addressStr = '';
     ship_city ? (addressStr = addressStr + `${ship_city},`) : addressStr;

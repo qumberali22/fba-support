@@ -151,3 +151,55 @@ export const deleteDropShip = (id) => (dispatch) => {
       return dispatch({ type: 'REMOVE_DROP_SHIP_FAILED' });
     });
 };
+
+export const getSuppliers = () => (dispatch, getState) => {
+  const { authToken } = getState().currentUser;
+
+  dispatch({ type: 'FETCHING_SUPPLIER_REQUEST' })
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/supplier/all`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { getRes: supplier } = data || {};
+      return dispatch({ type: 'FETCHING_SUPPLIER_SUCCESS', payload: { supplier: supplier[0] } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING Suppliers FAILED',
+      description: error.message || 'Fetching Suppliers Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_SUPPLIER_FALSE' });
+    return { error };
+  })
+}
+
+export const updateSupplier = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATING_SUPPLIER_REQUEST' });
+  return axios({
+    method: 'PUT',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/supplier/update-supplier-status`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      return dispatch({ type: 'UPDATING_SUPPLIER_SUCCESS', payload: { success } });
+    } else {
+      return dispatch({ type: 'UPDATING_SUPPLIER_FAILED', payload: { success } })
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    dispatch({ type: 'UPDATING_SUPPLIER_FAILED', payload: { success: false } });
+    return { error };
+  });
+};

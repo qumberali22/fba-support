@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal } from 'antd';
+import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -282,6 +282,11 @@ const handleDeleteDropShip = (id, props) => {
   });
 };
 
+const checkChange = (value, props) => {
+  const { updateSupplier } = props || {};
+  updateSupplier({twoStepStatus: value});
+}
+
 const setKeywordFilter = _.debounce(function (event, props) {
   const { setKeywordFilter, setPageNumber, getDropShips } = props;
   const keyword = event.target.value;
@@ -292,17 +297,31 @@ const setKeywordFilter = _.debounce(function (event, props) {
 }, 500);
 
 const Grid = (props) => {
-  const { dropShipGrid, getDropShips } = props;
-  const { pagination, total_records, dropShips, fetching } = dropShipGrid;
+  const { dropShipGrid, getDropShips, getSuppliers } = props;
+  const { pagination, total_records, dropShips, fetching, supplier } = dropShipGrid;
 
   useEffect(() => {
     getDropShips();
+    getSuppliers();
   }, []);
+
   return (
     <div style={{ height: '100%', marginLeft: '-22px', marginRight: '-24px' }}>
       <PageHeader
         style={{ height: '54px' }}
         extra={[
+          <Tooltip key="1" title="Two Step Status">
+            {supplier && 
+            <Switch
+              key="2"
+              checkedChildren="Two Step Enable"
+              unCheckedChildren="Two Step Disable"
+              checked={supplier.twoStepStatus || false}
+              style={{ marginRight: '10px' }}
+              onChange={(value) => checkChange(value, props)}
+            />
+            }
+          </Tooltip>,
           <Select
             key='statusFilter'
             allowClear
