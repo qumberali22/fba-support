@@ -1,5 +1,5 @@
 class Api::V2::VendorAsinsController < ActionController::API
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:fetch_dimensions, :update_dimensions]
   impersonates :user
 
   def update_distro_cost
@@ -9,6 +9,42 @@ class Api::V2::VendorAsinsController < ActionController::API
     asin_with_cost = vendorasin.asin_with_costs.where(order_id: params[:order_id]).first_or_create
     asin_with_cost.update(cost: params[:cost])
     render json: {status: true, message: 'Updated Successfully!', asin_with_cost: asin_with_cost}, status: 200
+  end
+
+  def fetch_dimensions
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['asin'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email) if email.present?
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      vendorasin = Vendorasin.find_by(asin: params['asin'])
+
+      ((render json: { success: true, email: email, asin: params['asin'], dimensions: { 
+        item_length: vendorasin.packagelength,
+        item_width: vendorasin.packagewidth,
+        item_height: vendorasin.packageheight,
+        item_weight: vendorasin.packageweight
+      }
+         }, status: 200);return)
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
+  end
+
+  def update_dimensions
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['asin'].blank? || params['dimensions'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email) if email.present?
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      vendorasin = Vendorasin.find_by(asin: params['asin'])
+      vendorasin.update(params['dimensions'])
+      ((render json: { success: true}, status: 200);return)
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
   end
 
 end
