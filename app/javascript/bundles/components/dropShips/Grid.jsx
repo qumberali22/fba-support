@@ -283,8 +283,10 @@ const handleDeleteDropShip = (id, props) => {
 };
 
 const checkChange = (value, props) => {
-  const { updateSupplier } = props || {};
-  updateSupplier({twoStepStatus: value});
+  const { updateSupplier, getSuppliers } = props || {};
+  updateSupplier({twoStepStatus: value}).then(() => {
+    getSuppliers();
+  });
 }
 
 const setKeywordFilter = _.debounce(function (event, props) {
@@ -297,7 +299,7 @@ const setKeywordFilter = _.debounce(function (event, props) {
 }, 500);
 
 const Grid = (props) => {
-  const { dropShipGrid, getDropShips, getSuppliers } = props;
+  const { dropShipGrid, getDropShips, getSuppliers, currentUser } = props;
   const { pagination, total_records, dropShips, fetching, supplier } = dropShipGrid;
 
   useEffect(() => {
@@ -310,18 +312,21 @@ const Grid = (props) => {
       <PageHeader
         style={{ height: '54px' }}
         extra={[
-          <Tooltip key="1" title="Two Step Status">
-            {supplier && 
-            <Switch
-              key="2"
-              checkedChildren="Two Step Enable"
-              unCheckedChildren="Two Step Disable"
-              checked={supplier.twoStepStatus || false}
-              style={{ marginRight: '10px' }}
-              onChange={(value) => checkChange(value, props)}
-            />
+          <>
+            {supplier ? 
+              <Tooltip key="1" title="Two Step Status">
+                <Switch
+                  key="2"
+                  checkedChildren="Two Step Enable"
+                  unCheckedChildren="Two Step Disable"
+                  checked={supplier.twoStepStatus}
+                  style={{ marginRight: '10px' }}
+                  onChange={(value) => checkChange(value, props)}
+                />
+              </Tooltip>
+              : ""
             }
-          </Tooltip>,
+          </>,
           <Select
             key='statusFilter'
             allowClear
