@@ -295,6 +295,10 @@ Rails.application.routes.draw do
         member do
           put :update_distro_cost
         end
+        collection do
+          post :fetch_dimensions
+          put :update_dimensions
+        end
       end
       resources :invoices do
         collection do
