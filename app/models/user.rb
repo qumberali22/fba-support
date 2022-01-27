@@ -937,6 +937,26 @@ class User < ApplicationRecord
     end
   end
 
+  def update_crendetial_over_ao
+    begin
+      url = "https://ao-api.sales.support/api/v1/unauthorized/add-amazon-supplier"
+      body = {
+        "email": email,
+        "refreshToken": refresh_token
+      }
+
+      response = HTTParty.put(url, body: body.to_json)
+      if response.code == 200
+        self.update()
+      end
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: id, error: "Error in Repricer #{e}"}
+      )
+    end
+  end 
+
   def account_title_for_lister(account_type = 'Walmart')
     "#{account_type}-#{user_name}".upcase
   end
