@@ -13,7 +13,9 @@
 #  aws_api_secretkey :string(255)
 #  aws_assoicate_tag :string(255)
 #  mws_api_key       :string(255)
-#  logo              :text
+#  logo              :text(65535)
+#  distribution_logo :string(255)
+#  distribution_name :string(255)
 #
 # Indexes
 #

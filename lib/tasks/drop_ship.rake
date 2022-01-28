@@ -36,7 +36,7 @@ namespace :drop_ship do
           if seller_sku
             vendorasin = seller_sku.vendorasin
             dimensions = {packagelength: vendorasin.packagelength.to_f, packageheight: vendorasin.packageheight.to_f, packagewidth: vendorasin.packagewidth.to_f, packageweight: vendorasin.packageweight.to_f} if vendorasin
-            data = {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity, bundle_quantity: drop_ship_mapping.bundle_quantity, is_walmart_plus_account: user.is_walmart_plus_account, dimensions: dimensions}
+            data = {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity, bundle_quantity: drop_ship_mapping.bundle_quantity, is_walmart_plus_account: user.is_walmart_plus_account, dimensions: dimensions, is_two_step_shipping: drop_ship_mapping.is_two_step_shipping}
             add_product_data_to_output_queue(data, user)
           else
             not_fbm_products << drop_ship_mapping.id

@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: own_informations
+#
+#  id                     :integer          not null, primary key
+#  total_standard_storage :integer          default(0)
+#  total_oversize_storage :integer          default(0)
+#  total_clothing_storage :integer          default(0)
+#  total_footwear_storage :integer          default(0)
+#  used_standard_storage  :integer          default(0)
+#  used_oversize_storage  :integer          default(0)
+#  used_clothing_storage  :integer          default(0)
+#  used_footwear_storage  :integer          default(0)
+#  user_id                :integer
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  last_updated_at        :datetime
+#
+# Indexes
+#
+#  index_own_informations_on_user_id  (user_id)
+#
+
 #     integer  "total_standard_storage"
 #     integer  "total_oversize_storage"
 #     integer  "total_clothing_storage"

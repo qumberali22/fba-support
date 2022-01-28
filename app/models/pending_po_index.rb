@@ -46,19 +46,20 @@
 #  adjustment_amount          :float(24)
 #  adjustment_reason          :text(65535)
 #  adjustment_date            :datetime
-#  added_at_for_distro        :datetime
 #  credit_charge              :float(24)        default(0.0)
 #  cpo_invoice_urls           :text(65535)
 #  case_packed                :boolean
 #  distro_user_id             :integer
 #  storage_status             :string(255)
-#  invoice_status             :integer
+#  qb_source_type             :string(255)
+#  added_at_for_distro        :datetime
+#  invoice_status             :integer          default("UNPAID")
 #
 # Indexes
 #
-#  index_pending_po_indices_on_deleted_at       (deleted_at)
-#  index_pending_po_indices_on_order_id         (order_id)
-#  index_pending_po_indices_on_vendor_id        (vendor_id)
+#  index_pending_po_indices_on_deleted_at  (deleted_at)
+#  index_pending_po_indices_on_order_id    (order_id)
+#  index_pending_po_indices_on_vendor_id   (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord

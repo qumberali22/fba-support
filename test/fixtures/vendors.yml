@@ -35,7 +35,6 @@
 #  vendor_category_id        :integer
 #  inactive                  :boolean          default(FALSE)
 #  supplier_prefix           :string(255)      default("")
-#  po_refresh_at             :datetime
 #  file_as_po_name           :string(255)
 #  po_order_skus_info        :integer
 #  auto_po_order_skus_info   :integer
@@ -46,6 +45,11 @@
 #  po_order_profit_info      :float(24)
 #  auto_po_order_profit_info :float(24)
 #  account_status            :string(255)
+#  leadtime_min              :integer
+#  leadtime_max              :integer
+#  vendor_note               :string(255)
+#  amazon_category           :string(255)
+#  last_refreshed_at         :datetime
 #
 # Indexes
 #
