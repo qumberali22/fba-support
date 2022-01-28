@@ -6,14 +6,20 @@ class Api::V2::DropShipsController < ActionController::API
   def index
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
+    if params[:email].present?
+      current_user = User.find_by_email(params[:email])
+      ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) unless current_user
+    end
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
     drop_ship_mappings = user.drop_ship_mappings
     drop_ship_mappings = drop_ship_mappings.where('site_identifier LIKE :search OR amazon_identifier LIKE :search', search: "%#{@search}%")
     drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
+    drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
+    drop_ship_mappings = drop_ship_mappings.where(amazon_identifier: @skus) if @skus.present?
     total_records = drop_ship_mappings.count
-    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json}, status: 200
+    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json(email: params[:email])}, status: 200
   end
 
   def create
@@ -37,6 +43,13 @@ class Api::V2::DropShipsController < ActionController::API
     check_or_subscribe()
     DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
     render json: {status: true, message: @message}, status: 200
+  end
+
+  def find_by_query
+    ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:identifier].blank?
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    drop_ship_mappings = user.drop_ship_mappings.where(amazon_identifier: params[:identifier])
+    render json: {status: true, message: "Fetched Successfully!", drop_ship_mappings: drop_ship_mappings.as_json}, status: 200
   end
 
   def update
@@ -87,6 +100,10 @@ class Api::V2::DropShipsController < ActionController::API
       when "date_range"
         @start_date = filter[:value][:start_date]
         @end_date = filter[:value][:end_date]
+      when "is_two_step_shipping"
+        @is_two_step_shipping = filter[:value]
+      when "skus"
+        @skus = filter[:value]
       end
     end
   end
@@ -129,7 +146,8 @@ class Api::V2::DropShipsController < ActionController::API
   def drop_ship_params
     params[:drop_ship] = JSON.parse(params[:drop_ship])
     params.require(:drop_ship).permit(
-      :bundle_quantity
+      :bundle_quantity,
+      :is_two_step_shipping
     )
   end
 
