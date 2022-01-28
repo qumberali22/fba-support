@@ -6,5 +6,6 @@ class ChargeFailedInvoicesWorker
 
   def perform
     ManageRequestedInvoicesService.new.manage_payment_status
+    ManageFailedPaymentsService.new.manage_payment_status
   end
 end
