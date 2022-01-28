@@ -117,6 +117,28 @@ const handleProcessStatusFilter = (props, status) => {
   getDropShips();
 };
 
+const handleTwoStepStatusChange = (params, props) => {
+  let { newValue, node, column } = params;
+  const { updateDropShip, getDropShips } = props;
+  const { colDef } = column;
+  const { headerName, field } = colDef
+  const { id } = params.data;
+  updateDropShip({
+    id,
+    field,
+    columnName: headerName,
+    value: newValue
+  }).then(({ payload }) => {
+    if (payload) {
+      const { is_two_step_shipping } = payload
+      node.data.is_two_step_shipping = is_two_step_shipping;
+      gridApi.redrawRows({
+        rowNodes: [node]
+      });
+    }
+  })
+}
+
 const getColumnDefinitions = (props) => {
   return [
     {
@@ -252,6 +274,26 @@ const getColumnDefinitions = (props) => {
       pinned: 'right',
       cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
     }, {
+      headerName: 'Two Step Shipping',
+      field: 'is_two_step_shipping',
+      width: 150,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { value } = params;
+        return (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: 'center', marginTop: '3px' }}>
+            <Switch
+              key="2"
+              checkedChildren="Enable"
+              unCheckedChildren="Disable"
+              checked={value}
+              style={{ marginRight: '10px' }}
+              onChange={(value) => handleTwoStepStatusChange(params, props)}
+            />
+          </div>
+        );
+      }
+    }, {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
@@ -282,13 +324,6 @@ const handleDeleteDropShip = (id, props) => {
   });
 };
 
-const checkChange = (value, props) => {
-  const { updateSupplier, getSuppliers } = props || {};
-  updateSupplier({twoStepStatus: value}).then(() => {
-    getSuppliers();
-  });
-}
-
 const setKeywordFilter = _.debounce(function (event, props) {
   const { setKeywordFilter, setPageNumber, getDropShips } = props;
   const keyword = event.target.value;
@@ -299,12 +334,11 @@ const setKeywordFilter = _.debounce(function (event, props) {
 }, 500);
 
 const Grid = (props) => {
-  const { dropShipGrid, getDropShips, getSuppliers, currentUser } = props;
-  const { pagination, total_records, dropShips, fetching, supplier } = dropShipGrid;
+  const { dropShipGrid, getDropShips } = props;
+  const { pagination, total_records, dropShips, fetching } = dropShipGrid;
 
   useEffect(() => {
     getDropShips();
-    getSuppliers();
   }, []);
 
   return (
@@ -312,21 +346,6 @@ const Grid = (props) => {
       <PageHeader
         style={{ height: '54px' }}
         extra={[
-          <>
-            {supplier ? 
-              <Tooltip key="1" title="Two Step Status">
-                <Switch
-                  key="2"
-                  checkedChildren="Two Step Enable"
-                  unCheckedChildren="Two Step Disable"
-                  checked={supplier.twoStepStatus}
-                  style={{ marginRight: '10px' }}
-                  onChange={(value) => checkChange(value, props)}
-                />
-              </Tooltip>
-              : ""
-            }
-          </>,
           <Select
             key='statusFilter'
             allowClear
