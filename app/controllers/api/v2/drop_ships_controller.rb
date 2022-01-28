@@ -19,7 +19,7 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
     drop_ship_mappings = drop_ship_mappings.where(amazon_identifier: @skus) if @skus.present?
     total_records = drop_ship_mappings.count
-    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json(email: params[:email])}, status: 200
+    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json()}, status: 200
   end
 
   def create
