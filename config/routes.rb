@@ -63,6 +63,12 @@ Rails.application.routes.draw do
       get :download_valid_skus, defaults: { format: :csv }
     end
   end
+  resources :auth do
+    collection do
+      get :login
+      get '/selling-partner', to: 'auth#selling_partner'
+    end
+  end
   get '/sellerskus/load' => 'seller_skus#load'
 
   devise_scope :user do
@@ -294,6 +300,10 @@ Rails.application.routes.draw do
       resources :vendor_asins do
         member do
           put :update_distro_cost
+        end
+        collection do
+          post :fetch_dimensions
+          put :update_dimensions
         end
       end
       resources :invoices do
