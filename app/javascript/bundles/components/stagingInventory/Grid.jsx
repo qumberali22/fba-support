@@ -1142,7 +1142,7 @@ class Grid extends React.Component {
       return (
         <Option key={id} value={id} label={label}>
           <div>{full_name}</div>
-          {/* <div style={{ fontSize: "13px" }}>{email}</div> */}
+          <div className="selected-email" style={{ fontSize: "13px" }}>{email}</div>
         </Option>
       );
     });
