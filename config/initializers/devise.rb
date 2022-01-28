@@ -14,6 +14,17 @@ Devise.setup do |config|
   # with default "from" parameter.
   config.mailer_sender = 'info@sales.support'
 
+  config.jwt do |jwt|
+    jwt.secret = ENV['jwt_secret_key']
+    jwt.dispatch_requests = [
+      ['POST', %r{^/users/sign_in$}]
+    ]
+    jwt.revocation_requests = [
+      ['DELETE', %r{^/users/sign_out$}]
+    ]
+    jwt.expiration_time = 30.minutes.to_i
+  end
+
   # Configure the class responsible to send e-mails.
   # config.mailer = 'Devise::Mailer'
 

@@ -65,27 +65,16 @@ class ApplicationController < ActionController::Base
   def dashboard
   end
 
-  def after_sign_in_path_for(resource)
-    super
-
-    sign_in(resource)
-    if current_user.first_name.empty? || current_user.last_name.empty?
-      flash[:alert] = "Please input name!"
-      profile_path
-    else
-      flash[:alert] = "Signed in successfully!"
-      if mobile_device?
-        react_fba_removal_shipments_search_path
-      elsif current_user.role_id
-        case current_user.role.name
-        when Role::WAREHOUSE_MANAGER
-          dashboard_dashboard_admin_path
-        else
-          react_catalog_jobs_path
-        end
-      end
-    end
-  end
+  # def after_sign_in_path_for(resource)
+  #   super
+  #   sign_in(resource)
+  #   if current_user.first_name.empty? || current_user.last_name.empty?
+  #     flash[:alert] = "Please input name!"
+  #   else
+  #     flash[:alert] = "Signed in successfully!"
+  #   end
+  #   # render json: { user: current_user, success: true}
+  # end
 
   def after_sign_out_path_for(resource_or_scope)
     root_path

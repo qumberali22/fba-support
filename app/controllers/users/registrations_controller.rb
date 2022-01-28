@@ -1,5 +1,6 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   skip_before_action :check_mws_keys, :check_basic_plan, :check_company
+  respond_to :json
   # layout "users", only: [:new, :create]
   layout :resolve_layout
   # before_action :configure_sign_up_params, only: [:create]
@@ -7,8 +8,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # GET /resource/sign_up
   def new
-    # self.resource = resource_class.new(sign_up_params)
-    # store_location_for(resource, params[:redirect_to])
+    byebug
+    self.resource = resource_class.new(sign_up_params)
+    store_location_for(resource, params[:redirect_to])
     super
   end
 
@@ -129,7 +131,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
-
   def update_resource(resource, params)
     if params[:password].blank? && params[:password_confirmation].blank?
       params.delete(:password)
@@ -143,19 +144,14 @@ class Users::RegistrationsController < Devise::RegistrationsController
     if resource.key_changed(params)
       CheckUserMwsValidWorker.perform_async(resource.id)
     end
-
   end
 
-
-
   private
-    def sign_up_params
-      # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
-      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :coupon_code, company_attributes: [:name])
-    end
 
-
-
+  def sign_up_params
+    # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
+    params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :coupon_code, company_attributes: [:name])
+  end
 
   def resolve_layout
     case action_name

@@ -1,8 +1,8 @@
 class Users::SessionsController < Devise::SessionsController
-  layout :resolve_layout
   before_action :configure_sign_in_params, only: [:create]
   skip_before_filter :verify_authenticity_token, :only => :create
   skip_before_action :check_mws_keys, :check_basic_plan, :check_company
+  respond_to :json
   # GET /resource/sign_in
   # def new
   #   super
@@ -27,6 +27,21 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   private
+
+  def respond_with(resource, _opt = {})
+    super
+    sign_in(resource)
+    # if current_user.first_name.empty? || current_user.last_name.empty?
+    #   flash[:alert] = "Please input name!"
+    # else
+    #   flash[:alert] = "Signed in successfully!"
+    # end
+    # render json: { user: current_user }
+  end
+
+  def log_out_success
+    render json: { message: "You are logged out." }, status: :ok
+  end
 
   def resolve_layout
     case action_name

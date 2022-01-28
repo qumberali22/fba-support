@@ -92,6 +92,8 @@ end
 
 gem 'sprockets-rails', '2.3.3'
 gem 'devise'
+gem 'devise-jwt'
+gem 'rack-cors'
 gem 'byebug'
 gem 'exception_notification'
 # gem 'rest-client'
