@@ -40,11 +40,15 @@ class Api::V2::VendorAsinsController < ActionController::API
       user = User.find_by(email: email) if email.present?
       ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
       vendorasin = Vendorasin.find_by(asin: params['asin'])
-      vendorasin.update(params['dimensions'])
+      vendorasin.update(vendor_asins_params)
       ((render json: { success: true}, status: 200);return)
     rescue => e
       ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
     end
   end
 
+  private
+  def vendor_asins_params
+      params.require(:dimensions).permit(:packageheight, :packagelength, :packageweight, :packagewidth)
+  end
 end
