@@ -57,41 +57,14 @@ class OrdersGrid extends React.Component {
   }
 
   toggleCancelledOrders = (showCancelled) => {
-    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
-    if(showCancelled) {
-      const data = {
-        field: "aoCancelled",
-        operator: "equal",
-        value: showCancelled
-      }
-      setPageNum(1);
-      resetFilters();
-      const searchValue = this.searchInput.state.value;
-      const searchdata = {
-        field: "searchText",
-        operator: "contains",
-        value: searchValue
-      }
-      addToFilters(searchdata);
-      addToFilters(data);
-    } else {
-      const data = {
-        field: "all",
-        operator: "equal",
-        value: showCancelled
-      }
-      setPageNum(1);
-      resetFilters();
-      const searchValue = this.searchInput.state.value;
-      const searchdata = {
-        field: "searchText",
-        operator: "contains",
-        value: searchValue
-      }
-      addToFilters(searchdata);
-      addToFilters(data);
-
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    const data = {
+      field: "aoCancelled",
+      operator: "equal",
+      value: showCancelled
     }
+    setPageNum(1);
+    addToFilters(data);
     getOrders();
   }
 
