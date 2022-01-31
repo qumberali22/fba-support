@@ -3,6 +3,7 @@ import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, B
 import { AgGridReact } from 'ag-grid-react';
 import { round, isEmpty } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
+import { downloadAccountSummaryPDF } from '../../../utils/invoices/poInvoice';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -22,7 +23,9 @@ class JournalGrid extends Component {
   state = {
     isModalOpen: false,
     selectedPendingId: "",
-    selectedUserId: ''
+    selectedUserId: '',
+    selectedUserName: '',
+    isImageConvertingToBase64: false
   }
 
   componentDidMount() {
@@ -237,10 +240,12 @@ class JournalGrid extends Component {
   }
 
   selectUserFilter = (params) => {
-    const { getJournals, setPage, applyFilter } = this.props
+    const { getJournals, setPage, applyFilter, users } = this.props
     applyFilter(params, 'user_id');
-    getJournals();
     setPage(1);
+    getJournals();
+    const selectedUser = users.find(({ id }) => id === params) || {};
+    this.setState({ selectedUserName: selectedUser.full_name || '' });
   }
 
   refreshGrid = () => {
@@ -314,10 +319,69 @@ class JournalGrid extends Component {
     callback()
   }
 
+  convertImgToBase64 = (url, callback, outputFormat) => {
+    return new Promise((resolve, reject) => {
+      if (!url) {
+        reject(url);
+        return;
+      }
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      var img = new Image;
+      img.crossOrigin = 'Anonymous';
+      img.onload = function () {
+        canvas.height = img.height;
+        canvas.width = img.width;
+        ctx.drawImage(img, 0, 0);
+        var dataURL = canvas.toDataURL(outputFormat || 'image/jpeg');
+        callback.call(this, dataURL);
+        // Clean up
+        canvas = null;
+        resolve(dataURL);
+      };
+      img.src = url;
+    })
+  }
+
+  handleDownloadAccountSummary = () => {
+    const { getJournals, distribution } = this.props || {};
+    const { distribution_logo, distribution_name, distribution_address } = distribution || {};
+    getJournals(true).then(({ payload }) => {
+      const { payment_history } = payload || {};
+      if (!payment_history || !payment_history.length) return;
+
+      let img64;
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address
+      }
+      this.setState({ isImageConvertingToBase64: true });
+      this.convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
+        this.setState({ isImageConvertingToBase64: false })
+        downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, distributionData });
+      }).catch((error) => {
+        this.setState({ isImageConvertingToBase64: false })
+        if (error) {
+          notification.error({
+            message: "View Account Summary PDF",
+            description: 'Something went wrong !!',
+            top: 65,
+          });
+          console.log({ error });
+        }
+        else {
+          downloadAccountSummaryPDF({ payment_history, user_name: this.state.selectedUserName, distributionData });
+        }
+      })
+    }).catch((err) => console.log({ err }));
+  }
+
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment, filters } = this.props || {};
     const { getFieldDecorator } = form;
-    const { isModalOpen, selectedPendingId } = this.state;
+    const { isModalOpen, selectedPendingId, isImageConvertingToBase64 } = this.state;
 
     return (
       <div id="journals" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -325,6 +389,11 @@ class JournalGrid extends Component {
           style={{ height: '54px' }}
           title="Journals"
           extra={[
+            <Tooltip title={!(filters.length && filters.find(({ field }) => field === 'user_id')) ? 'Please select User to enable this' : !payment_history.length && 'No Account Data Available'}>
+              <Button type="primary" disabled={!(filters.length && filters.find(({ field }) => field === 'user_id')) || !payment_history.length} onClick={this.handleDownloadAccountSummary} style={{ marginRight: '5px' }}>
+                <Icon type="download" /> Download Account Summary
+              </Button>
+            </Tooltip>,
             <Button type="primary" onClick={this.setCreditAdjustment} style={{ marginRight: '5px' }}>
               Add Manual Adjustment
             </Button>,
@@ -379,7 +448,7 @@ class JournalGrid extends Component {
 
         <div style={{ height: 'calc(100% - 74px)' }}>
           <div style={{ height: '100%' }}>
-            <Spin tip="Loading...." spinning={fetchJournals}>
+            <Spin tip={isImageConvertingToBase64 ? 'Downloading...' : "Loading...."} spinning={fetchJournals || isImageConvertingToBase64}>
               <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
                   reactNext={true}

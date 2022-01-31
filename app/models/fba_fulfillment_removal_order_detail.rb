@@ -26,6 +26,7 @@
 #  relist_message      :text(65535)
 #  relist_asin         :string(255)
 #  relist_sku          :string(255)
+#  marketplace_id      :string(255)
 #
 # Indexes
 #
