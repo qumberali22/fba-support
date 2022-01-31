@@ -559,7 +559,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ value }) => {
         return (
           <div>
-            {formatDefaultCurrency({ value })}
+            {value !== null? formatDefaultCurrency({ value }): 'N/A'}
             <Icon 
               type="edit"
               style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
