@@ -28,7 +28,7 @@ class AuthController < ApplicationController
       response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
       response = JSON.parse(response.body)
       @user.update(refresh_token: response["refresh_token"], mws_access_token: mws_auth_token)
-      puts "Refresh Token has been generated--------"
+      @user.update_crendetial_over_ao if @user.drop_ship_mappings.count > 0
     rescue => e
       puts e.message
     end

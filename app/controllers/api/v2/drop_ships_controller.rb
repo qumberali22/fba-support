@@ -42,10 +42,12 @@ class Api::V2::DropShipsController < ActionController::API
       ]
     end
 
+    update_check = @user.drop_ship_mappings.count.zero?
     DropShipMapping.import(columns, values, on_duplicate_key_update: [:bundle_quantity])
     @message = "Added successfully!"
     check_or_subscribe()
     DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
+    @user.update_crendetial_over_ao if update_check
     render json: {status: true, message: @message}, status: 200
   end
 
