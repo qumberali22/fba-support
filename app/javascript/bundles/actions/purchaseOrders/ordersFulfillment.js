@@ -373,7 +373,7 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     const affiliateData = resData?.find(item => item.email == data.email);
     return axios({
       method: 'POST',
-      data: {...reqData, affiliateId: 'steven@dailydistro.com'},
+      data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
       url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
       headers: {
         'Authorization': `Bearer ${authToken}`

@@ -151,30 +151,3 @@ export const deleteDropShip = (id) => (dispatch) => {
       return dispatch({ type: 'REMOVE_DROP_SHIP_FAILED' });
     });
 };
-
-export const updateTwoStepStatus = ({id, two_step_shipping_status}) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATING_TWO_STEP_STATUS_REQUEST' });
-  return axios({
-    method: 'put',
-    data: reqData,
-    url: `/api/v2/drop_ships/${id}`,
-    params: {
-      drop_ship: {
-        two_step_shipping_status
-      }
-    }
-  }).then(({ data }) => {
-    const { success } = data;
-    if (success) {
-      return dispatch({ type: 'UPDATING_TWO_STEP_STATUS_SUCCESS', payload: { success } });
-    } else {
-      return dispatch({ type: 'UPDATING_TWO_STEP_STATUS_FAILED', payload: { success } })
-    }
-  }).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    const { message } = data || {};
-    dispatch({ type: 'UPDATING_TWO_STEP_STATUS_FAILED', payload: { success: false } });
-    return { error };
-  });
-};
