@@ -158,44 +158,78 @@ class Orders extends Component {
     {
       headerName: 'Ship To',
       children: [{
-        headerName: 'Name',
-        field: 'order.sourceOrderAddress.name',
-        width: 130,
-        cellRendererFramework: ({data}) => {
-          const { name } = data.order?.sourceOrderAddress || {};
-          return (
-            <div >
-              {name || "N/A"}
-            </div>
-          )
+          headerName: 'Name',
+          field: 'orders.warehouse.name',
+          width: 130,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
+            const  name = warehouseId ? ssId ? `${ssId}_${warehouse?.name}` : warehouse?.name : sourceOrderAddress?.name;
+            return (
+              <div >
+                {name}
+              </div>
+            )
+          }
+        }, {
+          headerName: 'Sale Support Id',
+          field: 'order.ssId',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { warehouseId, ssId } = params.data?.order;
+            return (
+              <div >
+                {warehouseId && ssId ? ssId : "N/A"}
+              </div>
+            )
+          }
+        }, 
+    {
+        headerName: 'Line 1',
+        field: 'order.warehouse.address1',
+        width: 100,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  address1 = warehouseId ? warehouse?.address1 : sourceOrderAddress?.address1;
+          return <span>{address1}</span>         
         }
       }, {
-        headerName: 'Line 1',
-        field: 'order.sourceOrderAddress.address1',
-        width: 100,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
-      }, {
         headerName: 'Line 2',
-        field: 'order.sourceOrderAddress.address2',
+        field: 'order.warehouse.address2',
         width: 100,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  address2 = warehouseId ? warehouse?.address2 : sourceOrderAddress?.address2;
+          return <span>{address2 ? address2 : "N/A"}</span>         
+        }
       }, {
         headerName: 'Zip Code',
-        field: 'order.sourceOrderAddress.postalCode',
+        field: 'order.warehouse.postalCode',
         width: 80,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  postalCode = warehouseId ? warehouse?.postalCode : sourceOrderAddress?.postalCode;
+          return <span>{postalCode}</span>         
+        }
       }, {
         headerName: 'City',
-        field: 'order.sourceOrderAddress.city',
+        field: 'order.warehouse.city',
         width: 90,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  city = warehouseId ? warehouse?.city : sourceOrderAddress?.city;
+          return <span>{city}</span>         
+        }
       }, {
         headerName: 'State',
-        field: 'order.sourceOrderAddress.state',
+        field: 'order.warehouse.state',
         width: 70,
-        cellRenderer: ({ value }) => value ? value : 'N/A'
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  state = warehouseId ? warehouse?.state : sourceOrderAddress?.state;
+          return <span>{state}</span>         
+        }
       }]
-    },
+    }, 
     {
       headerName: 'Date',
       children: [
