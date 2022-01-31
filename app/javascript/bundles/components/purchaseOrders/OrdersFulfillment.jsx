@@ -22,7 +22,8 @@ class OrdersGrid extends React.Component {
     activeFulfillment: null,
     isLabelModalVisible: false,
     isOrderItemsDrawerVisible: false,
-    selectedOrder: null
+    selectedOrder: null,
+    activeSource: 'All',
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -508,10 +509,31 @@ class OrdersGrid extends React.Component {
     )
   }
 
+  handleSourceChange = (value) => {
+    const { getOrders, addToFilters } = this.props;
+    if (value === 'all') {
+      const data = {
+        field: "marketplaceSource",
+        operator: "equal",
+        value: null
+      }
+      addToFilters(data);
+    } else {
+      const data = {
+        field: "marketplaceSource",
+        operator: "equal",
+        value: value
+      }
+      addToFilters(data);
+    }
+    this.setState({activeSource: value})
+    getOrders();
+  };
+
   render() {
     const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder } = this.state;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -536,6 +558,17 @@ class OrdersGrid extends React.Component {
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Download Return Label Orders</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
             </div>
+            <Select
+              
+              style={{ width: 200, marginLeft: 5 }}
+              defaultValue="All"
+              value={activeSource}
+              onChange={(value) => this.handleSourceChange(value)}
+            >
+              <Option value='all' key={'All'}>All</Option>
+              <Option value='amazon' key={'Amazon'}>Amazon</Option>
+              <Option value='walmart' key={'Walmart'}>Homedepot</Option>
+            </Select>
           </Row>
         </div>
         {

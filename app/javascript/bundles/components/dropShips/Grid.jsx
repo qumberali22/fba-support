@@ -117,9 +117,9 @@ const handleProcessStatusFilter = (props, status) => {
   getDropShips();
 };
 
-const handleTwoStepStatusChange = (params, props) => {
-  let { newValue, node, column } = params;
-  const { updateDropShip, getDropShips } = props;
+const handleTwoStepStatusChange = ( value, params, props) => {
+  let { node, column } = params;
+  const { updateDropShip } = props;
   const { colDef } = column;
   const { headerName, field } = colDef
   const { id } = params.data;
@@ -127,7 +127,7 @@ const handleTwoStepStatusChange = (params, props) => {
     id,
     field,
     columnName: headerName,
-    value: newValue
+    value
   }).then(({ payload }) => {
     if (payload) {
       const { is_two_step_shipping } = payload
@@ -288,7 +288,7 @@ const getColumnDefinitions = (props) => {
               unCheckedChildren="Disable"
               checked={value}
               style={{ marginRight: '10px' }}
-              onChange={(value) => handleTwoStepStatusChange(params, props)}
+              onChange={(value) => handleTwoStepStatusChange(value, params, props)}
             />
           </div>
         );
