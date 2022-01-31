@@ -945,9 +945,9 @@ class User < ApplicationRecord
         "refreshToken": refresh_token
       }
 
-      response = HTTParty.put(url, body: body.to_json)
-      if response.code == 200
-        self.update()
+      response = HTTParty.post(url, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
+      if response.dig('createRes', 'authToken')
+        update(auto_ordering_auth_token: response['createRes']['authToken'])
       end
     rescue => e
       ExceptionNotifier.notify_exception(
