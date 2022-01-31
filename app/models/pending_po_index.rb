@@ -94,7 +94,8 @@ class PendingPoIndex < ApplicationRecord
     "All",
     "Completed",
     "Cancelled: Refunded to Card",
-    "Cancelled: Vendor Credit",]
+    "Cancelled: Vendor Credit"
+    ]
     enum invoice_status: [
       "UNPAID",
       "PAID",
