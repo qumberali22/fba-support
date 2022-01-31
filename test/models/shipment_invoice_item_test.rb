@@ -18,6 +18,7 @@
 #  inbound_shipment_item_id :integer
 #  single                   :integer          default(0)
 #  include_prep_fee         :boolean          default(TRUE)
+#  picture_cost             :float(24)        default(0.0)
 #
 
 require 'test_helper'
