@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal } from 'antd';
+import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -116,6 +116,28 @@ const handleProcessStatusFilter = (props, status) => {
   setPageNumber(1);
   getDropShips();
 };
+
+const handleTwoStepStatusChange = ( value, params, props) => {
+  let { node, column } = params;
+  const { updateDropShip } = props;
+  const { colDef } = column;
+  const { headerName, field } = colDef
+  const { id } = params.data;
+  updateDropShip({
+    id,
+    field,
+    columnName: headerName,
+    value
+  }).then(({ payload }) => {
+    if (payload) {
+      const { is_two_step_shipping } = payload
+      node.data.is_two_step_shipping = is_two_step_shipping;
+      gridApi.redrawRows({
+        rowNodes: [node]
+      });
+    }
+  })
+}
 
 const getColumnDefinitions = (props) => {
   return [
@@ -252,6 +274,26 @@ const getColumnDefinitions = (props) => {
       pinned: 'right',
       cellRenderer: ({ value }) => (value ? moment(value).format('MMM, DD YYYY hh:mm:ss A') : 'N/A')
     }, {
+      headerName: 'Two Step Shipping',
+      field: 'is_two_step_shipping',
+      width: 150,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { value } = params;
+        return (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: 'center', marginTop: '3px' }}>
+            <Switch
+              key="2"
+              checkedChildren="Enable"
+              unCheckedChildren="Disable"
+              checked={value}
+              style={{ marginRight: '10px' }}
+              onChange={(value) => handleTwoStepStatusChange(value, params, props)}
+            />
+          </div>
+        );
+      }
+    }, {
       headerName: 'Actions',
       width: 90,
       pinned: 'right',
@@ -298,6 +340,7 @@ const Grid = (props) => {
   useEffect(() => {
     getDropShips();
   }, []);
+
   return (
     <div style={{ height: '100%', marginLeft: '-22px', marginRight: '-24px' }}>
       <PageHeader
