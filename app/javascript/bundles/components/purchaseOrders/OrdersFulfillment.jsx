@@ -567,7 +567,7 @@ class OrdersGrid extends React.Component {
             >
               <Option value='all' key={'All'}>All</Option>
               <Option value='amazon' key={'Amazon'}>Amazon</Option>
-              <Option value='walmart' key={'Walmart'}>Homedepot</Option>
+              <Option value='walmart' key={'Walmart'}>Walmart</Option>
             </Select>
           </Row>
         </div>
