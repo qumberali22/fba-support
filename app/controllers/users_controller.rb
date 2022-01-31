@@ -188,7 +188,6 @@ class UsersController < ApplicationController
         flash[:notice] = "Edit Successful."
         session[:display_mws_instructions] = mws_token_updated
         @user.update_crendetial_over_repricer
-        @user.update_crendetial_over_ao
       elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
         flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
       else
