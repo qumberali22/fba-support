@@ -33,8 +33,8 @@ class DropShipMapping < ApplicationRecord
   def as_json(options = {})
     if options[:email]
       {
-        amazon_identifier: amazon_identifier,
-        is_two_step_shipping: is_two_step_shipping
+        is_two_step_shipping: is_two_step_shipping,
+        sku: amazon_identifier
       }
     else
       super.except("created_at", "updated_at").tap do |hash|
