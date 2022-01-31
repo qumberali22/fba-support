@@ -697,6 +697,7 @@ Rails.application.routes.draw do
           get :combine_stats
           patch :update_user_status_and_card
           get :find_by_query
+          get :by_search
         end
         member do
           put :walmart_account_status

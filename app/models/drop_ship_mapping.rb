@@ -31,8 +31,15 @@ class DropShipMapping < ApplicationRecord
   belongs_to :user
 
   def as_json(options = {})
-    super.except("created_at", "updated_at").tap do |hash|
-      hash[:user] = user
+    if options[:email]
+      {
+        is_two_step_shipping: is_two_step_shipping,
+        sku: amazon_identifier
+      }
+    else
+      super.except("created_at", "updated_at").tap do |hash|
+        hash[:user] = user
+      end
     end
   end
 end

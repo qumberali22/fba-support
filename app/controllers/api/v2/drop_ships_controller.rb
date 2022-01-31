@@ -1,15 +1,11 @@
 class Api::V2::DropShipsController < ActionController::API
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:by_search]
   before_action :set_drop_ship_mapping, only: [:update, :destroy]
   impersonates :user
 
   def index
     per_page   = params[:per_page] || 10
     page_no   = params[:page_no] || 1
-    if params[:email].present?
-      current_user = User.find_by_email(params[:email])
-      ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) unless current_user
-    end
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
@@ -17,9 +13,17 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.where('site_identifier LIKE :search OR amazon_identifier LIKE :search', search: "%#{@search}%")
     drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
     drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
-    drop_ship_mappings = drop_ship_mappings.where(amazon_identifier: @skus) if @skus.present?
     total_records = drop_ship_mappings.count
     render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json()}, status: 200
+  end
+
+  def by_search
+    ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) if params[:email].nil?
+    user = User.find_by_email(params[:email])
+    ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) unless user
+    user = user.warehouse_worker? ? user.warehouse_manager : user
+    drop_ship_mappings = user.drop_ship_mappings.where(amazon_identifier: params[:skus]) if params[:skus].present?
+    render json: {status: true, message: "Added successfully!", drop_ship_mappings: drop_ship_mappings.as_json(email: params[:email])}, status: 200
   end
 
   def create
