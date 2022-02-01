@@ -80,68 +80,83 @@ class Orders extends Component {
 
   columnDefinition = [
     {
-      headerName: 'Title',
-      feild: 'title',
-      width: 280,
-      cellRenderer: ({ data }) => {
-        const { title, imageUrl, product_name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? imageUrl : '/assets/no-image.png'}' />${title || ''}`;
-      },
-      exportRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'Order Id',
-      field: 'id',
-      width: 170,
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { order } = data || {};
-        const { marketplaceOrderId } = order || {};
-        if (marketplaceOrderId) {
-          return <div>{marketplaceOrderId}</div>
+      headerName: 'Amazon',
+      children: [
+        {
+          headerName: 'Title',
+          feild: 'title',
+          width: 280,
+          cellRenderer: ({ data }) => {
+            const { title, imageUrl, product_name } = data || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? imageUrl : '/assets/no-image.png'}' />${title || ''}`;
+          },
+          exportRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'Order Id',
+          field: 'id',
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { order } = data || {};
+            const { marketplaceOrderId } = order || {};
+            if (marketplaceOrderId) {
+              return <div>{marketplaceOrderId}</div>
+            }
+            return <div>N/A</div>
+          }
+        },
+        {
+          headerName: 'Seller SKU',
+          field: 'sku',
+          width: 120,
+          cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
+        },
+        {
+          headerName: 'ASIN',
+          field: 'asin',
+          width: 120,
+          cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
+        },
+        {
+          headerName: 'Quantity',
+          field: 'quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value
+            }
+            return 'N/A'
+          }
+        },
+        {
+          headerName: 'Sale Price',
+          field: 'price',
+          width: 110,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Total Price',
+          width: 110,
+          cellRendererFramework: (params) => {
+            const { price, tax, shipping } = params.data;
+            return (
+              <span>{ this.formatAmount(price + tax + shipping) }</span>
+            )
+          }
+        },
+        {
+          headerName: 'Status',
+          field: 'status',
+          width: 100,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
-        return <div>N/A</div>
-      }
-    },
-    {
-      headerName: 'Seller SKU',
-      field: 'sku',
-      width: 160,
-      cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
-    },
-    {
-      headerName: 'ASIN',
-      field: 'asin',
-      width: 120,
-      cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
-    },
-    {
-      headerName: 'Quantity',
-      field: 'quantity',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value
-        }
-        return 'N/A'
-      }
-    },
-    {
-      headerName: 'Sale Price',
-      field: 'price',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 150,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      ]
     },
     {
       headerName: 'Status Message',
       field: 'aoStatus',
-      width: 400,
+      width: 150,
       cellRendererFramework: (params) => {
         const { aoStatus } = params.data;
         return (
@@ -150,17 +165,45 @@ class Orders extends Component {
       }
     },
     {
-      headerName: 'Credit Card',
-      field: 'supplierOrder.creditCardNum',
-      width: 170,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      headerName: 'Source Order',
+      children: [
+        {
+          headerName: 'OrderId',
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { supplierOrder } = params.data;
+            return (
+              <span>{ supplierOrder && supplierOrder.sourceOrderId || 'N/A' }</span>
+            )
+          }
+        },
+        {
+          headerName: 'Total Cost',
+          width: 120,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const amazonOrderTotal = round(data.supplierOrder?.orderTotal, 2)
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {this.formatAmount(amazonOrderTotal)}
+            </div>
+            )
+          }
+        },
+        {
+          headerName: 'Credit Card',
+          field: 'supplierOrder.creditCardNum',
+          width: 170,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+      ]
     },
     {
       headerName: 'Ship To',
       children: [{
           headerName: 'Name',
           field: 'orders.warehouse.name',
-          width: 130,
+          width: 170,
           cellRendererFramework: (params) => {
             const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
             const  name = warehouseId ? ssId ? `${ssId}_${warehouse?.name}` : warehouse?.name : sourceOrderAddress?.name;
@@ -264,6 +307,42 @@ class Orders extends Component {
       field: 'updatedAt',
       width: 190,
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Profit',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: (params) => {walmartOrderTotal
+        const data = params.data;
+        const amazonOrderTotal = data.price * data.quantity +  data.shipping;
+        const walmartOrderTotal = data.supplierOrder?.orderTotal;
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
+        const profit = round( amazonOrderTotal - walmartOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
+        </div>
+        )
+      }
+    },
+    {
+      headerName: 'Max Orderable Price',
+      width: 130,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
+        const priceWithTax = (price * 1) + shipping + tax;
+        const totalPrice = priceWithTax * 85 * 0.01;
+        const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
+        const maxPrice = totalPrice  - twoStepFee;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {round(maxPrice,2)}
+        </div>
+        )
+      }
     },
     {
       headerName: 'User Status',
@@ -408,7 +487,7 @@ class Orders extends Component {
                 style={{ width: '180px' }}
                 suffix={
                   <Tooltip
-                    title="Order ID/SKU/ASIN"
+                    title="Amazon Order ID /SKU /ASIN / Source Order Id"
                   >
                     <Icon type="question-circle" />
                   </Tooltip>
