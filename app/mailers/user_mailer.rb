@@ -376,6 +376,11 @@ class UserMailer < ApplicationMailer
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
   end
 
+  def refresh_all_pos_completion(vendor)
+    @vendor = vendor
+    mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
+  end
+
   def feed_processing_error(feed)
     @feed = feed
     @error_message = @feed.error_message
