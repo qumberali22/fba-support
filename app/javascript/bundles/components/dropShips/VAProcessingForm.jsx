@@ -70,13 +70,14 @@ class VAModal extends React.Component {
     setFieldsValue({ orderTotal });
   }
   renderFormVA = () => {
-    const { fetching, form, activeOrder, setting } = this.props;
+    const { fetching, form, activeOrder } = this.props;
     const { formData } = this.state;
     const { getFieldDecorator } = form;
     const { price, shipping, tax, shippingFee, packagingFee = 2} = activeOrder;
     const priceWithTax = (price * formData.quantity) + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
-    const maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01) - shippingFee - packagingFee;
+    const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
+    const maxPrice = totalPrice - twoStepFee;
     return (
       <div style={{ textAlign: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '15px'}}>
