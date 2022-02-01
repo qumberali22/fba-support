@@ -378,7 +378,7 @@ class UserMailer < ApplicationMailer
 
   def refresh_all_pos_completion(vendor)
     @vendor = vendor
-    mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "All Pos in #{@vendor.name} have been refreshed!")
+    mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
   end
 
   def feed_processing_error(feed)
