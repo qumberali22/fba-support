@@ -4,8 +4,8 @@ class Api::V2::DropShipsController < ActionController::API
   impersonates :user
 
   def index
-    per_page   = params[:per_page] || 10
-    page_no   = params[:page_no] || 1
+    per_page = params[:per_page] || 10
+    page_no = params[:page_no] || 1
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
@@ -14,7 +14,13 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
     drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
     total_records = drop_ship_mappings.count
-    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json()}, status: 200
+    drop_ship_mappings = drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json({ nothing: true })
+    drop_ship_mappings.each do |drop_ship_map|
+      dimensions = Vendorasin.joins(:seller_skus).where(seller_skus: { sku: drop_ship_mappings.first['amazon_identifier'] }).select(:packageweight, :packageheight,:packagelength, :packagewidth).first.as_json
+      dimensions.delete('id')
+      drop_ship_map.merge!(dimensions)
+    end
+    render json: { status: true, message: 'Added successfully!', total_records: total_records, drop_ship_mappings: drop_ship_mappings }, status: 200
   end
 
   def by_search
