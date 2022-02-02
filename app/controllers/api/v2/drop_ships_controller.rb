@@ -17,6 +17,8 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json({ nothing: true })
     drop_ship_mappings.each do |drop_ship_map|
       dimensions = Vendorasin.joins(:seller_skus).where(seller_skus: { sku: drop_ship_mappings.first['amazon_identifier'] }).select(:packageweight, :packageheight,:packagelength, :packagewidth).first.as_json
+      drop_ship_map.merge!({error_message: "Product not found against this identifier!"}) if dimensions.blank?
+      next if dimensions.blank?
       dimensions.delete('id')
       drop_ship_map.merge!(dimensions)
     end
