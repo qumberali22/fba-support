@@ -47,6 +47,14 @@ class Api::V2::VendorAsinsController < ActionController::API
     end
   end
 
+  def update_dimensions_drop_ship
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['sku'].blank? || params['dimensions'].blank?
+    vendorasin = Vendorasin.joins(:seller_skus).find_by(seller_skus: { sku: params['sku'] })
+    ((render json: { success: false, message: 'Invalid Identifier!' }, status: 422);return) if vendorasin.blank?
+    vendorasin.update(vendor_asins_params)
+    ((render json: { success: true, message: "Updated Successfully"}, status: 200);return)
+  end
+
   private
   def vendor_asins_params
       params.require(:dimensions).permit(:packageheight, :packagelength, :packageweight, :packagewidth)
