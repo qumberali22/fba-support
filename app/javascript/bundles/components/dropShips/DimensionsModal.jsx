@@ -1,0 +1,187 @@
+
+
+import React, { Fragment } from 'react';
+import { Modal, Input, Select, Form, Tooltip, Spin } from 'antd';
+const { Option } = Select;
+
+const DimensionsModal = (props) => {
+  const { openDimensionModal, close, form, handleDimensionsChange, selectedNode } = props;
+  const { data } = selectedNode || {}
+  const { fetch_dimension, listing_sku, } = data || {};
+  const { item_width, item_length, item_height, item_weight } = fetch_dimension || {}
+  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
+
+  const validate = ({ rule, value, callback, validatorType }) => {
+    if (value && value <= 0) {
+      callback(`Invalid ${validatorType}`);
+    }
+    else {
+      callback();
+    }
+  }
+
+  const hanldeOk = () => {
+    validateFieldsAndScroll((err, values) => {
+      console.log("🚀 ~ file: DimensionsModal.jsx ~ line 25 ~ validateFieldsAndScroll ~ values", values)
+      if (!err) {
+        // handleDimensionsChange({ dimensions: values, sku: listing_sku }).then(() => {
+        //   close()
+        // })
+      }
+    })
+  };
+
+  const validateUnit = (rule, value, callback) => {
+    if (value !== '') {
+      callback();
+    }
+  }
+
+  return (
+    <Modal
+      visible={openDimensionModal}
+      destroyOnClose
+      width='50%'
+      title='Dimensions'
+      destroyOnClose={true}
+      closable={true}
+      okText={'Update'}
+      onOk={hanldeOk}
+      cancelText='Cancel'
+      onCancel={close}
+    >
+      <Fragment>
+        <Spin spinning={false}>
+          <Form
+            layout="vertical"
+          >
+            <div
+              style={{ display: 'flex', justifyContent: 'space-between' }}
+            >
+              <div
+                style={{ width: '25%', marginRight: '0.4rem' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('dimenstion_unit', {
+                    rules: [
+                      { required: true, message: 'Select Dimension Unit' },
+                      { validator: validateUnit },
+                    ],
+                    initialValue: 'inches'
+                  })(
+                    <Tooltip title="Dimensions Unit (Length, Width, Height)">
+                      <Select placeholder="Select Dimension Unit" disabled value={"Inches"}>
+                        <Option value="inches">Inches</Option>
+                      </Select>
+
+                    </Tooltip>
+                  )}
+                </Form.Item>
+              </div>
+
+              <div
+                style={{ width: '25%', marginRight: '0.4rem' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('length', {
+                    rules: [
+                      { required: true, message: 'Enter Length' },
+                      { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Length' }) }
+                    ],
+                    initialValue: item_length ? item_length : null,
+                  })(
+                    <Input
+                      placeholder='Enter Length ...'
+                      type='number' />
+                  )}
+                </Form.Item>
+              </div>
+
+              <div
+                style={{ width: '25%', marginRight: '0.4rem' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('width', {
+                    rules: [
+                      { required: true, message: 'Enter Width' },
+                      { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Width' }) }
+                    ],
+                    initialValue: item_width ? item_width : null,
+                  })(
+                    <Input
+                      placeholder='Enter Width ...'
+                      type='number' />
+                  )}
+                </Form.Item>
+              </div>
+
+              <div
+                style={{ width: '25%', marginRight: '0.4rem' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('height', {
+                    rules: [
+                      { required: true, message: 'Enter Height' },
+                      { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Height' }) }
+                    ],
+                    initialValue: item_height ? item_height : null,
+                  })(
+                    <Input
+                      placeholder='Enter Height ...'
+                      type='number' />
+                  )}
+                </Form.Item>
+              </div>
+            </div>
+
+            <div
+              style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2rem' }}
+            >
+              <div
+                style={{ width: '30%', marginRight: '0.4rem' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('weight_unit', {
+                    rules: [
+                      { required: true, message: 'Select Weight Unit' },
+                      { validator: validateUnit }
+                    ],
+                    initialValue: 'lb'
+                  })(
+                    <Tooltip title="Weight Unit">
+                      <Select placeholder="Select Weight Unit" disabled value={"OZ"}>
+                        <Option value="pounds">LB</Option>
+                      </Select>
+                    </Tooltip>
+                  )}
+                </Form.Item>
+              </div>
+
+              <div
+                style={{ width: '30%', marginRight: 'auto' }}
+              >
+                <Form.Item >
+                  {getFieldDecorator('weight', {
+                    rules: [
+                      { required: true, message: 'Enter Weight' },
+                      { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Weight' }) }
+                    ],
+                    initialValue: item_weight ? item_weight : null,
+                  })(
+                    <Input
+                      placeholder='Enter Weight ...'
+                      type='number' />
+                  )}
+                </Form.Item>
+              </div>
+            </div>
+          </Form>
+        </Spin>
+      </Fragment>
+    </Modal >
+  )
+}
+
+export default Form.create({ name: 'DimensionsModal' })(DimensionsModal);
+
+
