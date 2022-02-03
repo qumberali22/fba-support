@@ -19,7 +19,6 @@ import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 import VerifyMatchForm from './VerifyMatchForm';
-import { PACKAGING_COST } from '../../constants/aoStatus'
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -547,14 +546,14 @@ class OrdersGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { suppliers } = this.props;
         const data = params.data;
-        const { price, shipping, tax, shippingFee} = data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
         const priceWithTax = (price * 1) + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         let lossThreshold = 0;
         if(suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
           lossThreshold = suppliers.setting.lossThreshold;
         }
-        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - PACKAGING_COST;
+        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - packagingFee;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
           {round(maxPrice,2)}
@@ -1150,7 +1149,7 @@ class OrdersGrid extends React.Component {
                   <br />
                   <div>
                     <h3 className="info-item-heading">Shipping Name</h3>
-                    <p className="info-item-sub-heading">{orderAddressData?.order?.warehouseId ? orderAddressData?.order?.ssId ? `${orderAddressData?.order?.ssId}_${orderAddressData?.order?.warehouse?.name}` : orderAddressData?.order?.warehouse?.name : orderAddressData?.address?.name}</p>
+                    <p className="info-item-sub-heading">{orderAddressData?.order?.warehouseId && orderAddressData?.order?.ssId ? `${orderAddressData?.order?.ssId}_${orderAddressData?.address?.name}` : orderAddressData?.address?.name}</p>
                   </div>
                     <p className="info-item-sub-heading" ><b> Address Line 1: </b> {orderAddressData?.order?.warehouse?.address1}</p>
                     <p className="info-item-sub-heading" ><b> Address Line 2: </b> {orderAddressData?.order?.warehouse?.address2 || "---"}</p>

@@ -22,6 +22,9 @@ const initialState = {
     source_url: '',
     platform: ''
   },
+  source_loading: false,
+  supplier_loading: false,
+  packageDimensions: {},
   fetching_account_manual_refreshing_status: false,
   account_manual_refreshing_status: false
 };
@@ -221,6 +224,39 @@ const reducer = (state = initialState, action) => {
         ...state,
         fetching_account_manual_refreshing_status: false,
       }
+    }
+    case 'GET_SOURCE_DIMENSIONS_SUCCESSFULL': {
+      return {
+        ...state,
+        packageDimensions: action.payload.package_dimensions,
+        source_loading: false
+      };
+    }
+    case 'GET_SOURCE_DIMENSIONS_FAILED': {
+      return {
+        ...state,
+        packageDimensions: {},
+        source_loading: false
+      };
+    }
+    case 'GET_SOURCE_DIMENSIONS_REQUEST': {
+      return {
+        ...state,
+        source_loading: true
+      };
+    }
+    case 'UPDATE_SUPPLIER_DETAILS_FAILED':
+    case 'UPDATE_SUPPLIER_DETAILS_SUCCESSFULL': {
+      return {
+        ...state,
+        supplier_loading: false
+      };
+    }
+    case 'UPDATE_SUPPLIER_DETAILS_REQUEST': {
+      return {
+        ...state,
+        supplier_loading: true
+      };
     }
 
     default:

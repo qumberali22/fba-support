@@ -19,6 +19,7 @@
 #  process_status       :string(255)
 #  error_message        :text(65535)
 #  bundle_quantity      :integer
+#  is_two_step_shipping :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -29,9 +30,16 @@
 class DropShipMapping < ApplicationRecord
   belongs_to :user
 
-  def as_json()
-    super.except("created_at", "updated_at").tap do |hash|
-      hash[:user] = user
+  def as_json(options = {})
+    if options[:email]
+      {
+        is_two_step_shipping: is_two_step_shipping,
+        sku: amazon_identifier
+      }
+    else
+      super.except("created_at", "updated_at").tap do |hash|
+        hash[:user] = user
+      end
     end
   end
 end

@@ -163,6 +163,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
+  def distro_charge_link(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Distro Payment for #{pending_po_index.formatted_po_name} Requested!")
+  end
+
   def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
@@ -368,6 +374,11 @@ class UserMailer < ApplicationMailer
   def feed_completion(feed)
     @feed = feed
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
+  end
+
+  def refresh_all_pos_completion(vendor)
+    @vendor = vendor
+    mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
   end
 
   def feed_processing_error(feed)

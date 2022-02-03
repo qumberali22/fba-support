@@ -15,6 +15,7 @@
 #  seller_sku_id              :bigint
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
+#  marketplace_id             :string(255)
 #
 # Indexes
 #
