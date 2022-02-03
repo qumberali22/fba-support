@@ -34,10 +34,10 @@ let gridApi;
 let columnApi;
 
 const Grid = (props) => {
-  const { dropShipGrid, getDropShips } = props;
+  const { dropShipGrid, getDropShips, updateDimensions } = props;
   const { pagination, total_records, dropShips, fetching } = dropShipGrid;
   const [openDimensionModal, setOpenDimensionModal] = useState(false);
-  const [selectedNode, setSelectedNode] = useState(false);
+  const [selectedNode, setSelectedNode] = useState({});
 
   useEffect(() => {
     getDropShips();
@@ -309,8 +309,8 @@ const Grid = (props) => {
         width: 120,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
-          const { id } = data;
-          const dimensions_exist =  true;
+          const { id, packagewidth, packagelength, packageheight, packageweight } = data;
+          const dimensions_exist = packagewidth || packagelength || packageheight || packageweight ? true : false;
           return (
             <div style={{display: "flex", alignItems: "center", justifyContent: 'space-around'}}>
               <Button onClick={() => handleDeleteDropShip(id, props)} size='small' icon='delete' type='danger' />
@@ -318,8 +318,8 @@ const Grid = (props) => {
                 <Button
                   size="small"
                   icon="edit"
-                  // style={!dimensions_exist ? { color: 'red' } : {}}
-                  // type={!dimensions_exist && 'danger'}
+                  style={!dimensions_exist ? { color: 'red' } : {}}
+                  type={!dimensions_exist && 'danger'}
                   onClick={() => openDimensionsModal(data)}
                 />
               </Tooltip>
@@ -365,18 +365,14 @@ const Grid = (props) => {
     setSelectedNode(null);
   }
 
-  const handleDimensionsChange = ( value, params, props) => {
-    let { node, column } = params;
-    const { updateDropShip, getDropShips } = props;
-    const { colDef } = column;
-    const { headerName, field } = colDef
-    const { id } = params.data;
-    updateDropShip({
-      id,
-      field,
-      columnName: headerName,
-      value
-    }).then(() => {
+  const handleDimensionsChange = (reqData) => {
+  console.log("🚀 ~ file: Grid.jsx ~ line 369 ~ handleDimensionsChange ~ reqData", reqData)
+    // let { node, column } = params;
+    // const { updateDropShip, getDropShips } = props;
+    // const { colDef } = column;
+    // const { headerName, field } = colDef
+    // const { id } = params.data;
+    updateDimensions(reqData).then(() => {
       getDropShips();
     })
   }

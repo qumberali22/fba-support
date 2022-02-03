@@ -6,9 +6,7 @@ const { Option } = Select;
 
 const DimensionsModal = (props) => {
   const { openDimensionModal, close, form, handleDimensionsChange, selectedNode } = props;
-  const { data } = selectedNode || {}
-  const { fetch_dimension, listing_sku, } = data || {};
-  const { item_width, item_length, item_height, item_weight } = fetch_dimension || {}
+  const { packagewidth, packagelength, packageheight, packageweight, amazon_identifier } = selectedNode || {}
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
 
   const validate = ({ rule, value, callback, validatorType }) => {
@@ -22,11 +20,19 @@ const DimensionsModal = (props) => {
 
   const hanldeOk = () => {
     validateFieldsAndScroll((err, values) => {
-      console.log("🚀 ~ file: DimensionsModal.jsx ~ line 25 ~ validateFieldsAndScroll ~ values", values)
+      const { packageheight, packagelength, packageweight, packagewidth } = values;
       if (!err) {
-        // handleDimensionsChange({ dimensions: values, sku: listing_sku }).then(() => {
-        //   close()
-        // })
+        handleDimensionsChange({ 
+          dimensions: {
+            packageheight,
+            packagelength,
+            packageweight,
+            packagewidth
+          },
+          sku: amazon_identifier 
+        }).then(() => {
+          close()
+        })
       }
     })
   };
@@ -83,12 +89,12 @@ const DimensionsModal = (props) => {
                 style={{ width: '25%', marginRight: '0.4rem' }}
               >
                 <Form.Item >
-                  {getFieldDecorator('length', {
+                  {getFieldDecorator('packagelength', {
                     rules: [
                       { required: true, message: 'Enter Length' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Length' }) }
                     ],
-                    initialValue: item_length ? item_length : null,
+                    initialValue: packagelength ? packagelength : null,
                   })(
                     <Input
                       placeholder='Enter Length ...'
@@ -101,12 +107,12 @@ const DimensionsModal = (props) => {
                 style={{ width: '25%', marginRight: '0.4rem' }}
               >
                 <Form.Item >
-                  {getFieldDecorator('width', {
+                  {getFieldDecorator('packagewidth', {
                     rules: [
                       { required: true, message: 'Enter Width' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Width' }) }
                     ],
-                    initialValue: item_width ? item_width : null,
+                    initialValue: packagewidth ? packagewidth : null,
                   })(
                     <Input
                       placeholder='Enter Width ...'
@@ -119,12 +125,12 @@ const DimensionsModal = (props) => {
                 style={{ width: '25%', marginRight: '0.4rem' }}
               >
                 <Form.Item >
-                  {getFieldDecorator('height', {
+                  {getFieldDecorator('packageheight', {
                     rules: [
                       { required: true, message: 'Enter Height' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Height' }) }
                     ],
-                    initialValue: item_height ? item_height : null,
+                    initialValue: packageheight ? packageheight : null,
                   })(
                     <Input
                       placeholder='Enter Height ...'
@@ -161,12 +167,12 @@ const DimensionsModal = (props) => {
                 style={{ width: '30%', marginRight: 'auto' }}
               >
                 <Form.Item >
-                  {getFieldDecorator('weight', {
+                  {getFieldDecorator('packageweight', {
                     rules: [
                       { required: true, message: 'Enter Weight' },
                       { validator: (rule, value, callback) => validate({ rule, value, callback, validatorType: 'Weight' }) }
                     ],
-                    initialValue: item_weight ? item_weight : null,
+                    initialValue: packageweight ? packageweight : null,
                   })(
                     <Input
                       placeholder='Enter Weight ...'

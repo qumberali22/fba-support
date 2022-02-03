@@ -151,3 +151,40 @@ export const deleteDropShip = (id) => (dispatch) => {
       return dispatch({ type: 'REMOVE_DROP_SHIP_FAILED' });
     });
 };
+
+export const updateDimensions = (reqData) => (dispatch) => {
+  console.log("🚀 ~ file: dropShipGrid.js ~ line 156 ~ updateDimensions ~ reqData", reqData)
+  dispatch({ type: 'UPDATE_DIMENSIONS_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/vendor_asins/update_dimensions_drop_ship`,
+    params: reqData,
+  }).then(({ data }) => {
+    console.log("🚀 ~ file: dropShipGrid.js ~ line 163 ~ updateDimensions ~ data", data)
+    const { status, message } = data;
+    if (status) {
+      const { drop_ship_mapping } = data;
+      notification.success({
+        message: `UPDATE DIMENSIONS'}`,
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_SUCCESS', payload: drop_ship_mapping });
+    }
+    notification.warning({
+      message: `UPDATE UPDATE DIMENSIONS'}`,
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
+  }).catch((o) => {
+      console.log("🚀 ~ file: dropShipGrid.js ~ line 182 ~ error", error)
+      notification.error({
+        message: `UPDATE UPDATE DIMENSIONS'}`,
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
+    });
+};
