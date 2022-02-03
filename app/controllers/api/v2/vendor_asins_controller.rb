@@ -50,7 +50,7 @@ class Api::V2::VendorAsinsController < ActionController::API
   def update_dimensions_drop_ship
     ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['sku'].blank? || params['dimensions'].blank?
     vendorasin = Vendorasin.joins(:seller_skus).find_by(seller_skus: { sku: params['sku'] })
-    ((render json: { success: false, message: 'Invalid Identifier!' }, status: 422);return) if vendorasin.blank? 
+    ((render json: { success: false, message: "Product doesn't exist in inventory!" }, status: 422);return) if vendorasin.blank? 
     params[:dimensions] = JSON.parse(params[:dimensions])
     vendorasin.update(vendor_asins_params)
     ((render json: { success: true, message: "Updated Successfully"}, status: 200);return)
