@@ -45,7 +45,6 @@ const DimensionsModal = (props) => {
   return (
     <Modal
       visible={openDimensionModal}
-      destroyOnClose
       width='50%'
       title='Dimensions'
       destroyOnClose={true}

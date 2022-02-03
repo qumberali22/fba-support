@@ -12,6 +12,13 @@ const initialState = {
 
 const dropShipsGrid = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_DROP_SHIPS_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        dropShips: []
+      };
+    }
     case 'SET_FILTER_DROP_SHIPS': {
       return {
         ...state,
@@ -29,8 +36,7 @@ const dropShipsGrid = (state = initialState, action) => {
     }
     case 'UPDATE_DROP_SHIP_REQUEST':
     case 'UPDATE_DIMENSIONS_REQUEST':
-    case 'REMOVE_DROP_SHIP_REQUEST':
-    case 'GET_DROP_SHIPS_REQUEST': {
+    case 'REMOVE_DROP_SHIP_REQUEST': {
       return {
         ...state,
         fetching: true
