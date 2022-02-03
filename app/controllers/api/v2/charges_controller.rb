@@ -162,7 +162,7 @@ class Api::V2::ChargesController < ActionController::API
 
       if qb_creds&.source_type == 'card'
         payloads = {
-          amount: params['amount'] + params['amount'] * 0.035,
+          amount: ((params['amount']) + (params['amount'] * 0.035)).round(2),
           currency: 'USD',
           context: {
             mobile: 'false',
@@ -185,7 +185,7 @@ class Api::V2::ChargesController < ActionController::API
         payloads = {
           description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
           paymentMode: 'WEB',
-          amount: params['amount'],
+          amount: (params['amount']).round(2),
           bankAccountOnFile: qb_creds&.source_id
         }
         url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
