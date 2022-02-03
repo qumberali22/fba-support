@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch } from 'antd';
+import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch, Typography } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import DimensionsModal from './DimensionsModal';
 
@@ -290,17 +290,22 @@ const Grid = (props) => {
         width: 150,
         pinned: 'right',
         cellRendererFramework: (params) => {
-          const { value } = params;
+          const { value, data } = params;
+          const { packagewidth, packagelength, packageheight, packageweight } = data?.dimensions || {};
+          const dimensions_exist = packagewidth || packagelength || packageheight || packageweight ? true : false;
           return (
             <div style={{ display: "flex", alignItems: "center", justifyContent: 'center', marginTop: '3px' }}>
-              <Switch
-                key="2"
-                checkedChildren="Enable"
-                unCheckedChildren="Disable"
-                checked={value}
-                style={{ marginRight: '10px' }}
-                onChange={(value) => handleTwoStepStatusChange(value, params, props)}
-              />
+              <Tooltip title={!dimensions_exist ? "Please Add Dimensions to Enable Two Step Shipping" : ""}>
+                <Switch
+                  key="2"
+                  checkedChildren="Enable"
+                  unCheckedChildren="Disable"
+                  checked={value}
+                  style={{ marginRight: '10px' }}
+                  onChange={(value) => handleTwoStepStatusChange(value, params, props)}
+                  disabled={!dimensions_exist}
+                />
+              </Tooltip>
             </div>
           );
         }
@@ -309,18 +314,20 @@ const Grid = (props) => {
         width: 120,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
-          const { id, packagewidth, packagelength, packageheight, packageweight } = data;
+          const { id, dimensions } = data;
+          const { packagewidth, packagelength, packageheight, packageweight } = dimensions || {};
           const dimensions_exist = packagewidth || packagelength || packageheight || packageweight ? true : false;
           return (
             <div style={{display: "flex", alignItems: "center", justifyContent: 'space-around'}}>
               <Button onClick={() => handleDeleteDropShip(id, props)} size='small' icon='delete' type='danger' />
-              <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
+              <Tooltip title={dimensions ? !dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions" : "Product doesn’t exist in inventory"}>
                 <Button
                   size="small"
                   icon="edit"
                   style={!dimensions_exist ? { color: "red" } : {}}
                   type={!dimensions_exist ? "danger" : "default"}
                   onClick={() => openDimensionsModal(data)}
+                  disabled={!dimensions}
                 />
               </Tooltip>
             </div>

@@ -6,7 +6,8 @@ const { Option } = Select;
 
 const DimensionsModal = (props) => {
   const { openDimensionModal, close, form, handleDimensionsChange, selectedNode } = props;
-  const { packagewidth, packagelength, packageheight, packageweight, amazon_identifier } = selectedNode || {}
+  const { dimensions, amazon_identifier } = selectedNode || {}
+  const { packagewidth, packagelength, packageheight, packageweight } = dimensions || {}
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields, setFieldsValue } = form;
 
   const validate = ({ rule, value, callback, validatorType }) => {
