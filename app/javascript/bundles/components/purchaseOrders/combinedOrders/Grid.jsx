@@ -484,6 +484,7 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
+        let paymentLink = `http://localhost:3000/react/charge_client/${pending_po_index_id}`;
 
         return (
           <div style={{ textAlign: 'center' }}>
@@ -571,6 +572,18 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     )
                   })} title="Approved Invoice Link(s)" trigger={!downloadDisabled ? "click" : ''}>
                     <Button size="small" icon="link" disabled={downloadDisabled} />
+                  </Popover>
+                </Tooltip>
+                <Tooltip title={charged ? "No payment link available as PO is already charged" : "Get Payment Link"}>
+                  <Popover content={
+                      <div>
+                        {paymentLink}
+                        <Tooltip title='Copy Link'>
+                          <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
+                        </Tooltip>
+                      </div>
+                  } title="Payment Link" trigger={!charged ? "click" : ''}>
+                    <Button size="small" icon="link" disabled={charged} />
                   </Popover>
                 </Tooltip>
                 <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
