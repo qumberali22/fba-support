@@ -18,12 +18,18 @@ class Api::V2::DropShipsController < ActionController::API
   end
 
   def by_search
-    ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) if params[:email].nil?
-    user = User.find_by_email(params[:email])
-    ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) unless user
-    user = user.warehouse_worker? ? user.warehouse_manager : user
-    drop_ship_mappings = user.drop_ship_mappings.where(amazon_identifier: params[:skus]) if params[:skus].present?
-    render json: {status: true, message: "Added successfully!", drop_ship_mappings: drop_ship_mappings.as_json(email: params[:email])}, status: 200
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      ((render json: {status: false, message: "Invalid User Email!"}, status: 422);return) unless email
+      user = User.find_by_email(email)
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) unless user
+      user = user.warehouse_worker? ? user.warehouse_manager : user
+      drop_ship_mappings = user.drop_ship_mappings.where(amazon_identifier: params[:skus]) if params[:skus].present?
+      render json: {status: true, message: "Added successfully!", drop_ship_mappings: drop_ship_mappings.as_json(email: email)}, status: 200
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
   end
 
   def create

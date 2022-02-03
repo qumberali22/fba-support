@@ -32,9 +32,11 @@ class DropShipMapping < ApplicationRecord
 
   def as_json(options = {})
     if options[:email]
+      seller_sku = user.seller_skus.find_by(sku: "amazon_identifier")
       {
         is_two_step_shipping: is_two_step_shipping,
-        sku: amazon_identifier
+        sku: amazon_identifier,
+        image_url: seller_sku&.images_url || seller_sku&.vendorasin&.small_image || seller_sku&.vendorasin&.medium_image
       }
     else
       super.except("created_at", "updated_at").tap do |hash|
