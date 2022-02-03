@@ -30,9 +30,8 @@ const DimensionsModal = (props) => {
             packagewidth
           },
           sku: amazon_identifier 
-        }).then(() => {
-          close()
-        })
+        });
+        close();
       }
     })
   };

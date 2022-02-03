@@ -318,8 +318,8 @@ const Grid = (props) => {
                 <Button
                   size="small"
                   icon="edit"
-                  style={!dimensions_exist ? { color: 'red' } : {}}
-                  type={!dimensions_exist && 'danger'}
+                  style={!dimensions_exist ? { color: "red" } : {}}
+                  type={!dimensions_exist ? "danger" : "default"}
                   onClick={() => openDimensionsModal(data)}
                 />
               </Tooltip>
@@ -366,12 +366,6 @@ const Grid = (props) => {
   }
 
   const handleDimensionsChange = (reqData) => {
-  console.log("🚀 ~ file: Grid.jsx ~ line 369 ~ handleDimensionsChange ~ reqData", reqData)
-    // let { node, column } = params;
-    // const { updateDropShip, getDropShips } = props;
-    // const { colDef } = column;
-    // const { headerName, field } = colDef
-    // const { id } = params.data;
     updateDimensions(reqData).then(() => {
       getDropShips();
     })
