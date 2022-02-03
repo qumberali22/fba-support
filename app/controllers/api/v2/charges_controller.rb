@@ -151,12 +151,12 @@ class Api::V2::ChargesController < ActionController::API
     begin
       email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
       user = User.find_by(email: email)
-      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      ((render json: { success: false, status: 'FAILED', message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
       qb_creds, c_name = user.qb_credentials
 
       if qb_creds&.customer_id.blank?
         UserMailer.send_invalid_card_notification(user).deliver_now
-        render json: { success: false, message: 'User has not added the valid payment details!' }
+        render json: { success: false, status: 'FAILED', message: 'User has not added the valid payment details!' }
         return
       end
 
