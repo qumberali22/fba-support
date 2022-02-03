@@ -43,7 +43,7 @@ class PreProcessingOfWalmartFileWorker
               'pre_processed_file_url': file_upload.processing_file_url,
               'columns_not_required': file_upload.user.columns_not_required_for_walmart_file.blank? ? [] : file_upload.user.columns_not_required_for_walmart_file
     }
-    reponse = HTTParty.post('http://34.217.40.224/api/catalogue_analyzer/input_file',
+    response = HTTParty.post('http://34.217.40.224/api/catalogue_analyzer/input_file',
       body: payload.to_json,
       headers: { 'Content-Type' => 'application/json' }
     )
