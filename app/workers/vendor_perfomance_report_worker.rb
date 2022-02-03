@@ -22,7 +22,7 @@ class VendorPerfomanceReportWorker
     vendor_codes[2..-1].each do |vendor|
       query += " OR vendors.name LIKE '%#{vendor}'"
     end
-    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(query).select('financial_events.*, vendors.name as vendor_name, seller_skus.sku as sku, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:sku], sales: stat[:sales], units: stat[:units] }}
+    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday.midnight..Date.yesterday.end_of_day).where(query).select('financial_events.*, vendors.name as vendor_name, seller_skus.sku as sku, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:sku], sales: stat[:sales], units: stat[:units] }}
     work_book.add_worksheet(name: "Vendor Sales") do |sheet|
       sheet.add_row ['', '', '', '']
       sheet.add_row ['Vendor', 'Total Sales']
