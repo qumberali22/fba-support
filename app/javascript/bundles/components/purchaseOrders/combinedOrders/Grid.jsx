@@ -484,7 +484,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
-        let paymentLink = `http://localhost:3000/react/charge_client/${pending_po_index_id}`;
+        const { origin } = window.location;
+        let paymentLink = `${origin}/react/charge_client/${pending_po_index_id}`;
 
         return (
           <div style={{ textAlign: 'center' }}>
