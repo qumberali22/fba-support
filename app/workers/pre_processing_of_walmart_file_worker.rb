@@ -41,7 +41,7 @@ class PreProcessingOfWalmartFileWorker
               'inbound_fee': file_upload.inbound_fee.to_s,
               'file_name': file_upload.file_name,
               'pre_processed_file_url': file_upload.processing_file_url,
-              'columns_not_required': file_upload.user.columns_not_required_for_walmart_file.blank? ? [] : file_upload.user.columns_not_required_for_walmart_file
+              'columns_not_required': file_upload.user.columns_not_required_for_walmart_file.blank? ? [] : file_upload.user.columns_not_required_for_walmart_file.split(',')
     }
     response = HTTParty.post('http://34.217.40.224/api/catalogue_analyzer/input_file',
       body: payload.to_json,
