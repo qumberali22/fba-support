@@ -90,6 +90,7 @@ export const updateWalMartStatus = (value, id) => (dispatch) => {
         top: 65
       })
       dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS' })
+      dispatch({ type: 'UPDATE_USER', payload: { is_walmart_plus_account: value } });
     }
   }).catch((error) => {
     notification.error({
@@ -103,7 +104,6 @@ export const updateWalMartStatus = (value, id) => (dispatch) => {
 }
 
 export const UpdateTwoStepStatus = (value) => (dispatch) => {
-console.log("🚀 ~ file: uploadDropShip.js ~ line 106 ~ UpdateTwoStepStatus ~ value", value)
   dispatch({ type: 'UPDATE_TWO_STEP_STATUS_REQUEST' })
 
   return axios({
@@ -120,7 +120,8 @@ console.log("🚀 ~ file: uploadDropShip.js ~ line 106 ~ UpdateTwoStepStatus ~ v
         description: 'TWO STEP STATUS UPDATION SUCCESSFUL',
         top: 65
       })
-      dispatch({ type: 'UPDATE_TWO_STEP_STATUS_SUCCESS' })
+      dispatch({ type: 'UPDATE_TWO_STEP_STATUS_SUCCESS' });
+      dispatch({ type: 'UPDATE_USER', payload: { two_step_shipping_status: value } });
     }
   }).catch((error) => {
     notification.error({

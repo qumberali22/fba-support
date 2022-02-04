@@ -404,7 +404,6 @@ class UploadForm extends React.Component {
 
   twoStepStatusChange = (value) => {
     const { UpdateTwoStepStatus, currentUser } = this.props || {};
-    console.log("🚀 ~ file: Upload.jsx ~ line 407 ~ UploadForm ~ currentUser", currentUser)
     const { two_step_shipping_status } = currentUser || {}
     confirm({
       okText: 'Confirm',
@@ -415,9 +414,7 @@ class UploadForm extends React.Component {
       },
       onCancel() {
       },
-    });
-    
-    
+    });   
   }
 
   render() {
@@ -432,7 +429,7 @@ class UploadForm extends React.Component {
                 key="2"
                 checkedChildren="Two Step Enable"
                 unCheckedChildren="Two Step Disable"
-                defaultChecked={currentUser.two_step_shipping_status}
+                checked={currentUser.two_step_shipping_status}
                 style={{ marginRight: '10px' }}
                 onChange={this.twoStepStatusChange}
               />
