@@ -31,7 +31,7 @@ class UploadForm extends React.Component {
       notificationKey = `open${Date.now()}`
       notification.warning({
         message: `Warning`,
-        description: `Currently your Repricer is disable. Please enable it`,
+        description: `Currently, Repricer hasn't been enabled on your account.`,
         top: 65,
         duration: 0,
         btn: (
