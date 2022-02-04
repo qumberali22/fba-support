@@ -63,6 +63,12 @@ Rails.application.routes.draw do
       get :download_valid_skus, defaults: { format: :csv }
     end
   end
+  resources :auth do
+    collection do
+      get :login
+      get '/selling-partner', to: 'auth#selling_partner'
+    end
+  end
   get '/sellerskus/load' => 'seller_skus#load'
 
   devise_scope :user do
@@ -295,6 +301,11 @@ Rails.application.routes.draw do
         member do
           put :update_distro_cost
         end
+        collection do
+          post :fetch_dimensions
+          put :update_dimensions
+          put :update_dimensions_drop_ship
+        end
       end
       resources :invoices do
         collection do
@@ -344,6 +355,8 @@ Rails.application.routes.draw do
           post :add_card
           post :add_bank
           post :create_charge
+          post :create_invoice_charge
+          post :verify_invoice_charge
           post :verify_bank_account
           get :all_plans
           post :subscribe_to_plan
@@ -354,14 +367,19 @@ Rails.application.routes.draw do
       resources :distro_charges do
         collection do
           post :add_card
+          post :add_bank
           get :list_cards
+          get :list_cards_and_banks
           post :create_charge
           post :mark_as_charged
           get :distro_history
+          get :payment_status
+          post :update_charge_amount
         end
       end
       resources :companies do
         collection do
+          get :presigned_url
           get :my_company
         end
       end
@@ -446,6 +464,7 @@ Rails.application.routes.draw do
           patch :update_profit_percentage
           get :list_all_users
           get :presiged_url
+          post :manager
         end
         member do
           get :by_user
@@ -620,6 +639,7 @@ Rails.application.routes.draw do
           get :vendors_with_pos
           post :check_purchase_order
           post :refresh
+          post :refresh_all
           delete :multi_delete
           post :skip_gated
           get :stats_by_order_id
@@ -629,6 +649,8 @@ Rails.application.routes.draw do
           get :cost_by_order_id
           get :detail_by_vendorasin_of_order_id
           get :re_approve_invoices_count
+          post :email_charge_link
+          get :distribution_details
         end
         member do
           post :add_items_to_work_order
@@ -685,6 +707,8 @@ Rails.application.routes.draw do
           get :orders
           get :combine_stats
           patch :update_user_status_and_card
+          get :find_by_query
+          get :by_search
         end
         member do
           put :walmart_account_status
@@ -858,6 +882,9 @@ Rails.application.routes.draw do
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
   get '/react/staging-inventories' => 'react/staging_inventories#index'
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
+  get '/react/two_step_invoices' => 'react/invoices#two_step_invoices'
+  get '/react/two_step_master_invoices' => 'react/invoices#two_step_master_invoices'
+
 
   get '/react/transport_plans' => 'react/shipments#index'
   get '/react/incomming_pos' => 'react/incomming_pos#index'
@@ -907,6 +934,8 @@ Rails.application.routes.draw do
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
+
+  get '/react/charge_client/:id' => 'react/charge_client#index'
 
   namespace :react do
     resources :seller_skus do

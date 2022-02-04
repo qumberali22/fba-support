@@ -49,6 +49,7 @@
 #  leadtime_max              :integer
 #  vendor_note               :string(255)
 #  amazon_category           :string(255)
+#  last_refreshed_at         :datetime
 #
 # Indexes
 #

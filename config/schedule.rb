@@ -154,13 +154,17 @@ when 'production'
     rake "reports:affiliates_performance_report_to_manager", :environment => :production
   end
 
+  every 1.day, at: '06:00 pm' do
+    runner "VendorPerfomanceReportWorker.new.perform", :environment => :production
+  end
+
   every 1.month, at: '12:00 am' do
     runner "GenerateAffiliateInvoicesWorker.new.perform(1)", :environment => :production
   end
 
-  # every 1.month, at: '12:00 am' do
-  #   runner "GenerateWalmartAffiliateInvoicesWorker.new.perform(1)", :environment => :production
-  # end
+  every 1.month, at: '12:00 am' do
+    runner "GenerateWalmartAffiliateInvoicesWorker.new.perform(1)", :environment => :production
+  end
 
   every 6.hour do
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
@@ -202,7 +206,7 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 4.hour do
+  every 1.hour do
     rake "drop_ship:fill_sqs_queue", :environment => :production
   end
 

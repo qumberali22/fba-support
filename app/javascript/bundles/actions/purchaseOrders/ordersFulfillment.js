@@ -39,7 +39,7 @@ export const addToFilters = ({ field, operator, value }) => (dispatch, getState)
     if (field) {
       filters.push({ field, operator, value });
     }
-  } else if (field) {
+  } else if (field && value) {
     filters[filterIndex].value = value;
   } else {
     filters.splice(filterIndex, 1);
@@ -85,6 +85,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
+  const marketplaceSource = orderItems[0]?.marketplaceSource;
   const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
   const {
     name: warehouseName,
@@ -111,11 +112,12 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups') {
+  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
       packageCode: 'package',
@@ -162,11 +164,13 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else {
+  } else if (carrier === 'usps') {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
+      carrierCode: carrier,
       shipment: {
         to_location: {
           first_name: sourceName,
@@ -206,27 +210,47 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   }
   return axios({
     method: 'POST',
-    data: requestData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
-    headers: {
-      'Authorization': `Bearer ${authToken}`
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [reqData.email]
     }
-  }).then(({ data }) => {
-    if (data) {
-      notification.success({
-        message: 'Generating Label',
-        description: 'Successfully Generated Label',
+  }).then(({ data: { data } }) => {
+    const affiliateData = data?.find(item => item.email == reqData.email);
+    return axios({
+      method: 'POST',
+      data: { affiliateId: affiliateData?.affiliate_manager, ...requestData },
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        notification.success({
+          message: 'Generating Label',
+          description: 'Successfully Generated Label',
+          top: 65
+        });
+        const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
+        window.open(Location);
+        dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
+        return {
+          payload: {
+            id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
+          }
+        };
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success } = data || {};
+      notification.error({
+        message: 'Generating Label FAILED',
+        description: message || 'Generating Label Failed',
         top: 65
       });
-      const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
-      window.open(Location);
-      dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
-      return {
-        payload: {
-          id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
-        }
-      };
-    }
+      dispatch({ type: 'GENERATING_LABEL_FAILED' });
+      return { payload: { message, success } };
+    });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -342,18 +366,38 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
     fromPostalCode: warehousePostalCode,
     toPostalCode: sourcePostalCode
   };
-  return axios({
+  axios({
     method: 'POST',
-    data: reqData,
-    url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
-    headers: {
-      'Authorization': `Bearer ${authToken}`
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [data.email]
     }
-  }).then(({ data }) => {
-    if (data) {
-      const { rateDetails } = data;
-      return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
-    }
+  }).then(({ data: { data: resData } }) => {
+    const affiliateData = resData?.find(item => item.email == data.email);
+    return axios({
+      method: 'POST',
+      data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        const { rateDetails } = data;
+        return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success} = data || {};
+      notification.error({
+        message: 'Fetching Shipping Rates FAILED',
+        description: message || 'Fetching Shipping Rates Failed',
+        top: 65
+      });
+      dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+      return { payload: { message, success } };
+    });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};

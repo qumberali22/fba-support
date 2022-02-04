@@ -4,7 +4,7 @@ class PoRefreshService
   end
 
   def refresh_current_po
-    pos = @vendor.pos.not_refresh_first_time.where(automatic_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    pos = @vendor.pos.where(automatic_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     return if pos.blank?
 
     asin_list = pos.map{|po| po.vendoritem.vendorasin.asin}
@@ -26,6 +26,8 @@ class PoRefreshService
         GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles).generate_shipment_plan
       end
       pos.update_all(is_refresh_first_time: true)
+      UserMailer.refresh_all_pos_completion(@vendor).deliver_now
+      @vendor.update(last_refreshed_at: DateTime.now)
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")
                   "Please click on settings and authorize your marketplace to begin."

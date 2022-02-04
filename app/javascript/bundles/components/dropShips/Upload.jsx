@@ -7,7 +7,7 @@ import moment from 'moment';
 
 import WEBSITE_NAMES from '../../constants/dropShips';
 const { Option } = Select;
-
+let notificationKey = `open${Date.now()}`;
 class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {
     return (
@@ -23,6 +23,27 @@ class UploadForm extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: []
+  }
+
+  componentDidMount() {
+    const { currentUser: { is_repricer_data_synced} } = this.props || {};
+    if (!is_repricer_data_synced) {
+      notificationKey = `open${Date.now()}`
+      notification.warning({
+        message: `Warning`,
+        description: `Currently, Repricer hasn't been enabled on your account.`,
+        top: 65,
+        duration: 0,
+        btn: (
+          <a href="/react/reprice/user-guide" className="btn btn-primary">Click here. Go to Setting Up Repricer.</a>
+        ),
+        key: notificationKey
+      });
+    }
+  }
+
+  componentWillUnmount() {
+    notification.close(notificationKey)
   }
 
   checkMultipleFileSelection = (file) => {

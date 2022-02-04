@@ -1,6 +1,6 @@
 class Api::V2::ChargesController < ActionController::API
   include ::ChargesHelper
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:create_invoice_charge, :verify_invoice_charge]
   impersonates :user
 
   def index
@@ -109,6 +109,99 @@ class Api::V2::ChargesController < ActionController::API
     result = send_request(url, 'delete', {}, {}, c_name, current_user)
     update_replicated_card_from_other_accounts(params[:source_id], "delete") if current_user.with_new_qb_account && result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+  end
+
+  def verify_invoice_charge
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['chargeId'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email)
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      qb_creds, c_name = user.qb_credentials
+
+      if qb_creds&.customer_id.blank?
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        render json: { success: false, message: 'User has not added the valid payment details!' }
+        return
+      end
+      if params['paymentMethod'] == 'Bank'
+        url = get_qb_payments_url("/quickbooks/v4/payments/echecks/#{params['chargeId']}")
+      else
+        url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{params['chargeId']}")
+      end
+      charge = send_request(url, 'get', {}, {}, c_name, @user)
+      ((render json: { success: false, message: charge[:result]['errors'][0]['message'] }, status: 200);return) if charge[:result]['status'].blank?
+      status = if ['AUTHORIZED', 'PENDING'].include?(charge[:result]['status'])
+                  'INPROGRESS'
+                elsif ['CAPTURED', 'SETTLED', 'SUCCEEDED'].include?(charge[:result]['status'])
+                  'PAID'
+                else
+                  'FAILED'
+                end
+      render json: { charge_id: params['chargeId'], status: status}, status: charge[:code]
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
+  end
+
+  def create_invoice_charge
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email)
+      ((render json: { success: false, status: 'FAILED', message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
+      qb_creds, c_name = user.qb_credentials
+
+      if qb_creds&.customer_id.blank?
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        render json: { success: false, status: 'FAILED', message: 'User has not added the valid payment details!' }
+        return
+      end
+
+      if qb_creds&.source_type == 'card'
+        payloads = {
+          amount: ((params['amount']) + (params['amount'] * 0.035)).round(2),
+          currency: 'USD',
+          context: {
+            mobile: 'false',
+            isEcommerce: 'true'
+          },
+          description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
+          cardOnFile: qb_creds&.source_id
+        }
+        url = get_qb_payments_url('/quickbooks/v4/payments/charges')
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
+        status = if charge[:result]['status'] == 'AUTHORIZED'
+                   'INPROGRESS'
+                 elsif ['CAPTURED', 'SETTLED'].include?(charge[:result]['status'])
+                   'PAID'
+                 else
+                   'FAILED'
+                 end
+        render json: { status: status, success: charge[:code] == 200, payment_id: charge[:result]['id'], payment_mode: 'Card', paid_date: charge[:result]['created'] }, status: charge[:code]
+      else
+        payloads = {
+          description: "#{user.full_name}'s #{params['invoiceType']} Invoice Payment",
+          paymentMode: 'WEB',
+          amount: (params['amount']).round(2),
+          bankAccountOnFile: qb_creds&.source_id
+        }
+        url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
+        charge = send_request(url, 'post', payloads, {}, c_name, user)
+        status = if charge[:result]['status'] == 'PENDING'
+                   'INPROGRESS'
+                 elsif charge[:result]['status'] == 'SUCCEEDED'
+                   'PAID'
+                 else
+                   'FAILED'
+                 end
+        render json: { status: status, success: charge[:code] == 200, payment_id: charge[:result]['id'], last_four_digits: charge[:result]['bankAccount']['accountNumber'], payment_mode: 'Bank', paid_date: charge[:result]['created'] }, status: charge[:code]
+      end
+    rescue => e
+      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+    end
   end
 
   def create_charge

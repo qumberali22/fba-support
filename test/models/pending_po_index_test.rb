@@ -51,6 +51,9 @@
 #  case_packed                :boolean
 #  distro_user_id             :integer
 #  storage_status             :string(255)
+#  qb_source_type             :string(255)
+#  added_at_for_distro        :datetime
+#  invoice_status             :integer          default("UNPAID")
 #
 # Indexes
 #

@@ -126,6 +126,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: {success: true, purchase_orders: purchase_orders.reload}
   end
 
+  def refresh_all
+    render json: {success: false, message: "Missing Params!"} if params[:vendor_id].nil?
+    vendor = Vendor.find_by(id: params[:vendor_id])
+    vendor.update(last_refreshed_at: DateTime.now) if vendor.present?
+    PoRefreshWorker.perform_async(vendor.id)
+    render json: {success: true, last_refreshed_at: vendor.last_refreshed_at, message: "Refresh Service has started! It may take some time to complete."}
+  end
+
   def check_purchase_order
     po_items = Po.where(id: params[:purchase_order_ids])
     if po_items.count == 0
@@ -239,19 +247,32 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def stats_by_order_id_ppoi_based
-    filtered_records = PendingPo.joins(:pending_po_index).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order(created_at: :desc).group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    if params[:po_id].present?
+      filtered_records = PendingPo.joins(pending_po_index: :vendor).where(pending_po_indices: {po_for_distro: true, id: params[:po_id]}).order("pending_po_indices.added_at_for_distro ASC").group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    else
+      filtered_records = PendingPo.joins(pending_po_index: :vendor).where(pending_po_indices: {po_for_distro: true, distro_user_id: current_user.id}).order("pending_po_indices.added_at_for_distro ASC").group(['pending_po_indices.id']).select(("COALESCE(pending_po_indices.po_code, pending_po_indices.po_name) as po_name, pending_po_indices.id as pending_po_index_id, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity) as received_quantity, SUM(order_quantity) as order_quantity, SUM(quantity_on_invoice) as invoiced_quantity, SUM(quantity_on_invoice * pending_pos.cost) as invoiced_cost, SUM(order_quantity * pending_pos.cost) as order_cost, SUM(received_quantity * pending_pos.cost) as received_cost"))
+    end
     filters_array = JSON.parse(params[:filters_hash]) || [] rescue {"filters" => []}
 
     filters_array["filters"].each do |filter|
       filtered_records = filtered_records.where('pending_po_indices.po_code LIKE ? or pending_po_indices.po_name LIKE ?', "%#{filter["value"]}%", "%#{filter["value"]}%") if filter["field"] == "keyword"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: filter["value"]}) if filter["field"] == "received_after_approval"
       filtered_records = filtered_records.where(pending_po_indices: {received_after_approval: true, charged: filter["value"]}) if filter["field"] == "re_approved_invoices"
+      filtered_records = filtered_records.where(pending_po_indices: { vendors: { user_id: filter["value"]}}) if filter["field"] == "user"
+      filtered_records = filtered_records.where(pending_po_indices: { invoice_status: filter["value"]}) if filter["field"] == "invoice_status"
     end
 
     final_data = filtered_records.page(params[:page]).per(params[:per])
     final_data = final_data.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
+  end
+
+  def distribution_details
+    ((render json: {success: false, message: 'Missing required parameter!' }, status: 422); return) if params[:pending_po_index_id].blank?
+    pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])
+    company = pending_po_index.vendor.user.company
+    render json: { distribution: { distribution_name: company&.distribution_name, distribution_logo: company&.distribution_logo, company_address: company.addresses.where(default_address: true)&.last, distribution_address: current_user.company.addresses.where(default_address: true)&.last } }, status: 200
   end
 
   def cost_by_order_id
@@ -376,6 +397,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     current_distro_user
   end
 
+  def email_charge_link
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:po_id].blank? || params[:user_id].blank?
+    user = User.find_by(id: params[:user_id])
+    pending_po_index = PendingPoIndex.find_by(id: params[:po_id])
+    UserMailer.distro_charge_link(user, pending_po_index).deliver_now
+    ((render json: {success: true, message: "An email has been successfully sent to " + user.full_name}, status: 200);return)
+  end
+
   def attach_pos_with_order_id
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:po_names]].any?(&:blank?)
     pending_po_indices = (PendingPoIndex.where(po_code: params[:po_names], storage_status: nil, distro_user_id: [nil, current_user.id]).or(PendingPoIndex.where(po_name: params[:po_names], storage_status: nil, distro_user_id: [nil, current_user.id])))
@@ -392,7 +421,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       if pending_po_index.po_for_distro.present? and pending_po_index.distro_user_id.present?
         already_attached_pos.push(pending_po_index.po_code || pending_po_index.po_name)
       else
-        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id)
+        pending_po_index.update(po_for_distro: true, distro_user_id: current_user.id, added_at_for_distro:  DateTime.now)
       end
     end
     carry_distro_cost_from_storage(pending_po_indices)

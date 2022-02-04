@@ -8,6 +8,7 @@ import moment from 'moment';
 import RemoveItemModal from './RemoveItemModal';
 import DimensionsModal from './DimensionsModal';
 import MissingProductsModal from './MissingProductsModal'
+import SourceModal from './SourceModal'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -30,14 +31,16 @@ class UploadForm extends React.Component {
     openDimensionModal: false,
     selectedNode: {},
     openMissingProductsModal: false,
+    isAddSourceModalVisible: false
   }
-  
+
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus } = this.props || {};
-    const { id, cunsumer_key } = currentUser || {};
+    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus, fetchAndUpdateAccountManualRefreshingStatus } = this.props || {};
+    const { id, cunsumer_key, walmart_consumer_key: client_id } = currentUser || {};
     getDataForGrid(id);
     getSuppliers();
     getVacationStatus(cunsumer_key)
+    fetchAndUpdateAccountManualRefreshingStatus({ client_id, is_updated: false });
   }
 
   checkMultipleFileSelection = (file) => {
@@ -246,6 +249,10 @@ class UploadForm extends React.Component {
     this.setState({ openRemoveModal: false })
   }
 
+  setSourceModalOpen = (node) => {
+    this.setState({ isAddSourceModalVisible: true, selectedNode: node });
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -279,12 +286,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
-      headerName: 'Soucrce Identifier',
+      headerName: 'Source Identifier',
       field: 'source_identifier',
       width: 150,
-      cellRendererFramework: ({ value, data }) => {
+      cellRendererFramework: ({ value, data, node }) => {
         const { source_path } = data || {};
-        return value ? <a href={source_path} target='_blank'>{value}</a> : 'N/A'
+        return value ? <a href={source_path} target='_blank'>{value}</a> : <a onClick={() => this.setSourceModalOpen(node)}>Add Source</a>
       }
 
     },
@@ -411,6 +418,37 @@ class UploadForm extends React.Component {
       field: 'active_stock',
       width: 110,
       cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Update Manual Refreshing',
+      field: 'manual_refreshing_status',
+      width: 80,
+      pinned: 'right',
+      headerTooltip: "Update Manual Refreshing",
+      cellRendererFramework: ({ node }) => {
+        const { currentUser, updateManualRefreshingStatus } = this.props || {};
+        const { walmart_consumer_key: client_id } = currentUser || {};
+        const { data } = node || {};
+        const { manual_refreshing_status, listing_sku: sku, platform_name: supplier_name } = data || {};
+        let nodeToBeUpdated = node;
+
+        return (
+          <Switch
+            style={{ margin: '0px 8px' }}
+            unCheckedChildren=''
+            checkedChildren=''
+            defaultChecked={manual_refreshing_status}
+            onChange={(value) => {
+              updateManualRefreshingStatus({ client_id, sku, supplier_name, enable_manual_refresher: value }).then(() => {
+                nodeToBeUpdated.data.manual_refreshing_status = value;
+                this.gridApi.redrawRows({
+                  rowNodes: [nodeToBeUpdated]
+                });
+              });
+            }}
+          />
+        )
+      }
     },
     {
       headerName: 'Actions',
@@ -564,15 +602,15 @@ class UploadForm extends React.Component {
 
   getVacationMode = (vacationModeValue) => {
     const { currentUser, updateVacationMode } = this.props
-    const {cunsumer_key} = currentUser || {};
-    updateVacationMode( cunsumer_key, vacationModeValue );
+    const { cunsumer_key } = currentUser || {};
+    updateVacationMode(cunsumer_key, vacationModeValue);
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
-    const { id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows } = this.state;
+    const { id, walmart_consumer_key: client_id } = currentUser || {};
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -612,7 +650,7 @@ class UploadForm extends React.Component {
                       unCheckedChildren="Retire"
                       defaultChecked={is_listing}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
-                      onChange={(val) => setListingToggleValue({val, type: 'listing'})}
+                      onChange={(val) => setListingToggleValue({ val, type: 'listing' })}
                     />
                     <Switch
                       checkedChildren="Vacation Mode"
@@ -621,6 +659,14 @@ class UploadForm extends React.Component {
                       loading={fetching_vacation_mode}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '8rem' }}
                       onChange={(val) => this.getVacationMode(val)}
+                    />
+                    <Switch
+                      checkedChildren="Enabled Manual Refresher"
+                      unCheckedChildren="Disabled Manual Refresher"
+                      checked={account_manual_refreshing_status}
+                      loading={fetching_account_manual_refreshing_status}
+                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '19.5rem' }}
+                      onClick={(val) => fetchAndUpdateAccountManualRefreshingStatus({ enable_manual_refresher: val, client_id, is_updated: true })}
                     />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
@@ -863,6 +909,20 @@ class UploadForm extends React.Component {
           {...this.state}
           {...this.props}
           closeMissingProductsModal={() => this.missingProductsModalHandler({ value: false })}
+        />
+
+        <SourceModal
+          openModal={isAddSourceModalVisible}
+          currentUser={this.props.currentUser}
+          closeModal={() => this.setState({ isAddSourceModalVisible: false })}
+          suppliers={suppliers}
+          getSourceDimensions={getSourceDimensions}
+          source_loading={source_loading}
+          supplier_loading={supplier_loading}
+          packageDimensions={packageDimensions}
+          updateSupplierDetails={updateSupplierDetails}
+          getDataForGrid={getDataForGrid}
+          {...this.state}
         />
       </div>
     );

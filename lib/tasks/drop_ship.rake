@@ -17,22 +17,26 @@ namespace :drop_ship do
           next
         end
         total_items = user.drop_ship_mappings.count
-        stuck_items = user.drop_ship_mappings.where(process_status: "Added")
-        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").count
+        stuck_items = user.drop_ship_mappings.where(process_status: "Added").where("updated_at < ?", 4.hours.ago)
+        total_error_items = user.drop_ship_mappings.where(error_message: "Verify your identity").where("updated_at < ?", 4.hours.ago).count
         if stuck_items.count > 0
-          UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
+          # UserMailer.drop_ship_stuck_items(user, stuck_items.count).deliver_now
           stuck_items.update_all(process_status: nil)
         end
         if total_error_items > (total_items * 0.35).to_i
-          UserMailer.walmart_specific_error_notifier(user, total_error_items).deliver_now
+          # UserMailer.walmart_specific_error_notifier(user, total_error_items).deliver_now
         end
         drop_ship_mappings = user.drop_ship_mappings.where(process_status: ["Done", "Error", nil])
         next if drop_ship_mappings.count == 0
         @mapping_data = []
         not_fbm_products = []
         drop_ship_mappings.each do |drop_ship_mapping|
-          if user.seller_skus.find_by(status: ["Active", "Inactive"], sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
-            data = {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity, bundle_quantity: drop_ship_mapping.bundle_quantity, is_walmart_plus_account: user.is_walmart_plus_account}
+          seller_sku = user.seller_skus.find_by(status: ["Active", "Inactive"], sku: drop_ship_mapping.amazon_identifier, fulfillment_channel: "DEFAULT")
+          dimensions = nil
+          if seller_sku
+            vendorasin = seller_sku.vendorasin
+            dimensions = {packagelength: vendorasin.packagelength.to_f, packageheight: vendorasin.packageheight.to_f, packagewidth: vendorasin.packagewidth.to_f, packageweight: vendorasin.packageweight.to_f} if vendorasin
+            data = {id: drop_ship_mapping.id, site_name: drop_ship_mapping.site_name, site_identifier: drop_ship_mapping.site_identifier, amazon_identifier: drop_ship_mapping.amazon_identifier, current_price: drop_ship_mapping.current_price, current_quantity: drop_ship_mapping.current_quantity, bundle_quantity: drop_ship_mapping.bundle_quantity, is_walmart_plus_account: user.is_walmart_plus_account, dimensions: dimensions, is_two_step_shipping: drop_ship_mapping.is_two_step_shipping}
             add_product_data_to_output_queue(data, user)
           else
             not_fbm_products << drop_ship_mapping.id

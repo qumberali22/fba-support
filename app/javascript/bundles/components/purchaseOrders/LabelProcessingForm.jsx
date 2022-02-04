@@ -11,7 +11,7 @@ class LabelModal extends React.Component {
   state = {
     visible: false,
     initLoading: false,
-    selectedDate: moment(new Date()).format("YYYY/MM/DD").toString(),
+    selectedDate: moment().utc().toString(),
     localDimensions: {
       item_length: 0.0,
       length_unit: 'inches',
@@ -24,7 +24,8 @@ class LabelModal extends React.Component {
     },
     haveDimensions: false,
     weightUnit: 'oz',
-    isImageModalActive: true
+    isImageModalActive: true,
+    email: ""
   }
 
   componentDidMount() {
@@ -51,20 +52,21 @@ class LabelModal extends React.Component {
   getshippingRates = (e) => {
     e.preventDefault();
     const { fetchShippingRates, activeFulfillment, dimensions, updateDimensions, updateOrderItem } = this.props;
-    const { orderItems } = activeFulfillment;
+    const { orderItems, user: { loginEmail: email } } = activeFulfillment;
     const { localDimensions, haveDimensions } = this.state;
     if (!isEqual(localDimensions, dimensions) && orderItems.length === 1 && haveDimensions) {
       const { sku, userId } = orderItems[0];
       updateDimensions({ ...localDimensions, sku, userId });
     }
-    fetchShippingRates({ ...activeFulfillment, ...localDimensions });
+    this.setState({ email });
+    fetchShippingRates({ email, ...activeFulfillment, ...localDimensions });
   }
 
   handleOk = () => {
     const { shippingRates, activeFulfillment, generateLabel } = this.props;
-    const { selectedDate, localDimensions } = this.state;
+    const { selectedDate, localDimensions, email } = this.state;
     const { selectedRate } = shippingRates;
-    generateLabel({ ...activeFulfillment, ...selectedRate, ...localDimensions, selectedDate });
+    generateLabel({ email, ...activeFulfillment, ...selectedRate, ...localDimensions, selectedDate });
     this.handleCancel();
     this.setState({isImageModalActive: true})
   }
@@ -234,7 +236,7 @@ class LabelModal extends React.Component {
         </List>
         <Divider style={{ margin: '15px 0' }} />
         <h4>Ship Date</h4>
-        <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} allowClear={false} disabledDate={(date) => date && date < moment().startOf('day')} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
+        <DatePicker defaultValue={moment().utc()} format='YYYY/MM/DD' disabled={ratesLoading} allowClear={false} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={(selectedDate) => { this.setState({ selectedDate }) }} />
         <Divider style={{ margin: '15px 0' }} />
         <Button icon='save' size='large' htmlType='submit' onClick={() => rateList && rateList.length ? this.handleOk() : "" } disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
       </div>

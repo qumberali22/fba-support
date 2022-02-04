@@ -51,6 +51,9 @@
 #  case_packed                :boolean
 #  distro_user_id             :integer
 #  storage_status             :string(255)
+#  qb_source_type             :string(255)
+#  added_at_for_distro        :datetime
+#  invoice_status             :integer          default("UNPAID")
 #
 # Indexes
 #
@@ -90,6 +93,12 @@ class PendingPoIndex < ApplicationRecord
     "Order Pending at 3PL (Ready for Recon)",
     "All",
     "Completed"]
+    enum invoice_status: [
+      "UNPAID",
+      "PAID",
+      "REQUESTED",
+      "FAILED"
+    ]
   before_save :verify_addresses
   # before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
@@ -141,6 +150,7 @@ class PendingPoIndex < ApplicationRecord
 
   def as_json(opt = {required_for_arrived: false })
     super.tap do |hash|
+        hash[:po_code] = formatted_po_name
       unless opt[:required_for_arrived]
         hash[:vendor] = vendor.as_json
         hash[:company] = company_address.try(:addressable)
