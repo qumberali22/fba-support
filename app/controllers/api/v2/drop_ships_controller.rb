@@ -41,7 +41,6 @@ class Api::V2::DropShipsController < ActionController::API
   def create
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     csv_rows = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
-    byebug
     @user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     columns = [:user_id, :site_name, :site_identifier, :amazon_identifier, :bundle_quantity]
     values = []
