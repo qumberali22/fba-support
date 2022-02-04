@@ -10,8 +10,8 @@ class VendorPerfomanceReportWorker
   end
 
   def generate_report
-    FileUtils::mkdir_p 'public/vendors_performance_reports' unless File.directory?('public/vendors_performance_reports')
-    dir_path = Rails.root.join('public/vendors_performance_reports')
+    FileUtils::mkdir_p 'public/vendors_sales_reports' unless File.directory?('public/vendors_sales_reports')
+    dir_path = Rails.root.join('public/vendors_sales_reports')
     save_path = dir_path.join("Vendors_Daily_Performance_Report_#{Date.current.to_s}.xlsx")
 
     xlsx_package = Axlsx::Package.new
@@ -22,7 +22,7 @@ class VendorPerfomanceReportWorker
     vendor_codes[2..-1].each do |vendor|
       query += " OR vendors.name LIKE '%#{vendor}'"
     end
-    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday).where(query).select('financial_events.*, vendors.name as vendor_name, seller_skus.sku as sku, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:sku], sales: stat[:sales], units: stat[:units] }}
+    stats = FinancialEvent.principal.joins(seller_sku: :recent_vendor).where(posted_date: Date.yesterday.midnight..Date.yesterday.end_of_day).where(query).select('financial_events.*, vendors.name as vendor_name, seller_skus.sku as sku, SUM(amount) as sales, SUM(quantity) as units').group(:vendor_name, :seller_sku_id).map{|stat| { vendor: stat['vendor_name'], sku: stat[:sku], sales: stat[:sales], units: stat[:units] }}
     work_book.add_worksheet(name: "Vendor Sales") do |sheet|
       sheet.add_row ['', '', '', '']
       sheet.add_row ['Vendor', 'Total Sales']
@@ -46,9 +46,9 @@ class VendorPerfomanceReportWorker
       sheet.add_row ['', '', '', '']
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    UserMailer.vendors_performance_report('martin@sales.support', save_path).deliver_now
+    UserMailer.vendors_sales_report('martin@sales.support', save_path).deliver_now
 
-    `rm -fr public/vendors_performance_reports`
+    `rm -fr public/vendors_sales_reports`
   end
 
   def vendor_codes
