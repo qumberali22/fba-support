@@ -63,6 +63,24 @@ class Api::V2::DropShipsController < ActionController::API
     render json: {status: true, message: @message}, status: 200
   end
 
+  def all_two_step_shipping_status
+    ((render json: {status: false, message: "Invalid Arguements!"}, status: 422);return) if params['two_step_shipping_status'].blank?
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    user.update(two_step_shipping_status: params['two_step_shipping_status'])
+    if params['two_step_shipping_status']
+      skus = user.drop_ship_mappings.pluck(:amazon_identifier)
+      available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packageweight: [nil, 0]).pluck(:sku)
+      available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
+      user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
+      render json: {status: true, message: "Successfully turned on 2-Step Shipping."}, status: 200
+    else
+      user.drop_ship_mappings.update_all(is_two_step_shipping: false)
+      render json: {status: true, message: "Successfully turned off 2-Step Shipping."}, status: 200
+    end
+  rescue=>e
+      ((render json: {status: false, message: "An error(#{e}) occured!" }, status: 422);return)
+  end
+
   def find_by_query
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:identifier].blank?
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
