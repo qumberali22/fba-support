@@ -151,3 +151,36 @@ export const deleteDropShip = (id) => (dispatch) => {
       return dispatch({ type: 'REMOVE_DROP_SHIP_FAILED' });
     });
 };
+
+export const updateDimensions = (reqData) => (dispatch) => {
+  dispatch({ type: 'UPDATE_DIMENSIONS_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/vendor_asins/update_dimensions_drop_ship`,
+    params: reqData,
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: `UPDATE DIMENSIONS`,
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_SUCCESS' });
+    }
+    notification.warning({
+      message: `UPDATE DIMENSIONS`,
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
+  }).catch((error) => {
+      notification.error({
+        message: `UPDATE DIMENSIONS`,
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
+    });
+};

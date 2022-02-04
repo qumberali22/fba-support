@@ -304,6 +304,7 @@ Rails.application.routes.draw do
         collection do
           post :fetch_dimensions
           put :update_dimensions
+          put :update_dimensions_drop_ship
         end
       end
       resources :invoices do
