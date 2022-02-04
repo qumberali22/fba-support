@@ -41,6 +41,7 @@ class Api::V2::DropShipsController < ActionController::API
   def create
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     csv_rows = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
+    byebug
     @user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     columns = [:user_id, :site_name, :site_identifier, :amazon_identifier, :bundle_quantity]
     values = []
@@ -56,6 +57,7 @@ class Api::V2::DropShipsController < ActionController::API
 
     update_check = @user.drop_ship_mappings.count.zero?
     DropShipMapping.import(columns, values, on_duplicate_key_update: [:bundle_quantity])
+    update_two_step_per_sku(@user) if @user.two_step_shipping_status
     @message = "Added successfully!"
     check_or_subscribe()
     DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
@@ -68,10 +70,7 @@ class Api::V2::DropShipsController < ActionController::API
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     user.update(two_step_shipping_status: params['two_step_shipping_status'])
     if params['two_step_shipping_status']
-      skus = user.drop_ship_mappings.pluck(:amazon_identifier)
-      available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packageweight: [nil, 0]).pluck(:sku)
-      available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
-      user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
+      update_two_step_per_sku(user)
       render json: {status: true, message: "Successfully turned on 2-Step Shipping."}, status: 200
     else
       user.drop_ship_mappings.update_all(is_two_step_shipping: false)
@@ -192,6 +191,13 @@ class Api::V2::DropShipsController < ActionController::API
     params.require(:mws_order_item).permit(
       :user_status, :credit_card
     )
+  end
+
+  def update_two_step_per_sku(user)
+    skus = user.drop_ship_mappings.pluck(:amazon_identifier)
+    available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packageweight: [nil, 0]).pluck(:sku)
+    available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
+    user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
   end
 
 end
