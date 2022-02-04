@@ -68,7 +68,7 @@ class Api::V2::DropShipsController < ActionController::API
     ((render json: {status: false, message: "Invalid Arguements!"}, status: 422);return) if params['two_step_shipping_status'].blank?
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     user.update(two_step_shipping_status: params['two_step_shipping_status'])
-    if params['two_step_shipping_status']
+    if params['two_step_shipping_status'].include?('true')
       update_two_step_per_sku(user)
       render json: {status: true, message: "Successfully turned on 2-Step Shipping."}, status: 200
     else
