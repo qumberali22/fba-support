@@ -56,7 +56,7 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   render() {
-    const { authToken, mws_key_valid } = this.props?.currentUser || {};
+    const { authToken, mws_key_valid,  } = this.props?.currentUser || {};
     const { currentComponent } = this.state || {};
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
@@ -66,7 +66,7 @@ class DropShipAndAOCombinedApp extends Component {
               Amazon
             </Tooltip>
           } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
-            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} /> : null}
+            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} currentTab={currentTab} /> : null}
           </TabPane>
           <TabPane disabled={!(authToken)} tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>

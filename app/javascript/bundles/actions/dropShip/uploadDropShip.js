@@ -101,3 +101,34 @@ export const updateWalMartStatus = (value, id) => (dispatch) => {
   })
 
 }
+
+export const UpdateTwoStepStatus = (value) => (dispatch) => {
+console.log("🚀 ~ file: uploadDropShip.js ~ line 106 ~ UpdateTwoStepStatus ~ value", value)
+  dispatch({ type: 'UPDATE_TWO_STEP_STATUS_REQUEST' })
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/drop_ships/all_two_step_shipping_status`,
+    params: { 
+      two_step_shipping_status: value
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === true) {
+      notification.success({
+        message: message,
+        description: 'TWO STEP STATUS UPDATION SUCCESSFUL',
+        top: 65
+      })
+      dispatch({ type: 'UPDATE_TWO_STEP_STATUS_SUCCESS' })
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'TWO STEP STATUS UPDATION FAILED',
+      description: error.message,
+      top: 65
+    })
+    dispatch({ type: 'UPDATE_TWO_STEP_STATUS_FAILED' })
+  })
+
+}

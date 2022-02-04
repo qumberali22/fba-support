@@ -1,13 +1,13 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip, Modal } from 'antd';
+const { confirm } = Modal;
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
 
 import WEBSITE_NAMES from '../../constants/dropShips';
 const { Option } = Select;
-let notificationKey = `open${Date.now()}`;
 class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {
     return (
@@ -23,27 +23,6 @@ class UploadForm extends React.Component {
     fileColumns: [],
     fileData: [],
     columnOptions: []
-  }
-
-  componentDidMount() {
-    const { currentUser: { is_repricer_data_synced} } = this.props || {};
-    if (!is_repricer_data_synced) {
-      notificationKey = `open${Date.now()}`
-      notification.warning({
-        message: `Warning`,
-        description: `Currently, Repricer hasn't been enabled on your account.`,
-        top: 65,
-        duration: 0,
-        btn: (
-          <a href="/react/reprice/user-guide" className="btn btn-primary">Click here. Go to Setting Up Repricer.</a>
-        ),
-        key: notificationKey
-      });
-    }
-  }
-
-  componentWillUnmount() {
-    notification.close(notificationKey)
   }
 
   checkMultipleFileSelection = (file) => {
@@ -423,6 +402,24 @@ class UploadForm extends React.Component {
     updateWalMartStatus(value, id);
   }
 
+  twoStepStatusChange = (value) => {
+    const { UpdateTwoStepStatus, currentUser } = this.props || {};
+    console.log("🚀 ~ file: Upload.jsx ~ line 407 ~ UploadForm ~ currentUser", currentUser)
+    const { two_step_shipping_status } = currentUser || {}
+    confirm({
+      okText: 'Confirm',
+      cancelText: 'Cancel',
+      title: `By ${two_step_shipping_status ? 'disabling' : 'enabling'} this, we will turn ${two_step_shipping_status ? 'Off' : 'On'} the 2-Step Process for all SKUs.`,
+      onOk() {
+        UpdateTwoStepStatus(value);
+      },
+      onCancel() {
+      },
+    });
+    
+    
+  }
+
   render() {
     const { currentUser } = this.props;
     return (
@@ -430,6 +427,16 @@ class UploadForm extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           extra={[
+            <Tooltip key="1" title="Two Step Shipping">
+              <Switch
+                key="2"
+                checkedChildren="Two Step Enable"
+                unCheckedChildren="Two Step Disable"
+                defaultChecked={currentUser.two_step_shipping_status}
+                style={{ marginRight: '10px' }}
+                onChange={this.twoStepStatusChange}
+              />
+            </Tooltip>,
             <Tooltip key="1" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
               <Switch
                 key="2"
