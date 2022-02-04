@@ -24,7 +24,7 @@
 
 class InventoryHistory < ApplicationRecord
   belongs_to :seller_sku
-
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   scope :within_days, -> (count = 30) { where(created_at: (Time.now - count.to_i.days)..(Time.now)) }
   scope :with_stock, -> { where.not(total_quantity: 0) }
   scope :without_stock, -> { where(total_quantity: 0) }

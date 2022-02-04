@@ -35,6 +35,7 @@
 #
 
 class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to :user
 
   INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']

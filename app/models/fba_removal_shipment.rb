@@ -46,6 +46,7 @@ class FbaRemovalShipment < ApplicationRecord
   validates :relist_asin, presence: {if: :assign_to_same_shipments, message: "Relist ASIN must be present if assigning all shipments"}
   validates :relist_sku, presence: {if: :assign_to_same_shipments, message: "Relist SKU must be present if assigning all shipments"}
 
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
 
   after_save :update_invoice, if: :received_quantity_changed?
 

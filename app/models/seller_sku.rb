@@ -118,6 +118,7 @@
 #
 
 class SellerSku < ApplicationRecord
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to  :user
   belongs_to  :vendorasin
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
