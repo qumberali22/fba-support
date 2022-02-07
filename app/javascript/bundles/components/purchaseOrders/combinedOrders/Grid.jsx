@@ -577,12 +577,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 </Tooltip>
                 <Tooltip title={charged ? "No payment link available as PO is already charged" : "Get Payment Link"}>
                   <Popover content={
-                      <div>
-                        {paymentLink}
-                        <Tooltip title='Copy Link'>
-                          <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
-                        </Tooltip>
-                      </div>
+                    <div>
+                      {paymentLink}
+                      <Tooltip title='Copy Link'>
+                        <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
+                      </Tooltip>
+                    </div>
                   } title="Payment Link" trigger={!charged ? "click" : ''}>
                     <Button size="small" icon="link" disabled={charged} />
                   </Popover>
@@ -944,7 +944,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         const { previewPDF, balanceDue } = getPreviewForPDF({
           pendingPoData,
           isPdfSimple: false,
-          isSkipSurcharge,
+          isSkipSurcharge: true,
           distributionData
         });
         setDrawerExtras({
@@ -969,7 +969,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
           const { previewPDF, balanceDue } = getPreviewForPDF({
             pendingPoData,
             isPdfSimple: false,
-            isSkipSurcharge,
+            isSkipSurcharge: true,
             distributionData
           });
           setDrawerExtras({
