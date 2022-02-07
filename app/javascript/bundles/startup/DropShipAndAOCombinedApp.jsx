@@ -66,7 +66,7 @@ class DropShipAndAOCombinedApp extends Component {
               Amazon
             </Tooltip>
           } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
-            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} currentTab={currentTab} /> : null}
+            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} currentComponent={currentComponent} /> : null}
           </TabPane>
           <TabPane disabled={!(authToken)} tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>

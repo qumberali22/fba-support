@@ -27,8 +27,8 @@ class DropShipApp extends Component {
   }
 
   componentDidMount() {
-    const { currentUser: { is_repricer_data_synced }, currentTab } = this.props || {};
-    if (!is_repricer_data_synced && currentTab === 'Amazon') {
+    const { currentUser: { is_repricer_data_synced }, currentComponent } = this.props || {};
+    if (!is_repricer_data_synced && currentComponent === 'Amazon') {
       notificationKey = `open${Date.now()}`
       notification.warning({
         message: `Warning`,
