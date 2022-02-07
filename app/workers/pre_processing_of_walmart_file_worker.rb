@@ -33,7 +33,7 @@ class PreProcessingOfWalmartFileWorker
       end
       processed_data << product_hash
     end
-    generate_file_name = "#{file_upload.file_name}-#{DateTime.now}.json"
+    generate_file_name = "#{file_upload.file_name}.json"
     s3_object = Aws::S3::Resource.new.bucket(ENV["AWS_BUCKET_FOR_CATALOG_FILE_WALMART"]).put_object({ key: generate_file_name, body: processed_data.to_json, acl: 'public-read'})
     file_upload.update(processing_file_url: s3_object.public_url)
     payload = {
