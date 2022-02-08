@@ -391,6 +391,7 @@ class User < ApplicationRecord
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
+        hash[:two_step_shipping_status] = two_step_shipping_status
       end
       if options[:set_stats]
         hash[:qb_plan] = qb_subscription&.qb_plan
