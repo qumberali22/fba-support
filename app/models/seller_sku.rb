@@ -105,6 +105,9 @@
 #  prep_fee                                 :float(24)
 #  marketplace_id                           :string(255)
 #  restock_status                           :boolean
+#  inbound_receiving_quantity               :integer
+#  inbound_shipped_quantity                 :integer
+#  inbound_working_quantity                 :integer
 #
 # Indexes
 #
