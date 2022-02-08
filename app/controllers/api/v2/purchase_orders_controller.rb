@@ -276,7 +276,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         full_name: user.full_name,
         credit_amount: user.credit_amount }
       }
-      render json: { status: 200, message: users }
+      render json: { status: 200, message: users, success: true }
     end
   end
   def distribution_details
