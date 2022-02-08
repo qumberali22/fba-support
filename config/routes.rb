@@ -708,7 +708,7 @@ Rails.application.routes.draw do
           get :combine_stats
           patch :update_user_status_and_card
           get :find_by_query
-          get :by_search
+          post :by_search
           put :all_two_step_shipping_status
         end
         member do
