@@ -15,8 +15,7 @@ const WalmartCheckList = (props) => {
     "Storage Fee",
     "Referral Fee",
     "Net Profit ($)",
-    "ROI",
-    "Sales Rank"])
+    "ROI"])
 
   const walamartCheckListHandler = (checkedValues) => {
     let unCheckedArray = []
