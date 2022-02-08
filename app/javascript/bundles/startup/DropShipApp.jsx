@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
-import { Tabs, PageHeader, Button } from 'antd';
+import { Tabs, PageHeader, Button, notification } from 'antd';
 
 import configureStore from '../store/dropShipStore';
 import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
@@ -15,6 +15,7 @@ import { LicenseManager } from "ag-grid-enterprise";
 LicenseManager.setLicenseKey(null);
 
 const { TabPane } = Tabs;
+let notificationKey = `open${Date.now()}`;
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
@@ -23,6 +24,27 @@ class DropShipApp extends Component {
 
   state = {
     activeTab: 'Upload'
+  }
+
+  componentDidMount() {
+    const { currentUser: { is_repricer_data_synced }, currentComponent } = this.props || {};
+    if (!is_repricer_data_synced && currentComponent === 'Amazon') {
+      notificationKey = `open${Date.now()}`
+      notification.warning({
+        message: `Warning`,
+        description: `Currently, Repricer hasn't been enabled on your account.`,
+        top: 65,
+        duration: 0,
+        btn: (
+          <a href="/react/reprice/user-guide" className="btn btn-primary">Click here. Go to Setting Up Repricer.</a>
+        ),
+        key: notificationKey
+      });
+    }
+  }
+
+  componentWillUnmount() {
+    notification.close(notificationKey)
   }
 
   getContainer = () => {

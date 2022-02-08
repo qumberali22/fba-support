@@ -4,8 +4,8 @@ class Api::V2::DropShipsController < ActionController::API
   impersonates :user
 
   def index
-    per_page   = params[:per_page] || 10
-    page_no   = params[:page_no] || 1
+    per_page = params[:per_page] || 10
+    page_no = params[:page_no] || 1
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
@@ -14,7 +14,19 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
     drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
     total_records = drop_ship_mappings.count
-    render json: {status: true, message: "Added successfully!", total_records: total_records, drop_ship_mappings: drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json()}, status: 200
+    drop_ship_mappings = drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json({ nothing: true })
+    skus = drop_ship_mappings.map{|drop_ship_map| drop_ship_map['amazon_identifier'] }
+    all_mappings_dimensions = Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).select(:packageweight, :packageheight,:packagelength, :packagewidth, :sku).as_json
+    drop_ship_mappings.each do |drop_ship_map|
+      dimensions = all_mappings_dimensions.select{ |dimensions| dimensions['sku'] == drop_ship_map['amazon_identifier'] }.first
+      drop_ship_map.merge!({'dimensions': {}}) if dimensions.blank?
+      next if dimensions.blank?
+
+      dimensions.delete('id')
+      dimensions.delete('sku')
+      drop_ship_map.merge!({ 'dimensions': dimensions})
+    end
+    render json: { status: true, message: 'Added successfully!', total_records: total_records, drop_ship_mappings: drop_ship_mappings }, status: 200
   end
 
   def by_search
@@ -50,11 +62,27 @@ class Api::V2::DropShipsController < ActionController::API
 
     update_check = @user.drop_ship_mappings.count.zero?
     DropShipMapping.import(columns, values, on_duplicate_key_update: [:bundle_quantity])
+    update_two_step_per_sku(@user) if @user.two_step_shipping_status
     @message = "Added successfully!"
     check_or_subscribe()
     DropShipService.new.fill_sqs_queue_for_given_user(@user.id)
     @user.update_crendetial_over_ao if update_check
     render json: {status: true, message: @message}, status: 200
+  end
+
+  def all_two_step_shipping_status
+    ((render json: {status: false, message: "Invalid Arguements!"}, status: 422);return) if params['two_step_shipping_status'].blank?
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    user.update(two_step_shipping_status: params['two_step_shipping_status'])
+    if params['two_step_shipping_status'].include?('true')
+      update_two_step_per_sku(user)
+      render json: {status: true, message: "Successfully turned on 2-Step Shipping."}, status: 200
+    else
+      user.drop_ship_mappings.update_all(is_two_step_shipping: false)
+      render json: {status: true, message: "Successfully turned off 2-Step Shipping."}, status: 200
+    end
+  rescue=>e
+      ((render json: {status: false, message: "An error(#{e}) occured!" }, status: 422);return)
   end
 
   def find_by_query
@@ -168,6 +196,13 @@ class Api::V2::DropShipsController < ActionController::API
     params.require(:mws_order_item).permit(
       :user_status, :credit_card
     )
+  end
+
+  def update_two_step_per_sku(user)
+    skus = user.drop_ship_mappings.pluck(:amazon_identifier)
+    available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packageweight: [nil, 0]).pluck(:sku)
+    available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
+    user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
   end
 
 end

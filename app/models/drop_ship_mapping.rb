@@ -31,6 +31,8 @@ class DropShipMapping < ApplicationRecord
   belongs_to :user
 
   def as_json(options = {})
+    return super.except('created_at', 'updated_at') if options[:nothing].presence
+
     if options[:email]
       seller_sku = user.seller_skus.find_by(sku: "amazon_identifier")
       {
@@ -39,7 +41,7 @@ class DropShipMapping < ApplicationRecord
         image_url: seller_sku&.images_url || seller_sku&.vendorasin&.small_image || seller_sku&.vendorasin&.medium_image
       }
     else
-      super.except("created_at", "updated_at").tap do |hash|
+      super.except('created_at', 'updated_at').tap do |hash|
         hash[:user] = user
       end
     end

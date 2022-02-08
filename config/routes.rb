@@ -304,6 +304,7 @@ Rails.application.routes.draw do
         collection do
           post :fetch_dimensions
           put :update_dimensions
+          put :update_dimensions_drop_ship
         end
       end
       resources :invoices do
@@ -708,6 +709,7 @@ Rails.application.routes.draw do
           patch :update_user_status_and_card
           get :find_by_query
           post :by_search
+          put :all_two_step_shipping_status
         end
         member do
           put :walmart_account_status
