@@ -59,16 +59,21 @@ class JournalGrid extends Component {
 
   editChargedAmount = (params) => {
     let isValueChanged = false;
-    const { data, newValue, oldValue } = params;
-    const { id, charge_by_qb } = data;
+    const { data, newValue, oldValue, node } = params;
+    const { id } = data;
     if (newValue != oldValue) {
       if (newValue && !isNaN(newValue) && !isEmpty(newValue) && !(newValue.trim() === "")) {
         const quantity = Number(newValue);
         if (quantity > 0) {
           const { updateChargedAmount } = this.props || {};
-          data.charge_by_qb = quantity;
           isValueChanged = true;
-          updateChargedAmount({ id, amount: newValue });
+          let nodeToBeUpdated = node;
+          updateChargedAmount({ id, amount: newValue }).then(({ payload: { distro_history } = {} } = {}) => {
+            nodeToBeUpdated.data = distro_history;
+            this.gridApi.redrawRows({
+              rowNodes: [nodeToBeUpdated]
+            });
+          });
           return isValueChanged;
         } else {
           notification.error({
@@ -120,7 +125,6 @@ class JournalGrid extends Component {
           cellRenderer: ({ value, data }) => {
             const { action_time } = data || {}
             if (!moment(action_time).isBefore('2021-07-29T07:00:00.000Z')) {
-              console.log('this is the value: ', value)
               return value ? `$${value}` : this.formatAmount(value, true)
             } else {
               return '';
@@ -379,7 +383,7 @@ class JournalGrid extends Component {
   }
 
   render() {
-    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment, filters } = this.props || {};
+    const { fetchJournals, pagination, total_records, pending_po_indices, users, form, payment_history, addingManualAdjustment, filters, updatingChargedAmount } = this.props || {};
     const { getFieldDecorator } = form;
     const { isModalOpen, selectedPendingId, isImageConvertingToBase64 } = this.state;
 
@@ -448,7 +452,7 @@ class JournalGrid extends Component {
 
         <div style={{ height: 'calc(100% - 74px)' }}>
           <div style={{ height: '100%' }}>
-            <Spin tip={isImageConvertingToBase64 ? 'Downloading...' : "Loading...."} spinning={fetchJournals || isImageConvertingToBase64}>
+            <Spin tip={isImageConvertingToBase64 ? 'Downloading...' : "Loading...."} spinning={fetchJournals || isImageConvertingToBase64 || updatingChargedAmount}>
               <div className="ag-theme-balham" style={{ height: '100%', padding: '10px' }}>
                 <AgGridReact
                   reactNext={true}
