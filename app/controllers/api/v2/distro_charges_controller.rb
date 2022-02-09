@@ -227,15 +227,15 @@ class Api::V2::DistroChargesController < ActionController::API
   def update_charge_amount
     render json: {success: false, message: "Missing params"}, status: 422 if params[:id].blank? || params[:amount].blank?
     distro_history = DistroHistory.find_by(id: params[:id])
-    old_amount = distro_history.charge_by_qb
+    old_amount = distro_history.charge_by_qb.to_f
     params[:amount] = params[:amount].to_f
     if old_amount > params[:amount]
       changed_amount = old_amount - params[:amount]
-      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used - changed_amount, credit: distro_history.credit - changed_amount)
+      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f - changed_amount, credit: distro_history.credit.to_f - changed_amount)
       distro_history.pending_po_index.vendor.user.update(credit_amount: current_user.credit_amount - changed_amount)
     elsif old_amount < params[:amount]
       changed_amount = params[:amount] - old_amount
-      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used + changed_amount, credit: distro_history.credit  + changed_amount)
+      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f + changed_amount, credit: distro_history.credit.to_f  + changed_amount)
       distro_history.pending_po_index.vendor.user.update(credit_amount: current_user.credit_amount + changed_amount)
     end
     render json: {success: true, distro_history: distro_history.reload}, status: 200
