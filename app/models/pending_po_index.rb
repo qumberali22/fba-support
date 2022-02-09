@@ -54,6 +54,7 @@
 #  qb_source_type             :string(255)
 #  added_at_for_distro        :datetime
 #  invoice_status             :integer          default("UNPAID")
+#  po_credit_amount           :float(53)
 #
 # Indexes
 #

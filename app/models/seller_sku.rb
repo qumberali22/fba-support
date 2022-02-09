@@ -108,6 +108,7 @@
 #  inbound_receiving_quantity               :integer
 #  inbound_shipped_quantity                 :integer
 #  inbound_working_quantity                 :integer
+#  total_quantity                           :integer
 #
 # Indexes
 #

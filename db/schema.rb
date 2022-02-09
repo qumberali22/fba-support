@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20220208121127) do
+ActiveRecord::Schema.define(version: 20220209112705) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -1260,6 +1260,7 @@ ActiveRecord::Schema.define(version: 20220208121127) do
     t.integer  "inbound_receiving_quantity"
     t.integer  "inbound_shipped_quantity"
     t.integer  "inbound_working_quantity"
+    t.integer  "total_quantity"
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
