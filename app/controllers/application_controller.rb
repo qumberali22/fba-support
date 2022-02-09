@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :check_mws_keys, :check_basic_plan, :check_company, :is_data_synced
+  respond_to :json
 
   impersonates :user
 

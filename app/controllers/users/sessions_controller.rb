@@ -4,9 +4,12 @@ class Users::SessionsController < Devise::SessionsController
   skip_before_action :check_mws_keys, :check_basic_plan, :check_company
   respond_to :json
   # GET /resource/sign_in
-  # def new
-  #   super
-  # end
+  def new
+    # byebug
+    @current_user = current_user
+    sign_in(resource)
+    super
+  end
 
   # POST /resource/sign_in
   # def create
