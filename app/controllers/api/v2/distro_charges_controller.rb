@@ -232,11 +232,11 @@ class Api::V2::DistroChargesController < ActionController::API
     if old_amount > params[:amount]
       changed_amount = old_amount - params[:amount]
       distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f - changed_amount, credit: distro_history.credit.to_f - changed_amount)
-      distro_history.pending_po_index.vendor.user.update(credit_amount: current_user.credit_amount - changed_amount)
+      distro_history.pending_po_index.vendor.user.update(credit_amount: distro_history.pending_po_index.vendor.user.credit_amount.to_f - changed_amount)
     elsif old_amount < params[:amount]
       changed_amount = params[:amount] - old_amount
       distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f + changed_amount, credit: distro_history.credit.to_f  + changed_amount)
-      distro_history.pending_po_index.vendor.user.update(credit_amount: current_user.credit_amount + changed_amount)
+      distro_history.pending_po_index.vendor.user.update(credit_amount: distro_history.pending_po_index.vendor.user.credit_amount.to_f + changed_amount)
     end
     render json: {success: true, distro_history: distro_history.reload}, status: 200
   end
