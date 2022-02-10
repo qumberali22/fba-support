@@ -13,6 +13,7 @@ class Api::V2::DropShipsController < ActionController::API
     drop_ship_mappings = drop_ship_mappings.where('site_identifier LIKE :search OR amazon_identifier LIKE :search', search: "%#{@search}%")
     drop_ship_mappings = drop_ship_mappings.where(process_status: @process_status) if @process_status.present?
     drop_ship_mappings = drop_ship_mappings.where(is_two_step_shipping: @is_two_step_shipping) if @is_two_step_shipping.present?
+    drop_ship_mappings = dimensions_filtering(drop_ship_mappings) if @user_dimensions == true
     total_records = drop_ship_mappings.count
     drop_ship_mappings = drop_ship_mappings.page(page_no.to_i).per(per_page.to_i).as_json({ nothing: true })
     skus = drop_ship_mappings.map{|drop_ship_map| drop_ship_map['amazon_identifier'] }
@@ -21,7 +22,6 @@ class Api::V2::DropShipsController < ActionController::API
       dimensions = all_mappings_dimensions.select{ |dimensions| dimensions['sku'] == drop_ship_map['amazon_identifier'] }.first
       drop_ship_map.merge!({'dimensions': {}}) if dimensions.blank?
       next if dimensions.blank?
-
       dimensions.delete('id')
       dimensions.delete('sku')
       drop_ship_map.merge!({ 'dimensions': dimensions})
@@ -144,6 +144,8 @@ class Api::V2::DropShipsController < ActionController::API
         @is_two_step_shipping = filter[:value]
       when "skus"
         @skus = filter[:value]
+      when "user_dimensions"
+        @user_dimensions = filter[:value]
       end
     end
   end
@@ -204,5 +206,9 @@ class Api::V2::DropShipsController < ActionController::API
     available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
     user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
   end
-
+  def dimensions_filtering(drop_ship_mappings)
+    amz_identifier = drop_ship_mappings.pluck(:amazon_identifier)
+    available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: amz_identifier }).where(packageweight: [nil, 0],packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
+    drop_ship_mappings = drop_ship_mappings.where(amazon_identifier: available_identifiers)
+  end
 end
