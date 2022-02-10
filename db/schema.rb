@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20220209112705) do
+ActiveRecord::Schema.define(version: 20220210110045) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -562,6 +562,8 @@ ActiveRecord::Schema.define(version: 20220209112705) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.string   "marketplace_id"
+    t.date     "report_date"
+    t.index ["report_date", "seller_sku_id"], name: "index_inventory_histories_on_report_date_and_seller_sku_id", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
