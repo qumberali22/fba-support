@@ -269,7 +269,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def credit_amount_summary
-    users_id = Vendor.joins(:pending_po_indices).select('vendors.user_id').group(:user_id).where.not(:pending_po_indices => {distro_user_id: nil}).count.keys
+    users_id = Vendor.joins(:pending_po_indices).where(:pending_po_indices => {distro_user_id: current_user.id}).select('vendors.user_id').group(:user_id).where.not(:pending_po_indices => {distro_user_id: nil}).count.keys
     users = User.where(id: users_id).select(:credit_amount,:first_name,:last_name)
     users = users.map{ |user|
       {
