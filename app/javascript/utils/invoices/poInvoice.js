@@ -767,14 +767,14 @@ const generateCombinedOrdersPDF = (pendingPoData, isPdfSimple, isSubChargeSkippe
       i += 1;
     }
 
-    pdfDoc.line(380, tableHeight, maxY, tableHeight);
+    // pdfDoc.line(380, tableHeight, maxY, tableHeight);
 
-    pdfDoc.setFontSize(15);
-    pdfDoc.setFontStyle('bold');
-    pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-    pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
+    // pdfDoc.setFontSize(15);
+    // pdfDoc.setFontStyle('bold');
+    // pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
+    // pdfDoc.text(formattedBalanceDue, 525, tableHeight + 20);
 
-    pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
+    // pdfDoc.line(380, (tableHeight + 30), maxY, (tableHeight + 30));
   } else if (mappedData.length > 0) {
     const formattedBalanceDueForReceived = formatAmount(balanceDueForReceived);
 
@@ -979,7 +979,7 @@ const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
   }
   if (!name) name = defaultName;
 
-  const { creditAmount, bankAccount, totalAmount, chargedTime, remainingCredit, isAddSurchargePercentage } = paymentData || {};
+  const { creditAmount, bankAccount, totalAmount, chargedTime, remainingCredit } = paymentData || {};
   const {
     user,
     po_name: poName,
@@ -1120,11 +1120,11 @@ const generatePaymentPDF = (pendingPoData, distributionData, paymentData) => {
     'Charged Time'
   ];
 
-  isAddSurchargePercentage && paymentValueList.splice(1, 0, formatAmount((totalCost || 0.0) * 0.035));
-  isAddSurchargePercentage && paymentColumnList.splice(1, 0, 'Credit Card Surcharge (3.5%)');
+  // isAddSurchargePercentage && paymentValueList.splice(1, 0, formatAmount((totalCost || 0.0) * 0.035));
+  // isAddSurchargePercentage && paymentColumnList.splice(1, 0, 'Credit Card Surcharge (3.5%)');
 
-  isAddSurchargePercentage && paymentValueList.splice(2, 0, formatAmount((totalCost || 0.0) + (totalCost || 0.0) * 0.035));
-  isAddSurchargePercentage && paymentColumnList.splice(2, 0, 'Total');
+  // isAddSurchargePercentage && paymentValueList.splice(2, 0, formatAmount((totalCost || 0.0) + (totalCost || 0.0) * 0.035));
+  // isAddSurchargePercentage && paymentColumnList.splice(2, 0, 'Total');
 
   pdfDoc.setTextColor(0, 0, 0);
   pdfDoc.setFontSize(12);
