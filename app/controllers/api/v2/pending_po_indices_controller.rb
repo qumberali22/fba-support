@@ -579,6 +579,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :tracking_number,
       :company_address_id,
       :order_id,
+      :po_credit_amount,
       :pending_status,
       :is_credit_added,
       :invoice_approved_at,
