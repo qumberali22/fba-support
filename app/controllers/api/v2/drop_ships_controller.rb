@@ -206,9 +206,11 @@ class Api::V2::DropShipsController < ActionController::API
     available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
     user.drop_ship_mappings.where(amazon_identifier: available_identifiers.uniq).update_all(is_two_step_shipping: true)
   end
+
   def dimensions_filtering(drop_ship_mappings)
-    amz_identifier = drop_ship_mappings.pluck(:amazon_identifier)
-    available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: amz_identifier }).where(packageweight: [nil, 0],packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
-    drop_ship_mappings = drop_ship_mappings.where(amazon_identifier: available_identifiers)
+    skus = drop_ship_mappings.pluck(:amazon_identifier)
+    available_identifiers =  Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packageweight: [nil, 0]).pluck(:sku)
+    available_identifiers += Vendorasin.joins(:seller_skus).where(seller_skus: { sku: skus }).where.not(packagelength: [nil, 0], packageheight: [nil, 0], packagewidth: [nil, 0]).pluck(:sku)
+    drop_ship_mappings.where.not(amazon_identifier: available_identifiers)
   end
 end
