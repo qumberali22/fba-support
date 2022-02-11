@@ -23,6 +23,10 @@ class Api::V2::UsersController < ActionController::API
     render json: response
   end
 
+  def logged_in_user
+    render json: { current_user: current_user }, status: 200 if current_user
+  end
+
   def walmart_active_accounts
     payload = {
       client_id: current_user.walmart_consumer_key,

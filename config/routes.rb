@@ -318,6 +318,7 @@ Rails.application.routes.draw do
 
       resources :users do
         collection do
+          get :logged_in_user
           post :add_vendor
           delete :remove_account
           get :all_users

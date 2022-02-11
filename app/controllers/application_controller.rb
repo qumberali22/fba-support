@@ -77,27 +77,6 @@ class ApplicationController < ActionController::Base
   #   # render json: { user: current_user, success: true}
   # end
 
-  def after_sign_out_path_for(resource_or_scope)
-    root_path
-  end
-
-  def after_sign_up_path_for_plan(resource)
-  end
-
-  def after_sign_up_path_for(resource)
-    flash[:alert] = "Signed up successfully!"
-    case current_user.role.name
-      when Role::PUBLIC_USER
-        card_information_react_payments_path
-      when Role::WAREHOUSE_MANAGER
-        dashboard_dashboard_admin_path
-      else
-        card_information_react_payments_path
-    end
-  end
-
-
-
   def self.skip_params_parsing(*paths)
     ActionDispatch::ParamsParser.skipped_paths += Array.wrap(paths).flatten
   end
