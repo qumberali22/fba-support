@@ -651,6 +651,7 @@ Rails.application.routes.draw do
           get :re_approve_invoices_count
           post :email_charge_link
           get :distribution_details
+          get :credit_amount_summary
         end
         member do
           post :add_items_to_work_order

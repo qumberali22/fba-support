@@ -33,7 +33,7 @@ export const exportStatsAsXlsx = (
       else if (item === 'Cost') return total_cost;
     });
   });
-  
+
   const loc_xlsxData = loc_gridData.map(({ name, total_cost }) => {
     return loc_columns.map((item) => {
       if (item === 'Location Stats') return name;
@@ -49,10 +49,40 @@ export const exportStatsAsXlsx = (
 
   po_worksheet['!cols'] = po_columns.map(() => ({ wpx: 200 }));
   loc_worksheet['!cols'] = loc_columns.map(() => ({ wpx: 200 }));
-  
+
   const workbook = xlsx.utils.book_new();
   xlsx.utils.book_append_sheet(workbook, po_worksheet, po_sheetName);
   xlsx.utils.book_append_sheet(workbook, loc_worksheet, loc_sheetName);
+
+  xlsx.writeFile(workbook, `${fileName}.xlsx`);
+}
+
+export const exportCreditAmountSummaryAsXlsx = ({
+  po_gridData,
+  po_columns,
+  po_sheetName = 'Data',
+  fileName = Date.now()
+}) => {
+
+  let creditSum = 0;
+  const po_xlsxData = po_gridData.map(({ full_name, credit_amount }) => {
+    creditSum += credit_amount;
+    return po_columns.map((item) => {
+      if (item === 'User Name') return full_name;
+      else if (item === 'Credit Amount') return credit_amount;
+    });
+  });
+
+  po_xlsxData.unshift(po_columns.map((header) => header));
+  po_xlsxData.unshift(['', ''].map((header) => header));
+  po_xlsxData.unshift(['Total Credit Amount', creditSum].map((header) => header));
+
+  const po_worksheet = xlsx.utils.aoa_to_sheet(po_xlsxData);
+
+  po_worksheet['!cols'] = po_columns.map(() => ({ wpx: 200 }));
+
+  const workbook = xlsx.utils.book_new();
+  xlsx.utils.book_append_sheet(workbook, po_worksheet, po_sheetName);
 
   xlsx.writeFile(workbook, `${fileName}.xlsx`);
 }
