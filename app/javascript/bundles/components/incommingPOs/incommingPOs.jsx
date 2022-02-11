@@ -326,7 +326,8 @@ class IncommingPosComponent extends Component {
   }
 
   handleStoragePO = ({ target: { checked } }) => {
-    const { setFilter, getAddresses } = this.props;
+    const { setFilter, getAddresses, setPageNumber } = this.props;
+    setPageNumber(1);
     setFilter('storage_status', checked ? 'Storage Po' : null);
     getAddresses();
   }
