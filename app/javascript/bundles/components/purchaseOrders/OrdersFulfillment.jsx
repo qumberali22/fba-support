@@ -22,7 +22,8 @@ class OrdersGrid extends React.Component {
     activeFulfillment: null,
     isLabelModalVisible: false,
     isOrderItemsDrawerVisible: false,
-    selectedOrder: null
+    selectedOrder: null,
+    activeSource: 'All',
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -56,41 +57,14 @@ class OrdersGrid extends React.Component {
   }
 
   toggleCancelledOrders = (showCancelled) => {
-    const { getOrders, setPageNum, addToFilters, resetFilters } = this.props || {};
-    if(showCancelled) {
-      const data = {
-        field: "aoCancelled",
-        operator: "equal",
-        value: showCancelled
-      }
-      setPageNum(1);
-      resetFilters();
-      const searchValue = this.searchInput.state.value;
-      const searchdata = {
-        field: "searchText",
-        operator: "contains",
-        value: searchValue
-      }
-      addToFilters(searchdata);
-      addToFilters(data);
-    } else {
-      const data = {
-        field: "all",
-        operator: "equal",
-        value: showCancelled
-      }
-      setPageNum(1);
-      resetFilters();
-      const searchValue = this.searchInput.state.value;
-      const searchdata = {
-        field: "searchText",
-        operator: "contains",
-        value: searchValue
-      }
-      addToFilters(searchdata);
-      addToFilters(data);
-
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    const data = {
+      field: "aoCancelled",
+      operator: "equal",
+      value: showCancelled
     }
+    setPageNum(1);
+    addToFilters(data);
     getOrders();
   }
 
@@ -220,20 +194,21 @@ class OrdersGrid extends React.Component {
     }, {
       headerName: 'Source',
       field: 'marketplaceCustomerOrderId',
-      width: 150,
+      width: 100,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
-        const data = orderItems.map(item => item.supplierOrder?.source)
+        const data = orderItems.map(item => item?.source)
         return (
           <div >
             {data.join(",")}
           </div>
         )
       }
-    }, {
+    },
+    {
       headerName: 'Source Order Id',
       field: 'marketplaceCustomerOrderId',
-      width: 150,
+      width: 160,
       cellRendererFramework: (params) => {
         const { orderItems } = params.data;
         const data = orderItems.map(item => item.supplierOrder?.sourceOrderId)
@@ -243,7 +218,21 @@ class OrdersGrid extends React.Component {
           </div>
         )
       }
-    }, {
+    },
+    {
+      headerName: 'Marketplace Source',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { orderItems } = params.data;
+        const source = orderItems[0]?.marketplaceSource
+        return (
+          <div>
+            {source || 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Quantity',
       field: 'orderItems.length',
       width: 100,
@@ -493,10 +482,31 @@ class OrdersGrid extends React.Component {
     )
   }
 
+  handleSourceChange = (value) => {
+    const { getOrders, addToFilters } = this.props;
+    if (value === 'all') {
+      const data = {
+        field: "marketplaceSource",
+        operator: "equal",
+        value: null
+      }
+      addToFilters(data);
+    } else {
+      const data = {
+        field: "marketplaceSource",
+        operator: "equal",
+        value: value
+      }
+      addToFilters(data);
+    }
+    this.setState({activeSource: value})
+    getOrders();
+  };
+
   render() {
     const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder } = this.state;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -521,6 +531,17 @@ class OrdersGrid extends React.Component {
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Download Return Label Orders</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
             </div>
+            <Select
+              
+              style={{ width: 200, marginLeft: 5 }}
+              defaultValue="All"
+              value={activeSource}
+              onChange={(value) => this.handleSourceChange(value)}
+            >
+              <Option value='all' key={'All'}>All</Option>
+              <Option value='amazon' key={'Amazon'}>Amazon</Option>
+              <Option value='walmart' key={'Walmart'}>Walmart</Option>
+            </Select>
           </Row>
         </div>
         {

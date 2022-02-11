@@ -1,8 +1,11 @@
 import React, { Component, Fragment } from 'react';
 import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
+import VAProcessingForm from './VAProcessingForm';
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -10,13 +13,15 @@ const { Option } = Select;
 class Orders extends Component {
 
   state = {
-    status: {}
+    status: {},
+    isVAModalVisible: false,
+    activeOrder: null,
   }
 
   componentDidMount() {
-    const { getOrders, combinedStats } = this.props
+    const { getOrders, getSupplierSetting } = this.props
     getOrders();
-    combinedStats();
+    getSupplierSetting();
   }
 
   gridReady = (params) => {
@@ -29,32 +34,6 @@ class Orders extends Component {
     resizable: true
   }
 
-  setRetailCost = (params) => {
-    const { newValue, oldValue, data, node } = params;
-    const { id } = data;
-    const { resetPurchaseCost } = this.props;
-    const intNewValue = parseFloat(newValue, 10);
-    if (newValue !== oldValue) {
-      if (!intNewValue) {
-        notification.error({
-          message: 'RETAILOR PURCHASE COST',
-          description: "Please enter an invalid value",
-          top: 65
-        })
-        return;
-      }
-      params.data.somethign = params.newValue;
-      resetPurchaseCost(id, newValue).then((data) => {
-        const { mws_order_item } = data.payload;
-        node.data = mws_order_item;
-        this.gridApi.redrawRows({
-          rowNodes: [node]
-        })
-      })
-    }
-    return true;
-  }
-
   formatAmount = (amount) => {
     let value = 'N/A';
     if ((amount || amount === 0) && (amount !== 'N/A')) {
@@ -65,31 +44,13 @@ class Orders extends Component {
   }
 
   handleDropDownChange = (value, id) => {
-    const { updateStatus, getOrders } = this.props;
-    extend(this.state.status, { dropDownValue: value, mws_order_item_id: id })
-    updateStatus(this.state.status).then(({ payload }) => {
-      const { status } = payload || {};
-      if (status) {
+    const { updateOrderItem, getOrders } = this.props;
+    updateOrderItem({ id, status: value }).then(({ payload }) => {
+      const { success } = payload || {};
+      if (success) {
         getOrders()
       }
-
-    })
-  }
-
-  creditCardHandler = (params) => {
-    const { updateStatus, getOrders } = this.props;
-    const { newValue, oldValue, data, node } = params;
-    const { id } = data || {};
-    if (newValue !== oldValue) {
-      extend(this.state.status, { creditCardValue: newValue }, { mws_order_item_id: id })
-      updateStatus(this.state.status).then(({ payload }) => {
-        const { status } = payload || {};
-        if (status) {
-          getOrders()
-        }
-
-      })
-    }
+    });
   }
 
   shipToAddress = ({ ship_city, ship_country, ship_postal_code, ship_state }) => {
@@ -101,113 +62,286 @@ class Orders extends Component {
     return addressStr;
   }
 
+  showVAModal = (data) => {
+    const { activeTab } = this.state;
+    let modalData = data;
+    this.setState({
+      activeOrder: modalData ,
+      isVAModalVisible: true,
+    })
+  }
+
+  closeVAModal = () => {
+    this.setState({
+      activeOrder: null,
+      isVAModalVisible: false,
+    })
+  }
+
   columnDefinition = [
     {
-      headerName: 'Title',
-      feild: 'item_name',
-      width: 280,
-      cellRenderer: ({ data }) => {
-        const { small_image, item_name, product_name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${item_name || product_name}`;
-      },
-      exportRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'Order Id',
-      field: 'id',
-      width: 170,
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { mws_order } = data;
-        const { amazon_order_id } = mws_order;
-        if (amazon_order_id) {
-          return <div>{amazon_order_id}</div>
+      headerName: 'Amazon',
+      children: [
+        {
+          headerName: 'Title',
+          feild: 'title',
+          width: 280,
+          cellRenderer: ({ data }) => {
+            const { title, imageUrl, product_name } = data || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? imageUrl : '/assets/no-image.png'}' />${title || ''}`;
+          },
+          exportRenderer: ({ value }) => value || 'N/A'
+        },
+        {
+          headerName: 'Order Id',
+          field: 'id',
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { data } = params;
+            const { order } = data || {};
+            const { marketplaceOrderId } = order || {};
+            if (marketplaceOrderId) {
+              return <div>{marketplaceOrderId}</div>
+            }
+            return <div>N/A</div>
+          }
+        },
+        {
+          headerName: 'Seller SKU',
+          field: 'sku',
+          width: 120,
+          cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
+        },
+        {
+          headerName: 'ASIN',
+          field: 'asin',
+          width: 120,
+          cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
+        },
+        {
+          headerName: 'Quantity',
+          field: 'quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value
+            }
+            return 'N/A'
+          }
+        },
+        {
+          headerName: 'Sale Price',
+          field: 'price',
+          width: 110,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Total Price',
+          width: 110,
+          cellRendererFramework: (params) => {
+            const { price, tax, shipping } = params.data;
+            return (
+              <span>{ this.formatAmount(price + tax + shipping) }</span>
+            )
+          }
+        },
+        {
+          headerName: 'Status',
+          field: 'status',
+          width: 100,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
         }
-        return <div>N/A</div>
-      }
+      ]
     },
     {
-      headerName: 'Seller SKU',
-      field: 'sku',
-      width: 160,
-      cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
-    },
-    {
-      headerName: 'ASIN',
-      field: 'asin',
-      width: 120,
-      cellRendererFramework: ({ value }) => value ? <div>{value}</div> : <div>N/A</div>
-    },
-    {
-      headerName: 'Quantity',
-      field: 'quantity',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value
-        }
-        return 'N/A'
-      }
-    },
-    {
-      headerName: 'Sale Price',
-      field: 'item_price',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Purchase Date',
-      field: 'purchase_date',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { mws_order } = data;
-        const { purchase_date } = mws_order;
-        if (purchase_date) {
-          return <div>{moment(purchase_date).format('LL hh:mm:ss')}</div>
-        }
-        return <div>N/A</div>
-      }
-    },
-    {
-      headerName: 'Updated At',
-      field: 'updated_at',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { mws_order } = data;
-        const { updated_at } = mws_order;
-        if (updated_at) {
-          return <div>{moment(updated_at).format('LL hh:mm:ss')}</div>
-        }
-        return <div>N/A</div>
-      }
-    },
-    {
-      headerName: 'Amazon Status',
-      field: 'order_status',
+      headerName: 'Status Message',
+      field: 'aoStatus',
       width: 150,
-      cellRendererFramework: ({ data }) => {
-        const { mws_order } = data || {};
-        const { order_status } = mws_order || {}
+      cellRendererFramework: (params) => {
+        const { aoStatus } = params.data;
         return (
-          <div>
-            { order_status ? order_status : 'N/A'}
-          </div>
+          <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
         )
       }
     },
     {
-      headerName: 'Ship By Date',
-      field: 'mws_order.shipped_date',
-      width: 150,
-      cellRenderer: ({value}) => value ? moment(value).format('YYYY-MM-DD HH:mm') : 'N/A'
+      headerName: 'Source Order',
+      children: [
+        {
+          headerName: 'OrderId',
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { supplierOrder } = params.data;
+            return (
+              <span>{ supplierOrder && supplierOrder.sourceOrderId || 'N/A' }</span>
+            )
+          }
+        },
+        {
+          headerName: 'Total Cost',
+          width: 120,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const amazonOrderTotal = round(data.supplierOrder?.orderTotal, 2)
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {this.formatAmount(amazonOrderTotal)}
+            </div>
+            )
+          }
+        },
+        {
+          headerName: 'Credit Card',
+          field: 'supplierOrder.creditCardNum',
+          width: 170,
+          cellRenderer: ({ value }) => value ? value : 'N/A'
+        },
+      ]
     },
     {
-      headerName: 'Ship To Address',
-      field: 'shipped_address',
-      width: 200,
-      cellRenderer: ({ data: { mws_order } }) => {
-        const { ship_city, ship_country, ship_postal_code, ship_state } = mws_order || {};
-        return this.shipToAddress({ ship_city, ship_state, ship_postal_code, ship_country })
+      headerName: 'Ship To',
+      children: [{
+          headerName: 'Name',
+          field: 'orders.warehouse.name',
+          width: 170,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
+            const  name = warehouseId ? ssId ? `${ssId}_${warehouse?.name}` : warehouse?.name : sourceOrderAddress?.name;
+            return (
+              <div >
+                {name}
+              </div>
+            )
+          }
+        }, {
+          headerName: 'Sale Support Id',
+          field: 'order.ssId',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { warehouseId, ssId } = params.data?.order;
+            return (
+              <div >
+                {warehouseId && ssId ? ssId : "N/A"}
+              </div>
+            )
+          }
+        }, 
+    {
+        headerName: 'Line 1',
+        field: 'order.warehouse.address1',
+        width: 100,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  address1 = warehouseId ? warehouse?.address1 : sourceOrderAddress?.address1;
+          return <span>{address1}</span>         
+        }
+      }, {
+        headerName: 'Line 2',
+        field: 'order.warehouse.address2',
+        width: 100,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  address2 = warehouseId ? warehouse?.address2 : sourceOrderAddress?.address2;
+          return <span>{address2 ? address2 : "N/A"}</span>         
+        }
+      }, {
+        headerName: 'Zip Code',
+        field: 'order.warehouse.postalCode',
+        width: 80,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  postalCode = warehouseId ? warehouse?.postalCode : sourceOrderAddress?.postalCode;
+          return <span>{postalCode}</span>         
+        }
+      }, {
+        headerName: 'City',
+        field: 'order.warehouse.city',
+        width: 90,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  city = warehouseId ? warehouse?.city : sourceOrderAddress?.city;
+          return <span>{city}</span>         
+        }
+      }, {
+        headerName: 'State',
+        field: 'order.warehouse.state',
+        width: 70,
+        cellRendererFramework: (params) => {
+          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+          const  state = warehouseId ? warehouse?.state : sourceOrderAddress?.state;
+          return <span>{state}</span>         
+        }
+      }]
+    }, 
+    {
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Purchase Date',
+          field: 'order.orderDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Estimated Delivery',
+          field: 'order.estimatedDeliveryDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        },
+        {
+          headerName: 'Ship By Date',
+          field: 'order.estimatedShipDate',
+          width: 190,
+          cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+        }
+      ]
+    },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      width: 190,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Updated At',
+      field: 'updatedAt',
+      width: 190,
+      cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
+    },
+    {
+      headerName: 'Profit',
+      width: 90,
+      pinned: 'right',
+      cellRendererFramework: (params) => {walmartOrderTotal
+        const data = params.data;
+        const amazonOrderTotal = data.price * data.quantity +  data.shipping;
+        const walmartOrderTotal = data.supplierOrder?.orderTotal;
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
+        const profit = round( amazonOrderTotal - walmartOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
+        </div>
+        )
+      }
+    },
+    {
+      headerName: 'Max Orderable Price',
+      width: 130,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
+        const priceWithTax = (price * 1) + shipping + tax;
+        const totalPrice = priceWithTax * 85 * 0.01;
+        const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
+        const maxPrice = totalPrice  - twoStepFee;
+        return (
+        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+          {round(maxPrice,2)}
+        </div>
+        )
       }
     },
     {
@@ -230,43 +364,35 @@ class Orders extends Component {
       }
     },
     {
-      headerName: 'Credit Card',
-      field: 'credit_card',
-      pinned: 'right',
-      width: 170,
-      editable: true,
-      valueSetter: this.creditCardHandler,
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            {value ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '10px' }} />
-          </div>
-        )
-      }
-    },
-    {
-      headerName: 'Retailer Purchase Cost',
-      field: 'retailer_purchase_cost',
-      pinned: 'right',
+      headerName: 'Actions',
       width: 100,
-      editable: true,
-      valueSetter: this.setRetailCost,
-      cellRendererFramework: ({ value }) => {
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const data = params.data;
         return (
-          <div>
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            {value ? value : 'N/A'}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
+          { !data.supplierOrderId ? 
+              <Tooltip title='Mark Fulfilled By VA'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                  onClick={() => this.showVAModal(data)}
+                >
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+              </Tooltip>
+            : ""
+          }
           </div>
         )
-
       }
     }
   ]
 
   refreshGrid = () => {
-    const { getOrders } = this.props
+    const { getOrders, getSupplierSetting } = this.props
     getOrders();
+    getSupplierSetting();
   }
 
   changePage = (pageNumber) => {
@@ -298,39 +424,40 @@ class Orders extends Component {
 
   handleRangePicker = (val) => {
     const { setDateRange, getOrders, setPageNumber } = this.props;
-    const date = val.map((item) => moment(item).format('YYYY-MM-DD'));
+    const date = val.map((item) => moment(item));
     setPageNumber(1);
     setDateRange(date);
     getOrders()
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combine_stats, fetchingCombinedStats } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted } = this.props;
+    const { isVAModalVisible, activeOrder } = this.state;
 
     return (
       <Fragment>
         <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
           <div style={{ padding: '0 23px', marginBottom: '13px' }}>
-            <Spin spinning={fetchingCombinedStats} tip="Loading ....." size="small">
+            <Spin spinning={fetchingForOrders} tip="Loading ....." size="small">
               <Row gutter={16}>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Purchased" value={combine_stats ? `$${combine_stats['total_purchased']}` : 'N/A'} />
+                    <Statistic title="Total Purchased" value={combined_stats.totalPurchased ? `${combined_stats['totalPurchased']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Refunded" value={combine_stats ? `$${combine_stats['total_refunded']}` : 'N/A'} />
+                    <Statistic title="Total Refunded" value={combined_stats.totalRefunded ? `${combined_stats['totalRefunded']}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Profit" value={combine_stats ? `$${combine_stats['total_profit']}` : 'N/A'} />
+                    <Statistic title="Total Profit" value={combined_stats.totalSales ? `$${round(combined_stats['totalProfit'], 2)}` : 'N/A'} />
                   </Card>
                 </Col>
                 <Col span={6}>
                   <Card size="small">
-                    <Statistic title="Total Sales" value={combine_stats ? `$${combine_stats['total_sales']}` : 'N/A'} />
+                    <Statistic title="Total Sales" value={combined_stats.totalSales ? `$${round(combined_stats['totalSales'], 2)}` : 'N/A'} />
                   </Card>
                 </Col>
               </Row>
@@ -360,7 +487,7 @@ class Orders extends Component {
                 style={{ width: '180px' }}
                 suffix={
                   <Tooltip
-                    title="Order ID/SKU/ASIN"
+                    title="Amazon Order ID /SKU /ASIN / Source Order Id"
                   >
                     <Icon type="question-circle" />
                   </Tooltip>
@@ -418,8 +545,15 @@ class Orders extends Component {
               </Col>
             </Row>
           </div>
-
         </div>
+        <VAProcessingForm
+         isVAModalVisible={isVAModalVisible}
+         closeVAModal={this.closeVAModal}
+         getOrders={getOrders}
+         activeOrder={activeOrder}
+         setting={setting}
+         markCompleted={markCompleted}
+        />
       </Fragment>
     );
   }

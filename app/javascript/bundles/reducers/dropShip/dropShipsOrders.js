@@ -1,38 +1,33 @@
 const initialState = {
   fetchingForOrders: false,
-  fetchingCombinedStats: false,
   orders: [],
   total_records: 0,
+  combined_stats: {},
   pagination: {
     page_no: 1,
     per_page: 25,
   },
   filters: [],
+  setting: null
 };
 
 
 const dropShipOrders = (state = initialState, action) => {
   switch (action.type) {
-    case 'GETTING_ORDERS_REQUEST':
-    case 'UPDATE_RETAILER_PURCHASE_COST_REQUEST':
-    case 'UPDATE_ROW_STATUS__REQUEST': {
+    case 'GETTING_ORDERS_REQUEST': {
       return {
         ...state,
         fetchingForOrders: true
       }
     }
-    case 'GETTING_ORDERS_SUCCESS':
-    case 'UPDATE_RETAILER_PURCHASE_COST_SUCCESS':
-    case 'UPDATE_RETAILER_PURCHASE_COST_FAILED': {
+    case 'GETTING_ORDERS_SUCCESS': {
       return {
         ...state,
         ...action.payload,
         fetchingForOrders: false,
       }
     }
-    case 'GETTING_ORDERS_FAILED':
-    case 'UPDATE_ROW_STATUS_SUCCESS':
-    case 'UPDATE_ROW_STATUS_FAILED': {
+    case 'GETTING_ORDERS_FAILED': {
       return {
         ...state,
         fetchingForOrders: false
@@ -54,24 +49,54 @@ const dropShipOrders = (state = initialState, action) => {
         ...action.payload
       }
     }
-    case 'FETCH_COMBINED_STATS_REQUEST': {
+    case 'UPDATING_ORDER_ITEM_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_ORDER_ITEM_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'UPDATING_ORDER_ITEM_FAILED': {
+      return {
+        ...state
+      };
+    }
+    case 'FETCHING_SUPPLIER_SETTING_REQUEST': {
       return {
         ...state,
-        fetchingCombinedStats: true
+        fetching: true
       }
     }
-    case 'FETCH_COMBINED_STATS_SUCCESS': {
+    case 'FETCHING_SUPPLIER_SETTING_SUCCESS': {
       return {
         ...state,
-        ...action.payload,
-        fetchingCombinedStats: false
+        fetching: false,
+        ...action.payload
       }
     }
-    case 'FETCH_COMBINED_STATS_FAILED': {
+    case 'FETCHING_SUPPLIER_SETTING_FAILED': {
       return {
         ...state,
-        fetchingCombinedStats: false
+        fetching: false
       }
+    }
+    case 'ORDER_COMPLETE_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'ORDER_COMPLETE_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'ORDER_COMPLETE_FAILED': {
+      return {
+        ...state
+      };
     }
     default: {
       return state;

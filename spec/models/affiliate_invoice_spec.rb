@@ -27,6 +27,8 @@
 #  refund_sales                          :float(24)
 #  refund_cost                           :float(24)
 #  invoice_type                          :string(255)
+#  total_shipping_fee                    :float(24)
+#  total_packaging_fee                   :float(24)
 #
 # Indexes
 #

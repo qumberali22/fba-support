@@ -1,13 +1,13 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip, Modal } from 'antd';
+const { confirm } = Modal;
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
 
 import WEBSITE_NAMES from '../../constants/dropShips';
 const { Option } = Select;
-
 class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {
     return (
@@ -402,6 +402,21 @@ class UploadForm extends React.Component {
     updateWalMartStatus(value, id);
   }
 
+  twoStepStatusChange = (value) => {
+    const { UpdateTwoStepStatus, currentUser } = this.props || {};
+    const { two_step_shipping_status } = currentUser || {}
+    confirm({
+      okText: 'Confirm',
+      cancelText: 'Cancel',
+      title: `By ${two_step_shipping_status ? 'disabling' : 'enabling'} this, we will turn ${two_step_shipping_status ? 'Off' : 'On'} the 2-Step Process for all SKUs.`,
+      onOk() {
+        UpdateTwoStepStatus(value);
+      },
+      onCancel() {
+      },
+    });   
+  }
+
   render() {
     const { currentUser } = this.props;
     return (
@@ -409,6 +424,16 @@ class UploadForm extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           extra={[
+            <Tooltip key="1" title="Two Step Shipping">
+              <Switch
+                key="2"
+                checkedChildren="Two Step Enable"
+                unCheckedChildren="Two Step Disable"
+                checked={currentUser.two_step_shipping_status}
+                style={{ marginRight: '10px' }}
+                onChange={this.twoStepStatusChange}
+              />
+            </Tooltip>,
             <Tooltip key="1" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
               <Switch
                 key="2"

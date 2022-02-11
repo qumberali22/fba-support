@@ -46,9 +46,31 @@ export const dropShipUpload = (state = initialState, action) => {
         ...action.payload
       }
     }
+    case 'UPDATE_TWO_STEP_STATUS_REQUEST': {
+      return {
+        ...state
+      }
+    }
+    case 'UPDATE_TWO_STEP_STATUS_SUCCESS':
+    case 'UPDATE_TWO_STEP_STATUS_FAILED': {
+      return {
+        ...state,
+      }
+    }
     default:
       return state;
   }
 };
 
-export const currentUser = (state = initialState) => state;
+export const currentUser = (state = initialState, action) => {
+  switch (action.type) {
+    case 'UPDATE_USER': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    default:
+      return state;
+  }
+};

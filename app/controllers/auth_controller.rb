@@ -24,11 +24,11 @@ class AuthController < ApplicationController
       auth_code = oauth_code
       @user = User.find_by(seller_id: seller_id)
       payload = refresh_token_payload(auth_code)
-      headers =  { 'Content-Type' => 'application/x-www-form-urlencoded' }
+      headers =  { 'Content-Type' => 'application/json' }
       response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
       response = JSON.parse(response.body)
       @user.update(refresh_token: response["refresh_token"], mws_access_token: mws_auth_token)
-      puts "Refresh Token has been generated--------"
+      @user.update_crendetial_over_ao if @user.drop_ship_mappings.count > 0
     rescue => e
       puts e.message
     end
