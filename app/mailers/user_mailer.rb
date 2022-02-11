@@ -39,7 +39,13 @@ class UserMailer < ApplicationMailer
 		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
-
+  def new_visitor_email(name, email, created_at)
+    @name = name
+    @email = email
+    @created_at = created_at
+    byebug
+    mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
+  end
 
 	def send_skynetnotification(user, skynet)
 		@url = skynet.outputfileurl
@@ -331,10 +337,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
-  def vendors_performance_report(email, file_path)
-    attachments["vendors_performance_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+  def vendors_sales_report(email, file_path)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com", "m.adeel@qbatch.com"], from: "info@sales.support", subject: "Vendors Performance Report")
+    attachments["vendors_sales_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com", "m.adeel@qbatch.com"], from: "info@sales.support", subject: "Vendors Sales Report")
   end
 
   def notify_recieving_blocked(user)
@@ -374,6 +380,11 @@ class UserMailer < ApplicationMailer
   def feed_completion(feed)
     @feed = feed
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
+  end
+
+  def refresh_all_pos_completion(vendor)
+    @vendor = vendor
+    mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
   end
 
   def feed_processing_error(feed)

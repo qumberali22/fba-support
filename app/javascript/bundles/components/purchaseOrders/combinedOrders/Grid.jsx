@@ -11,6 +11,7 @@ import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
 import { getPreviewForPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
+import { exportCreditAmountSummaryAsXlsx } from '../../../actions/utils/export';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
@@ -484,6 +485,8 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
         const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
+        const { origin } = window.location;
+        let paymentLink = `${origin}/react/charge_client/${pending_po_index_id}`;
 
         return (
           <div style={{ textAlign: 'center' }}>
@@ -571,6 +574,18 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                     )
                   })} title="Approved Invoice Link(s)" trigger={!downloadDisabled ? "click" : ''}>
                     <Button size="small" icon="link" disabled={downloadDisabled} />
+                  </Popover>
+                </Tooltip>
+                <Tooltip title={charged ? "No payment link available as PO is already charged" : "Get Payment Link"}>
+                  <Popover content={
+                    <div>
+                      {paymentLink}
+                      <Tooltip title='Copy Link'>
+                        <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
+                      </Tooltip>
+                    </div>
+                  } title="Payment Link" trigger={!charged ? "click" : ''}>
+                    <Button size="small" icon="link" disabled={charged} />
                   </Popover>
                 </Tooltip>
                 <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
@@ -930,7 +945,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         const { previewPDF, balanceDue } = getPreviewForPDF({
           pendingPoData,
           isPdfSimple: false,
-          isSkipSurcharge,
+          isSkipSurcharge: true,
           distributionData
         });
         setDrawerExtras({
@@ -955,7 +970,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
           const { previewPDF, balanceDue } = getPreviewForPDF({
             pendingPoData,
             isPdfSimple: false,
-            isSkipSurcharge,
+            isSkipSurcharge: true,
             distributionData
           });
           setDrawerExtras({
@@ -1323,6 +1338,21 @@ const selectInvoiceStatusFilter = (params, props) => {
   getStatsByOrderId();
 }
 
+const handleExportCreditSummaryAsXlsx = (props) => {
+  const { getCreditDataList } = props || {};
+  getCreditDataList().then(({ payload: { credit_summary } = {} } = {}) => {
+    if (!credit_summary || !credit_summary.length) return;
+
+    exportCreditAmountSummaryAsXlsx(
+      {
+        po_gridData: credit_summary,
+        po_columns: ['User Name', 'Credit Amount'],
+        po_sheetName: 'User_Credits',
+        fileName: `Distro_Credit_Summary_${Date.now()}`,
+      });
+  })
+}
+
 const Grid = (props) => {
   const {
     pagination,
@@ -1352,7 +1382,8 @@ const Grid = (props) => {
     setPageNumber,
     fetchingPaymentStatus,
     fetchingDistributionDetails,
-    getDistributionDetails
+    getDistributionDetails,
+    fetchingDistroDataListForCreditAmount
   } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1466,19 +1497,25 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search "
-            style={{ width: 150 }}
+            style={{ width: 150, marginRight: '5px' }}
             suffix={
               <Tooltip title="Po #">
                 <Icon type="question-circle" />
               </Tooltip>
             }
           />,
-
+          <Tooltip title='Export User Credit Summary as xlsx' placement='topRight'>
+            <Button
+              type='primary'
+              onClick={() => handleExportCreditSummaryAsXlsx(props)}
+              icon='export'
+            />
+          </Tooltip>
         ]}
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}>
+          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1503,7 +1540,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}

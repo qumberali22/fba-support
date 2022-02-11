@@ -63,6 +63,12 @@ Rails.application.routes.draw do
       get :download_valid_skus, defaults: { format: :csv }
     end
   end
+  resources :auth do
+    collection do
+      get :login
+      get '/selling-partner', to: 'auth#selling_partner'
+    end
+  end
   get '/sellerskus/load' => 'seller_skus#load'
 
   devise_scope :user do
@@ -298,6 +304,7 @@ Rails.application.routes.draw do
         collection do
           post :fetch_dimensions
           put :update_dimensions
+          put :update_dimensions_drop_ship
         end
       end
       resources :invoices do
@@ -644,6 +651,7 @@ Rails.application.routes.draw do
           get :re_approve_invoices_count
           post :email_charge_link
           get :distribution_details
+          get :credit_amount_summary
         end
         member do
           post :add_items_to_work_order
@@ -700,6 +708,9 @@ Rails.application.routes.draw do
           get :orders
           get :combine_stats
           patch :update_user_status_and_card
+          get :find_by_query
+          post :by_search
+          put :all_two_step_shipping_status
         end
         member do
           put :walmart_account_status
@@ -925,7 +936,7 @@ Rails.application.routes.draw do
   get '/react/referal_users' => 'react/referal_users#index'
 
   get '/react/drop-ships/upload' => 'react/drop_ships#upload_drop_ship'
-  
+
   get '/react/charge_client/:id' => 'react/charge_client#index'
 
   namespace :react do

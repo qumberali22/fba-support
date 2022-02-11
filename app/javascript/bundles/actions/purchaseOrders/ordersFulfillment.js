@@ -39,7 +39,7 @@ export const addToFilters = ({ field, operator, value }) => (dispatch, getState)
     if (field) {
       filters.push({ field, operator, value });
     }
-  } else if (field) {
+  } else if (field && value) {
     filters[filterIndex].value = value;
   } else {
     filters.splice(filterIndex, 1);
@@ -85,6 +85,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
   const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
+  const marketplaceSource = orderItems[0]?.marketplaceSource;
   const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
   const {
     name: warehouseName,
@@ -116,6 +117,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
       packageCode: 'package',
@@ -167,6 +169,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
       carrierCode: carrier,
       shipment: {
         to_location: {
