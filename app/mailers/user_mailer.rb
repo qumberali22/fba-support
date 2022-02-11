@@ -43,7 +43,6 @@ class UserMailer < ApplicationMailer
     @name = name
     @email = email
     @created_at = created_at
-    byebug
     mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
   end
 
