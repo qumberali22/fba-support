@@ -488,7 +488,7 @@ export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch
     const { data } = response || {};
     const { message } = data || {};
 
-    notification.error({
+    notification.warning({
       message: 'UPDATE VACATION MODE',
       description: message || error.message || 'Failed To Update',
       top: 65

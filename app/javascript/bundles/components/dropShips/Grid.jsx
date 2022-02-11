@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
 import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch, Typography } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import DimensionsModal from './DimensionsModal';
 
@@ -38,6 +39,7 @@ const Grid = (props) => {
   const { pagination, total_records, dropShips, fetching } = dropShipGrid;
   const [openDimensionModal, setOpenDimensionModal] = useState(false);
   const [selectedNode, setSelectedNode] = useState({});
+  const [dimensionsSwitch, setDimensionsSwitch] = useState(false);
 
   useEffect(() => {
     getDropShips();
@@ -378,33 +380,52 @@ const Grid = (props) => {
     })
   }
 
+  const toggleMissingDimensionsSkus = (value) => {
+    const { setMissingDimensionsFilter, setPageNumber, getDropShips, setKeywordFilter } = props;
+    setDimensionsSwitch(value);
+    if(value) {
+      setPageNumber(1);
+      setMissingDimensionsFilter(value);
+    } else {
+      setPageNumber(1);
+      setMissingDimensionsFilter(false);
+    }
+    getDropShips();
+  }
+
 
   return (
     <div style={{ height: '100%', marginLeft: '-22px', marginRight: '-24px' }}>
       <PageHeader
         style={{ height: '54px' }}
         extra={[
-          <Select
-            key='statusFilter'
-            allowClear
-            placeholder='Select Process Status'
-            getPopupContainer={trigger => trigger.parentNode}
-            style={{ marginRight: 5, width: 180 }}
-            onChange={(status) => handleProcessStatusFilter(props, status)}
-          >
-            <Option value='Added'>Added</Option>
-            <Option value='Done'>Done</Option>
-            <Option value='Error'>Error</Option>
-          </Select>,
-          <Input
-            key='keyword'
-            placeholder='Search by Site/Amazon Identifier'
-            style={{ width: 232 }}
-            onChange={(e) => {
-              e.persist();
-              setKeywordFilter(e, props);
-            }}
-          />
+          <Row >
+            <div style={{ display: 'flex', alignItems: 'center', marginRight: '15px' }}>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Missing Dimensions</Text>
+              <Switch key='2' style={{ marginRight: 5 }} defaultChecked={dimensionsSwitch} onChange={(value) => toggleMissingDimensionsSkus(value)}  />
+            </div>
+            <Select
+              key='statusFilter'
+              allowClear
+              placeholder='Select Process Status'
+              getPopupContainer={trigger => trigger.parentNode}
+              style={{ marginRight: 5, width: 180 }}
+              onChange={(status) => handleProcessStatusFilter(props, status)}
+            >
+              <Option value='Added'>Added</Option>
+              <Option value='Done'>Done</Option>
+              <Option value='Error'>Error</Option>
+            </Select>
+            <Input
+              key='keyword'
+              placeholder='Search by Site/Amazon Identifier'
+              style={{ width: 232 }}
+              onChange={(e) => {
+                e.persist();
+                setKeywordFilter(e, props);
+              }}
+            />
+          </Row>
         ]}
       />
       <div style={{ height: 'calc(100% - 81px)' }}>
