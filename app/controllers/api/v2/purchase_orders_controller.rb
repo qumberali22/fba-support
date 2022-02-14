@@ -268,6 +268,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
   end
 
+  def credit_amount_summary
+    users_id = Vendor.joins(:pending_po_indices).where(:pending_po_indices => {distro_user_id: current_user.id}).select('vendors.user_id').group(:user_id).where.not(:pending_po_indices => {distro_user_id: nil}).count.keys
+    users = User.where(id: users_id).select(:credit_amount,:first_name,:last_name)
+    users = users.map{ |user|
+      {
+        full_name: user.full_name,
+        credit_amount: user.credit_amount }
+      }
+      render json: { status: 200, credit_summary: users, success: true }
+  end
+
   def distribution_details
     ((render json: {success: false, message: 'Missing required parameter!' }, status: 422); return) if params[:pending_po_index_id].blank?
     pending_po_index = PendingPoIndex.find_by(id: params[:pending_po_index_id])

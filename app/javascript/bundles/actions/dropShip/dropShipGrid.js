@@ -58,6 +58,25 @@ export const setProcessStatusFilter = (status) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
 };
 
+export const setMissingDimensionsFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().dropShipGrid;
+  const filterIndex = findIndex(filters, { field: 'user_dimensions' });
+  if (filterIndex === -1) {
+    if (status) {
+      filters.push({
+        field: 'user_dimensions',
+        operator: '=',
+        value: status
+      });
+    }
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().dropShipGrid;
   const filterIndex = findIndex(filters, { field: 'keyword' });

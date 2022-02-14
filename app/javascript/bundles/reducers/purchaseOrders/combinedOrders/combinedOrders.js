@@ -39,7 +39,8 @@ const initialState = {
   fetchingUsersList: false,
   usersList: [],
   fetchingPaymentStatus: false,
-  fetchingDistributionDetails: false
+  fetchingDistributionDetails: false,
+  fetchingDistroDataListForCreditAmount: false
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -512,6 +513,20 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingDistributionDetails: false
+      }
+    }
+
+    case 'GET_CREDIT_DATA_LIST_REQUEST': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: true
+      }
+    }
+    case 'GET_CREDIT_DATA_LIST_SUCCESS':
+    case 'GET_CREDIT_DATA_LIST_FAILED': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: false
       }
     }
 

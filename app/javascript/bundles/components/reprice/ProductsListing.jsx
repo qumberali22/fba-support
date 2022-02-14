@@ -48,7 +48,7 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    const { isDataSynced, getRepricerProducts, setFilter } = this.props;
+    const { isDataSynced, getRepricerProducts, setFilter, setProductsPageNumber } = this.props;
     const { error } = queryString.parse(location.search);
 
     setFilter({
@@ -56,6 +56,7 @@ class Products extends React.Component {
       value: (error && error == 'true'),
       operator: 'boolen'
     });
+    setProductsPageNumber(1);
     getRepricerProducts();
   }
 

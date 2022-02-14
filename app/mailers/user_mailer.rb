@@ -39,7 +39,12 @@ class UserMailer < ApplicationMailer
 		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
-
+  def new_visitor_email(name, email, created_at)
+    @name = name
+    @email = email
+    @created_at = created_at
+    mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
+  end
 
 	def send_skynetnotification(user, skynet)
 		@url = skynet.outputfileurl

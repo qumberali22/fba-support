@@ -87,12 +87,16 @@ class PendingPoIndex < ApplicationRecord
     "Order Shipped by Vendor(Invoice Retrieved)",
     "Rep Payout",
     "Inbound to Amazon FBA",
-    "Order Cancelled",
+    # "Order Cancelled",
+    "Cancelled: Not Charged",
     "Sent to Client for Approval",
     "Order Paid (Waiting on shipment/invoice)",
     "Order Pending at 3PL (Ready for Recon)",
     "All",
-    "Completed"]
+    "Completed",
+    "Cancelled: Refunded to Card",
+    "Cancelled: Vendor Credit"
+    ]
     enum invoice_status: [
       "UNPAID",
       "PAID",

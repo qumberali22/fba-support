@@ -1347,3 +1347,35 @@ export const getDistributionDetails = ({ pending_po_index_id }) => (dispatch) =>
     return dispatch({ type: 'GET_DISTRIBUTION_DETAILS_FAILED' });
   })
 }
+
+export const getCreditDataList = () => (dispatch) => {
+  dispatch({ type: 'GET_CREDIT_DATA_LIST_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/purchase_orders/credit_amount_summary'
+  }).then(({ data }) => {
+    const { success, credit_summary } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_CREDIT_DATA_LIST_SUCCESS', payload: { credit_summary } })
+    }
+
+    notification.error({
+      message: 'GET CREDIT DATA LIST',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_CREDIT_DATA_LIST_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET CREDIT DATA LIST',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_CREDIT_DATA_LIST_FAILED' });
+  })
+}
