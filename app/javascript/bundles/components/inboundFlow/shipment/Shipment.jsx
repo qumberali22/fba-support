@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex } from 'lodash';
+import _, { round, findIndex } from 'lodash';
 
 import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';

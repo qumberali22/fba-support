@@ -2,7 +2,7 @@ import React from 'react';
 import DimensionModal from './DimensionModal';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { findKey } from 'lodash';
+import _, { findKey } from 'lodash';
 import { connect } from 'react-redux';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";

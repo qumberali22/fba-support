@@ -1,5 +1,5 @@
 import React from 'react';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import moment from 'moment';
 import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Checkbox, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';

@@ -1,5 +1,5 @@
 import React from "react";
-import { round } from "lodash";
+import _, { round } from "lodash";
 import moment from "moment";
 import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from "antd";
 import { AgGridReact } from "ag-grid-react";
@@ -263,7 +263,7 @@ class Grid extends React.Component {
             const { labels_generated_count } = data;
             return (
               <div>
-                { labels_generated_count || 0 }
+                {labels_generated_count || 0}
               </div>
             );
           },
@@ -504,7 +504,7 @@ class Grid extends React.Component {
               };
 
               let formatedString = "";
-              $.each(this.points, (index, point) => {
+              this.points.forEach((index, point) => {
                 const seriesName = point.series.name;
                 const seriesType = point.series.type;
                 const value = point.y;
@@ -515,7 +515,8 @@ class Grid extends React.Component {
                 }
               });
 
-              const unit = $("input[name=frequency]:checked").val();
+              // const unit = $("input[name=frequency]:checked").val();
+              const unit = undefined;
               const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
               return `${formatedString}  ${dateString}`;
@@ -530,7 +531,7 @@ class Grid extends React.Component {
             dateTimeLabelFormats: { day: "%e" },
             events: {
               setExtremes: (e) => {
-                $.each(this.series, (index, obj) => {
+                this.series.forEach((index, obj) => {
                   obj.options.dataGrouping.units = [["day", [1]]];
                 });
               },

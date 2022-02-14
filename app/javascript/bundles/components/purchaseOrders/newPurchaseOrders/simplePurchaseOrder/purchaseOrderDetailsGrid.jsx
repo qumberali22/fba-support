@@ -1,7 +1,7 @@
 import React from "react";
 import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form, Statistic } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { isEmpty, round, find } from 'lodash';
+import _, { isEmpty, round, find } from 'lodash';
 
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
@@ -84,7 +84,7 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const queryString = location.pathname;
+    const queryString = window.location.pathname;
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 

@@ -1014,8 +1014,8 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
         message: 'ADD ITEMS TO WORK ORDER',
         description: message || 'Items added successfull',
         top: 65
-      }),
-        dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
+      });
+      dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
     } else {
       notification.error({
         message: 'ADD ITEMS TO WORK ORDER',
@@ -1362,7 +1362,7 @@ export const getCreditDataList = () => (dispatch) => {
 
     notification.error({
       message: 'GET CREDIT DATA LIST',
-      description: error.message || 'Failed To Fetch',
+      description: 'Failed To Fetch',
       top: 65
     });
 

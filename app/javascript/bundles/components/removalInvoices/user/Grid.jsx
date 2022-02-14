@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -91,7 +91,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'User',
       field: 'user_name',
       width: 150,
@@ -113,7 +113,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Approval Date',
       field: 'approval_date',
       width: 170,
@@ -137,22 +137,22 @@ class Grid extends React.Component {
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Actions',
       width: 85,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
         const { id, removal_box_invoices, name, user_name, created_at } = data;
-        
+
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  if (id){
+                  if (id) {
                     this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
@@ -162,16 +162,16 @@ class Grid extends React.Component {
                     });
                   }
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
           const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
-    
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -180,23 +180,23 @@ class Grid extends React.Component {
           return (
             <Tooltip title='View invoice'>
               <Button
-                style={{marginRight:5}}
+                style={{ marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
+                  if (id) {
+                    previewPDF();
+                    this.setState({
+                      isDrawerVisible: true
+                    })
+                  } else {
+                    notification.error({
+                      message: 'DOWNLOAD INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
+                }}>
+                <Icon type='file-text' />
               </Button>
             </Tooltip>
           );
@@ -225,7 +225,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getUserRemovalInvoices,setPageNumber } = this.props;
+    const { getUserRemovalInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getUserRemovalInvoices();
   }
@@ -275,8 +275,8 @@ class Grid extends React.Component {
         <Drawer
           title='Invoice'
           width='50%'
-          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
-          style={{marginTop:'55px'}}
+          bodyStyle={{ height: 'calc(100% - 56px - 110px)' }}
+          style={{ marginTop: '55px' }}
           placement='right'
           closable={true}
           mask={false}
@@ -284,34 +284,34 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
-            <div style={{height:'100%'}}>
-              <iframe src={ previewPDF } type='application/pdf' style={{
-                  overflow: 'auto',
-                  width: '100%',
-                  height: '100%'
-                }} internalinstanceid='30' >
-              </iframe>              
-            </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                onClick={this.clearLocalState}>
-                Close
-              </Button>
-            </div>
+          <div style={{ height: '100%' }}>
+            <iframe src={previewPDF} type='application/pdf' style={{
+              overflow: 'auto',
+              width: '100%',
+              height: '100%'
+            }} internalinstanceid='30' >
+            </iframe>
+          </div>
+          <div
+            style={{
+              height: '110px',
+              position: 'absolute',
+              bottom: 0,
+              width: '100%',
+              borderTop: '1px solid #e8e8e8',
+              padding: '10px 16px',
+              textAlign: 'right',
+              left: 0,
+              background: '#fff',
+              borderRadius: '0 0 4px 4px',
+            }}>
+            <Button
+              style={{ marginRight: '20px' }}
+              type='primary'
+              onClick={this.clearLocalState}>
+              Close
+            </Button>
+          </div>
         </Drawer>
       </div>
     );
@@ -328,7 +328,7 @@ class Grid extends React.Component {
 
   onMonthChange = (date) => {
     const { setMonthFilter, setYearFilter, setPageNumber, getUserRemovalInvoices } = this.props;
-    if (date){
+    if (date) {
       setMonthFilter(moment(date).format('MMMM'));
       setYearFilter(moment(date).year());
     } else {
@@ -347,7 +347,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Removal Invoices'
           extra={[
-            <MonthPicker key='1' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select month' />,
+            <MonthPicker key='1' format='MMMM/YYYY' onChange={this.onMonthChange} style={{ width: 150, marginRight: 5 }} placeholder='Select month' />,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />

@@ -946,7 +946,7 @@ export const submitBoxContent = (inbound_shipment_id, are_cases_required) => (di
       })
       return dispatch({ type: 'SUBMIT_BOX_CONTENT_FAILED' })
     }
-  }).catch(() => {
+  }).catch((error) => {
 
     const { response } = error || {};
     const { data } = response || {};

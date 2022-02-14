@@ -136,7 +136,7 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
     } else {
       notification.error({
         message: 'PAYMENT HISTORY',
-        description: mesage || 'Failed to get',
+        description: 'Failed to get',
         top: 65
       });
       return dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
@@ -147,7 +147,7 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
     const { message } = data || {};
     notification.error({
       message: 'PAYMENT HISTORY',
-      description: mesage || error.message || 'Failed to get',
+      description: message || error.message || 'Failed to get',
       top: 65
     });
     dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })

@@ -176,7 +176,7 @@ class SalesAnalysis extends React.Component {
 
           let totalSale_amazon = 0, totalSale_walmart = 0, totalSale = 0;
           let formatedString = '';
-          $.each(this.points, (index, point) => {
+          this.points.forEach((index, point) => {
             const seriesName = point.series.name;
             const value = point.y;
 
@@ -196,7 +196,8 @@ class SalesAnalysis extends React.Component {
               }
             }
           });
-          const unit = $('input[name=frequency]:checked').val();
+          // const unit = $('input[name=frequency]:checked').val();
+          const unit = undefined;
           const dateString = `<br/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
           market_filter === "walmart" ? totalSale = totalSale_walmart : totalSale = totalSale_amazon;
@@ -239,7 +240,7 @@ class SalesAnalysis extends React.Component {
         },
         events: {
           setExtremes: (e) => {
-            $.each(this.series, (index, obj) => {
+            this.series.forEach((index, obj) => {
               obj.options.dataGrouping.units = [['day', [1]]];
             });
           }
@@ -1157,7 +1158,7 @@ class SalesAnalysis extends React.Component {
 
   render() {
     const { fetchingForGrid, fetchingForGraphData, combined_data, skus_without_cost, vendors, products, pagination, total_records } = this.props;
-    
+
     let salesList = [];
     let vendorNamesList = [];
     if (combined_data && (!isEmpty(combined_data))) {
@@ -1324,15 +1325,15 @@ class SalesAnalysis extends React.Component {
                 </Col>
               </Spin>
             </Row>
-              { current_marketPlace_filter === 'amazon' ? 
-                <Row style={{ margin: "20px 10px" }}>
-                  <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
-                </Row>
-                :
-                <Row style={{ margin: "20px 10px" }}>
-                  <b>Missing SKUs Cost</b>: {skus_without_cost}
-                </Row>
-              }
+            {current_marketPlace_filter === 'amazon' ?
+              <Row style={{ margin: "20px 10px" }}>
+                <b>Missing SKUs Cost</b>: <a href="/react/products?missing-cost=active" target="_blank">{skus_without_cost}</a>
+              </Row>
+              :
+              <Row style={{ margin: "20px 10px" }}>
+                <b>Missing SKUs Cost</b>: {skus_without_cost}
+              </Row>
+            }
             <Row style={{ height: 'calc(40% - 56px)' }}>
               <Spin tip='Loading...' spinning={fetchingForGrid}>
                 <Col style={{ height: '100%' }} span={24}>

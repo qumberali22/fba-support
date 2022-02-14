@@ -3,6 +3,7 @@ import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Ava
 
 import NewLocationForm from './NewLocation';
 import getProductInfoLabel from '../../../actions/utils/ProductInfoLabelPdf';
+import moment from 'moment';
 
 const { Text } = Typography;
 const { Option } = Select;
