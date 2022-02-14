@@ -382,6 +382,16 @@ class TransportContentService
         response = @client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, []).parse
         TransportContentService.new(nil, @shipment_id).sync_shipment
       end
+      dashboard = Dashboard.where(created_at: Date.current).first_or_create!
+      units = 0
+      shipment.outbound_shipments.each do |work_order|
+        units += (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
+      end
+      dashboard.update(
+        shipped_shipment: dashboard.shipped_shipment + 1,
+        shipped_unit: dashboard.shipped_unit + units,
+        in_progress_unit: dashboard.in_progress_unit - units,
+        in_progress_shipment: dashboard.in_progress_shipment - 1 )
       {success: true}
     rescue => e
       { success: false, error: e.to_s}
