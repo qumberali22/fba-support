@@ -6,8 +6,12 @@ class ApplicationController < ActionController::Base
 
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
+  rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_auth_token
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :check_mws_keys, :check_basic_plan, :check_company, :is_data_synced
+  
+  before_action :current_user, if: :json_request?
+
   respond_to :json
 
   impersonates :user
@@ -181,6 +185,26 @@ class ApplicationController < ActionController::Base
     return unless current_user
 
     redirect_to react_companies_path if current_user.company.blank? and current_user.is_not_special_user?
+  end
+
+  def json_request?
+    request.format.json?
+  end
+  # Use api_user Devise scope for JSON access
+  def authenticate_user!(*args)
+    super and return unless args.blank?
+    json_request? ? authenticate_api_user! : super
+  end
+  def invalid_auth_token
+    respond_to do |format|
+      format.html { redirect_to sign_in_path, 
+                    error: 'Login invalid or expired' }
+      format.json { head 401 }
+    end
+  end
+  # So we can use Pundit policies for api_users
+  def current_user
+    @current_user ||= warden.authenticate(scope: :user)
   end
 
 end

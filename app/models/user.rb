@@ -107,6 +107,10 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :trackable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: self
+
+  before_create :add_jti
+  validates :jti, presence: true
+
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
@@ -370,7 +374,7 @@ class User < ApplicationRecord
   end
 
   def as_json(options={for_drop_down: false, set_stats: false})
-    super.except("updated_at").tap do |hash|
+    super.except("updated_at", 'jti').tap do |hash|
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
@@ -985,6 +989,16 @@ class User < ApplicationRecord
   end
 
   private
+
+  def add_jti
+    self.jti ||= SecureRandom.uuid
+  end
+
+  def generate_jwt
+    JWT.encode({ id: id,
+                exp: 5.days.from_now.to_i },
+               Rails.env.devise.jwt.secret_key)
+  end
 
   def password_complexity
     return if password.blank? || password =~ /(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,70}$/

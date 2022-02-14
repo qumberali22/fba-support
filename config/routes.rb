@@ -125,7 +125,7 @@ Rails.application.routes.draw do
       get :send_invoice
     end
   end
-  devise_for :users, controllers: {
+  devise_for :users, defaults: { format: :json }, controllers: {
     sessions: 'users/sessions',
     registrations: 'users/registrations',
     passwords: 'users/passwords',

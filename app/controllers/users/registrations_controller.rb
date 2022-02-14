@@ -8,7 +8,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # GET /resource/sign_up
   def new
-    byebug
     self.resource = resource_class.new(sign_up_params)
     store_location_for(resource, params[:redirect_to])
     super
