@@ -222,7 +222,7 @@ class Api::V2::PendingPosController < ActionController::API
           end
         end
       end
-      dashboard = Dashboard.where(created_at: Date.current).first_or_create!
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
       dashboard.update(recieved_unit: dashboard.recieved_unit+units)
       ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
     end

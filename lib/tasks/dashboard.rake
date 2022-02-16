@@ -14,7 +14,7 @@ namespace :dashboard do
         end
         in_progress_shipments += 1
       end
-      dashboard = Dashboard.where(created_at: Date.current).first_or_create!
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
       dashboard.update(in_progress_unit: in_progress_units, in_progress_shipment: in_progress_shipments)
     #end
     rescue => ex
