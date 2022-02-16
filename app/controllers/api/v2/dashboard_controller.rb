@@ -2,8 +2,30 @@ class Api::V2::DashboardController < ActionController::API
   before_action :authenticate_user!
 
   def get
-    response = {success: true, dashboard: Dashboard.find_by(created_at: Date.current).as_json}
+    response = {success: true, dashboard: Dashboard.find_by(dashboard_date: Date.current).as_json,
+                arrived_units_graph: arrived_shipments_units_graph,
+                shipped_units_graph: shipped_shipments_units_graph}
     render json: response
+  end
+
+  def arrived_shipments_units_graph
+    dash_board = Dashboard.last(7).where(user_id: current_user.id).pluck(:dashboard_date ,:recieved_unit)
+    total_sum = 0
+    stats_for_graph(total_sum,dash_board)
+  end
+
+  def shipped_shipments_units_graph
+    dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:shipped_unit)
+    total_sum = 0
+    stats_for_graph(total_sum,dash_board)
+  end
+
+  def stats_for_graph
+    dash_board.each do |entry|
+      entry[0] = Date::DAYNAMES[entry[0].wday]
+      total_sum += entry[1]
+    end
+    dash_board = dash_board.to_h
   end
 
   private
@@ -15,5 +37,4 @@ class Api::V2::DashboardController < ActionController::API
       :unsellable_quantity,
       :location_id)
   end
-
 end

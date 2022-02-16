@@ -572,7 +572,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def destroy
-    dashboard = Dashboard.where(created_at: Date.current).first
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless ['WORKING', 'DELETED', 'CANCELLED'].include? shipment.shipment_status

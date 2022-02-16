@@ -145,7 +145,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipping_quantity = work_order.workable_quantity
     end
 
-    dashboard = Dashboard.where(created_at: Date.current).first_or_create!
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
     dashboard.recieved_shipment = dashboard.recieved_shipment + new_qty if work_order.created_at.to_date == dashboard.created_at.to_date 
 
     if result[:status]
@@ -331,7 +331,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_orders.each do |work_order|
       units += (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
     end
-    dashboard = Dashboard.where(created_at: Date.current).first_or_create!
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
     dashboard.recieved_shipment -= units if inbound_shipment_item.created_at.to_date == Date.current
     dashboard.update(in_progress_unit: (dashboard.in_progress_unit - units))
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
