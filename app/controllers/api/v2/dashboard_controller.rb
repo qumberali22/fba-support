@@ -4,7 +4,8 @@ class Api::V2::DashboardController < ActionController::API
   def get
     response = {success: true, dashboard: Dashboard.find_by(dashboard_date: Date.current).as_json,
                 arrived_units_graph: arrived_shipments_units_graph,
-                shipped_units_graph: shipped_shipments_units_graph}
+                shipped_units_graph: shipped_shipments_units_graph,
+                summary_for_dashboard: summary_for_current_user}
     render json: response
   end
 
@@ -28,6 +29,10 @@ class Api::V2::DashboardController < ActionController::API
     dash_board = dash_board.to_h
   end
 
+  def summary_for_current_user
+    dash_board_summary = PoStat.where(user_id: current_user.id).select(:id ,:order_quantity, :warehouse_pending_quantity, :warehouse_received_quantity, :shipped_to_amz_quantity, :amz_received_quantity)
+  end
+    
   private
 
   def update_params
