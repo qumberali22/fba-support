@@ -1,11 +1,8 @@
 class Api::V2::DashboardController < ActionController::API
   before_action :authenticate_user!
 
-  def get
-    response = {success: true, dashboard: Dashboard.find_by(dashboard_date: Date.current).as_json,
-                arrived_units_graph: arrived_shipments_units_graph,
-                shipped_units_graph: shipped_shipments_units_graph,
-                summary_for_dashboard: summary_for_current_user}
+  def load_dashboard
+    response = {success: true, dashboard: Dashboard.find_by(dashboard_date: Date.current, user_id: current_user.id).as_json}
     render json: response
   end
 
@@ -13,12 +10,16 @@ class Api::V2::DashboardController < ActionController::API
     dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:recieved_unit)
     arrived_total_sum = 0
     stats_for_graph(arrived_total_sum,dash_board)
+    response = {success: true, arrived_units_graph: dash_board}
+    render json: response
   end
 
   def shipped_shipments_units_graph
     dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:shipped_unit)
     shipped_total_sum = 0
     stats_for_graph(shipped_total_sum,dash_board)
+    response = {success: true, shipped_units_graph: dash_board}
+    render json: response
   end
 
   def stats_for_graph(total_sum, dash_board)
@@ -31,6 +32,8 @@ class Api::V2::DashboardController < ActionController::API
 
   def summary_for_current_user
     dash_board_summary = PoStat.where(user_id: current_user.id).select(:id ,:order_quantity, :warehouse_pending_quantity, :warehouse_received_quantity, :shipped_to_amz_quantity, :amz_received_quantity)
+    response = {success: true, summary_for_dashboard: dash_board_summary}
+    render json: response
   end
     
   private
