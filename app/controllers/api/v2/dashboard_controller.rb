@@ -9,18 +9,18 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def arrived_shipments_units_graph
-    dash_board = Dashboard.last(7).where(user_id: current_user.id).pluck(:dashboard_date ,:recieved_unit)
-    total_sum = 0
-    stats_for_graph(total_sum,dash_board)
+    dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:recieved_unit)
+    arrived_total_sum = 0
+    stats_for_graph(arrived_total_sum,dash_board)
   end
 
   def shipped_shipments_units_graph
     dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:shipped_unit)
-    total_sum = 0
-    stats_for_graph(total_sum,dash_board)
+    shipped_total_sum = 0
+    stats_for_graph(shipped_total_sum,dash_board)
   end
 
-  def stats_for_graph
+  def stats_for_graph(total_sum, dash_board)
     dash_board.each do |entry|
       entry[0] = Date::DAYNAMES[entry[0].wday]
       total_sum += entry[1]
