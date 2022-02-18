@@ -462,20 +462,20 @@ const combinedOrders = (state = initialState, action) => {
       }
     }
 
-    case 'FETCH_USERS_LIST_REQUEST': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_REQUEST': {
       return {
         ...state,
         fetchingUsersList: true
       }
     }
-    case 'FETCH_USERS_LIST_SUCCESS': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_SUCCESS': {
       return {
         ...state,
         fetchingUsersList: false,
         ...action.payload
       }
     }
-    case 'FETCH_USERS_LIST_FAILED': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED': {
       return {
         ...state,
         fetchingUsersList: false

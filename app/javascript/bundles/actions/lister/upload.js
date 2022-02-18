@@ -188,11 +188,11 @@ export const updateSupplierDetails = (data) => (dispatch, getState) => {
 }
 
 export const setPageNum = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_UPLOAD', payload: { page_num } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PER_PAGE', payload: { per_page } })
+  dispatch({ type: 'SET_PER_PAGE_FOR_UPLOAD', payload: { per_page } })
 }
 
 export const getReasonSuggestions = () => (dispatch) => {

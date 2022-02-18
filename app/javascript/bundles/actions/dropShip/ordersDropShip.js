@@ -111,7 +111,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } })
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIP_ORDERS', payload: { filters } })
 }
 
 export const setUserStatus = (userStatus) => (dispatch, getState) => {
@@ -130,7 +130,7 @@ export const setUserStatus = (userStatus) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } })
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIP_ORDERS', payload: { filters } })
 }
 
 export const setDateRange = (dateRange) => (dispatch, getState) => {
@@ -151,12 +151,12 @@ export const setDateRange = (dateRange) => (dispatch, getState) => {
     }
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } })
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIP_ORDERS', payload: { filters } })
 }
 
 export const updateOrderItem = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
-  dispatch({ type: 'UPDATING_ORDER_ITEM_REQUEST' });
+  dispatch({ type: 'UPDATING_DROP_SHIP_ORDER_ITEM_REQUEST' });
   return axios({
     method: 'PATCH',
     data: reqData,
@@ -172,14 +172,14 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
         description: 'Status has been successfully updated',
         top: 65
       });
-      return dispatch({ type: 'UPDATING_ORDER_ITEM_SUCCESS', payload: { success } });
+      return dispatch({ type: 'UPDATING_DROP_SHIP_ORDER_ITEM_SUCCESS', payload: { success } });
     } else {
       notification.error({
         message: 'STATUS UPDATE FAILED',
         description: 'Status cannot be updated',
         top: 65
       });
-      return dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED', payload: { success } })
+      return dispatch({ type: 'UPDATING_DROP_SHIP_ORDER_ITEM_FAILED', payload: { success } })
     }
   }).catch((error) => {
     const { response } = error || {};
@@ -190,7 +190,7 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
       description: message || 'Status cannot be updated',
       top: 65
     });
-    dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED', payload: { success: false } });
+    dispatch({ type: 'UPDATING_DROP_SHIP_ORDER_ITEM_FAILED', payload: { success: false } });
     return { error };
   });
 };
@@ -216,7 +216,7 @@ export const getSupplierSetting = () => (dispatch, getState) => {
       description: error.message || 'Fetching Supplier Settings Failed',
       top: 65
     });
-    dispatch({ type: 'FETCHING_SUPPLIER_SETTING_FALSE' });
+    dispatch({ type: 'FETCHING_SUPPLIER_SETTING_FAILED' });
     return { error };
   })
 }

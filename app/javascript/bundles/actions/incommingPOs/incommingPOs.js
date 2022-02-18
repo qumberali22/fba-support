@@ -31,7 +31,7 @@ export const getAddresses = () => (dispatch, getState) => {
 export const getCompanies = () => (dispatch, getState) => {
   const { filters, pagination } = getState().incommingPOs;
   const { page, perPage } = pagination || {};
-  dispatch({ type: "GET_COMPANIES_REQUEST" });
+  dispatch({ type: "INCOMMING_POS_GET_COMPANIES_REQUEST" });
   axios({
     method: "GET",
     url: "/api/v2/pending_po_indices/companies",
@@ -44,7 +44,7 @@ export const getCompanies = () => (dispatch, getState) => {
     },
   }).then(({ data }) => {
     const { companies } = data || {};
-    dispatch({ type: "GET_COMPANIES_SUCCESS", payload: { companies } });
+    dispatch({ type: "INCOMMING_POS_GET_COMPANIES_SUCCESS", payload: { companies } });
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -55,7 +55,7 @@ export const getCompanies = () => (dispatch, getState) => {
       description: message || error.message || 'Something went wrong !',
       top: 65,
     });
-    return dispatch({ type: 'GET_COMPANIES_FAILED' })
+    return dispatch({ type: 'INCOMMING_POS_GET_COMPANIES_FAILED' })
   });
 };
 
@@ -200,11 +200,11 @@ export const getReceivingStats = () => (dispatch, getState) => {
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   const page = pageNumber;
-  dispatch({ type: "SET_PAGE_NUMBER", payload: { page } });
+  dispatch({ type: "INCOMMING_POS_SET_PAGE_NUMBER", payload: { page } });
 };
 
 export const setPageSize = (perPage) => (dispatch) => {
-  dispatch({ type: "SET_PAGE_SIZE", payload: { perPage } });
+  dispatch({ type: "INCOMMING_POS_SET_PAGE_SIZE", payload: { perPage } });
 };
 
 export const setFilter = (field, keyword) => (dispatch, getState) => {
@@ -219,11 +219,11 @@ export const setFilter = (field, keyword) => (dispatch, getState) => {
   } else if (keyword) {
     filters.push({ field, value: keyword });
   }
-  dispatch({ type: 'SET_FILTER' });
+  dispatch({ type: 'SET_FILTER_FOR_INCOMMING_POS' });
 };
 
 export const clearFilters = () => (dispatch, getState) => {
-  dispatch({ type: 'CLEAR_FILTERS' });
+  dispatch({ type: 'CLEAR_FILTERS_FOR_INCOMMING_POS' });
 };
 
 export const addPOSIndecies = (poId, user_id, tracking_number) => (dispatch) => {
@@ -566,7 +566,7 @@ export const getSavedHistory = (id) => (dispatch, getState) => {
 }
 
 export const getAllUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_ALL_USERS_REQUEST' });
+  dispatch({ type: 'INCOMMING_POS_GET_ALL_USERS_REQUEST' });
 
   return axios({
     method: 'get',
@@ -574,7 +574,7 @@ export const getAllUsers = () => (dispatch) => {
   }).then(({ data }) => {
     const { success, users, message } = data || {};
     if (success) {
-      return dispatch({ type: 'GET_ALL_USERS_SUCCESS', payload: { allusers: users } });
+      return dispatch({ type: 'INCOMMING_POS_GET_ALL_USERS_SUCCESS', payload: { allusers: users } });
     } else {
       notification.error({
         message: 'GET ALL USERS',

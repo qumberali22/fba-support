@@ -873,7 +873,7 @@ export const updateQuantity = (box_item_id, quantity) => (dispatch) => {
       description: message || error.message || 'Failed To Update the Shipment Quantity',
       top: 65
     });
-    dispatch({ type: 'UPDATE_QUANTITY_FALSE' })
+    dispatch({ type: 'UPDATE_QUANTITY_FAILED' })
     return { updated: false }
   })
 }

@@ -5,7 +5,7 @@ import { notification } from 'antd';
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().adminUsers.pagination;
   const { filters, sortOptions } = getState().adminUsers;
-  dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+  dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
 
   return axios({
     method: 'get',
@@ -26,26 +26,26 @@ export const getUsers = () => (dispatch, getState) => {
         description: message,
         top: 65
       });
-      return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+      return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
     }
 
-    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
       message: 'GET USERS',
       description: error.message,
       top: 65
     });
-    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+    return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ADMIN_USERS', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ADMIN_USERS', payload: { pageSize } });
 };
 
 export const removeFromAffiliateManager = (userId) => (dispatch) => {
@@ -102,11 +102,11 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 };
 
 // export const setSortOptions = (sortOptions) => (dispatch) => {
-//   dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
+//   dispatch({ type: 'SET_SORT_OPTIONS_FOR_ADMIN_USERS', payload: { sortOptions } });
 // };
 
 export const setShowAffiliateFilter = (showAffiliate) => (dispatch, getState) => {
@@ -122,7 +122,7 @@ export const setShowAffiliateFilter = (showAffiliate) => (dispatch, getState) =>
     filters.push({ field: 'is_affiliate_manager', value: showAffiliate });
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 }
 
 export const setRoleFilter = (roleId) => (dispatch, getState) => {
@@ -138,7 +138,7 @@ export const setRoleFilter = (roleId) => (dispatch, getState) => {
     filters.push({ field: 'role_id', value: roleId });
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 }
 
 export const createAffliliateUser = (email, first_name, last_name) => (dispatch) => {

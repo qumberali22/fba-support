@@ -121,7 +121,6 @@ const stagingInventory = (state = initialState, action) => {
         fetchingNewLocations: true
       }
     }
-    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_SUCCESS':
     case 'SAVE_NEW_INTERNAL_LOCATION_FOR_WORK_ORDER_SUCCESS': {
       return {
         ...state,

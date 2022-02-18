@@ -9,7 +9,7 @@ export const getSuppliers = () => (dispatch) => {
     method: 'get',
     url: `${process.env.LISTER_BASE_URL}/api/supplier_platforms`
   }).then(({ data }) => {
-    return dispatch({ type: 'GETTING_SUPPLIERS_SUCCESS', payload: { suppliersList: data } });
+    return dispatch({ type: 'LISTING_SKU_GETTING_SUPPLIERS_SUCCESS', payload: { suppliersList: data } });
   }).catch((error) => {
 
     const { response } = error;
@@ -22,7 +22,7 @@ export const getSuppliers = () => (dispatch) => {
       top: 65
     })
 
-    return dispatch({ type: 'GETTING_SUPPLIERS_FAILED' })
+    return dispatch({ type: 'LISTING_SKU_GETTING_SUPPLIERS_FAILED' })
   })
 };
 
@@ -113,9 +113,9 @@ export const getListerSKUsData = () => (dispatch, getState) => {
 };
 
 export const setPageNum = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_LISTING_SKU', payload: { page_num } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PER_PAGE', payload: { per_page } })
+  dispatch({ type: 'SET_PER_PAGE_FOR_LISTING_SKU', payload: { per_page } })
 }

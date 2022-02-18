@@ -43,7 +43,6 @@ const masterInternalStorage = (state = initialState, action) => {
 
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_MASTER_USER_REQUEST':
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'RE-VERIFY_GATED_REQUEST': {
       return {
@@ -177,7 +176,6 @@ const masterInternalStorage = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES':
     case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
       return {
         ...state,

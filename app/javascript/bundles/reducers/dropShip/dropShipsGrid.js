@@ -19,7 +19,7 @@ const dropShipsGrid = (state = initialState, action) => {
         dropShips: []
       };
     }
-    case 'SET_FILTER_DROP_SHIPS': {
+    case 'SET_FILTER_FOR_DROP_SHIPS': {
       return {
         ...state,
         ...action.payload

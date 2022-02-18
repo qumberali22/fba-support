@@ -132,8 +132,6 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     }
     case 'ADD_NEW_BUTTON_SUCCESS':
     case 'ADD_NEW_BUTTON_FAILED':
-    case 'ADD_NEW_BUTTON_SUCCESS':
-    case 'ADD_NEW_BUTTON_FAILED':
     case 'DELETE_BOX_SUCCESS':
     case 'DELETE_BOX_FAILED':
     case 'UPDATE_SHIPMENT_BOX_DIMENSIONS_FAILED': {

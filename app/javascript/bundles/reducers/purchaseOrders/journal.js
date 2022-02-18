@@ -47,8 +47,8 @@ const journal = (state = initialState, action) => {
         fetchJournals: false
       }
     }
-    case 'SET_PAGE_NUMBER':
-    case 'SET_PER_PAGE': {
+    case 'SET_PAGE_NUMBER_FOR_JOURNAL':
+    case 'SET_PER_PAGE_FOR_JOURNAL': {
       return {
         ...state,
         pagination: {
