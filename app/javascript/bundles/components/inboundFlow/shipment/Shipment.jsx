@@ -16,13 +16,15 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getShipments, getUsers } = this.props;
+    const { getShipments, getUsers, setStatusFilter } = this.props;
+    setStatusFilter({ status: 'WORKING' });
     getShipments();
     getUsers();
   }
 
   state = {
     selectedRow: {},
+    defaultChecked: true,
     isLocationModalOpen: false,
     isChooseLocationModalOpen: false,
     selectedInboundShipmentId: ''
@@ -286,7 +288,7 @@ class Grid extends React.Component {
 
   handleStatusFilter = ({ target: { checked } }) => {
     const { setStatusFilter, getShipments } = this.props;
-
+    this.setState({ defaultChecked: checked });
     setStatusFilter({ status: checked ? 'WORKING' : '' });
     getShipments();
   }
@@ -321,6 +323,8 @@ class Grid extends React.Component {
     const { users = [], pagination, total, shipments, fetching, filters = [], current_user, sync } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin || current_user.is_affiliate_manager || current_user.worker_of_affiliate);
 
+    const { defaultChecked } = this.state;
+
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};
 
@@ -339,7 +343,7 @@ class Grid extends React.Component {
       return (
         <Option key={id} value={id} label={label}>
           <div>{full_name}</div>
-          <div style={{ fontSize: "13px" }}>{email}</div>
+          <div className="selected-email" style={{ fontSize: "13px" }}>{email}</div>
         </Option>
       );
     });
@@ -354,6 +358,7 @@ class Grid extends React.Component {
               <div>Shipments</div>
               <Checkbox
                 disabled={fetching}
+                checked={defaultChecked}
                 onChange={this.handleStatusFilter}
                 style={{ marginTop: '10px' }}>
                 Only Working

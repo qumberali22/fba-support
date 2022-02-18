@@ -111,7 +111,7 @@ class InboundShipment < ApplicationRecord
         are_cases_required: are_cases_required,
         sku_count: sku_count,
         ship_qty: ship_qty,
-        user_name: user.full_name,
+        user_name: user&.full_name,
         status: shipment_status,
         shipment_status: shipment_status,
         label_prep_type: label_prep_type,

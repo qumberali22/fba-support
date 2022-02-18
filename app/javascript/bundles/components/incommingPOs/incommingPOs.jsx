@@ -265,8 +265,9 @@ class IncommingPosComponent extends Component {
     getAddresses();
   }
   handleRoleFilter = (index) => {
-    const { setFilter, getAddresses, addresses } = this.props;
+    const { setFilter, getAddresses, addresses, setPageNumber } = this.props;
     const { id = undefined, title = undefined } = addresses[index] || {};
+    setPageNumber(1);
     this.setState({
       filters: {
         ...this.state.filters,
@@ -312,8 +313,9 @@ class IncommingPosComponent extends Component {
 
 
   selectUserHandler = (index) => {
-    const { setFilter, getAddresses, allusers } = this.props;
+    const { setFilter, getAddresses, allusers, setPageNumber } = this.props;
     const { id = undefined, full_name = undefined } = allusers[index] || {};
+    setPageNumber(1);
     this.setState({
       filters: {
         ...this.state.filters,
@@ -325,14 +327,16 @@ class IncommingPosComponent extends Component {
   }
 
   handleStoragePO = ({ target: { checked } }) => {
-    const { setFilter, getAddresses } = this.props;
+    const { setFilter, getAddresses, setPageNumber } = this.props;
+    setPageNumber(1);
     setFilter('storage_status', checked ? 'Storage Po' : null);
     getAddresses();
   }
 
   handleCompanyNameFilter = (index) => {
-    const { setFilter, getAddresses, companies } = this.props;
+    const { setFilter, getAddresses, companies, setPageNumber } = this.props;
     const { id = undefined, name = undefined } = companies[index] || {};
+    setPageNumber(1);
     this.setState({
       filters: {
         ...this.state.filters,
