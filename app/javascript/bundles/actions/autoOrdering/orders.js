@@ -301,3 +301,99 @@ export const updateOrder = (reqData) => (dispatch, getState) => {
     return { payload: { message, success } };
   });
 };
+
+export const fetchDimensions = (sku, userId) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_DIMENSIONS_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: { sku, userId },
+    url: `${process.env.AO_API_URL}/order/get-dimensions`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { dimensions } = data;
+      return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: {dimensions, success: true} });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Dimensions FAILED',
+      description: message || 'Fetching Dimensions Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_DIMENSIONS_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const fetchShippingRates = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
+  dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
+  const { postalCode: warehousePostalCode } = data.warehouse;
+  const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
+  const { item_height, item_length, item_weight, item_width, weight_unit } = data;
+  const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
+  const reqData = {
+    weight: weight === 0 ? 1 : weight,
+    dimensions: {
+      length: item_length * 25.4,
+      width: item_width * 25.4,
+      height: item_height * 25.4
+    },
+    fromPostalCode: warehousePostalCode,
+    toPostalCode: sourcePostalCode
+  };
+  axios({
+    method: 'POST',
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [data.email]
+    }
+  }).then(({ data: { data: resData } }) => {
+    const affiliateData = resData?.find(item => item.email == data.email);
+    return axios({
+      method: 'POST',
+      data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        const { rateDetails } = data;
+        return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success} = data || {};
+      notification.error({
+        message: 'Fetching Shipping Rates FAILED',
+        description: message || 'Fetching Shipping Rates Failed',
+        top: 65
+      });
+      dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+      return { payload: { message, success } };
+    });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Shipping Rates FAILED',
+      description: message || 'Fetching Shipping Rates Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const clearShippingRates = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SHIPPING_RATES' });
+};

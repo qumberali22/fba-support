@@ -11,6 +11,7 @@ import AWS from "aws-sdk";
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
+import LabelIcon from '@material-ui/icons/Label';
 import EyeIcon from '@material-ui/icons/Visibility';
 import CheckCircleOutlineIcon from '@material-ui/icons/CheckCircleOutline';
 import InfoIcon from '@material-ui/icons/Info';
@@ -19,6 +20,7 @@ import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
 import VAProcessingForm from './VAProcessingForm';
 import VerifyMatchForm from './VerifyMatchForm';
+import LabelProcessingForm from './LabelProcessingForm';
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
@@ -48,7 +50,8 @@ class OrdersGrid extends React.Component {
     activeTrackingOrderItemId: null,
     activeAddressOrderId: null,
     activeSource: 'All',
-    uploadLabelSwitch: tab == "return_label"
+    uploadLabelSwitch: tab == "return_label",
+    isLabelModalVisible: false,
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
@@ -264,6 +267,19 @@ class OrdersGrid extends React.Component {
         });
     })
   };
+
+  showLabelModal = (data) => {
+    console.log("🚀 ~ file: Orders.jsx ~ line 270 ~ OrdersGrid ~ data", data)
+    const { labelUrl } = data;
+    if (labelUrl) {
+      window.open(labelUrl);
+    } else {
+      this.setState({
+        activeFulfillment: data,
+        isLabelModalVisible: true,
+      })
+    }
+  }
 
   columnDefinitions = [
     {
@@ -523,6 +539,20 @@ class OrdersGrid extends React.Component {
       },
     },
     {
+      headerName: 'User Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: ({data}) => {
+        const { supplierOrder } = data;
+        return (
+          <div >
+            {supplierOrder && supplierOrder.userDeliveryDate ? supplierOrder.userDeliveryDate : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Profit',
       width: 90,
       pinned: 'right',
@@ -562,12 +592,17 @@ class OrdersGrid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 250,
+      width: 200,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { order :{ returnLabelUrl, warehouseId }, orderId, status } = data;
+        const { order :{ returnLabelUrl, warehouseId }, orderId, status, labelUrl = true } = data;
         const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
+        const isLabelEnable = true;
+        // const isLabelEnable = orderItems.find( (item) => {
+        //   if(item.status === 'Cancelled') return false;
+        //   else return true;
+        // })
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
           {this.state.activeTab === "Issue" && 
@@ -668,6 +703,21 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
+          { isLabelEnable ? 
+              <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.showLabelModal(data)}
+                >
+                  {
+                    labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                  }
+                </Button>
+              </Tooltip>
+              :
+              <></>
+            }
         </div>
         )
       }
@@ -906,11 +956,37 @@ class OrdersGrid extends React.Component {
     getOrders();
   }
 
+  closeLabelModal = () => {
+    const { clearShippingRates } = this.props;
+    this.setState({
+      activeFulfillment: null,
+      isLabelModalVisible: false
+    });
+    clearShippingRates();
+  }
+
+
+
   render() {
-    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers } = this.props;
-    const { filters, infoData, trackingInfoData, orderAddressData , fetching, counts, total } = redOrder;
+    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers, fetchShippingRates, fetchDimensions, updateDimensions, shippingRates, ratesLoading, dimensions } = this.props;
+    const { filters, infoData, trackingInfoData, orderAddressData, fetching, counts, total } = redOrder;
+    const {
+      isVAModalVisible,
+      activeOrder,
+      activeTab,
+      activeType,
+      isTrackingInfoModalVisible,
+      isOrderAddressModalVisible,
+      isVerifyMatchVisible,
+      isOrderStatusModalVisible, 
+      sourceType,
+      notes,
+      orderStatus,
+      activeSource,
+      uploadLabelSwitch,
+      isLabelModalVisible
+    } = this.state;
     const dateFilter = filters.find(item => item.field === "processingDate");
-    const { isVAModalVisible, activeOrder, activeTab, activeType, isTrackingInfoModalVisible, isOrderAddressModalVisible, isVerifyMatchVisible, isOrderStatusModalVisible,  sourceType, notes, orderStatus, activeSource, uploadLabelSwitch } = this.state;
     return (
       <div id='main-div-auto-ordering-upload' style={{ height: '100%', marginLeft: '-8px', marginRight: '-8px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -1215,6 +1291,20 @@ class OrdersGrid extends React.Component {
          handleVerifyMatch={this.handleVerifyMatch}
          markCompleted={markCompleted}
          infoData={infoData}
+        />
+        <LabelProcessingForm
+          isLabelModalVisible={isLabelModalVisible}
+          closeLabelModal={this.closeLabelModal}
+          generateLabel={null}
+          getOrders={getOrders}
+          fetchShippingRates={fetchShippingRates}
+          activeFulfillment={activeOrder}
+          shippingRates={shippingRates}
+          dimensions={dimensions}
+          ratesLoading={ratesLoading}
+          fetching={fetching}
+          fetchDimensions={fetchDimensions}
+          updateDimensions={updateDimensions}
         />
       </div>
     );
