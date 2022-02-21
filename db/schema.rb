@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20220210110045) do
+ActiveRecord::Schema.define(version: 20220221144421) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -1692,7 +1692,7 @@ ActiveRecord::Schema.define(version: 20220210110045) do
     t.string   "dm_status"
     t.text     "dm_message",               limit: 65535
     t.string   "marketplace_id"
-    t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
+    t.index ["asin", "marketplace_id"], name: "index_vendorasins_on_asin_and_marketplace_id", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
     t.index ["isbn"], name: "index_vendorasins_on_isbn", using: :btree
