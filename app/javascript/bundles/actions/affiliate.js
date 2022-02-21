@@ -5,7 +5,7 @@ import { notification } from "antd";
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliate.pagination;
   const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
-  dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
+  dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
 
   const { startDate, endDate } = userGridDateRange;
 
@@ -39,11 +39,11 @@ export const getUsers = () => (dispatch, getState) => {
           description: message,
           top: 65,
         });
-        return dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
+        return dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
       }
 
       return dispatch({
-        type: "GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
+        type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
         payload: data,
       });
     })
@@ -53,13 +53,13 @@ export const getUsers = () => (dispatch, getState) => {
         description: error.message,
         top: 65,
       });
-      return dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
+      return dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
     });
 };
 
 export const getUsersForFilter = (isOwner) => (dispatch, getState) => {
   const { affiliate_manager_id } = getState().affiliate;
-  dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
+  dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_REQUEST" });
 
   let params = {};
   let url = '/api/v2/affiliates/all_affiliates';
@@ -84,19 +84,19 @@ export const getUsersForFilter = (isOwner) => (dispatch, getState) => {
           description: message,
           top: 65,
         });
-        return dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
+        return dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
       }
 
       if (affiliate_manager_id || !isOwner) {
         const { affiliate_users } = data || {}
         return dispatch({
-          type: "GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
+          type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
           payload: { users: affiliate_users },
         });
       }
 
       return dispatch({
-        type: "GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
+        type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_SUCCESS",
         payload: data,
       });
     })
@@ -106,7 +106,7 @@ export const getUsersForFilter = (isOwner) => (dispatch, getState) => {
         description: error.message,
         top: 65,
       });
-      return dispatch({ type: "GET_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
+      return dispatch({ type: "GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED" });
     });
 };
 

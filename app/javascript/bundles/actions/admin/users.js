@@ -5,7 +5,7 @@ import { notification } from 'antd';
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().adminUsers.pagination;
   const { filters, sortOptions } = getState().adminUsers;
-  dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+  dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
 
   return axios({
     method: 'get',
@@ -26,17 +26,17 @@ export const getUsers = () => (dispatch, getState) => {
         description: message,
         top: 65
       });
-      return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+      return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
     }
 
-    return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
       message: 'GET USERS',
       description: error.message,
       top: 65
     });
-    return dispatch({ type: 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
   });
 };
 

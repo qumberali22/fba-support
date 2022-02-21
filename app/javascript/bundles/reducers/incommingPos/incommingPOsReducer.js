@@ -132,8 +132,8 @@ const incommingPOs = (state = initialState, action) => {
         total
       };
     }
-    case "INCOMMING_POS_SET_PAGE_NUMBER":
-    case "INCOMMING_POS_SET_PAGE_SIZE": {
+    case "SET_PAGE_NUMBER_FOR_INCOMMING_POS":
+    case "SET_PAGE_SIZE_FOR_INCOMMING_POS": {
       return {
         ...state,
         pagination: {

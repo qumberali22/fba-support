@@ -20,7 +20,7 @@ const adminUsers = (state = initialState, action) => {
     case 'GET_CSV_FILE_REQUEST':
     case 'ADD_AFFILIATE_USER':
     case 'REMOVE_FROM_AFFILIATE_MANAGER_REQUEST':
-    case 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
+    case 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -33,14 +33,14 @@ const adminUsers = (state = initialState, action) => {
     case 'ADD_AFFILIATE_FAILED':
     case 'ADD_AFFILIATE_SUCCESS':
     case 'SET_FILTERS_FOR_ADMIN_USERS':
-    case 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
+    case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
       return {
         ...state,
         ...action.payload,
         fetching: false
       };
     }
-    case 'GET_ADMIN_USERS_FOR_ADMIN_DASHBOARD_FAILED': {
+    case 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED': {
       return {
         ...state,
         fetching: false

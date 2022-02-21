@@ -200,11 +200,11 @@ export const getReceivingStats = () => (dispatch, getState) => {
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   const page = pageNumber;
-  dispatch({ type: "INCOMMING_POS_SET_PAGE_NUMBER", payload: { page } });
+  dispatch({ type: "SET_PAGE_NUMBER_FOR_INCOMMING_POS", payload: { page } });
 };
 
 export const setPageSize = (perPage) => (dispatch) => {
-  dispatch({ type: "INCOMMING_POS_SET_PAGE_SIZE", payload: { perPage } });
+  dispatch({ type: "SET_PAGE_SIZE_FOR_INCOMMING_POS", payload: { perPage } });
 };
 
 export const setFilter = (field, keyword) => (dispatch, getState) => {
