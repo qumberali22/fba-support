@@ -333,6 +333,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: 'Listing Error Message',
+      field: 'error_message',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Reason',
       field: 'retire_reason',
       width: 140,
