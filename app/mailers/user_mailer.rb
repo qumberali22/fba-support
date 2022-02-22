@@ -39,6 +39,12 @@ class UserMailer < ApplicationMailer
 		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
+  def rollout_email_for_drop_ship_mapping(name, email)
+    @name = name
+    @email = email
+    mail(to: get_to_address(@email), from: "info@sales.support", subject: "Authorization email")
+  end
+
   def new_visitor_email(name, email, created_at)
     @name = name
     @email = email
@@ -195,7 +201,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'm.adeel@qbatch.com'] : emails
+    Rails.env == 'production' ? emails : ['zain.asif@qbatch.com', 'm.adeel@qbatch.com']
   end
 
   def invoice_closed(user, invoice, invoice_type)
