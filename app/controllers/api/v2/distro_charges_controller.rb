@@ -205,21 +205,22 @@ class Api::V2::DistroChargesController < ActionController::API
     if credit > 0.0
       if credit >= amount
         @user.credit_amount = (credit - amount)
-        credit_used = amount
+        credit_used = amount * -1
         amount = 0
       else
         @user.credit_amount = 0.0
         amount = amount - credit
-        credit_used = credit
+        credit_used = credit * -1
       end
     else
       @user.credit_amount = 0.0
       amount = amount + credit.abs
+      credit_used = credit.abs
     end
     @pending_po_index.update(charged: true, invoice_status: 1, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
     if @pending_po_index.save
       @user.save
-      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "mark as charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "mark as charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used, source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
     end
     render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
