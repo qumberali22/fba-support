@@ -52,6 +52,11 @@ class OrdersGrid extends React.Component {
     activeSource: 'All',
     uploadLabelSwitch: tab == "return_label",
     isLabelModalVisible: false,
+    isUserDeliveryDateModalVisible: false,
+    userDeliveryDateFormData: {
+      userDeliveryDate: moment().utc(),
+      trackingId: ''
+    }
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters, getSupplierSetting } = this.props || {};
@@ -269,14 +274,25 @@ class OrdersGrid extends React.Component {
   };
 
   showLabelModal = (data) => {
-    console.log("🚀 ~ file: Orders.jsx ~ line 270 ~ OrdersGrid ~ data", data)
-    const { labelUrl } = data;
+    const { labelUrl, id } = data?.order;
     if (labelUrl) {
       window.open(labelUrl);
     } else {
-      this.setState({
-        activeFulfillment: data,
-        isLabelModalVisible: true,
+      const { getOrderItemCount } = this.props;
+      getOrderItemCount(id).then(({ payload }) => {
+        const { count } = payload;
+        if (count && count > 1) {
+          notification.error({
+            message: `Error`,
+            description: `You can not generate label of order that have more then 1 quantity`,
+            top: 65
+          });
+        } else {
+          this.setState({
+            activeOrder: data,
+            isLabelModalVisible: true,
+          })
+        }
       })
     }
   }
@@ -558,15 +574,15 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const walmartOrderTotal = data.price * data.quantity +  data.shipping;
+        const walmartOrderTotal = data.price * data.quantity + data.shipping;
         const amazonOrderTotal = data.supplierOrder?.orderTotal;
-        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0 } = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
-        const profit = round( walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        const profit = round(walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {this.formatAmount(profit)}
-        </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {this.formatAmount(profit)}
+          </div>
         )
       }
     }, {
@@ -576,18 +592,18 @@ class OrdersGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { suppliers } = this.props;
         const data = params.data;
-        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2 } = data;
         const priceWithTax = (price * 1) + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         let lossThreshold = 0;
-        if(suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
+        if (suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
           lossThreshold = suppliers.setting.lossThreshold;
         }
         const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - packagingFee;
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {round(maxPrice,2)}
-        </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {round(maxPrice, 2)}
+          </div>
         )
       }
     }, {
@@ -596,13 +612,11 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { order :{ returnLabelUrl, warehouseId }, orderId, status, labelUrl = true } = data;
+        const { order:{ returnLabelUrl, warehouseId, labelUrl = true, estimatedShipDate }, orderId, status } = data;
+        const { userDeliveryDate } = data?.supplierOrder || {};
+        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
-        const isLabelEnable = true;
-        // const isLabelEnable = orderItems.find( (item) => {
-        //   if(item.status === 'Cancelled') return false;
-        //   else return true;
-        // })
+        const isLabelEnable = warehouseId && status !== 'Cancelled' && days <= 2 ? true : false;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
           {this.state.activeTab === "Issue" && 
@@ -639,7 +653,7 @@ class OrdersGrid extends React.Component {
             </Tooltip>
           }
           {returnLabelUrl ?
-            <Tooltip title='Download Label'>
+            <Tooltip title='Download Amazon Return Label'>
               <Button
                 style={{ width: 35, marginRight: '5px' }}
                 size='small'
@@ -718,7 +732,20 @@ class OrdersGrid extends React.Component {
               :
               <></>
             }
-        </div>
+            { ["Processed", "Shipped"].includes(this.state.activeTab) &&  !userDeliveryDate ?
+              <Tooltip title={"User Delivery Date Info"}>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.showUserDeliveryDateModal(data)}
+                >
+                  <Icon type="edit" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                </Button>
+              </Tooltip>
+              :
+              <></>
+            }
+          </div>
         )
       }
     }
@@ -959,16 +986,88 @@ class OrdersGrid extends React.Component {
   closeLabelModal = () => {
     const { clearShippingRates } = this.props;
     this.setState({
-      activeFulfillment: null,
+      activeOrder: null,
       isLabelModalVisible: false
     });
     clearShippingRates();
   }
 
+  showUserDeliveryDateModal = (data) => {
+    this.setState({
+      isUserDeliveryDateModalVisible: true,
+      activeOrder: data
+    });
+  }
 
+  closeUserDeliveryDateModal = () => {
+    this.setState({
+      activeOrder: null,
+      isUserDeliveryDateModalVisible: false,
+    })
+  }
+
+  generateLabel = (data) => {
+    const { selectedDate } = data;
+    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
+    if (!moment(selectedDate).isValid()) {
+      notification.warning({
+        message: `Warning`,
+        description: `Invalid Ship Date`,
+        top: 65,
+        duration: 0
+      });
+    } else {
+      createLabel(data).then(({ payload }) => {
+        const { success } = payload;
+        if (!success) {
+          getOrders();
+        } else {
+          const { id } = data;
+          const { actualShippingFee } = payload;
+          updateOrderItem({ id, actualShippingFee, isSynced: false });
+          updateOrder(payload).then((payload) => {
+            const { success } = payload;
+            if (success) {
+              const { selectedDate, marketplaceOrderId: purchaseOrderId, userId } = data;
+              const { postalCode } = data.warehouse;
+              const { trackingId: trackingNumber, carrier } = payload;
+              const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
+              const shipDateTime = new Date(selectedDate).getTime();
+              markAsShipped({ purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL }).then(() => {
+                getOrders();
+              })
+            } else {
+              getOrders();
+            }
+          });
+        };
+      });
+    }
+  }
+
+  handleUserDeliveryChange = (itemValue, itemKey) => {
+    const { userDeliveryDateFormData } = this.state;
+    this.setState({
+      userDeliveryDateFormData: {
+        ...userDeliveryDateFormData,
+        [itemKey]: itemValue
+      },
+    })
+  }
+
+  handleUserDeliveryModalChange = (data) => {
+    const { supplierOrderId } = data;
+    const { updateSupplierOrder, getOrders } = this.props;
+    const { userDeliveryDateFormData } = this.state;
+    updateSupplierOrder({id: supplierOrderId, ...userDeliveryDateFormData}).then(() => {
+      getOrders();
+    });
+    this.closeUserDeliveryDateModal();
+  }
 
   render() {
-    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers, fetchShippingRates, fetchDimensions, updateDimensions, shippingRates, ratesLoading, dimensions } = this.props;
+    const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers, fetchShippingRates, fetchDimensions } = this.props;
+    const { shippingRates, ratesLoading, dimensions } = this.props.orders;
     const { filters, infoData, trackingInfoData, orderAddressData, fetching, counts, total } = redOrder;
     const {
       isVAModalVisible,
@@ -978,13 +1077,14 @@ class OrdersGrid extends React.Component {
       isTrackingInfoModalVisible,
       isOrderAddressModalVisible,
       isVerifyMatchVisible,
-      isOrderStatusModalVisible, 
+      isOrderStatusModalVisible,
       sourceType,
       notes,
       orderStatus,
       activeSource,
       uploadLabelSwitch,
-      isLabelModalVisible
+      isLabelModalVisible,
+      isUserDeliveryDateModalVisible
     } = this.state;
     const dateFilter = filters.find(item => item.field === "processingDate");
     return (
@@ -1295,7 +1395,7 @@ class OrdersGrid extends React.Component {
         <LabelProcessingForm
           isLabelModalVisible={isLabelModalVisible}
           closeLabelModal={this.closeLabelModal}
-          generateLabel={null}
+          generateLabel={this.generateLabel}
           getOrders={getOrders}
           fetchShippingRates={fetchShippingRates}
           activeFulfillment={activeOrder}
@@ -1304,8 +1404,39 @@ class OrdersGrid extends React.Component {
           ratesLoading={ratesLoading}
           fetching={fetching}
           fetchDimensions={fetchDimensions}
-          updateDimensions={updateDimensions}
         />
+        <Modal 
+          title="User Delivery Date and Tracking Info"
+          okText="Submit"
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isUserDeliveryDateModalVisible}
+          onCancel={() => this.closeUserDeliveryDateModal()}
+          onOk={() => this.handleUserDeliveryModalChange(activeOrder)}
+        >
+          <div style={{ textAlign: 'center' }}>
+            <Form layout='vertical'>
+              <Row gutter={12} style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+                <Col >
+                  <Form.Item 
+                    label="Tracking Id"
+                    name="trackingId"
+                    rules={[{ required: true }]}
+                  >
+                    <Input onChange={e => this.handleUserDeliveryChange(e.target.value, 'trackingId')} style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+                <Col >
+                  <Form.Item 
+                    label="User Delivery Date"
+                  >
+                    <DatePicker format='YYYY/MM/DD' allowClear={false} value={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </div>
+        </Modal>
       </div>
     );
   }

@@ -1,5 +1,5 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider, DatePicker } from 'antd';
+import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
 const { Text } = Typography;
 import { round } from 'lodash';
 import { STATES } from '../../constants/vendors';
@@ -14,9 +14,7 @@ class VAModal extends React.Component {
       shippingCost: 0,
       promotions: 0,
       tax: 0,
-      orderTotal: 0,
-      userDeliveryDate: moment().utc(),
-      trackingId: ''
+      orderTotal: 0
     },
     formFilled: false,
     selectedAddress: null,
@@ -237,38 +235,6 @@ class VAModal extends React.Component {
               </Form.Item>
             </Col>
           </Row>
-          <Row gutter={24}>
-            <Col span={8}>
-              <Form.Item label="Tracking Id">
-                {getFieldDecorator('trackingId', {
-                    rules: [
-                    {
-                      required: true,
-                      type: 'string',
-                      message: 'Invalid Tracking Id'
-                    },
-                  ],
-                })(
-                  <Input onChange={e => this.handleOnChange(e, 'trackingId')} style={{width: "100%"}} />
-                  )}
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="User Delivery Date">
-                {getFieldDecorator('userDeliveryDate', {
-                    rules: [
-                    {
-                      required: true,
-                      message: 'Invalid User Delivery Date',
-                    },
-                  ],
-                })(
-                  <DatePicker style={{width: "100%"}} format='YYYY/MM/DD' allowClear={false} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={e => this.handleOnChange(e, 'userDeliveryDate')} />
-                  )}
-              </Form.Item>
-            </Col>
-          </Row>
-
           <Divider />
           <Row style={{ marginBottom: '-20px'}}>
             <Form.Item>

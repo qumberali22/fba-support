@@ -233,6 +233,55 @@ const reducer = (state = initialState, action) => {
         shippingRates: {}
       };
     }
+    case 'GENERATING_LABEL_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fulfillments: []
+      };
+    }
+    case 'GENERATING_LABEL_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GENERATING_LABEL_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'MARK_AS_SHIPPED_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_FAILED': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

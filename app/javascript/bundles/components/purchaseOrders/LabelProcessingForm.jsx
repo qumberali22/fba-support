@@ -196,7 +196,7 @@ class LabelModal extends React.Component {
 
   showRates = () => {
     const { ratesLoading, shippingRates } = this.props;
-    const { selectedRate, rateList } = shippingRates;
+    const { selectedRate, rateList } = shippingRates || {};
     return (
       <div className={rateList ? "" : "div-disabled"} style={{ textAlign: 'start' }}>
         <Divider style={{ margin: '15px 0' }} />
