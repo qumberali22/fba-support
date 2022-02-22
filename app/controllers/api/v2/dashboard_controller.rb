@@ -31,11 +31,10 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def summary_for_current_user
-    dash_board_summary = PoStat.where(user_id: current_user.id).select(:id ,:order_quantity, :warehouse_pending_quantity, :warehouse_received_quantity, :shipped_to_amz_quantity, :amz_received_quantity)
-    response = {success: true, summary_for_dashboard: dash_board_summary}
-    render json: response
+      dash_board_summary = PoStat.where(user_id: current_user.id).select(:id ,:order_quantity, :warehouse_pending_quantity, :warehouse_received_quantity, :shipped_to_amz_quantity, :amz_received_quantity)
+      response = {success: true, summary_for_dashboard: dash_board_summary}
+      render json: response
   end
-    
   private
 
   def update_params
