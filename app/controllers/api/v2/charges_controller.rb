@@ -68,7 +68,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def replicate_card_on_other_accounts
-    ["logistics"].each do |app_name|
+    ["logistics", 'affiliates'].each do |app_name|
       qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
       add_customer(current_user, app_name) if qb_creds&.customer_id.blank?
       qb_creds.reload
@@ -427,8 +427,8 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def update_replicated_card_from_other_accounts(source_id, method)
-    last_four_digits =  source_id.to_s.last(4)
-    ["logistics"].each do |app_name|
+    last_four_digits = source_id.to_s.last(4)
+    ["logistics", 'affiliates'].each do |app_name|
       qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
       url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
       cards = send_request(url, 'get', {}, {}, app_name, current_user)

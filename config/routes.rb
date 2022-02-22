@@ -394,7 +394,7 @@ Rails.application.routes.draw do
       get '/quickbooks_auth' => 'users#quickbooks_auth'
       get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
       get '/logistics_quickbooks_auth' => 'users#logistics_quickbooks_auth'
-      get '/ss_new_jersey_inc_quickbooks_auth' => 'users#ss_new_jersey_inc_quickbooks_auth'
+      get '/affiliate_quickbooks_auth' => 'users#affiliate_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'

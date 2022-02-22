@@ -224,6 +224,10 @@ class User < ApplicationRecord
     qb_accounts.find_by(name: "dd_llc")
   end
 
+  def affiliate_qb
+    qb_accounts.find_by(name: 'affiliates')
+  end
+
   def ss_new_jersey_inc
     qb_accounts.find_by(name: "ss_new_jersey_inc")
   end
