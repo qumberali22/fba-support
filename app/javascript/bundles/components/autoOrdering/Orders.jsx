@@ -616,7 +616,7 @@ class OrdersGrid extends React.Component {
         const { userDeliveryDate } = data?.supplierOrder || {};
         const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isUploadEnable = status === 'Cancelled' && warehouseId ? true : false;
-        const isLabelEnable = warehouseId && status !== 'Cancelled' && days <= 2 ? true : false;
+        const isLabelEnable = warehouseId && status !== 'Cancelled' ? true : false;
         return (
         <div style={{display: "flex", alignItems: "center", justifyContent: 'flex-end'}}>
           {this.state.activeTab === "Issue" && 
@@ -717,12 +717,13 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          { isLabelEnable ? 
-              <Tooltip title={labelUrl ? 'Download Label' : 'Generate Label'}>
+          { this.state.activeTab === "Processed" ? 
+              <Tooltip title={days <= 2 ? labelUrl ? 'Download Label' : 'Generate Label' : "You can generate label only if ship date is within 2 days."}>
                 <Button
                   style={{ width: 35, marginRight: '15px' }}
                   size='small'
                   onClick={() => this.showLabelModal(data)}
+                  disabled={days > 2}
                 >
                   {
                     labelUrl ? <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> : <LabelIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
