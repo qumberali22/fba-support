@@ -204,7 +204,8 @@ Rails.application.routes.draw do
           get :load_dashboard
           get :arrived_shipments_units_graph
           get :shipped_shipments_units_graph
-          get :summary_for_current_user
+          get :dashboard_summary_for_current_user
+          get :summary_for_panel
         end
       end
       resources :packages, only: [:update]
