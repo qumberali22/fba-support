@@ -6,7 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
 import CheckIcon from '@material-ui/icons/Check';
-import ReportIcon from '@material-ui/icons/Report';
+import CallMissed from '@material-ui/icons/CallMissed';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
@@ -71,10 +71,19 @@ class OrdersGrid extends React.Component {
 
   toggleMissingOrders = (value) => {
     const { getOrders, setPageNum, addToFilters } = this.props || {};
-    const data = {
-      field: "missingOrder",
-      operator: "equal",
-      value: value
+    let data = {};
+    if (value) {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: moment().utc()
+      }
+    } else {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: null
+      }
     }
     setPageNum(1);
     addToFilters(data);
@@ -117,8 +126,16 @@ class OrdersGrid extends React.Component {
 
   markAsMissing = (id) => {
     const { getOrders, markMissing } = this.props;
-    markMissing({id, isMissing: true}).then(() => {
-      getOrders();
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to Mark order as Missing?',
+      onOk() {
+        markMissing({ id, isMissing: true }).then(() => {
+          getOrders();
+        });
+      },
+      onCancel() { },
     });
   }
 
@@ -359,21 +376,22 @@ class OrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl, returnLabelUrl, orderItems, id, isMissing } = data;
+        const { labelUrl, returnLabelUrl, orderItems, id, isMissing, estimatedShipDate } = data;
+        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
           if(item.status === 'Cancelled') return false;
           else return true;
         })
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
-            <Tooltip title={isMissing ? 'Missed Order' : 'Mark as Missing'}>
+            <Tooltip title={ days <= 0 ? isMissing ? 'Already Marked as Missing' : 'Mark as Missing' : "You can mark order as missing only if delivery date is passed."}>
               <Button
                 style={{ width: 35, marginRight: '15px',color: "green" }}
                 size='small'
-                disabled={isMissing}
+                disabled={isMissing || days >= 0}
                 onClick={() => this.markAsMissing(id)}
               >
-                <ReportIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }}/>
+                <CallMissed style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }}/>
               </Button>
             </Tooltip>
             <Tooltip title='Order Details'>
