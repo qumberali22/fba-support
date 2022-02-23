@@ -610,7 +610,7 @@ class OrdersGrid extends React.Component {
               <Option value='walmart' key={'Walmart'}>Walmart</Option>
             </Select>
             <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
-              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Missing Orders</Text>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Due Today</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
             </div>
           </Row>
