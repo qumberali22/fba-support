@@ -64,7 +64,7 @@ class JournalGrid extends Component {
     if (newValue != oldValue) {
       if (newValue && !isNaN(newValue) && !isEmpty(newValue) && !(newValue.trim() === "")) {
         const quantity = Number(newValue);
-        if (quantity > 0) {
+        if (quantity >= 0) {
           const { updateChargedAmount } = this.props || {};
           isValueChanged = true;
           let nodeToBeUpdated = node;
