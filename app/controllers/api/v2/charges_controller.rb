@@ -205,9 +205,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
-
     user = User.find_by(id: params[:id])
-    
     qb_creds, c_name = if invoice_model == ShipmentInvoice
                          (user.with_new_qb_account) ? [user.logistics, "affiliates"] : [user.dd_llc, "dd_llc"]
                        else
