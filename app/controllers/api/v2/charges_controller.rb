@@ -207,13 +207,13 @@ class Api::V2::ChargesController < ActionController::API
   def create_charge
     user = User.find_by(id: params[:id])
     qb_creds, c_name = if invoice_model == ShipmentInvoice
-                         (user.with_new_qb_account) ? [user.logistics, "affiliates"] : [user.dd_llc, "dd_llc"]
+                         user.with_new_qb_account ? [user.logistics, 'affiliates'] : [user.dd_llc, 'dd_llc']
                        else
-                         (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+                         user.with_new_qb_account ? [user.logistics, 'logistics'] : [user.dd_llc, 'dd_llc']
                        end
     if qb_creds&.customer_id.blank?
       UserMailer.send_invalid_card_notification(user).deliver_now
-      render json: {success: false, message: 'User has not added the valid payment details!'}
+      render json: { success: false, message: 'User has not added the valid payment details!' }
       return
     end
 
@@ -222,7 +222,7 @@ class Api::V2::ChargesController < ActionController::API
     if invoice_object.user != user
       response = {
         success: false,
-        message: "User you are trying to charge does not belong to this invoice!",
+        message: 'User you are trying to charge does not belong to this invoice!',
         invoice: invoice_object
       }
       render json: response
@@ -232,7 +232,7 @@ class Api::V2::ChargesController < ActionController::API
     if invoice_object.try(:archived)
       response = {
         success: false,
-        message: "Cannot charge archived invoices!",
+        message: 'Cannot charge archived invoices!',
         invoice: invoice_object
       }
       render json: response, status: 422
@@ -242,7 +242,7 @@ class Api::V2::ChargesController < ActionController::API
     if (!invoice_object.approved?)
       response = {
         success: false,
-        message: "Please approve the invoice first!",
+        message: 'Please approve the invoice first!',
         invoice: invoice_object
       }
       render json: response
@@ -252,7 +252,7 @@ class Api::V2::ChargesController < ActionController::API
     if invoice_object.paid?
       response = {
         success: false,
-        message: "Invoice has already been paid!",
+        message: 'Invoice has already been paid!',
         invoice: invoice_object
       }
       render json: response
@@ -262,7 +262,7 @@ class Api::V2::ChargesController < ActionController::API
     if invoice_object.payment_requested_at.present?
       response = {
         success: false,
-        message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+        message: 'Invoice has already been requested! It may take upto 5 business days for payment to confirm!',
         invoice: invoice_object
       }
       render json: response
