@@ -60,7 +60,7 @@ module ChargesHelper
   end
 
   def add_customer(user, creds_for)
-    company_id = quickbooks_creds(creds_for).realm_id
+    company_id = quickbooks_creds(creds_for, user).realm_id
     begin
       params = { 'DisplayName' => user.email }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
@@ -80,10 +80,11 @@ module ChargesHelper
     plan.amount - (total_days * per_day_charges)
   end
 
-  def quickbooks_creds(creds_for)
+  def quickbooks_creds(creds_for, user = nil)
+    user = current_user unless user.nil?
     return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
 
-    affiliate_manager_id = current_user.is_affiliate_manager ? current_user : current_user.affiliate_manager
+    affiliate_manager_id = user.is_affiliate_manager ? user : user.affiliate_manager
     Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
   end
 end
