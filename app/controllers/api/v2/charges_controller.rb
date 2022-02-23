@@ -207,8 +207,12 @@ class Api::V2::ChargesController < ActionController::API
   def create_charge
 
     user = User.find_by(id: params[:id])
-    qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
-
+    
+    qb_creds, c_name = if invoice_model == ShipmentInvoice
+                         (user.with_new_qb_account) ? [user.logistics, "affiliates"] : [user.dd_llc, "dd_llc"]
+                       else
+                         (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+                       end
     if qb_creds&.customer_id.blank?
       UserMailer.send_invalid_card_notification(user).deliver_now
       render json: {success: false, message: 'User has not added the valid payment details!'}
