@@ -36,7 +36,7 @@ module ChargesHelper
 
   def refresh_access_token(creds_for)
     creds = quickbooks_creds(creds_for)
-    fetch_update_refresh_token(creds) if creds.expires_at < DateTime.now
+    fetch_update_refresh_token(creds) if creds.expires_at.nil? || creds.expires_at < DateTime.now
     creds.access_token
   end
 
