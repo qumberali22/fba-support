@@ -14,7 +14,7 @@ class VAModal extends React.Component {
       shippingCost: 0,
       promotions: 0,
       tax: 0,
-      orderTotal: 0,
+      orderTotal: 0
     },
     formFilled: false,
     selectedAddress: null,
@@ -235,7 +235,6 @@ class VAModal extends React.Component {
               </Form.Item>
             </Col>
           </Row>
-
           <Divider />
           <Row style={{ marginBottom: '-20px'}}>
             <Form.Item>

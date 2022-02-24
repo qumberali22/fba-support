@@ -6,6 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import LabelIcon from '@material-ui/icons/Label';
 import CheckIcon from '@material-ui/icons/Check';
+import CallMissed from '@material-ui/icons/CallMissed';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
@@ -68,6 +69,27 @@ class OrdersGrid extends React.Component {
     getOrders();
   }
 
+  toggleMissingOrders = (value) => {
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    let data = {};
+    if (value) {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: value
+      }
+    } else {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: null
+      }
+    }
+    setPageNum(1);
+    addToFilters(data);
+    getOrders();
+  }
+
   closeLabelModal = () => {
     const { clearShippingRates } = this.props;
     this.setState({
@@ -99,6 +121,21 @@ class OrdersGrid extends React.Component {
   closeOrderItemsDrawer = () => {
     this.setState({
       isOrderItemsDrawerVisible: false
+    });
+  }
+
+  markAsMissing = (id) => {
+    const { getOrders, markMissing } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to Mark order as Missing?',
+      onOk() {
+        markMissing({ id, isMissing: true }).then(() => {
+          getOrders();
+        });
+      },
+      onCancel() { },
     });
   }
 
@@ -305,7 +342,22 @@ class OrdersGrid extends React.Component {
           cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         }
       ]
-    }, {
+    },
+    {
+      headerName: 'Warehouse Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: ({data}) => {
+        const { supplierOrder } = data?.orderItems[0];
+        return (
+          <div >
+            {supplierOrder && supplierOrder.userDeliveryDate ? moment(supplierOrder.userDeliveryDate).utc().format('DD, MMM YYYY, h A') : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Tracking Id',
       width: 160,
       pinned: 'right',
@@ -317,19 +369,31 @@ class OrdersGrid extends React.Component {
           </div>
         )
       }
-    }, {
+    },
+    {
       headerName: 'Actions',
-      width: 160,
+      width: 170,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl, returnLabelUrl, orderItems, id } = data;
+        const { labelUrl, returnLabelUrl, orderItems, id, isMissing, estimatedShipDate } = data;
+        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
           if(item.status === 'Cancelled') return false;
           else return true;
         })
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
+            <Tooltip title={ days <= 0 ? isMissing ? 'Already Marked as Missing' : 'Mark as Missing' : "You can mark order as missing only if delivery date is passed."}>
+              <Button
+                style={{ width: 35, marginRight: '15px',color: "green" }}
+                size='small'
+                disabled={isMissing || days > 0}
+                onClick={() => this.markAsMissing(id)}
+              >
+                <CallMissed style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }}/>
+              </Button>
+            </Tooltip>
             <Tooltip title='Order Details'>
               <Button
                 style={{ width: 35, marginRight: '15px',color: "green" }}
@@ -384,10 +448,13 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { orderItems, isReturned } = params.data;
+    const { orderItems, isReturned, isMissing } = params.data;
     const { status } = orderItems[0];
     if ( status === 'Cancelled' && !isReturned) { // Upgrade
       return { background: '#ffa39e' };
+    }
+    if ( isMissing) {
+      return { background: '#ffaf4eeb' };
     }
     return { background: 'white' };
   };
@@ -542,6 +609,10 @@ class OrdersGrid extends React.Component {
               <Option value='amazon' key={'Amazon'}>Amazon</Option>
               <Option value='walmart' key={'Walmart'}>Walmart</Option>
             </Select>
+            <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Due Today</Text>
+              <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
+            </div>
           </Row>
         </div>
         {
