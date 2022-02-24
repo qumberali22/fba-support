@@ -717,7 +717,7 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          { this.state.activeTab === "Processed" ? 
+          { this.state.activeTab === "Processed" && warehouseId ? 
               <Tooltip title={days <= 2 ? labelUrl ? 'Download Label' : 'Generate Label' : "You can generate label only if ship date is within 2 days."}>
                 <Button
                   style={{ width: 35, marginRight: '15px' }}
@@ -733,7 +733,7 @@ class OrdersGrid extends React.Component {
               :
               <></>
             }
-            { ["Processed", "Shipped"].includes(this.state.activeTab) &&  !userDeliveryDate ?
+            { this.state.activeTab === "Processed" && !userDeliveryDate ?
               <Tooltip title={"User Delivery Date Info"}>
                 <Button
                   style={{ width: 35, marginRight: '15px' }}

@@ -76,7 +76,7 @@ class OrdersGrid extends React.Component {
       data = {
         field: "missingOrder",
         operator: "equal",
-        value: moment().utc()
+        value: value
       }
     } else {
       data = {
@@ -388,7 +388,7 @@ class OrdersGrid extends React.Component {
               <Button
                 style={{ width: 35, marginRight: '15px',color: "green" }}
                 size='small'
-                disabled={isMissing || days >= 0}
+                disabled={isMissing || days > 0}
                 onClick={() => this.markAsMissing(id)}
               >
                 <CallMissed style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }}/>
