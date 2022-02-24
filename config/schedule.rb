@@ -163,10 +163,6 @@ when 'production'
   end
 
   every 1.month, at: '12:00 am' do
-    runner "RolloutEmailForDropShipMappingService.send_email_to_drop_ship_mapping", :environment => :production
-  end
-
-  every 1.month, at: '12:00 am' do
     runner "GenerateWalmartAffiliateInvoicesWorker.new.perform(1)", :environment => :production
   end
 
