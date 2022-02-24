@@ -333,6 +333,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: 'Listing Error Message',
+      field: 'error_message',
+      width: 170,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Reason',
       field: 'retire_reason',
       width: 140,
@@ -842,7 +848,7 @@ class UploadForm extends React.Component {
 
           </Tooltip>
         </div>
-        <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
+        <div style={{ height: `calc(100% - 54px - 32px - 196px - ${fileList?.length ? '30px' : '0px'})`, margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>
             <div className="ag-theme-balham" style={{ height: '100%', pading: '10px' }}>
               <AgGridReact

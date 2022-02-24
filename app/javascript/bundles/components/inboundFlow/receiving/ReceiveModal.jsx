@@ -32,7 +32,9 @@ class ReceiveModal extends Component {
     packcount: '',
     expiryDate: '',
     isLocationPanelOpen: false,
-    labelType: 'Zebra Labels'
+    labelType: 'Zebra Labels',
+    isConfirmModalOpen: false,
+    isReceivedForShipment: false
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -73,9 +75,43 @@ class ReceiveModal extends Component {
     }
   }
 
-  handleReceivingSubmit = (e, isReceivedForShipment) => {
-    e.preventDefault();
+  submitConfirmModal = e => {
+    this.handleReceivingSubmit()
+    this.setState({
+      isConfirmModalOpen: false,
+    });
+  };
 
+  handleCancel = e => {
+    this.setState({
+      isConfirmModalOpen: false,
+    });
+  };
+
+  handleReceivingConfirm = (e, isReceivedForShipment) => {
+    e.preventDefault();
+    const { form, receiving, selectedId } = this.props;
+    const { isLooseQty } = this.state;
+    const pending_po_obj = receiving.find((pending_po) => pending_po.id === selectedId) || {};
+    const { order_quantity, received_quantity } = pending_po_obj || {};
+
+    const { validateFields, validateFieldsAndScroll } = form;
+    validateFields();
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { boxQty, boxInQty, looseQty } = values;
+        const totalReceivedQuantity = isLooseQty? received_quantity + looseQty: received_quantity + (boxQty * boxInQty);
+        this.setState({
+          isReceivedForShipment
+        })
+        if(totalReceivedQuantity > order_quantity) this.setState({ isConfirmModalOpen: true}) 
+        else this.handleReceivingSubmit()
+      }
+    });
+  }
+
+  handleReceivingSubmit = () => {
+    const { isReceivedForShipment } = this.state;
     const { form, submitReceiving, receiving, selectedId } = this.props;
     const { isLooseQty } = this.state;
     const pending_po_obj = receiving.find((pending_po) => pending_po.id === selectedId) || {};
@@ -98,7 +134,7 @@ class ReceiveModal extends Component {
         })
           .then(({ newWorkOrder, newReceived, error }) => {
             if (error) return;
-            const pending_po = newReceived || {};
+            const { pending_po } = newReceived || {};
             if (!pending_po || !newWorkOrder) return;
 
             const { vendoritem, bundle_quantity } = pending_po;
@@ -302,7 +338,7 @@ class ReceiveModal extends Component {
         layout="horizontal"
         colon={false}
         hideRequiredMark={true}
-        onSubmit={this.handleReceivingSubmit}>
+        onSubmit={this.handleReceivingConfirm}>
         {
           isLooseQty
             ? this.looseQtyFormItems(getFieldDecorator, packcount)
@@ -384,7 +420,7 @@ class ReceiveModal extends Component {
           <Button
             disabled={fetching}
             type="primary"
-            onClick={this.handleReceivingSubmit}>
+            onClick={this.handleReceivingConfirm}>
             {sku_status == 'OK' ? 'Receive' : 'Receive and Put to Storage'}
           </Button>
           {
@@ -394,7 +430,7 @@ class ReceiveModal extends Component {
                 <Button
                   disabled={fetching || (hold_for_pictures && !are_images_exist)}
                   onClick={(e) => {
-                    this.handleReceivingSubmit(e, true);
+                    this.handleReceivingConfirm(e, true);
                   }}
                   type="primary">
                   Receive and Add to Shipment
@@ -419,11 +455,11 @@ class ReceiveModal extends Component {
   }
 
   render() {
-    const { isLocationPanelOpen } = this.state
+    const { isLocationPanelOpen, isConfirmModalOpen } = this.state
     const { isModalOpen, selectedId, receiving = [], updatePackcount, form, ...rest } = this.props;
 
     const selectedReceiving = receiving.find((pending_po) => pending_po.id === selectedId);
-    const { id, vendoritem, bundle_quantity = 1 } = selectedReceiving || {};
+    const { id, vendoritem, bundle_quantity = 1, order_quantity } = selectedReceiving || {};
     const { vendorasin, asin, seller_sku } = vendoritem || {};
     const { small_image, name } = vendorasin || {};
     const imgURL = small_image || '/assets/no-image.png';
@@ -436,6 +472,16 @@ class ReceiveModal extends Component {
     const { setFieldsValue } = form;
 
     return (
+      <>
+      <Modal
+          title="Receive Confirmation:"
+          visible={isConfirmModalOpen}
+          onOk={this.submitConfirmModal}
+          onCancel={this.handleCancel}
+          okText="Confirm"
+        >
+          <p>Are you sure you want to receive quantity more than the Ordered Quantity({order_quantity}) ?</p>
+      </Modal>
       <Modal
         title={this.modalTitle(full_name)}
         visible={isModalOpen}
@@ -497,6 +543,7 @@ class ReceiveModal extends Component {
             />
           )}
       </Modal>
+    </>
     )
   }
 }

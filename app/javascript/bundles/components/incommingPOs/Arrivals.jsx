@@ -175,8 +175,9 @@ class Arrivals extends Component {
 
 
   seleUserHandler = (index) => {
-    const { setFilter, getArrivedData, allusers } = this.props;
+    const { setFilter, getArrivedData, allusers, setPageNumber } = this.props;
     const { id = undefined, full_name = undefined} = allusers[index] || {};
+    setPageNumber(1);
     this.setState({
         searchUser: full_name
     });

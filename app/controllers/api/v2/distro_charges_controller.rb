@@ -107,9 +107,9 @@ class Api::V2::DistroChargesController < ActionController::API
       # url = get_qb_payments_url("/quickbooks/v4/customers/#{user.distro&.customer_id}/cards")
       # cards = send_request(url, 'get', {}, {}, "distro", user)
       # cards = (cards[:result].blank?) ? [] : cards[:result]
-      render json: {success: true, message: "Banks fetched Successfully!", cards: cards.to_a, banks: banks.to_a}, status: 200
+      render json: {success: true, message: "Banks fetched Successfully!", banks: banks.to_a}, status: 200
     rescue => e
-      render json: {success: false, error: e.message}, status: 200
+      render json: {success: false, error: e.message}, status: 500
     end
   end
 
@@ -205,21 +205,22 @@ class Api::V2::DistroChargesController < ActionController::API
     if credit > 0.0
       if credit >= amount
         @user.credit_amount = (credit - amount)
-        credit_used = amount
+        credit_used = amount * -1
         amount = 0
       else
         @user.credit_amount = 0.0
         amount = amount - credit
-        credit_used = credit
+        credit_used = credit * -1
       end
     else
       @user.credit_amount = 0.0
       amount = amount + credit.abs
+      credit_used = credit.abs
     end
     @pending_po_index.update(charged: true, invoice_status: 1, charged_at: Time.now, charged_amount: params[:amount].to_f, charged_by_card: amount, credit_used: credit_used)
     if @pending_po_index.save
       @user.save
-      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "mark as charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used * (-1), source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
+      distro_history = @pending_po_index.distro_histories.create(action_time: DateTime.now, action_type: "mark as charge", credit: @user.credit_amount, amount: params[:amount].to_f, credit_used: credit_used, source: params[:source], note: params[:note], charge_by_qb: amount, credit_before: credit_before)
     end
     render json: {success: true, pending_po_index: @pending_po_index.reload}, status: 200
   end
@@ -227,7 +228,17 @@ class Api::V2::DistroChargesController < ActionController::API
   def update_charge_amount
     render json: {success: false, message: "Missing params"}, status: 422 if params[:id].blank? || params[:amount].blank?
     distro_history = DistroHistory.find_by(id: params[:id])
-    distro_history.update(charge_by_qb: params[:amount])
+    old_amount = distro_history.charge_by_qb.to_f
+    params[:amount] = params[:amount].to_f
+    if old_amount > params[:amount]
+      changed_amount = old_amount - params[:amount]
+      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f - changed_amount, credit: distro_history.credit.to_f - changed_amount)
+      distro_history.pending_po_index.vendor.user.update(credit_amount: distro_history.pending_po_index.vendor.user.credit_amount.to_f - changed_amount)
+    elsif old_amount < params[:amount]
+      changed_amount = params[:amount] - old_amount
+      distro_history.update(charge_by_qb: params[:amount], credit_used: distro_history.credit_used.to_f + changed_amount, credit: distro_history.credit.to_f  + changed_amount)
+      distro_history.pending_po_index.vendor.user.update(credit_amount: distro_history.pending_po_index.vendor.user.credit_amount.to_f + changed_amount)
+    end
     render json: {success: true, distro_history: distro_history.reload}, status: 200
   end
 

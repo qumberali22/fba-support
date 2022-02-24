@@ -868,15 +868,17 @@ const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getSt
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
-  getStatsByOrderId(po_id, po_code).then(({ payload }) => {
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
-  })
+  // getStatsByOrderId(po_id, po_code).then(({ payload }) => {
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  // })
+
+  getStatsByOrderId(null, po_code);
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
@@ -1162,14 +1164,18 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setIsPendingPoDrawerOpen(false);
-  getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
-    const { records } = payload || {};
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
+  // getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
+  //   const { records } = payload || {};
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  // })
+
+  getStatsByOrderId(null, drawerTitle).then(() => {
     setDrawerExtras({});
   })
 };
@@ -1181,19 +1187,26 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  // getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  //   getRemainingReApprovedInvoices();
+  //   revertDisAbledButton();
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  //   setNodeReference({});
+  // });
+
+  getStatsByOrderId(null, po_name).then(() => {
     getRemainingReApprovedInvoices();
     revertDisAbledButton();
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
     setDrawerExtras({});
     setNodeReference({});
-  });
+  })
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
