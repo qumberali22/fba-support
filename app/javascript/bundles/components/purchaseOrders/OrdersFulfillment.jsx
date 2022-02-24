@@ -344,7 +344,7 @@ class OrdersGrid extends React.Component {
       ]
     },
     {
-      headerName: 'User Delivery Date',
+      headerName: 'Warehouse Delivery Date',
       field: 'estimatedDeliveryDate',
       width: 160,
       pinned: 'right',
@@ -352,7 +352,7 @@ class OrdersGrid extends React.Component {
         const { supplierOrder } = data?.orderItems[0];
         return (
           <div >
-            {supplierOrder && supplierOrder.userDeliveryDate ? supplierOrder.userDeliveryDate : 'N/A'}
+            {supplierOrder && supplierOrder.userDeliveryDate ? moment(supplierOrder.userDeliveryDate).utc().format('DD, MMM YYYY, h A') : 'N/A'}
           </div>
         )
       }

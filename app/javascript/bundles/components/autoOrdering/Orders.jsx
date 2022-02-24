@@ -555,7 +555,7 @@ class OrdersGrid extends React.Component {
       },
     },
     {
-      headerName: 'User Delivery Date',
+      headerName: 'Warehouse Delivery Date',
       field: 'estimatedDeliveryDate',
       width: 160,
       pinned: 'right',
@@ -734,7 +734,7 @@ class OrdersGrid extends React.Component {
               <></>
             }
             { this.state.activeTab === "Processed" && !userDeliveryDate ?
-              <Tooltip title={"User Delivery Date Info"}>
+              <Tooltip title={"Update Warehouse Delivery Date Info"}>
                 <Button
                   style={{ width: 35, marginRight: '15px' }}
                   size='small'
@@ -1429,7 +1429,7 @@ class OrdersGrid extends React.Component {
                 </Col>
                 <Col >
                   <Form.Item 
-                    label="User Delivery Date"
+                    label="Delivery Date"
                   >
                     <DatePicker format='YYYY/MM/DD' allowClear={false} value={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
                   </Form.Item>
