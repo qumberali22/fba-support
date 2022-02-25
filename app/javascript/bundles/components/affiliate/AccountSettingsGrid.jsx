@@ -1,0 +1,95 @@
+import React, { useState, useEffect } from 'react';
+import { Card, Input, Form, Button, Spin } from "antd";
+
+function AccountSettingsGrid(props) {
+  const { updateAccountSettingDetails, getAccountSettingDetails, form, affiliateAccountSettings } = props || {};
+  const { updatingAccountSettingDetails, fetchingAccountSettingDetails } = affiliateAccountSettings || {};
+  const { validateFieldsAndScroll, getFieldDecorator } = form || {};
+
+  const [currentClientSecret, setCurrentClientSecret] = useState('');
+  const [currentClientId, setCurrentClientId] = useState('');
+  const [currentRealmId, setCurrentRealmId] = useState('');
+
+  const handleUpdateAccountSettings = () => {
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        updateAccountSettingDetails(values);
+      }
+    });
+  }
+
+  useEffect(() => {
+    getAccountSettingDetails().then(({ payload }) => {
+      const { client_secret, client_id, realm_id } = payload || {};
+      setCurrentClientSecret(client_secret);
+      setCurrentClientId(client_id);
+      setCurrentRealmId(realm_id);
+    })
+  }, [])
+
+  return (
+    <div id='mainDivForAffiliate'>
+      <Spin tip={updatingAccountSettingDetails ? 'Updating...' : 'Loading...'} spinning={updatingAccountSettingDetails || fetchingAccountSettingDetails}>
+        <Form className="login-form">
+          <Form.Item>
+            <Card>
+              <h4>Account Settings</h4>
+              <Card name="Account Settings" style={{ margin: '35px 8px 15px', padding: '25px 10px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Form.Item style={{ width: '70%', marginBottom: 20 }}>
+                    {getFieldDecorator('client_secret', {
+                      rules: [{ required: true, message: 'Please Enter Client Secret Key' }],
+                      initialValue: currentClientSecret
+                    }
+                    )(
+                      <Input
+                        placeholder="Please Enter Client Secret"
+                        addonBefore={<b>Client Secret Key</b>}
+                      />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Form.Item style={{ width: '70%', marginBottom: 20 }}>
+                    {getFieldDecorator('client_id', {
+                      rules: [{ required: true, message: 'Please Enter Client ID' }],
+                      initialValue: currentClientId
+                    }
+                    )(
+                      <Input
+                        placeholder="Please Enter Client ID"
+                        addonBefore={<b>Client ID</b>}
+                      />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Form.Item style={{ width: '70%', marginBottom: 0 }}>
+                    {getFieldDecorator('realm_id', {
+                      rules: [{ required: true, message: 'Please Enter Realm ID' }],
+                      initialValue: currentRealmId
+                    }
+                    )(
+                      <Input
+                        placeholder="Please Enter Realm ID"
+                        addonBefore={<b>Realm ID</b>}
+                      />
+                    )}
+                  </Form.Item>
+                </div>
+              </Card>
+              <Button
+                style={{ float: "right", margin: "3px 5px 0px 0px" }}
+                onClick={handleUpdateAccountSettings}
+              >
+                Update
+              </Button>
+            </Card>
+          </Form.Item>
+        </Form>
+      </Spin>
+    </div>
+  );
+}
+
+export default Form.create({ name: "account_settings_grid_form" })(AccountSettingsGrid);
