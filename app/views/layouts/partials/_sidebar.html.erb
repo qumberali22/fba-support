@@ -47,6 +47,10 @@
 						<li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('invoices')%>">
 							<%= link_to 'Invoices', react_profit_calculation_manager_invoices_path %>
 						</li>
+
+						<li class="<%= 'active' if controller?('react/affiliate') && action?('account_settings')%>">
+							<%= link_to 'Account Settings', react_affiliate_account_settings_path %>
+						</li>
 					</ul>
 				</li>
 			<% end %>

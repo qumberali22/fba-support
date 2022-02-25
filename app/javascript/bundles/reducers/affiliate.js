@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import affiliateAccountSettings from './affiliateAccountSettings';
 import moment from 'moment';
 
 const initialState = {
@@ -196,7 +197,8 @@ const affiliate = (state = initialState, action) => {
 
 const affiliateReducer = combineReducers({
   affiliate,
-  currentUser: (state = initialState) => state
+  currentUser: (state = initialState) => state,
+  affiliateAccountSettings
 });
 
 export default affiliateReducer;

@@ -878,6 +878,7 @@ Rails.application.routes.draw do
 
   get '/admin/users' => 'react/admin_users#index'
   get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+  get '/react/affiliate/account_settings' => 'react/affiliate#account_settings'
   get '/react/master-internal-storage' => 'react/internal_storages#index'
   get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
