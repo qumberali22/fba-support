@@ -210,7 +210,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def quickbook
     user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager.id
-    qb = Quickbook.find_by(creds_for: 'affiliates', user_id: user_id).select(:client_secret, :client_id, :realm_id)
+    qb = Quickbook.where(creds_for: 'affiliates', user_id: user_id).select(:client_secret, :client_id, :realm_id).last
     ((render json: { success: false, message: 'Quickbook for user doesnt exist!' }, status: 422);return) if qb.nil?
     render json: { quickbook: qb, success: true }, status: 200
   end
