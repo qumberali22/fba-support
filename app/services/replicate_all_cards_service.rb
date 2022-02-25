@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A service to replicate default cards to a qb account
-class RefreshFessService
+class ReplicateAllCardsService
   include ChargesHelper
 
   def initialize(user)
