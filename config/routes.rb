@@ -465,6 +465,8 @@ Rails.application.routes.draw do
           get :list_all_users
           get :presiged_url
           post :manager
+          post :add_qb
+          get :quickbook
         end
         member do
           get :by_user

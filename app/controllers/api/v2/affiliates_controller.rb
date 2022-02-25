@@ -196,6 +196,25 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def add_qb
+    ((render json: { success: false, message: 'Incorrect Params!' }, status: 422);return) if params['client_id'].blank? || params['client_secret'].blank? || params['realm_id'].blank?
+    user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager.id
+    new_qb = Quickbook.find_or_create_by(creds_for: 'affiliates', user_id: user_id)
+    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], realm_id: params['realm_id'], redirect_url: "#{ENV['DOMAIN']}api/v2/affiliate_quickbooks_auth")
+    oauth_client = IntuitOAuth::Client.new(new_qb.client_id, new_qb.client_secret, new_qb.redirect_url, Rails.env)
+    scopes = ['com.intuit.quickbooks.accounting', 'com.intuit.quickbooks.payment']
+    authorization_code_url = oauth_client.code.get_auth_uri(scopes)
+    ReplicateAllCardsService.new(current_user).replicate_on_manager_qb
+    render json: { auth_url: authorization_code_url, message: 'Updated Successfully!', success: true}, status: 200
+  end
+
+  def quickbook
+    user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager.id
+    qb = Quickbook.find_by(creds_for: 'affiliates', user_id: user_id).select(:client_secret, :client_id, :realm_id)
+    ((render json: { success: false, message: 'Quickbook for user doesnt exist!' }, status: 422);return) if qb.nil?
+    render json: { quickbook: qb, success: true }, status: 200
+  end
+
   def manager
     ((render json: { success: false, message: "Incorrect Params!" }, status: 422);return) if params['emails'].blank?
     response = []

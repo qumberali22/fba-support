@@ -202,7 +202,7 @@ class Api::V2::UsersController < ActionController::API
   def quickbooks_creds(creds_for)
     return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
 
-    affiliate_manager_id = current_user.is_affiliate_manager ? current_user : current_user.affiliate_manager
+    affiliate_manager_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager.id
     Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
   end
 
