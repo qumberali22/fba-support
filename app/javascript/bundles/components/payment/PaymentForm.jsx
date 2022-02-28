@@ -5,6 +5,7 @@ import SubscriptionInfo from './Subscription';
 import InvoiceGrid from './InvoiceGrid';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
+import _ from 'lodash';
 
 import BankAccountModal from './BankAccountModal';
 import ChangePlanModal from './ChangePlanModal';

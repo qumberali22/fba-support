@@ -1,9 +1,9 @@
 import React from 'react';
 import { Input, Space } from 'antd';
 import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification } from 'antd';
-const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
+import _ from 'lodash';
 import LabelIcon from '@material-ui/icons/Label';
 import CheckIcon from '@material-ui/icons/Check';
 import CallMissed from '@material-ui/icons/CallMissed';
@@ -11,11 +11,13 @@ import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
 
+const { Text } = Typography;
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
-message.config({ top: 60 });
 const { RangePicker } = DatePicker;
+
+message.config({ top: 60 });
 const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
 class OrdersGrid extends React.Component {

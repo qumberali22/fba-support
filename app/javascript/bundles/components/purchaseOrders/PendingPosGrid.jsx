@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Modal, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -669,7 +669,7 @@ class Grid extends React.Component {
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getPendingPoIndices } = this.props;
+    const { setSortOptions, getPendingPoIndices, getPendingPoDetails } = this.props;
     const { pending_PoIndex } = this.props;
     const { id } = pending_PoIndex;
     const sort = params.api.getSortModel();

@@ -244,7 +244,7 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const { error } = queryString.parse(location.search);
+    const { error } = queryString.parse(window.location.search);
     if (error) {
       this.setState({
         isInventoryRendered: false,

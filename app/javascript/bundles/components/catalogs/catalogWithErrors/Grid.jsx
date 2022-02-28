@@ -1,5 +1,5 @@
 import React from 'react';
-import { isEmpty } from 'lodash';
+import _, { isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table, Progress } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -28,7 +28,7 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const queryString = location.search;
+    const queryString = window.location.search;
     const fileId = queryString.split('=')[1];
     this.setState({fileId});
 

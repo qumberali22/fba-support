@@ -162,10 +162,10 @@ export const disapprove = ({ match_id, id }) => (dispatch) => {
 }
 
 export const changePageSize = (per_page) => (dispatch) => {
-  dispatch({ type: 'CHANGE_PER_PAGE', payload: { per_page } })
+  dispatch({ type: 'CHANGE_PER_PAGE_FOR_PROFITABLE_MATCHES', payload: { per_page } })
 }
 export const changePage = (page_num) => (dispatch) => {
-  dispatch({ type: 'CHANGE_PAGE_NUM', payload: { page_num } })
+  dispatch({ type: 'CHANGE_PAGE_NUM_FOR_PROFITABLE_MATCHES', payload: { page_num } })
 }
 
 export const setSuggestionMatches = (matches) => (dispatch) => {
@@ -176,5 +176,5 @@ export const clearSuggestionMatches = () => (dispatch) => {
 }
 
 export const keywordFilter = (value) => (dispatch) => {
-  dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
+  dispatch({ type: 'SET_FILTER_FOR_PROFITABLE_MATCHES', payload: { search_term: value } })
 }

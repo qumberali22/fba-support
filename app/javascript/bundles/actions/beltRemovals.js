@@ -42,7 +42,7 @@ export const setScanFilter = (shipmentId, fnskus) => (dispatch, getState) => {
       });
     }
   } else if (shipmentId) {
-    filters[filterIndex].value = shipment_id;
+    filters[filterIndex].value = shipmentId;
   } else if (!shipmentId) {
     filters.splice(filterIndex, 1);
   }

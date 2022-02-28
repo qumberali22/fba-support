@@ -55,7 +55,7 @@ export const setProcessStatusFilter = (status) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
 };
 
 export const setMissingDimensionsFilter = (status) => (dispatch, getState) => {
@@ -74,7 +74,7 @@ export const setMissingDimensionsFilter = (status) => (dispatch, getState) => {
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -94,7 +94,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
 };
 
 export const updateDropShip = ({

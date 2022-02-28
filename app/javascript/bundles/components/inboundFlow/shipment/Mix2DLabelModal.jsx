@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input, Tag, notification, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
-import { debounce } from 'lodash';
+import _, { debounce } from 'lodash';
 import moment from 'moment';
 
 import newLabelVersion from '../../../actions/utils/mix2DLablePdf';
@@ -103,7 +103,7 @@ class Mix2DLabelModal extends Component {
                 marginTop: '1px'
               }}
               onChange={(qty) => this.handleChangeQtyToBeBoxed({
-                name,
+                name: '',
                 shipment_id,
                 asin,
                 id,

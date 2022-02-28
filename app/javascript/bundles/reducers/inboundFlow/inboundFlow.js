@@ -47,20 +47,20 @@ const inboundFlow = (state = initialState, action) => {
     }
 
     case 'GET_USERS_FOR_RECEIVING_REQUEST': 
-    case 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST': {
+    case 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_REQUEST': {
       return {
         ...state
       };
     }
     case 'GET_USERS_FOR_RECEIVING_SUCCESS': 
-    case 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS': {
+    case 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
     case 'GET_USERS_FOR_RECEIVING_FAILED': 
-    case 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED': {
+    case 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_FAILED': {
       return {
         ...state
       };

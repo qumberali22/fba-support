@@ -302,7 +302,7 @@ export const getUserSettingForFile = () => (dispatch) => {
 
       return dispatch({ type: 'GET_USER_SETTINGS_FAILED' })
     }
-  }).catch(() => {
+  }).catch((error) => {
     const { response } = error;
     const { data } = response || {};
     const { message } = data || {};

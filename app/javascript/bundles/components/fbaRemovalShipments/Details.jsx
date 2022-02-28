@@ -39,7 +39,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   componentDidMount() {
-    const { pathname } = location;
+    const { pathname } = window.location;
     const pathName = pathname.split('/');
     const tracking_id = pathName[3];
 
@@ -315,7 +315,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     });
   };
 
-  handleEnter = (e) => {
+  handleEnter = (event) => {
     event.preventDefault();
     event.target.blur()
   }

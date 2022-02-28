@@ -238,7 +238,7 @@ export const addToFilters = ({field, operator, value}) => (dispatch, getState) =
 }
 
 export const resetFilters = () => (dispatch) => {
-  dispatch({ type: 'RESET_FILTERS', payload: { filters: [] } })
+  dispatch({ type: 'RESET_ORDERS_FILTERS', payload: { filters: [] } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {

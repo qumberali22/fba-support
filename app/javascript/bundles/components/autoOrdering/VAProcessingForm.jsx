@@ -1,10 +1,10 @@
 import React from "react";
 import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
-const { Text } = Typography;
 import { round } from 'lodash';
 import { STATES } from '../../constants/vendors';
-const { Option } = Select;
 
+const { Text } = Typography;
+const { Option } = Select;
 class VAModal extends React.Component {
   state = {
     visible: true,

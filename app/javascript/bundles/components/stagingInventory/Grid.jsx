@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex, findKey } from 'lodash';
+import _, { round, findIndex, findKey } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
@@ -979,7 +979,7 @@ class Grid extends React.Component {
   }
 
   handleOnChangeGated = () => {
-    const { filters } = this.props;
+    const { filters, setScanFilter, getStagingInventory } = this.props;
     const { isBeltMode } = this.state;
     if (!isBeltMode) {
       const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');

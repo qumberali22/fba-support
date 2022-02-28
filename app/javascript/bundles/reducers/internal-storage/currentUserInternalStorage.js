@@ -25,7 +25,7 @@ export const currentUserInternalStorage = (state = initialState, action) => {
     case 'GET_CURRENT_USER_LOCATIONS_REQUEST':
     case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_REQUEST':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
+    case 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_REQUEST':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_REQUEST': {
       return {
@@ -46,8 +46,7 @@ export const currentUserInternalStorage = (state = initialState, action) => {
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_FAILED':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_SUCCESS':
     case 'GET_INTERNAL_EXPORT_PRODUCTS_FAILED':
-    case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED':
-    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED': {
+    case 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -91,7 +90,7 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST': {
+    case 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST': {
       return {
         ...state,
         addToWorkOrder: {
@@ -100,13 +99,13 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         }
       };
     }
-    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
+    case 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED': {
+    case 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED': {
       return {
         ...state,
         addToWorkOrder: {
@@ -116,8 +115,8 @@ export const currentUserInternalStorage = (state = initialState, action) => {
       };
     }
     case 'RESET_RELIST_SKU':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
-    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
+    case 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
+    case 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
       return {
         ...state,
         ...action.payload,

@@ -1,7 +1,8 @@
 import React, { Component, Fragment } from 'react';
-import { Modal, Form, Input, Tooltip, Button, Divider } from 'antd';
+import { Modal, Form, Input, Tooltip, Button, Divider, Select } from 'antd';
 import SuperSelect from '../customComponents/SuperSelect';
 
+const { Option } = Select;
 const formItemLayout = {
   labelCol: {
     sm: { span: 24 }

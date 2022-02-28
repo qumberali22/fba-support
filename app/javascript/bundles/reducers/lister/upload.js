@@ -187,7 +187,7 @@ const reducer = (state = initialState, action) => {
       }
     }
 
-    case 'SET_PAGE_NUMBER': {
+    case 'SET_PAGE_NUMBER_FOR_UPLOAD': {
       return {
         ...state,
         pagination: {
@@ -196,7 +196,7 @@ const reducer = (state = initialState, action) => {
         }
       }
     }
-    case 'SET_PER_PAGE': {
+    case 'SET_PER_PAGE_FOR_UPLOAD': {
       return {
         ...state,
         pagination: {

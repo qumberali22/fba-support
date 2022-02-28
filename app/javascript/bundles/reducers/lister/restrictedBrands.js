@@ -52,7 +52,7 @@ const reducer = (state = inittialState, action) => {
         fetching: false
       }
     }
-    case 'SET_FILTER': {
+    case 'SET_FILTER_FOR_RESTRICTED_BRANDS': {
       return {
         ...state,
         fetching: false,

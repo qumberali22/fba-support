@@ -143,7 +143,7 @@ const reducer = (state = initialState, action) => {
         ...action.payload
       }
     }
-    case 'RESET_FILTERS' : {
+    case 'RESET_ORDERS_FILTERS' : {
       return {
         ...state,
         filters: []
