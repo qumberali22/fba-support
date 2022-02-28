@@ -8,10 +8,10 @@ class Api::V2::InvoicesController < ActionController::API
     if current_user.is_affiliate_manager?
       affiliates_ids = current_user.affiliates.ids.push(current_user.id)
       @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: { user_id: affiliates_ids })
-    elsif current_user.is_owner_warehouse
-      @invoices = ShipmentInvoice.joins(inbound_shipment: :pending_po_index).where(company_address_id: current_user.is_owner_warehouse.id)
     elsif current_user.is_owner?
       @invoices = ShipmentInvoice.all
+    elsif current_user.is_owner_warehouse
+      @invoices = ShipmentInvoice.joins(inbound_shipment: :pending_po_index).where(pending_po_indices: {company_address_id: current_user.is_owner_warehouse.id })
     end
     @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
