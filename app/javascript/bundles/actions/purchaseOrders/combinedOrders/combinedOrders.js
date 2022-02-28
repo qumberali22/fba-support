@@ -787,10 +787,11 @@ export const getStatsByOrderId = (po_id, title = '') => (dispatch, getState) => 
         filters: (filters || []),
         sortOptions: (sortOptions || {})
       },
-      po_id
+      // po_id
     }
   }).then(({ data }) => {
-    if (filters.filter((obj) => obj.value == title).length > 0 || po_id) {
+    // if (filters.filter((obj) => obj.value == title).length > 0 || po_id) {
+    if (filters.filter((obj) => obj.value == title).length > 0) {
       return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE', payload: data });
     } else {
       return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS', payload: data });

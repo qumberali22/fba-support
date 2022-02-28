@@ -155,6 +155,7 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
 }
 
 export const updateChargedAmount = ({ id, amount }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_CHARGED_AMOUNT_REQUEST' })
 
   return axios({
     method: 'post',
@@ -164,13 +165,14 @@ export const updateChargedAmount = ({ id, amount }) => (dispatch) => {
       id
     }
   }).then(({ data }) => {
-    const { success } = data || {};
+    const { success, distro_history } = data || {};
     if (!success) {
       notification.error({
         message: "Edit Charged Amount",
         description: 'Something went wrong !!',
         top: 65
       });
+      return dispatch({ type: 'UPDATE_CHARGED_AMOUNT_FAILED' })
     }
     else {
       notification.success({
@@ -178,8 +180,8 @@ export const updateChargedAmount = ({ id, amount }) => (dispatch) => {
         description: 'Successfully Updated !!',
         top: 65
       });
+      return dispatch({ type: 'UPDATE_CHARGED_AMOUNT_SUCCESS', payload: { distro_history } })
     }
-    return { success };
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
@@ -191,6 +193,6 @@ export const updateChargedAmount = ({ id, amount }) => (dispatch) => {
       top: 65
     });
 
-    return { error };
+    return dispatch({ type: 'UPDATE_CHARGED_AMOUNT_FAILED' })
   });
 }

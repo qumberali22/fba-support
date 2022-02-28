@@ -159,7 +159,7 @@ class ApplicationController < ActionController::Base
   end
 
   def authenticate_distro_user
-    unless (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email))
+    unless (['mikeakrel@gmail.com', 'steven@dailydistro.com'].include?(current_user.email))
       redirect_user_to_catalog_page
     end
   end

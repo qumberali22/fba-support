@@ -8,7 +8,10 @@ const initialState = {
   infoData: null,
   total: 0,
   orders: [],
-  counts: {}
+  counts: {},
+  shippingRates: {},
+  ratesLoading: false,
+  dimensions: {}
 };
 
 const reducer = (state = initialState, action) => {
@@ -180,6 +183,103 @@ const reducer = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'FETCHING_DIMENSIONS_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        dimensions: {}
+      };
+    }
+    case 'FETCHING_DIMENSIONS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        dimensions: action.payload.dimensions
+      };
+    }
+    case 'FETCHING_DIMENSIONS_FAILED': {
+      return {
+        ...state,
+        fetching: false,
+        dimensions: {}
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_REQUEST': {
+      return {
+        ...state,
+        ratesLoading: true,
+        shippingRates: {}
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_SUCCESS': {
+      return {
+        ...state,
+        ratesLoading: false,
+        shippingRates: action.payload
+      };
+    }
+    case 'FETCHING_SHIPPING_RATE_FAILED': {
+      return {
+        ...state,
+        ratesLoading: false,
+        shippingRates: {}
+      };
+    }
+    case 'CLEAR_SHIPPING_RATES': {
+      return {
+        ...state,
+        shippingRates: {}
+      };
+    }
+    case 'GENERATING_LABEL_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fulfillments: []
+      };
+    }
+    case 'GENERATING_LABEL_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GENERATING_LABEL_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'MARK_AS_SHIPPED_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'MARK_AS_SHIPPED_FAILED': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_ITEM_COUNT_FAILED': {
+      return {
+        ...state
       };
     }
     default:
