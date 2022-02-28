@@ -9,7 +9,6 @@ function AccountSettingsGrid(props) {
   const [currentClientSecret, setCurrentClientSecret] = useState('');
   const [currentClientId, setCurrentClientId] = useState('');
   const [currentRealmId, setCurrentRealmId] = useState('');
-  const [authURL, setAuthURL] = useState('');
 
   const [isClientSecretUpdated, setIsClientSecretUpdated] = useState(false);
   const [isClientIdUpdated, setIsClientIdUpdated] = useState(false);
@@ -20,10 +19,10 @@ function AccountSettingsGrid(props) {
       if (!err) {
         updateAccountSettingDetails(values).then(({ payload }) => {
           const { auth_url } = payload || {};
-          setAuthURL(auth_url);
           setIsClientSecretUpdated(false);
           setIsClientIdUpdated(false);
           setIsRealmIdUpdated(false);
+          auth_url && window.open(auth_url, '_blank');
         });
       }
     });
@@ -96,8 +95,6 @@ function AccountSettingsGrid(props) {
                 style={{ float: "right", margin: "0px 10px 0px 0px" }}
                 onClick={handleUpdateAccountSettings}
                 disabled={!(isClientSecretUpdated || isClientIdUpdated || isRealmIdUpdated)}
-                href={authURL}
-                target='_blank'
               >
                 Connect
               </Button>
