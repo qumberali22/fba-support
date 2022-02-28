@@ -96,31 +96,11 @@ function AccountSettingsGrid(props) {
                 style={{ float: "right", margin: "0px 10px 0px 0px" }}
                 onClick={handleUpdateAccountSettings}
                 disabled={!(isClientSecretUpdated || isClientIdUpdated || isRealmIdUpdated)}
+                href={authURL}
+                target='_blank'
               >
-                Update
+                Connect
               </Button>
-
-              {authURL &&
-                <Card style={{ margin: '70px 8px 15px', padding: '8px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Form.Item style={{ width: '70%', marginBottom: 0 }}>
-                      <Input
-                        value={authURL}
-                        disabled={true}
-                        addonBefore={<b>Connection Link</b>}
-                      />
-                    </Form.Item>
-                    <Button
-                      style={{ margin: "3px 15px 0px 0px" }}
-                      href={authURL}
-                      target='_blank'
-                      type='primary'
-                    >
-                      Open Link
-                    </Button>
-                  </div>
-                </Card>
-              }
             </Card>
           </Form.Item>
         </Form>

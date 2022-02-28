@@ -18,7 +18,7 @@ const AffiliateApp = (props) => (
           <ContainerRoute exact path="/react/affiliate/account_settings" component={AccountSettingsContainer} />
           <ContainerRoute path="/react/affiliate" component={AffiliateContainer} />
         </Switch>
-     </BrowserRouter>
+     </BrowserRouter> 
   </Provider>
 );
 
