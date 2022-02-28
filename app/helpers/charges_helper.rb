@@ -81,10 +81,12 @@ module ChargesHelper
   end
 
   def quickbooks_creds(creds_for, user = nil)
-    user = current_user unless user.nil?
+    current_user = user if user.present?
+    user = current_user.presence unless user.nil? || current_user.present?
     return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
 
     affiliate_manager_id = user.is_affiliate_manager ? user : user.affiliate_manager
+    affiliate_manager_id = user if affiliate_manager_id.nil?
     Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
   end
 end

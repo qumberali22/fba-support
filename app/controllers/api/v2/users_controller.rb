@@ -152,21 +152,26 @@ class Api::V2::UsersController < ActionController::API
   def quickbooks_auth
     creds = quickbooks_creds('dd_llc')
     update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def distro_quickbooks_auth
     creds = quickbooks_creds('distro')
     update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def affiliate_quickbooks_auth
     creds = quickbooks_creds('affiliate')
     update_qb_credentials(creds)
+    ReplicateAllCardsService.new(current_user).perform_async
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def logistics_quickbooks_auth
     creds = quickbooks_creds('logistics')
     update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def update_qb_credentials(creds)
@@ -181,7 +186,6 @@ class Api::V2::UsersController < ActionController::API
         x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in / 60 / 60).to_i.hours),
         realm_id: params[:realmId] }
     )
-    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   # def ss_new_jersey_inc_quickbooks_auth
@@ -202,7 +206,8 @@ class Api::V2::UsersController < ActionController::API
   def quickbooks_creds(creds_for)
     return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
 
-    affiliate_manager_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager.id
+    affiliate_manager_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
+    affiliate_manager_id = current_user.id if affiliate_manager_id.nil?
     Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
   end
 

@@ -3,12 +3,15 @@
 # A service to replicate default cards to a qb account
 class ReplicateAllCardsService
   include ChargesHelper
+  include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def initialize(user)
     @affiliates = User.where(id: [user.id, user.affiliates.ids].flatten)
   end
 
-  def replicate_on_manager_qb
+  def perform
     errored_users = []
     @affiliates.each do |affiliate|
       next if affiliate.users_data.nil?

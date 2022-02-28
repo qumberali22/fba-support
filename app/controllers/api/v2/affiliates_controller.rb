@@ -206,7 +206,6 @@ class Api::V2::AffiliatesController < ActionController::API
     oauth_client = IntuitOAuth::Client.new(new_qb.client_id, new_qb.client_secret, new_qb.redirect_url, Rails.env)
     scopes = ['com.intuit.quickbooks.accounting', 'com.intuit.quickbooks.payment']
     authorization_code_url = oauth_client.code.get_auth_uri(scopes)
-    ReplicateAllCardsService.new(current_user).replicate_on_manager_qb
     render json: { auth_url: authorization_code_url, message: 'Updated Successfully!', success: true}, status: 200
   end
 
