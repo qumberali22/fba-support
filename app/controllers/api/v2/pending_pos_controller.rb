@@ -162,7 +162,7 @@ class Api::V2::PendingPosController < ActionController::API
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
 
       user = seller_sku.user
-      ((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
+      #((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
       ((render json: {status: false, msg: "Can't receive for user with Basic plan."}, status: 422);return) if !(current_user.company.addresses.find_by(owner_address: true)) && ( (user.qb_subscription&.qb_plan&.name == "Basic") || (user.cancelled_qb_subscription&.qb_plan&.name == "Basic") )
       if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
         UserMailer.notify_recieving_blocked(user).deliver_now
@@ -200,13 +200,10 @@ class Api::V2::PendingPosController < ActionController::API
             work_order = pending_po.work_orders.create({working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           end
           location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
-          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
-          return
         end
       else
         units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
-
         if pending_po.save
           if box_qty > 0 && case_qty > 0
             begin
@@ -223,10 +220,11 @@ class Api::V2::PendingPosController < ActionController::API
               last_out_bound.save
             end
           end
-          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
-          return
         end
       end
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+      dashboard.update(recieved_unit: dashboard.recieved_unit+units)
+      ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
   end

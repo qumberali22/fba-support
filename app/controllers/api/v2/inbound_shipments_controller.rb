@@ -145,6 +145,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipping_quantity = work_order.workable_quantity
     end
 
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+    dashboard.recieved_shipment = dashboard.recieved_shipment + new_qty if work_order.created_at.to_date == dashboard.created_at.to_date 
+
     if result[:status]
       result = updateshipment(inbound_shipment.id, params[:stage_id], shipping_quantity)
       if result[:status]
@@ -166,6 +169,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         end
         work_order.location_item.destroy if work_order.location_item
         # render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
+        dashboard.update(in_progress_unit: dashboard.in_progress_unit + new_qty)
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order.as_json(current_user: current_user)}, status: 200
 
       else
@@ -323,6 +327,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {status: false, message: 'Related Stage Item is not present!.'}, status: 404);return) if work_orders.first.blank?
     ((render json: {status: false, message: 'Shipment is not valid!'}, status: 422);return) if inbound_shipment.nil?
 
+    units = 0
+    work_orders.each do |work_order|
+      units += (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
+    end
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+    dashboard.recieved_shipment -= units if inbound_shipment_item.created_at.to_date == Date.current
+    dashboard.update(in_progress_unit: (dashboard.in_progress_unit - units))
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
       inbound_shipment_item.sync_internal_storage_quantity
@@ -452,6 +463,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def locations
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
+
     locations = end_user.shipment_locations.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
     locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
     locations = locations.where(inbound_shipments: { user_id: @user_id} ) if @user_id.present?
@@ -499,6 +511,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       UserMailer.notify_recieving_blocked(shipment.user).deliver_now
       ((render json: {success: false, message: "Shipment cannot be marked as shipped because of declined payments for Shipment Invoices!"}, status: 422);return)
     end
+
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
       user = shipment.user

@@ -572,6 +572,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def destroy
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless ['WORKING', 'DELETED', 'CANCELLED'].include? shipment.shipment_status
@@ -585,6 +586,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         if result[:status]
           result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
           if result[:status]
+            dashboard.recieved_shipment -= in_shipment_quantity.to_i
+            dashboard.in_progress_unit -= in_shipment_quantity.to_i
             shipment_item.quantity_shipped = new_qty
             shipment_item.save
             shipment_item.destroy if new_qty <= 0
@@ -596,6 +599,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         end
       end
     end
+    dashboard.update(recieved_unit: dashboard.recieved_unit - (in_shipment_quantity || dashboard.recieved_unit)) if @work_order.created_at.to_date == Date.current
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
