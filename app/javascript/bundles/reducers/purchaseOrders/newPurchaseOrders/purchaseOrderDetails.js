@@ -41,7 +41,8 @@ const initialState = {
     used_footwear_storage: '',
     last_updated_at: ''
   },
-  fetchingIpiStorageInformation: false
+  fetchingIpiStorageInformation: false,
+  savingAttachedEmails: false
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -214,14 +215,14 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': 
+    case 'GET_IPI_STORAGE_INFORMATION_REQUEST':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_REQUEST': {
       return {
         ...state,
         fetchingIpiStorageInformation: true
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': 
+    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS': {
       return {
         ...state,
@@ -229,7 +230,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_FAILED': 
+    case 'GET_IPI_STORAGE_INFORMATION_FAILED':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED': {
       return {
         ...state,
@@ -359,6 +360,19 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'SAVE_ATTACHED_EMAILS_REQUEST': {
+      return {
+        ...state,
+        savingAttachedEmails: true
+      }
+    }
+    case 'SAVE_ATTACHED_EMAILS_SUCCESS':
+    case 'SAVE_ATTACHED_EMAILS_FAILED': {
+      return {
+        ...state,
+        savingAttachedEmails: false
+      }
     }
     default:
       return state;
