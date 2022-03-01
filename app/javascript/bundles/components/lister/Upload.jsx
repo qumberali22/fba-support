@@ -609,7 +609,7 @@ class UploadForm extends React.Component {
   getVacationMode = (vacationModeValue) => {
     const { currentUser, updateVacationMode } = this.props
     const { cunsumer_key } = currentUser || {};
-    updateVacationMode(cunsumer_key, vacationModeValue);
+    updateVacationMode(cunsumer_key, vacationModeValue, "Enabled By User");
   }
 
   render() {
