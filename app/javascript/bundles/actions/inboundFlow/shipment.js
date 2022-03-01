@@ -775,7 +775,7 @@ export const setStatusFilter = ({ status }) => (dispatch, getState) => {
 };
 
 export const setFilter = ({ field, value, operator }) => (dispatch, getState) => {
-  const { filters } = getState().inboundFlow;
+  const { filters } = getState().shipment;
   const filterIndex = findIndex(filters, { field });
   if (filterIndex === -1) {
     if (value) {

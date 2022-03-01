@@ -154,6 +154,10 @@ when 'production'
     rake "reports:affiliates_performance_report_to_manager", :environment => :production
   end
 
+  every 1.day, at: '06:00 pm' do
+    runner "VendorPerfomanceReportWorker.new.perform", :environment => :production
+  end
+
   every 1.month, at: '12:00 am' do
     runner "GenerateAffiliateInvoicesWorker.new.perform(1)", :environment => :production
   end

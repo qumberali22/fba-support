@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Switch, Descriptions, Popconfirm, Modal, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -203,14 +203,13 @@ class Grid extends React.Component {
         headerName: 'On Order',
         field: 'order_quantity',
         width: 100,
-        editable: true,
+        editable: () => this.props?.pending_PoIndex?.charged ? false : true,
         cellRendererFramework: (params) => {
           let { value } = params;
-
           return (
             <div>
               {value ? value : 0}
-              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              {!this.props?.pending_PoIndex?.charged && <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />}
             </div>
           );
         },
@@ -371,7 +370,7 @@ class Grid extends React.Component {
 
           return (
             <div>
-              { this.formatAmount(value)}
+              {this.formatAmount(value)}
               <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
           );
@@ -393,7 +392,7 @@ class Grid extends React.Component {
 
           return (
             <div>
-              { this.formatAmount(value)}
+              {this.formatAmount(value)}
               <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
           );
@@ -618,17 +617,19 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         const { data } = params;
         const { id, received_quantity } = data;
+        const { pending_PoIndex } = this.props || {};
+        const { charged } = pending_PoIndex || {};
         return (
-        <Tooltip title={received_quantity > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
-          <Button
-            disabled = { received_quantity > 0 ? true : false}
-            onClick = {() => this.handleDeletePo(id)}
-            style={{ width: 35, marginRight: "5px" }}
-            size="small"
-          >
-            <Icon type="delete" />
-          </Button>
-        </Tooltip>
+          <Tooltip title={charged ? "You cannot delete as PO is already charged" : received_quantity > 0 ? "You cannot remove as some quantity is already received." : "delete"}>
+            <Button
+              disabled={(received_quantity > 0) || charged ? true : false}
+              onClick={() => this.handleDeletePo(id)}
+              style={{ width: 35, marginRight: "5px" }}
+              size="small"
+            >
+              <Icon type="delete" />
+            </Button>
+          </Tooltip>
         )
       }
     },
@@ -647,7 +648,7 @@ class Grid extends React.Component {
             .then(() => getTotalQuantities([], id));
         });
       },
-      onCancel() {},
+      onCancel() { },
     });
   }
   onPageSizeChange = (current, pageSize) => {
@@ -668,7 +669,7 @@ class Grid extends React.Component {
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getPendingPoIndices } = this.props;
+    const { setSortOptions, getPendingPoIndices, getPendingPoDetails } = this.props;
     const { pending_PoIndex } = this.props;
     const { id } = pending_PoIndex;
     const sort = params.api.getSortModel();

@@ -156,8 +156,8 @@ class AddToInternalStorageGrid extends Component {
 
   addLocation = (locationPallet, locationRow, userId) => {
     let row, pallet;
-    pallet = locationPallet,
-      row = locationRow;
+    pallet = locationPallet;
+    row = locationRow;
 
     const { saveNewLocation, getLocations } = this.props
 

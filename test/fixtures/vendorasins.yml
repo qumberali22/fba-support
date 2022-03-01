@@ -85,6 +85,7 @@
 #  storage_fee_from_jan_to_sep      :float(24)
 #  storage_fee_from_oct_to_dec      :float(24)
 #  size_tier                        :string(255)
+#  marketplace_id                   :string(255)
 #
 # Indexes
 #

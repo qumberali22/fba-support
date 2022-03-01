@@ -54,8 +54,8 @@ const appproveMatchesReducer = (state = inittialState, action) => {
       }
     }
 
-    case 'SET_PAGE_NUMBER':
-    case 'SET_PAGE_SIZE': {
+    case 'SET_PAGE_NUMBER_FOR_APPROVE_MATCHES':
+    case 'SET_PAGE_SIZE_FOR_APPROVE_MATCHES': {
       return {
         ...state,
         pagination: {
@@ -86,8 +86,8 @@ const appproveMatchesReducer = (state = inittialState, action) => {
 
     case 'SET_STATUS':
     case 'SET_KEYWORD_FILTER':
-    case 'GETTING_SUPPLIERS_SUCCESS':
-    case 'GETTING_SUPPLIERS_FAILED':
+    case 'GETTING_SUPPLIERS_FOR_APPROVE_MATCHES_SUCCESS':
+    case 'GETTING_SUPPLIERS_FOR_APPROVE_MATCHES_FAILED':
     case 'SET_SUPPLIER': {
       return {
         ...state,

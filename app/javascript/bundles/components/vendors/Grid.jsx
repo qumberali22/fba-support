@@ -1,5 +1,5 @@
 import React from "react";
-import { round, find } from "lodash";
+import _, { round, find } from "lodash";
 import moment from "moment";
 
 import {
@@ -16,12 +16,11 @@ import {
   Modal,
   Select
 } from "antd";
-const { Option } = Select;
-
-const { confirm } = Modal;
-
 import { AgGridReact } from "ag-grid-react";
 import UpdateVendor from './UpdateVendor.jsx';
+
+const { Option } = Select;
+const { confirm } = Modal;
 
 const formatAmount = amount => {
   let value = "N/A";

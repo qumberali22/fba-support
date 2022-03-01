@@ -582,10 +582,12 @@ class GenerateFileOutputService
     data_set["sales_confirmation_sent_at"] = ppoi.sales_confirmation_sent_at
     data_set["invoice_approved_at"] = ppoi.invoice_approved_at
     data_set["invoice_urls"] = ppoi.invoice_urls
+    data_set["invoice_status"] = ppoi.invoice_status
     data_set["distro_cost"] = catculate_distro_cost(ppoi)
     data_set["distro_received_cost"] = catculate_distro_cost(ppoi, 'received')
     data_set["is_credit_added"] = ppoi.is_credit_added
     data_set["is_skip_surcharge"] = ppoi.is_skip_surcharge
+    data_set['qb_charge_id'] = ppoi.distro_qb_charge_id
     company_address = ppoi.company_address
     data_set["ship_to"] = {id: company_address&.id, title: company_address&.title}
     vendor = ppoi.vendor

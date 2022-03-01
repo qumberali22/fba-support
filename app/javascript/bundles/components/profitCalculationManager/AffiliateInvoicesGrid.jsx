@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find } from 'lodash';
+import _, { round, find } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Popconfirm, message, Popover, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -108,19 +108,19 @@ class Grid extends React.Component {
           headerName: 'FBM',
           field: "sales_by_fbm",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'FBA',
           field: "sales_by_fba",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         },
         {
           headerName: 'Refund',
           field: "refund_sales",
           width: 120,
-          cellRenderer: ({ value }) => this.formatAmount(value)
+          cellRenderer: ({ value }) => value
         }
       ],
     },
@@ -320,8 +320,8 @@ class Grid extends React.Component {
     getUsers().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
-        setUserFilter();
-        this.onUserDropDownChange(null);
+        setUserFilter(users[0].id);
+        this.onUserDropDownChange(users[0].id);
       } else {
         this.onUserDropDownChange(null, true);
       }
@@ -395,7 +395,7 @@ class Grid extends React.Component {
           description: 'selected userID does not exist'
         });
       }
-      setUserFilter();
+      setUserFilter(null);
       getAffiliateInvoices(null);
     }
   }

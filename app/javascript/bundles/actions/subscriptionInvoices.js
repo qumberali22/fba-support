@@ -3,7 +3,7 @@ import { notification } from 'antd';
 import { downloadSubscriptionInvoicePDF } from './utils/generatePDF';
 
 export const getPaymentInvoices = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_PAYMENT_INVOICE_REQUEST' });
+  dispatch({ type: 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_REQUEST' });
 
   const { pageSize, pageNo } = getState().subscriptionInvoices;
 
@@ -17,7 +17,7 @@ export const getPaymentInvoices = () => (dispatch, getState) => {
   }).then(({ data, status }) => {
     if (status === 200) {
       return dispatch({
-        type: 'GET_PAYMENT_INVOICE_SUCCESS',
+        type: 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_SUCCESS',
         payload: data
       });
     }
@@ -28,7 +28,7 @@ export const getPaymentInvoices = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_PAYMENT_INVOICE_FAILED' });
+    return dispatch({ type: 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'GET PAYMENT INVOICE',
@@ -36,20 +36,20 @@ export const getPaymentInvoices = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_PAYMENT_INVOICE_FAILED' });
+    return dispatch({ type: 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNo) => (dispatch) => {
   dispatch({
-    type: 'SET_INVOICE_PAGE_NUMBER',
+    type: 'SUBSCRIPTION_INVOICES_SET_INVOICE_PAGE_NUMBER',
     payload: { pageNo }
   });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({
-    type: 'SET_INVOICE_PAGE_SIZE',
+    type: 'SUBSCRIPTION_INVOICES_SET_INVOICE_PAGE_SIZE',
     payload: { pageSize }
   });
 };

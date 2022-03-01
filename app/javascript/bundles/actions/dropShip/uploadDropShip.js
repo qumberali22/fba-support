@@ -90,6 +90,7 @@ export const updateWalMartStatus = (value, id) => (dispatch) => {
         top: 65
       })
       dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS' })
+      dispatch({ type: 'UPDATE_USER', payload: { is_walmart_plus_account: value } });
     }
   }).catch((error) => {
     notification.error({
@@ -98,6 +99,37 @@ export const updateWalMartStatus = (value, id) => (dispatch) => {
       top: 65
     })
     dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_FAILED' })
+  })
+
+}
+
+export const UpdateTwoStepStatus = (value) => (dispatch) => {
+  dispatch({ type: 'UPDATE_TWO_STEP_STATUS_REQUEST' })
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/drop_ships/all_two_step_shipping_status`,
+    params: { 
+      two_step_shipping_status: value
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === true) {
+      notification.success({
+        message: message,
+        description: 'TWO STEP STATUS UPDATION SUCCESSFUL',
+        top: 65
+      })
+      dispatch({ type: 'UPDATE_TWO_STEP_STATUS_SUCCESS' });
+      dispatch({ type: 'UPDATE_USER', payload: { two_step_shipping_status: value } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'TWO STEP STATUS UPDATION FAILED',
+      description: error.message,
+      top: 65
+    })
+    dispatch({ type: 'UPDATE_TWO_STEP_STATUS_FAILED' })
   })
 
 }

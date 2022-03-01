@@ -2,9 +2,10 @@ import React from 'react';
 import { Col, Row, Spin } from 'antd';
 import { DatePicker, Space } from 'antd';
 import moment from 'moment';
+import { List } from 'antd';
+
 const { RangePicker } = DatePicker;
 const defaultValue = [ moment().subtract(7, 'days'), moment() ]
-import { List } from 'antd';
 class Stats extends React.Component {
   state = {}
   componentDidMount() {

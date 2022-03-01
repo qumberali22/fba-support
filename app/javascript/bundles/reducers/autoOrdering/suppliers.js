@@ -24,20 +24,20 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-    case 'FETCHING_SUPPLIER_SETTING_REQUEST': {
+    case 'FETCHING_SUPPLIERS_SETTING_REQUEST': {
       return {
         ...state,
         fetching: true
       }
     }
-    case 'FETCHING_SUPPLIER_SETTING_SUCCESS': {
+    case 'FETCHING_SUPPLIERS_SETTING_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       }
     }
-    case 'FETCHING_SUPPLIER_SETTING_FAILED': {
+    case 'FETCHING_SUPPLIERS_SETTING_FAILED': {
       return {
         ...state,
         fetching: false

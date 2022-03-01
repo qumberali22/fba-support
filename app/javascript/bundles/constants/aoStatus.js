@@ -31,7 +31,18 @@ export const ORDER_ITEM_STATES = {
   MULTIPLE_QUANTITY: 29, // multiple quantity found
   ERROR_IN_MATCH_VERIFICATION: 30, //some error occured in verification
   ALREADY_FULFILLED: 31, //order is already fulfilled,
-  ORDER_STATUS_NOT_ACKNOWLEDGED : 32 //order status is not acknowledged
+  ORDER_STATUS_NOT_ACKNOWLEDGED : 32, //order status is not acknowledged
+  MISSING_WAREHOUSE_ID : 33, // warehouse is not assign to amazon order
+  SHIPPING_RATES_ERROR: 34, //error in getting shipping rates
+  NEGATIVE_MAX_PRICE: 35, //negative maximum selling price
+  SELECTOR_NOT_FOUND: 36, //selector not found
+  ERROR_IN_OUTPUT_QUEUE: 37, //error in output queue processing
+  ORDER_GOT_STUCK: 38, //order got stuck in ao
+  NEGATIVE_AFTER_TAXES: 39, //offer get not viable after adding taxes
+  MISSING_PROXY: 40, //proxy missing
+  PROXY_ERROR: 41, //proxy error
+  WRONG_BILLING_ADDRESS: 42, //error in billing address
+  WRONG_SHIPPING_ADDRESS: 43, //error in shipping address
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -67,7 +78,18 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   29: "Multiple quantity found",
   30: "Some error occured in verification",
   31: "Order already fulfilled",
-  32: "Order status is not acknowledged"
+  32: "Order status is not acknowledged",
+  33: "warehouse is not assign to amazon order",
+  34: "Error in getting shipping rates",
+  35: "Negative maximum selling price",
+  36: "Selector not found",
+  37: "error in output queue processing",
+  38: "order got stuck in ao",
+  39: "offer get not viable after adding taxes",
+  40: "proxy missing",
+  41: "proxy error",
+  42: "error in billing address",
+  43: "error in shipping address"
 };
 
 export const CARRIERS = {
@@ -83,4 +105,4 @@ export const SERVICES = {
   'usps_first_class':'First Class',
 }
 
-export const PACKAGING_COST = 4;
+export const PACKAGING_COST = 2;

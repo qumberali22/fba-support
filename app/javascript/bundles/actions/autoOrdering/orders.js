@@ -238,7 +238,7 @@ export const addToFilters = ({field, operator, value}) => (dispatch, getState) =
 }
 
 export const resetFilters = () => (dispatch) => {
-  dispatch({ type: 'RESET_FILTERS', payload: { filters: [] } })
+  dispatch({ type: 'RESET_ORDERS_FILTERS', payload: { filters: [] } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
@@ -301,3 +301,365 @@ export const updateOrder = (reqData) => (dispatch, getState) => {
     return { payload: { message, success } };
   });
 };
+
+export const fetchDimensions = (sku, userId) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'FETCHING_DIMENSIONS_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: { sku, userId },
+    url: `${process.env.AO_API_URL}/order/get-dimensions`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { dimensions } = data;
+      return dispatch({ type: 'FETCHING_DIMENSIONS_SUCCESS', payload: {dimensions, success: true} });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Dimensions FAILED',
+      description: message || 'Fetching Dimensions Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_DIMENSIONS_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const fetchShippingRates = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken, id } } = getState();
+  dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
+  const { postalCode: warehousePostalCode } = data?.order?.warehouse;
+  const { postalCode: sourcePostalCode } = data?.order?.sourceOrderAddress;
+  const { item_height, item_length, item_weight, item_width, weight_unit } = data;
+  const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
+  const reqData = {
+    weight: weight === 0 ? 1 : weight,
+    dimensions: {
+      length: item_length * 25.4,
+      width: item_width * 25.4,
+      height: item_height * 25.4
+    },
+    fromPostalCode: warehousePostalCode,
+    toPostalCode: sourcePostalCode
+  };
+  axios({
+    method: 'POST',
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [data.email]
+    }
+  }).then(({ data: { data: resData } }) => {
+    const affiliateData = resData?.find(item => item.email == data.email);
+    return axios({
+      method: 'POST',
+      data: {...reqData, affiliateId: affiliateData?.affiliate_manager},
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/get-shipping-rates`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        const { rateDetails } = data;
+        return dispatch({ type: 'FETCHING_SHIPPING_RATE_SUCCESS', payload: rateDetails });
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success} = data || {};
+      notification.error({
+        message: 'Fetching Shipping Rates FAILED',
+        description: message || 'Fetching Shipping Rates Failed',
+        top: 65
+      });
+      dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+      return { payload: { message, success } };
+    });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Fetching Shipping Rates FAILED',
+      description: message || 'Fetching Shipping Rates Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_SHIPPING_RATE_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const clearShippingRates = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SHIPPING_RATES' });
+};
+
+export const generateLabel = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'GENERATING_LABEL_REQUEST' });
+  const { id: orderItemId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit, sku, marketplaceSource } = reqData;
+  const { id, marketplaceOrderId } = reqData?.order;
+  const skus = [sku]
+  const orderItemIds = [orderItemId]
+  const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
+  const {
+    name: warehouseName,
+    address1: warehouseAddress1,
+    address2: warehouseAddress2,
+    city: warehouseCity,
+    state: warehouseState,
+    postalCode: warehousePostalCode,
+    country: warehouseCountry,
+    phoneNo: warehousePhoneNo
+  } = reqData?.order?.warehouse;
+  let {
+    name: sourceName,
+    address1: sourceAddress1,
+    address2: sourceAddress2,
+    addressType: sourceAddressType,
+    phoneNo: sourcePhoneNo,
+    city: sourceCity,
+    state: sourceState,
+    postalCode: sourcePostalCode,
+    country: sourceCountry
+  } = reqData?.order?.sourceOrderAddress;
+  if (sourceName.length >= 59) {
+    sourceName = sourceName.substr(0,59);
+  }
+  let requestData = {};
+  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
+    requestData = {
+      orderId: marketplaceOrderId,
+      sellerSkus: skus,
+      orderItemsIds: orderItemIds,
+      marketplaceSource,
+      carrierCode: carrier,
+      serviceCode: serviceType,
+      packageCode: 'package',
+      confirmation: 'delivery',
+      shipDate: selectedDate,
+      weight: {
+        value: finalWeight === 0 ? 1 : finalWeight,
+        units: 'ounces'
+      },
+      dimensions: {
+        units: 'inches',
+        length: item_length === 0 ? 1 : item_length,
+        width: item_width === 0 ? 1 : item_width,
+        height: item_height === 0 ? 1 : item_height,
+      },
+      shipFrom: {
+        name: warehouseName,
+        company: null,
+        street1: warehouseAddress1,
+        street2: warehouseAddress2,
+        street3: null,
+        city: warehouseCity,
+        state: warehouseState,
+        postalCode: warehousePostalCode,
+        country: 'US',
+        phone: warehousePhoneNo,
+        residential: false
+      },
+      shipTo: {
+        name: sourceName,
+        company: null,
+        street1: sourceAddress1,
+        street2: sourceAddress2,
+        street3: null,
+        city: sourceCity,
+        state: sourceState,
+        postalCode: sourcePostalCode,
+        country: 'US',
+        phone: sourcePhoneNo,
+        residential: sourceAddressType === 'RESIDENTIAL' ? true : false
+      },
+      insuranceOptions: null,
+      internationalOptions: null,
+      advancedOptions: null,
+      testLabel: false
+    };
+  } else if (carrier === 'usps') {
+    requestData = {
+      orderId: marketplaceOrderId,
+      sellerSkus: skus,
+      orderItemsIds: orderItemIds,
+      marketplaceSource,
+      carrierCode: carrier,
+      shipment: {
+        to_location: {
+          first_name: sourceName,
+          address1: sourceAddress1,
+          address2: sourceAddress2,
+          city: sourceCity,
+          state: sourceState,
+          country: 'US',
+          postal_code: sourcePostalCode,
+          phone: sourcePhoneNo
+        },
+        from_location: {
+          company: null,
+          first_name: warehouseName,
+          address1: warehouseAddress1,
+          address2: warehouseAddress2,
+          city: warehouseCity,
+          state: warehouseState,
+          country: 'US',
+          postal_code: warehousePostalCode
+        },
+        parcels: [
+          {
+            length: item_length === 0 ? 1 : item_length,
+            width: item_width === 0 ? 1 : item_width,
+            height: item_height === 0 ? 1 : item_height,
+            weight: finalWeight === 0 ? 1 : finalWeight,
+            package_type: 'parcel'
+          }
+        ],
+        service_id: serviceType === 'usps_priority' ? 684 : 683,
+        ship_date: selectedDate,
+        label_size: '4x6',
+        label_format: 'pdf'
+      }
+    };
+  }  
+  return axios({
+    method: 'POST',
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [reqData.email]
+    }
+  }).then(({ data: { data } }) => {
+    const affiliateData = data?.find(item => item.email == reqData.email);
+    return axios({
+      method: 'POST',
+      data: { affiliateId: affiliateData?.affiliate_manager, ...requestData },
+      url: `${process.env.SHIPPING_CALCULATOR_API_URL}/shipments/create-shipment`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    }).then(({ data }) => {
+      if (data) {
+        notification.success({
+          message: 'Generating Label',
+          description: 'Successfully Generated Label',
+          top: 65
+        });
+        const { shipmentId, Location, trackingNumber, shipmentCost, success } = data;
+        window.open(Location);
+        dispatch({ type: 'GENERATING_LABEL_SUCCESS' });
+        return {
+          payload: {
+            id, trackingId: trackingNumber, labelUrl: Location, shipmentId, carrier, actualShippingFee: shipmentCost, labelDate: new Date(), success
+          }
+        };
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message, success } = data || {};
+      notification.error({
+        message: 'Generating Label FAILED',
+        description: message || 'Generating Label Failed',
+        top: 65
+      });
+      dispatch({ type: 'GENERATING_LABEL_FAILED' });
+      return { payload: { message, success } };
+    });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success } = data || {};
+    notification.error({
+      message: 'Generating Label FAILED',
+      description: message || 'Generating Label Failed',
+      top: 65
+    });
+    dispatch({ type: 'GENERATING_LABEL_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
+export const markAsShipped = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARK_AS_SHIPPED_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-shipped`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'MARK_AS_SHIPPED_SUCCESS'});
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Mark as Shipped FAILED',
+      description: message || 'Mark as Shipped Failed',
+      top: 65
+    });
+    dispatch({ type: 'MARK_AS_SHIPPED_FAILED' });
+    return { payload: { message, success } };
+  });  
+}
+
+export const getOrderItemCount = (id) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'GET_ITEM_COUNT_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/order-item-count/${id}`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'GET_ITEM_COUNT_SUCCESS', payload: data });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    dispatch({ type: 'GET_ITEM_COUNT_FAILED' });
+    return { payload: { message, success } };
+  });  
+}
+
+export const updateSupplierOrder = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATE_SUPPLIER_ORDER_REQUEST' })
+  return axios({
+    method: 'PATCH',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/update-supplier-order`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      notification.success({
+        message: 'Updating Supplier Order',
+        description: 'Successfully Updated Supplier Order',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_SUPPLIER_ORDER_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE SUPPLIER ORDER FAILED',
+      description: error.message || 'Update Supplier Order Failed',
+      top: 65
+    });
+    dispatch({ type: 'UPDATE_SUPPLIER_ORDER_FAILED' });
+    return { error };
+  })
+}

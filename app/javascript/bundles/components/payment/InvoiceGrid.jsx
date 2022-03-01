@@ -1,11 +1,11 @@
 import React from 'react';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Checkbox, Input, Row, Col, Button, Tag } from 'antd';
-const { Option } = Select;
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/payment';
+const { Option } = Select;
 
 const invoiceTypes = {
   Subscription: 'SubscriptionInvoice',
@@ -95,7 +95,7 @@ class Grid extends React.Component {
             break;
           }
           default: {
-            color;
+            color = 'magenta';
           }
         }
 

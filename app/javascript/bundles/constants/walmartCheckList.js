@@ -15,5 +15,6 @@ export const walamartCheckList = [
   "Storage Fee",
   "Referral Fee",
   "Net Profit ($)",
-  "ROI"
+  "ROI",
+  "Sales Rank"
 ]

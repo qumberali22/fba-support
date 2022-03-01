@@ -154,7 +154,7 @@
 				</li>
 			<% end %>
 
-			<% if (['mikeakrel@gmail.com', 'steven@wraithco.com'].include?(current_user.email)) %>
+			<% if (['mikeakrel@gmail.com', 'steven@dailydistro.com'].include?(current_user.email)) %>
 				<li class="<%= 'active' if controller?('react/purchase_orders') && action?('combined_orders') %>">
 					<a href='#distro-tabs' data-toggle="collapse">
 						<em class="fa fa-user-secret"></em>
@@ -433,6 +433,18 @@
 						<% if current_user.is_not_special_user? %>
 							<li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
 								<%= link_to 'Removals', react_removal_invoices_path %>
+							</li>
+						<% end %>
+
+					  <% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/invoices') && action?('two_step_master_invoices') %>">
+								<%= link_to 'Two Step [Master]', react_two_step_master_invoices_path %>
+							</li>
+						<% end %>
+
+						<% if current_user.is_not_special_user? %>
+							<li class="<%= 'active' if controller?('react/invoices') && action?('two_step_invoices') %>">
+								<%= link_to 'Two Step', react_two_step_invoices_path %>
 							</li>
 						<% end %>
 

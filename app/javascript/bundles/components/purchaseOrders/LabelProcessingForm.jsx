@@ -1,17 +1,19 @@
 import React from "react";
-import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber, Select } from 'antd';
-const { Option } = Select;
-const { confirm } = Modal;
-const { Text } = Typography;
+import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber, Select, Checkbox } from 'antd';
 import { isEqual } from 'lodash'
 import { CARRIERS, SERVICES } from '../../constants/aoStatus';
 import { T } from "antd/lib/upload/utils";
 import noImageFound from "../../../../assets/images/no-image-found.png";
+import moment from "moment";
+
+const { Option } = Select;
+const { confirm } = Modal;
+const { Text } = Typography;
 class LabelModal extends React.Component {
   state = {
     visible: false,
     initLoading: false,
-    selectedDate: moment(new Date()).format("YYYY/MM/DD").toString(),
+    selectedDate: moment().utc().toString(),
     localDimensions: {
       item_length: 0.0,
       length_unit: 'inches',
@@ -25,7 +27,8 @@ class LabelModal extends React.Component {
     haveDimensions: false,
     weightUnit: 'oz',
     isImageModalActive: true,
-    email: ""
+    email: "",
+    isItemVerified: false
   }
 
   componentDidMount() {
@@ -73,6 +76,7 @@ class LabelModal extends React.Component {
 
   handleCancel = () => {
     const { closeLabelModal } = this.props;
+    this.setState({isItemVerified: false});
     closeLabelModal();
     this.setState({
       localDimensions: {
@@ -196,7 +200,7 @@ class LabelModal extends React.Component {
 
   showRates = () => {
     const { ratesLoading, shippingRates } = this.props;
-    const { selectedRate, rateList } = shippingRates;
+    const { selectedRate, rateList } = shippingRates || {};
     return (
       <div className={rateList ? "" : "div-disabled"} style={{ textAlign: 'start' }}>
         <Divider style={{ margin: '15px 0' }} />
@@ -236,7 +240,7 @@ class LabelModal extends React.Component {
         </List>
         <Divider style={{ margin: '15px 0' }} />
         <h4>Ship Date</h4>
-        <DatePicker defaultValue={moment()} format='YYYY/MM/DD' disabled={ratesLoading} allowClear={false} disabledDate={(date) => date && date < moment().startOf('day')} onChange={(selectedDate) => { this.setState({ selectedDate: moment(selectedDate).format("YYYY/MM/DD") }) }} />
+        <DatePicker defaultValue={moment().utc()} format='YYYY/MM/DD' disabled={ratesLoading} allowClear={false} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={(selectedDate) => { this.setState({ selectedDate }) }} />
         <Divider style={{ margin: '15px 0' }} />
         <Button icon='save' size='large' htmlType='submit' onClick={() => rateList && rateList.length ? this.handleOk() : "" } disabled={ratesLoading} type='primary' style={{ width: '115px' }}>Generate</Button>
       </div>
@@ -248,6 +252,7 @@ class LabelModal extends React.Component {
     const { activeFulfillment } = this.props;
     const { orderItems } = activeFulfillment;
     const isSame = orderItems.every(item => item.sku === orderItems[0].sku);
+    const { isItemVerified } = this.state;
     if(isSame) {
       const Quantity = orderItems.length;
       return (
@@ -265,8 +270,14 @@ class LabelModal extends React.Component {
           />
         </div>
         <Divider style={{ margin: '15px 0' }} />
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
-          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
+            <Checkbox
+              defaultChecked={isItemVerified}
+              onChange={({ target: { checked } }) => this.setState({isItemVerified: checked})}
+              style={{ marginBottom: '5px', fontWeight: 'normal' }}>
+              {`Please confirm you have 1 number of SKUs with Total Units of ${Quantity} before generating label.`}
+            </Checkbox>
+            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={!isItemVerified} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
         </>
       )
@@ -289,8 +300,14 @@ class LabelModal extends React.Component {
           ))
         }
         <Divider style={{ margin: '15px 0' }} />
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
-          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
+            <Checkbox
+              defaultChecked={isItemVerified}
+              onChange={({ target: { checked } }) => this.setState({isItemVerified: checked})}
+              style={{ marginBottom: '5px', fontWeight: 'normal' }}>
+              {`Please confirm you have ${orderItems.length} number of SKUs with Total Units of ${orderItems.length} before generating label.`}
+            </Checkbox>
+            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={!isItemVerified} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
         </>
       )
