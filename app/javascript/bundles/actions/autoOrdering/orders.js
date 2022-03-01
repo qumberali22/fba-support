@@ -663,3 +663,31 @@ export const updateSupplierOrder = (data) => (dispatch, getState) => {
     return { error };
   })
 }
+
+export const getVacationStatus = (client_id) => (dispatch) => {
+  dispatch({ type: 'GET_VACATION_STATUS_REQUEST ' })
+  return axios({
+    method: 'post',
+    url: `${process.env.LISTER_BASE_URL}/api/get_vaccation_mode_status`,
+    data: {
+      client_id
+    }
+  }).then(({ data }) => {
+    const { status, sucess, reason } = data || {}
+    if (sucess) {
+      return dispatch({ type: 'GET_VACATION_STATUS_SUCCESS', payload: { vacation_mode: status, reason } })
+    } else {
+      return dispatch({ type: 'GET_VACATION_STATUS_FAILED' })
+    }
+  }).catch((error) => {
+    const { response } = error;
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'VACATION STATUS',
+      description: message || error.message || "Failed To Get",
+      top: 65
+    })
+    return dispatch({ type: 'GET_VACATION_STATUS_FAILED' })
+  })
+}
