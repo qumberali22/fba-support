@@ -1,11 +1,11 @@
 var warehouse_table;
 var editor;
-function load_warhouse_table(){
+function load_warhouse_table(value){
     if ( $.fn.dataTable.isDataTable( '#dataable_warehouse_vendor' ) ) {
         warehouse_table = $('#dataable_warehouse_vendor').dataTable();
         warehouse_table.fnDestroy();
     }
-  
+    var token = value
     warehouse_table = $('#dataable_warehouse_vendor').DataTable({
             'paging':   true,  // Table pagination
             'ordering': true,  // Column ordering
@@ -19,7 +19,7 @@ function load_warhouse_table(){
             scrollCollapse: true,
             deferRender: true,
             orderCellsTop: true,  
-            sAjaxSource: '/warehouse_vendors/load_warehouse_vendor',
+            sAjaxSource: `/warehouse_vendors/load_warehouse_vendor?token=${token}`,
             sServerMethod: "POST",
             aoColumns: [
                 { mData: 'name' },
@@ -100,10 +100,11 @@ function initComplete(){
     } );
 }
 
-function initEditor(){
+function initEditor(value){
+    var token = value;
     var default_provider_options = [];
     var default_provider_payment = [];
-    $.getJSON('/warehouse_vendors/list?type=3', function (data) {
+    $.getJSON(`/warehouse_vendors/list?type=3&token=${token}`, function (data) {
         var user = data.user
         var payment = data.payment
         $.each(user, function (index) {
@@ -197,7 +198,7 @@ function initEditor(){
                 }
             ],
         } );
-        load_warhouse_table();
+        load_warhouse_table(token);
     });
 }
 

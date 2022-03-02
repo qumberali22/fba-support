@@ -1,7 +1,7 @@
 <% content_for :page_scripts do %>
   <script>
     $(document).ready(function(){
-      initEditor();
+      initEditor("<%= "#{@token}"%>");
     });
   </script>
 <% end %>
