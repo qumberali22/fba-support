@@ -1,9 +1,9 @@
 require 'peddler'
 
 class InboundShipmentsController < ApplicationController
-  before_action :authenticate_user!
-  before_action :set_inbound_shipment, only: [:show, :edit, :update, :destroy, :send_invoice, :add_invoice, :update_invoice_charges]
-
+  # before_action :set_inbound_shipment, only: [:show, :edit, :update, :destroy, :send_invoice, :add_invoice, :update_invoice_charges]
+  include DeviseAuthHelper
+  before_action :jwt_authentication_using_jwd_token!
   # GET /inbound_shipments
   # GET /inbound_shipments.json
   def index

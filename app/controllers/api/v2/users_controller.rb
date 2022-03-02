@@ -1,8 +1,10 @@
 class Api::V2::UsersController < ActionController::API
-  include UsersHelper
-  before_action :authenticate_user!
+  include ::UsersHelper
+  # before_action :authenticate_user!
   before_action :set_user, only: [:update, :cc_info]
   impersonates :user
+  include DeviseAuthHelper
+  before_action :jwt_authentication_using_jwd_token!, only: [:walmart_active_accounts]
 
   def index
     if current_user.admin?

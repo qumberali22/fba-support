@@ -2,17 +2,19 @@ require 'peddler'
 require "pdfkit"
 
 class TransportPlansController < ApplicationController
-  before_action :authenticate_user!
+  # before_action :authenticate_user!
+  include DeviseAuthHelper
+  before_action :jwt_authentication_using_jwd_token!
   before_action :set_shipments, only: :index
 
   def index
     @inbound_shipments = InboundShipment.all
-    if current_user.admin?
-      @selected_user = User.find_by(id: params[:user_id])
+    if @current_user.admin?
+      @selected_user = @current_user#User.find_by(id: params[:user_id])
       @inbound_shipments = @selected_user.present? ? @selected_user.inbound_shipments.all :  @inbound_shipments
       @users = User.all
     else
-      @inbound_shipments = current_user.inbound_shipments.all
+      @inbound_shipments = @current_user.inbound_shipments.all
     end
     @inbound_shipments = params[:shipment_status].nil? ? @inbound_shipments.working : (@inbound_shipments.by_status params[:shipment_status])
   end

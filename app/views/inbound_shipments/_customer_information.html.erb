@@ -37,7 +37,7 @@
     <h4><u>Missing Weight Count</u>: <%= @inbound_shipment.missing_weight_count%></h4>
   </div>
    <div class="col-md-3">
-    <%= button_to "Sync Weight", sync_missing_weights_inbound_shipment_path(@inbound_shipment.id), :method => "get", class: "btn btn-success" %>
+    <%= button_to "Sync Weight", sync_missing_weights_inbound_shipment_path(@inbound_shipment.id, @token), :method => "get", class: "btn btn-success" %>
   </div>
 
 

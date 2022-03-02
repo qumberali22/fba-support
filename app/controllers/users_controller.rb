@@ -1,16 +1,21 @@
 class UsersController < ApplicationController
   layout 'application'
-  before_action :authenticate_user!, except: :file_for_repricer
+  before_action :jwt_authentication_using_jwd_token!, except: :file_for_repricer
   skip_before_action :check_mws_keys, :check_basic_plan, :check_company
+  include DeviseAuthHelper
 
   def edit
     @user = User.find(params[:id])
   end
 
   def profile
-    @user = current_user
-    @display_mws_instructions = session.delete(:display_mws_instructions)
-    @without_cost_skus = current_user.seller_skus.valid.where(cost: nil, cost: 0).count
+      # @current_user = jwt_authentication_using_jwd_token
+      @user = @current_user
+      @display_mws_instructions = session.delete(:display_mws_instructions)
+      @without_cost_skus = @current_user.seller_skus.valid.where(cost: nil, cost: 0).count
+      respond_to do |format|
+        format.html
+    end
   end
 
   def plans
@@ -22,7 +27,7 @@ class UsersController < ApplicationController
   end
 
   def update
-    @user = User.find(params[:id])
+    @user = @current_user
     updated = @user.key_changed(params[:user])
     if params[:user][:password].blank?
       if @user.update(user_params_without_password)
