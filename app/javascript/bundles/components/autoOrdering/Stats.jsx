@@ -39,7 +39,7 @@ class Stats extends React.Component {
         } else {
           this.setState({
             isVacationStatusModalVisible: true,
-            reason,
+            reason: reason || "Enabled By User",
             link: '/react/lister/upload'
           });
         }
