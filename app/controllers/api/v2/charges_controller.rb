@@ -208,7 +208,7 @@ class Api::V2::ChargesController < ActionController::API
     user = User.find_by(id: params[:id])
     invoice_model = params[:invoice_type].constantize
     qb_creds, c_name = if invoice_model == ShipmentInvoice
-                         user.with_new_qb_account ? [user.logistics, 'affiliates'] : [user.dd_llc, 'dd_llc']
+                         user.with_new_qb_account ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
                        else
                          user.with_new_qb_account ? [user.logistics, 'logistics'] : [user.dd_llc, 'dd_llc']
                        end
