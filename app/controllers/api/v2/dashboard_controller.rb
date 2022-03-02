@@ -7,31 +7,27 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def arrived_shipments_units_graph
-    dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:recieved_unit)
-    arrived_total_sum = 0
-    stats_for_graph(arrived_total_sum,dash_board)
-    response = {success: true, arrived_units_graph: dash_board}
+    dashboard = stats_for_graph
+    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :arriving_unit).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:arriving_unit)}
     render json: response
   end
 
   def shipped_shipments_units_graph
-    dash_board = Dashboard.where(user_id: current_user.id).last(7).pluck(:dashboard_date ,:shipped_unit)
-    shipped_total_sum = 0
-    stats_for_graph(shipped_total_sum,dash_board)
-    response = {success: true, shipped_units_graph: dash_board}
+    dashboard = stats_for_graph
+    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :recieved_unit).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:recieved_unit)}
     render json: response
   end
 
-  def stats_for_graph(total_sum, dash_board)
-    dash_board.each do |entry|
-      entry[0] = Date::DAYNAMES[entry[0].wday]
-      total_sum += entry[1]
-    end
-    dash_board = dash_board.to_h
+  def stats_for_graph
+    current_user = User.find(8)
+    start_date = Date.today.to_date - 6
+    end_date = Date.today.to_date
+    week = (start_date..end_date).select{|x| x.to_date}
+    current_user.dashboards.where(dashboard_date: week)
   end
 
   def summary_for_panel
-    four_panel_summary = Dashboard.where(user_id: current_user.id).select(:arriving_shipment, :arriving_unit, :recieved_shipment, :recieved_unit, :shipped_shipment, :shipped_unit, :in_progress_shipment, :in_progress_unit)
+    four_panel_summary = current_user.dashboards.where(dashboard_date: Date.today).select(:arriving_shipment, :arriving_unit, :recieved_shipment, :recieved_unit, :shipped_shipment, :shipped_unit, :in_progress_shipment, :in_progress_unit)
     response = {success: true, four_panels_summary: four_panel_summary}
     render json: response
   end
