@@ -389,11 +389,7 @@ class UserMailer < ApplicationMailer
 
   def refresh_all_pos_completion(vendor, emails)
     @vendor = vendor
-    if @vendor.user.email.include?('mikeakrel@gmail.com')
-      mail(to: get_to_address(['mikeakrel@gmail.com', 'alexg@opulentsupply.com']), from: 'info@sales.support', subject: 'Refresh Pos Completion')
-    else
-      mail(to: get_to_address(emails.split(',')), from: 'info@sales.support', subject: 'Refresh Pos Completion')
-    end
+    mail(to: get_to_address(emails), from: 'info@sales.support', subject: 'Refresh Pos Completion')
   end
 
   def feed_processing_error(feed)
