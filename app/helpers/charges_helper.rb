@@ -6,7 +6,7 @@ module ChargesHelper
     result = {}
     begin
       headers = {
-        'Authorization': "Bearer #{refresh_access_token(creds_for)}",
+        'Authorization': "Bearer #{refresh_access_token(creds_for, user)}",
         'request-id': Digest::MD5.hexdigest(Time.now.to_f.to_s + $PID.to_s),
         'content-type': 'application/json',
         'accept': 'application/json'
@@ -34,8 +34,8 @@ module ChargesHelper
     end
   end
 
-  def refresh_access_token(creds_for)
-    creds = quickbooks_creds(creds_for)
+  def refresh_access_token(creds_for, user = nil)
+    creds = quickbooks_creds(creds_for, user)
     fetch_update_refresh_token(creds) if creds.expires_at.nil? || creds.expires_at < DateTime.now
     creds.access_token
   end
