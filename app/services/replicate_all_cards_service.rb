@@ -4,7 +4,8 @@
 class ReplicateAllCardsService
   include ChargesHelper
 
-  def initialize(user)
+  def initialize(user_id)
+    user = User.find(user_id)
     @affiliates = User.where(id: [user.id, user.affiliates.ids].flatten)
   end
 

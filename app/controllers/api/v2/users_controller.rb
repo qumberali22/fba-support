@@ -164,7 +164,7 @@ class Api::V2::UsersController < ActionController::API
   def affiliate_quickbooks_auth
     creds = quickbooks_creds('affiliates')
     update_qb_credentials(creds)
-    ReplicateAllCardsWorker.perform_async(current_user)
+    ReplicateAllCardsWorker.perform_async(current_user.id)
     render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 

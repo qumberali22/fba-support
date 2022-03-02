@@ -4,7 +4,7 @@ class ReplicateAllCardsWorker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
-  def perform(user)
-    ReplicateAllCardsService.new(user).replicate_all
+  def perform(user_id)
+    ReplicateAllCardsService.new(user_id).replicate_all
   end
 end
