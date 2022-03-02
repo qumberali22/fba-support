@@ -282,6 +282,21 @@ const reducer = (state = initialState, action) => {
         ...state
       };
     }
+    case 'GET_VACATION_STATUS_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_VACATION_STATUS_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_VACATION_STATUS_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

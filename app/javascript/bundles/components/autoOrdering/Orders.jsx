@@ -1066,6 +1066,27 @@ class OrdersGrid extends React.Component {
     this.closeUserDeliveryDateModal();
   }
 
+  toggleMissingOrders = (value) => {
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    let data = {};
+    if (value) {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: value
+      }
+    } else {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: null
+      }
+    }
+    setPageNum(1);
+    addToFilters(data);
+    getOrders();
+  }
+
   render() {
     const { orders: redOrder, markCompleted, getOrders, getSupplierSetting, suppliers, fetchShippingRates, fetchDimensions } = this.props;
     const { shippingRates, ratesLoading, dimensions } = this.props.orders;
@@ -1121,6 +1142,13 @@ class OrdersGrid extends React.Component {
               <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
                 <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
                 <Switch key='2' style={{ marginRight: 5 }} defaultChecked={uploadLabelSwitch} onChange={this.toggleCancelledOrders} />
+              </div>
+              : <></>
+            }
+            { activeTab === 'All' ? 
+              <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+                <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Missing Orders</Text>
+                <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
               </div>
               : <></>
             }
