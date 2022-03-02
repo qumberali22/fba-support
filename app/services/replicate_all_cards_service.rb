@@ -26,9 +26,7 @@ class ReplicateAllCardsService
         }
         url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
         result = send_request(url, 'post', payloads, {}, 'affiliates', affiliate)
-        unless result.to_json.include?('errors')
-          affiliate.update(with_new_qb_account: true)
-        end
+        affiliate.update(with_new_qb_account: true) if result[:code] == 200
       rescue => e
         puts e
         errored_users << { user: affiliate.id, error: result} if (result.to_json.include? 'errors') || (result.to_json.include? 'Duplicate Name Exists Error')
