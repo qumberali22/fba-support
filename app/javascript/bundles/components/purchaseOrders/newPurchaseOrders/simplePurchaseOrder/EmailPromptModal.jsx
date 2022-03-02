@@ -2,13 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Input } from 'antd';
 
 const handleOk = (props, emails) => {
-  const { saveAttachedEmails, vendorId, emailsAttached, closeModal } = props || {};
+  const { attachEmails } = props || {};
   const emailList = emails.trim().replace(/\s*,\s*/g, ",");
-  saveAttachedEmails(vendorId, emailList.split(',')).then(({ payload }) => {
-    const { success } = payload || {};
-    if (success) emailsAttached();
-    closeModal();
-  });
+  attachEmails(emailList.split(','));
 };
 
 const EmailPromptModal = (props) => {
@@ -16,7 +12,6 @@ const EmailPromptModal = (props) => {
   const {
     isModalVisible,
     closeModal,
-    savingAttachedEmails,
     vendor
   } = props || {};
   const { user } = vendor || {};
@@ -34,7 +29,7 @@ const EmailPromptModal = (props) => {
         maskClosable={true}
         closable={true}
         cancelText='Close'
-        okText={savingAttachedEmails ? 'Attaching' : 'Attach'}
+        okText='Attach'
         visible={isModalVisible}
         onOk={() => handleOk(props, emails)}
         onCancel={closeModal}

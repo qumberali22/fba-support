@@ -258,12 +258,13 @@ export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) =>
   });
 };
 
-export const refreshAllPoItems = ({ vendorId }) => (dispatch) => {
+export const refreshAllPoItems = ({ vendorId, emails }) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/refresh_all',
     params: {
-      vendor_id: vendorId
+      vendor_id: vendorId,
+      emails
     }
   }).then(({ data }) => {
     const { success, message, last_refreshed_at } = data || {};
@@ -1009,41 +1010,4 @@ export const updateIpiLimitsForStorage = (ipiStorageInfo) => (dispatch) => {
     });
     dispatch({ type: 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED' });
   })
-}
-
-export const saveAttachedEmails = (vendorId, emails) => (dispatch) => {
-  dispatch({ type: 'SAVE_ATTACHED_EMAILS_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: '/api/v2/purchase_orders/refresh_all',
-    params: {
-      vendor_id: vendorId,
-      emails
-    }
-  }).then(({ data }) => {
-    const { success, message } = data || {};
-    if (success) {
-      notification.success({
-        message: 'SAVE ATTACHED EMAILS',
-        description: message || 'Successfully Attached',
-        top: 65
-      });
-      return dispatch({ type: 'SAVE_ATTACHED_EMAILS_SUCCESS', payload: { success } });
-    }
-
-    notification.error({
-      message: 'SAVE ATTACHED EMAILS',
-      description: message || 'Failed To Save',
-      top: 65
-    });
-    return dispatch({ type: 'SAVE_ATTACHED_EMAILS_FAILED', payload: { success } });
-  }).catch((error) => {
-    notification.error({
-      message: 'SAVE ATTACHED EMAILS',
-      description: error.message,
-      top: 65
-    });
-    return dispatch({ type: 'SAVE_ATTACHED_EMAILS_FAILED', payload: { success: false } });
-  });
 }

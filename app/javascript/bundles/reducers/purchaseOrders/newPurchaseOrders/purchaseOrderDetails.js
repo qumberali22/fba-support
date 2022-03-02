@@ -41,8 +41,7 @@ const initialState = {
     used_footwear_storage: '',
     last_updated_at: ''
   },
-  fetchingIpiStorageInformation: false,
-  savingAttachedEmails: false
+  fetchingIpiStorageInformation: false
 };
 
 const purchaseOrderDetails = (state = initialState, action) => {
@@ -360,19 +359,6 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false
       };
-    }
-    case 'SAVE_ATTACHED_EMAILS_REQUEST': {
-      return {
-        ...state,
-        savingAttachedEmails: true
-      }
-    }
-    case 'SAVE_ATTACHED_EMAILS_SUCCESS':
-    case 'SAVE_ATTACHED_EMAILS_FAILED': {
-      return {
-        ...state,
-        savingAttachedEmails: false
-      }
     }
     default:
       return state;

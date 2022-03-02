@@ -2051,9 +2051,9 @@ class Grid extends React.Component {
             <EmailPromptModal
               isModalVisible={isEmailPromptModalVisible}
               closeModal={() => this.setState({ isEmailPromptModalVisible: false })}
-              emailsAttached={() => {
-                refreshAllPoItems({ vendorId }).then((last_refreshed_at) => {
-                  last_refreshed_at && this.setState({ lastRefreshedAt: last_refreshed_at });
+              attachEmails={(emails) => {
+                refreshAllPoItems({ vendorId, emails }).then((last_refreshed_at) => {
+                  last_refreshed_at && this.setState({ lastRefreshedAt: last_refreshed_at, isEmailPromptModalVisible: false });
                 });
               }}
               {...this.props}
