@@ -127,7 +127,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def refresh_all
-    render json: {success: false, message: "Missing Params!"} if params[:vendor_id].nil? || params['emails'].blank?
+    byebug
+    ((render json: {success: false, message: "Missing Params!"}, status: 422);return) if params[:vendor_id].nil? || params['emails'].blank?
     vendor = Vendor.find_by(id: params[:vendor_id])
     vendor.update(last_refreshed_at: DateTime.now) if vendor.present?
     PoRefreshWorker.perform_async(vendor.id, params['emails'])
