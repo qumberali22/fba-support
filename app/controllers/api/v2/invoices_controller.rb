@@ -88,13 +88,16 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def users
-    if current_user.admin?
+    response = if current_user.is_affiliate_manager?
+      @users = current_user.affiliates.push(current_user)
+      { users: users_hash(@users) }
+    elsif current_user.is_owner?
       @users = User.joins(inbound_shipments: :shipment_invoice).distinct
-      response = {
+      {
         users: users_hash(@users)
       }
     else
-      response = {
+      {
         status: 404,
         message: "You are not allowed to do this action",
         users: []

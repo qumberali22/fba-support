@@ -206,6 +206,7 @@ class Api::V2::ChargesController < ActionController::API
 
   def create_charge
     user = User.find_by(id: params[:id])
+    invoice_model = params[:invoice_type].constantize
     qb_creds, c_name = if invoice_model == ShipmentInvoice
                          user.with_new_qb_account ? [user.logistics, 'affiliates'] : [user.dd_llc, 'dd_llc']
                        else
@@ -217,7 +218,6 @@ class Api::V2::ChargesController < ActionController::API
       return
     end
 
-    invoice_model = params[:invoice_type].constantize
     invoice_object = invoice_model.find_by(id: params[:invoice_id])
     if invoice_object.user != user
       response = {

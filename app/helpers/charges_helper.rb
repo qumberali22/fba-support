@@ -23,7 +23,7 @@ module ChargesHelper
       raise 'Request Failed' if (result.to_json.include? 'errors') || (result.to_json.include? 'Duplicate Name Exists Error')
 
       { result: result.present? ? result : {}, message: 'Completed Successfully', code: 200 }
-    rescue StandardError => e
+    rescue StandardError => ex
       error_response = result.dig('errors') || result.dig('Fault', 'Error')
       error_response = error_response.present? ? error_response[0]['message'] || error_response[0]['Message'] : ''
       message = "#{ex.message} #{error_response.to_s}"
@@ -65,7 +65,7 @@ module ChargesHelper
       params = { 'DisplayName' => user.email }
       url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
       customer = send_request(url, 'post', params, {}, creds_for, user)
-      current_user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]['Customer']['Id'])
+      user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]['Customer']['Id'])
     rescue StandardError => e
       puts e.message
     end
@@ -85,7 +85,7 @@ module ChargesHelper
     user = current_user.presence unless user.nil? || current_user.present?
     return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
 
-    affiliate_manager_id = user.is_affiliate_manager ? user : user.affiliate_manager
+    affiliate_manager_id = user.is_affiliate_manager ? user : user.affiliate_manager if user.present?
     affiliate_manager_id = user if affiliate_manager_id.nil?
     Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
   end

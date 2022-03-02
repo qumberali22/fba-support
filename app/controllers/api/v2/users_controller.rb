@@ -1,5 +1,5 @@
 class Api::V2::UsersController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   before_action :set_user, only: [:update, :cc_info]
   impersonates :user
@@ -162,9 +162,9 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def affiliate_quickbooks_auth
-    creds = quickbooks_creds('affiliate')
+    creds = quickbooks_creds('affiliates')
     update_qb_credentials(creds)
-    ReplicateAllCardsService.new(current_user).perform_async
+    ReplicateAllCardsWorker.perform_async(current_user)
     render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
@@ -204,7 +204,7 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def quickbooks_creds(creds_for)
-    return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliate')
+    return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliates')
 
     affiliate_manager_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
     affiliate_manager_id = current_user.id if affiliate_manager_id.nil?
