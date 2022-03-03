@@ -10,16 +10,27 @@ const { Option } = Select;
 const { confirm } = Modal;
 const { Text } = Typography;
 
+const url = new URL(window.location.href);
+const paymentStatus = url.searchParams.get('status');
 
 class Grid extends React.Component {
 
   componentDidMount() {
     const { getTwoStepInvoices, resetFilters, addToFilters } = this.props || {};
     resetFilters();
-    const data = {
-      field: "tab",
-      operator: "equal",
-      value: 'All'
+    let data = {};
+    if (paymentStatus) {
+      data = {
+        field: "statusTab",
+        operator: "equal",
+        value: paymentStatus
+      }
+    } else {
+      data = {
+        field: "tab",
+        operator: "equal",
+        value: 'All'
+      }
     }
     addToFilters(data);
     getTwoStepInvoices(false);
@@ -304,6 +315,17 @@ class Grid extends React.Component {
     getTwoStepInvoices(false);
   }
 
+  changeInvoiceStatus = (invoiceStatus) => {
+    const { addToFilters, getTwoStepInvoices } = this.props;
+    const data = {
+      field: "statusTab",
+      operator: "equal",
+      value: invoiceStatus
+    }
+    addToFilters(data);
+    getTwoStepInvoices(false);
+  }
+  
   render() {
     const { pagination, total_records, invoices, fetching } = this.props;
     return (
@@ -312,6 +334,17 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Two Step Invoices'
           extra={[
+            <Select
+              key='1'
+              allowClear
+              style={{ width: '125px' }}
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder='Select Status'
+              value={paymentStatus && paymentStatus}
+              onChange={this.changeInvoiceStatus}>
+              <Option value='paid'>Paid</Option>
+              <Option value='notPaid'>Not Paid</Option>
+            </Select>,
             <DatePicker key='1' format='DD/MMMM/YYYY' onChange={this.onDateChange} style={{ width: 150, marginRight: 5 }} placeholder='Select Date' />
           ]}
         />
