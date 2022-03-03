@@ -5,6 +5,13 @@ class Api::V2::InvoicesController < ActionController::API
   impersonates :user
 
   def index
+    if params[:shipment_invoice_id].present?
+      render json: {
+        success: true,
+        invoice: ShipmentInvoice.find(params[:shipment_invoice_id]),
+      }, status: 200
+      return
+    end
     @invoices = current_user_invoices
     filter_records
     sort_records
