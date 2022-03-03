@@ -116,7 +116,7 @@ class User < ApplicationRecord
   belongs_to :subscription
 
   has_one :own_information
-
+  has_many :dashboards
   has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
