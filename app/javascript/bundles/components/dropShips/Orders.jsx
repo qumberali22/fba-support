@@ -431,7 +431,7 @@ class Orders extends Component {
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse } = this.props;
     const { isVAModalVisible, activeOrder } = this.state;
 
     return (
@@ -546,14 +546,15 @@ class Orders extends Component {
             </Row>
           </div>
         </div>
-        <VAProcessingForm
+        {isVAModalVisible && <VAProcessingForm
          isVAModalVisible={isVAModalVisible}
          closeVAModal={this.closeVAModal}
          getOrders={getOrders}
          activeOrder={activeOrder}
          setting={setting}
          markCompleted={markCompleted}
-        />
+         getNearestWarehouse={getNearestWarehouse}
+        />}
       </Fragment>
     );
   }

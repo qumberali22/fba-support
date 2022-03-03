@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Col, Input, Typography, InputNumber, Button, Modal, Form, Select, Divider } from 'antd';
+import { Row, Col, Input, Typography, InputNumber, Button, Modal, Form, Select, Divider, Card } from 'antd';
 const { Text } = Typography;
 import { round } from 'lodash';
 const { Option } = Select;
@@ -18,10 +18,25 @@ class VAModal extends React.Component {
     },
     formFilled: false,
     selectedAddress: null,
-    isVAModalVisible: false
+    isVAModalVisible: false,
+    isAddressModalVisible: true,
+    warehouseAddress: {},
+    highlightColor: '#e9f6fc',
   }
 
   componentDidMount() {
+    const { getNearestWarehouse, activeOrder } = this.props;
+    let { user: { loginEmail }, sourceOrderAddress, warehouseId } = activeOrder.order;
+    let postalCode = sourceOrderAddress.postalCode.split("-")[0];
+    if (!warehouseId) {
+      getNearestWarehouse(loginEmail, postalCode).then(({payload}) => {
+        const { response } = payload;
+        this.setState({warehouseAddress: response})
+      })
+    } else {
+      this.setState({isAddressModalVisible: false})
+    }
+
   }
 
   componentDidUpdate(prevProps) {
@@ -29,7 +44,7 @@ class VAModal extends React.Component {
     const { formFilled, formData } = this.state;
 
     if (activeOrder && !formFilled) {
-      const { form: { setFieldsValue }, activeOrder } = this.props;
+      const { form: { setFieldsValue } } = this.props;
       setFieldsValue({
         ...formData,
         orderTotal: 0
@@ -46,12 +61,16 @@ class VAModal extends React.Component {
 
   handleSubmitForVA = (e) => {
     e.preventDefault();
-    const { form, activeOrder } = this.props;
+    const { form, activeOrder, updateOrder } = this.props;
+    const { selectedAddress , warehouseAddress } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       const { markCompleted, getOrders } = this.props;
       if (!err) {
         if (activeOrder) {
-          const data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
+          let data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
+          if (selectedAddress === 'warehouse') {
+            data.warehouseId = warehouseAddress.id
+          }
           markCompleted(data).then(() => {
             getOrders();
             this.cancelVAUpdate();
@@ -250,9 +269,90 @@ class VAModal extends React.Component {
     closeVAModal();
     this.setState({ formFilled: false });
   }
+  
+  handleWarehouseChange = (id) => {
+    if (id) {
+      this.setState({selectedAddress: 'warehouse'});
+    } else {
+      this.setState({selectedAddress: 'customer'});
+    }
+  } 
+
+  renderWarehouseForm = () => {
+    const { activeOrder } = this.props;
+    const { warehouseAddress, selectedAddress, highlightColor } = this.state;
+    let { name, address1, address2, city, country, state, postalCode, phoneNo } = activeOrder?.order?.sourceOrderAddress || {};
+    let { id: warehouseId, name: warehouseName, address1: warehouseAddress1, address2: warehouseAddress2, city: WarehouseCity, country: WarehouseCountry, state: WarehouseState, postalCode: WarehousePostalCode, phoneNo: WarehousePhoneNo } = warehouseAddress || {};
+    
+    return (
+      <div>
+        <Row style={{ marginBottom: '20px', marginLeft: '59px'}}>
+          <Text strong>Select Two Step Warehouse Address if you want your order to process by warehouse:</Text>
+        </Row>
+        <Divider />
+        <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'space-around' }}>
+          <Card 
+            title="2-Step Warehouse Address"
+            hoverable bordered={false}
+            style={{ 
+              width: 320,
+              backgroundColor: `${selectedAddress === 'warehouse' ? highlightColor : ''}`
+            }}
+            onClick={() => this.handleWarehouseChange(warehouseId)}
+          >
+            <div style={{ display: 'grid', textAlign: 'initial' }}>
+              <Text>Name: {warehouseName || "N/A"}</Text>
+              <Text>Phone No: {WarehousePhoneNo || "N/A"}</Text>
+              <Text>Address 1: {warehouseAddress1 || "N/A"}</Text>
+              <Text>Address 2: {warehouseAddress2 || "N/A"}</Text>
+              <Text>Postal Code: {WarehousePostalCode || "N/A"}</Text>
+              <Text>City: {WarehouseCity || "N/A"}</Text>
+              <Text>State: {WarehouseState || "N/A"}</Text>
+              <Text>Country: {WarehouseCountry || "N/A"}</Text>
+            </div>
+          </Card>
+          <Card
+            title="Customer Address"
+            hoverable bordered={false}
+            style={{ 
+              width: 320,
+              backgroundColor: `${selectedAddress === 'customer' ? highlightColor : ''}`
+            }}
+            onClick={() => this.handleWarehouseChange(null)}
+          >
+            <div style={{ display: 'grid', textAlign: 'initial' }}>
+              <Text>Name: {name || "N/A"}</Text>
+              <Text>Phone No: {phoneNo.split(" ")[1] || "N/A"}</Text>
+              <Text>Address 1: {address1 || "N/A"}</Text>
+              <Text>Address 2: {address2 || "N/A"}</Text>
+              <Text>Postal Code: {postalCode.split('-')[0] || "N/A"}</Text>
+              <Text>City: {city || "N/A"}</Text>
+              <Text>State: {state || "N/A"}</Text>
+              <Text>Country: {country || "N/A"}</Text>
+            </div>
+          </Card>
+        </div>
+        <Divider />
+        <Row style={{ alignItems: 'center', justifyContent: 'end' }}>
+          <Button
+            style={{ width: '100px', marginRight: '58px'}}
+            icon="save"
+            size='large'
+            htmlType="submit"
+            type="primary"
+            disabled={!selectedAddress}
+            onClick={() => this.setState({isAddressModalVisible: false})}
+          >
+            Next
+          </Button>
+        </Row>
+      </div>
+    )
+  }
 
   renderModalForVA = () => {
     const { isVAModalVisible } = this.props;
+    const { isAddressModalVisible } = this.state;
     return (
       <div>
         <Modal
@@ -266,7 +366,10 @@ class VAModal extends React.Component {
           destroyOnClose={true}
           onCancel={this.cancelVAUpdate}
         >
-          { isVAModalVisible && this.renderFormVA()}
+          {
+            isAddressModalVisible ? this.renderWarehouseForm()
+            : this.renderFormVA()
+          }
         </Modal>
       </div>
     );

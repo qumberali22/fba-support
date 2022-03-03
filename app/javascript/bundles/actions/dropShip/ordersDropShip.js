@@ -211,9 +211,12 @@ export const getSupplierSetting = () => (dispatch, getState) => {
       return dispatch({ type: 'FETCHING_SUPPLIER_SETTING_SUCCESS', payload: { setting: setting[0] } });
     }
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
     notification.error({
       message: 'FETCHING Supplier Settings FAILED',
-      description: error.message || 'Fetching Supplier Settings Failed',
+      description: message || 'Fetching Supplier Settings Failed',
       top: 65
     });
     dispatch({ type: 'FETCHING_SUPPLIER_SETTING_FAILED' });
@@ -221,27 +224,103 @@ export const getSupplierSetting = () => (dispatch, getState) => {
   })
 }
 
-export const markCompleted = (data) => (dispatch, getState) => {
+export const updateOrder = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
-  dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
+  dispatch({ type: 'UPDATING_ORDER_REQUEST' });
   return axios({
-    method: 'POST',
-    data: data,
-    url: `${process.env.AO_API_URL}/order/mark-completed`,
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/update-order`,
     headers: {
       'Authorization': `Bearer ${authToken}`
     }
   }).then(({ data }) => {
-    if (data) {
-      return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
-    }
+    const { success } = data;
+    return dispatch({ type: 'UPDATING_ORDER_SUCCESS', payload: { success } });
   }).catch((error) => {
-    notification.error({
-      message: 'Mark completed FAILED',
-      description: error.message || 'Mark completed Failed',
-      top: 65
-    });
-    dispatch({ type: 'ORDER_COMPLETE_FAILED' });
-    return { error };
+    return dispatch({ type: 'UPDATING_ORDER_FAILED', payload: { success: false } });
+  });
+};
+
+export const markCompleted = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
+  return axios({
+    method: 'PATCH',
+    data: data,
+    url: `${process.env.AO_API_URL}/update-order`,
+    headers: {
+      'Authorization': `Bearer ${authToke}`
+    }
+  }).then(({success}) => {
+    console.log("🚀 ~ file: ordersDropShip.js ~ line 238 ~ markCompleted ~ success", success)
+    // return axios({
+    //   method: 'POST',
+    //   data: data,
+    //   url: `${process.env.AO_API_URL}/order/mark-completed`,
+    //   headers: {
+    //     'Authorization': `Bearer ${authToken}`
+    //   }
+    // }).then(({ data }) => {
+    //   if (data) {
+    //     return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
+    //   }
+    // }).catch((error) => {
+    //   const { response } = error || {};
+    //   const { data } = response || {};
+    //   const { message } = data || {};
+    //   notification.error({
+    //     message: 'Mark completed FAILED',
+    //     description: message || 'Mark completed Failed',
+    //     top: 65
+    //   });
+    //   dispatch({ type: 'ORDER_COMPLETE_FAILED' });
+    //   return { error };
+    // })
+  })
+}
+
+export const getNearestWarehouse = (email, zipCode) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'GET_WAREHOUSE_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: '/api/v2/affiliates/manager',
+    data: {
+      emails: [email]
+    }
+  }).then(({ data: { data: resData } }) => {
+    const affiliateData = resData?.find(item => item.email == email);
+    return axios({
+      method: 'POST',
+      url: `${process.env.AO_API_URL}/order/get-nearest-warehouse`,
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      },
+      data: { affiliateId: affiliateData?.affiliate_manager, zipCode }
+    }).then(({ data }) => {
+      const { response } = data;
+      if (response) {
+        return dispatch({ type: 'GET_WAREHOUSE_SUCCESS', payload: data });
+      } else {
+        notification.error({
+          message: 'Get Warehouse Failed',
+          description: 'Get Warehouse Failed',
+          top: 65
+        });
+        return dispatch({ type: 'GET_WAREHOUSE_FAILED', payload: data });
+      }
+    }).catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+      notification.error({
+        message: 'Get Warehouse Failed',
+        description: message || 'Get Warehouse Failed',
+        top: 65
+      });
+      dispatch({ type: 'GET_WAREHOUSE_FAILED' });
+      return { error };
+    })
   })
 }

@@ -542,6 +542,47 @@ class OrdersGrid extends React.Component {
         },
       ]
     }, {
+      headerName: 'Fees',
+      children: [
+        {
+          headerName: 'Source Tax',
+          field: 'supplierOrder.tax',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Shipping Fee',
+          field: 'supplierOrder.shippingCost',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Source Promotions',
+          field: 'supplierOrder.promotions',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Packaging Fee',
+          field: 'packagingFee',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Two Step Shipping Fee',
+          width: 150,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const { shippingFee, actualShippingFee } = data || {};
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {this.formatAmount(actualShippingFee ? actualShippingFee : shippingFee)}
+            </div>
+            )
+          }
+        }
+      ]
+    }, {
       headerName: "Notes",
       field: "notes",
       width: 150,
