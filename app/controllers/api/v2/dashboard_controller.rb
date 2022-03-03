@@ -19,7 +19,6 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def stats_for_graph
-    current_user = User.find(8)
     start_date = Date.today.to_date - 6
     end_date = Date.today.to_date
     week = (start_date..end_date).select{|x| x.to_date}
