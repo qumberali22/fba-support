@@ -8,11 +8,9 @@ function AccountSettingsGrid(props) {
 
   const [currentClientSecret, setCurrentClientSecret] = useState('');
   const [currentClientId, setCurrentClientId] = useState('');
-  const [currentRealmId, setCurrentRealmId] = useState('');
 
   const [isClientSecretUpdated, setIsClientSecretUpdated] = useState(false);
   const [isClientIdUpdated, setIsClientIdUpdated] = useState(false);
-  const [isRealmIdUpdated, setIsRealmIdUpdated] = useState(false);
 
   const handleUpdateAccountSettings = () => {
     validateFieldsAndScroll((err, values) => {
@@ -21,7 +19,6 @@ function AccountSettingsGrid(props) {
           const { auth_url } = payload || {};
           setIsClientSecretUpdated(false);
           setIsClientIdUpdated(false);
-          setIsRealmIdUpdated(false);
           auth_url && window.open(auth_url, '_blank');
         });
       }
@@ -30,10 +27,9 @@ function AccountSettingsGrid(props) {
 
   useEffect(() => {
     getAccountSettingDetails().then(({ payload }) => {
-      const { client_secret, client_id, realm_id } = payload || {};
+      const { client_secret, client_id } = payload || {};
       setCurrentClientSecret(client_secret);
       setCurrentClientId(client_id);
-      setCurrentRealmId(realm_id);
     })
   }, [])
 
@@ -75,26 +71,11 @@ function AccountSettingsGrid(props) {
                     )}
                   </Form.Item>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Form.Item style={{ width: '70%', marginBottom: 0 }}>
-                    {getFieldDecorator('realm_id', {
-                      rules: [{ required: true, message: 'Please Enter Realm ID' }],
-                      initialValue: currentRealmId
-                    }
-                    )(
-                      <Input
-                        placeholder="Please Enter Realm ID"
-                        addonBefore={<b>Realm ID</b>}
-                        onChange={(e) => e.target.value != (currentRealmId || '') ? setIsRealmIdUpdated(true) : setIsRealmIdUpdated(false)}
-                      />
-                    )}
-                  </Form.Item>
-                </div>
               </Card>
               <Button
                 style={{ float: "right", margin: "0px 10px 0px 0px" }}
                 onClick={handleUpdateAccountSettings}
-                disabled={!(isClientSecretUpdated || isClientIdUpdated || isRealmIdUpdated)}
+                disabled={!(isClientSecretUpdated || isClientIdUpdated)}
               >
                 Connect
               </Button>

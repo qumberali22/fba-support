@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const updateAccountSettingDetails = ({ client_secret, client_id, realm_id }) => (dispatch) => {
+export const updateAccountSettingDetails = ({ client_secret, client_id }) => (dispatch) => {
   dispatch({ type: 'UPDATING_AFFILIATE_ACCOUNT_SETTING_DETAILS_REQUEST' });
 
   return axios({
@@ -9,8 +9,7 @@ export const updateAccountSettingDetails = ({ client_secret, client_id, realm_id
     url: '/api/v2/affiliates/add_qb',
     data: {
       client_secret,
-      client_id,
-      realm_id
+      client_id
     }
   }).then(({ data }) => {
     const { success, message, auth_url } = data || {};
