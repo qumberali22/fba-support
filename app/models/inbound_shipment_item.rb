@@ -190,9 +190,16 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def warehouse_address
-    return "N/A" if outbound_shipments.blank? || outbound_shipments.last.workable.nil? || outbound_shipments.last.workable.pending_po_index.nil?
+    wo = outbound_shipments.where(workable_type: 'PendingPo').last
+    return "N/A" if wo.nil?
 
     wo.workable.pending_po_index.warehouse_address
+  end
+
+  def bundle_quantity
+    return 0 if outbound_shipments.blank?
+
+    outbound_shipments.last.bundle_quantity
   end
 
   def prep_instructions
