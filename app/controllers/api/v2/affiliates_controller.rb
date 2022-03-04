@@ -120,7 +120,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def remove_affiliates
     affiliate = User.find_by(id: params[:id])
-    affiliate.update(affiliate_manager_id: nil)
+    affiliate.update(affiliate_manager_id: nil, with_new_qb_account: false)
     render json: {
       success: true,
       affiliate: affiliate
