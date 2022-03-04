@@ -284,14 +284,14 @@ const InvoicePdfPreview = (props) => {
             <div style={{ float: 'left' }}>
               {pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
             </div>
-            <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
+            {/* <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
               {
                 pdfType === 'salesOrder' &&
                 <Checkbox disabled={(salesConfirmationEmailSentAt || isInvoiceAlreadyCharged || Number(balanceDue) <= 0) ? true : false} checked={isSkipSurcharged} onChange={({ target }) => handleSkipCreditSubCharge(skipCreditSubCharge, pendingPoIndexId, target.checked)}>
                   Skip credit surcharge
                 </Checkbox>
               }
-            </div>
+            </div> */}
           </div>
         }
         width='70%'
