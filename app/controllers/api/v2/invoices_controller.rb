@@ -1,5 +1,5 @@
 class Api::V2::InvoicesController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   before_action :generate_invoices_folder, only: :email_invoice
   impersonates :user
