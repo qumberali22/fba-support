@@ -246,37 +246,27 @@ export const markCompleted = (data) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'ORDER_COMPLETE_REQUEST' })
   return axios({
-    method: 'PATCH',
+    method: 'POST',
     data: data,
-    url: `${process.env.AO_API_URL}/update-order`,
+    url: `${process.env.AO_API_URL}/order/mark-completed`,
     headers: {
-      'Authorization': `Bearer ${authToke}`
+      'Authorization': `Bearer ${authToken}`
     }
-  }).then(({success}) => {
-    console.log("🚀 ~ file: ordersDropShip.js ~ line 238 ~ markCompleted ~ success", success)
-    // return axios({
-    //   method: 'POST',
-    //   data: data,
-    //   url: `${process.env.AO_API_URL}/order/mark-completed`,
-    //   headers: {
-    //     'Authorization': `Bearer ${authToken}`
-    //   }
-    // }).then(({ data }) => {
-    //   if (data) {
-    //     return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
-    //   }
-    // }).catch((error) => {
-    //   const { response } = error || {};
-    //   const { data } = response || {};
-    //   const { message } = data || {};
-    //   notification.error({
-    //     message: 'Mark completed FAILED',
-    //     description: message || 'Mark completed Failed',
-    //     top: 65
-    //   });
-    //   dispatch({ type: 'ORDER_COMPLETE_FAILED' });
-    //   return { error };
-    // })
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'ORDER_COMPLETE_SUCCESS' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+    notification.error({
+      message: 'Mark completed FAILED',
+      description: message || 'Mark completed Failed',
+      top: 65
+    });
+    dispatch({ type: 'ORDER_COMPLETE_FAILED' });
+    return { error };
   })
 }
 
@@ -322,5 +312,35 @@ export const getNearestWarehouse = (email, zipCode) => (dispatch, getState) => {
       dispatch({ type: 'GET_WAREHOUSE_FAILED' });
       return { error };
     })
+  })
+}
+
+export const updateSupplierOrder = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATE_SUPPLIER_ORDER_REQUEST' })
+  return axios({
+    method: 'PATCH',
+    data: data,
+    url: `${process.env.AO_API_URL}/order/update-supplier-order`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      notification.success({
+        message: 'Updating Supplier Order',
+        description: 'Successfully Updated Supplier Order',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_SUPPLIER_ORDER_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE SUPPLIER ORDER FAILED',
+      description: error.message || 'Update Supplier Order Failed',
+      top: 65
+    });
+    dispatch({ type: 'UPDATE_SUPPLIER_ORDER_FAILED' });
+    return { error };
   })
 }

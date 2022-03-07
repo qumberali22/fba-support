@@ -596,6 +596,18 @@ class OrdersGrid extends React.Component {
       },
     },
     {
+      headerName: 'Label Tracking Id',
+      width: 160,
+      cellRendererFramework: ({data}) => {
+        const { order } = data;
+        return (
+          <div >
+            {order && order.trackingId ? order.trackingId : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Warehouse Delivery Date',
       field: 'estimatedDeliveryDate',
       width: 160,
