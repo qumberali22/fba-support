@@ -583,7 +583,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id / Customer Name">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
