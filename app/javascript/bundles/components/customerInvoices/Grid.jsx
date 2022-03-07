@@ -146,53 +146,62 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = (invoiceId, node) => {
-    if (invoiceId) {
-      const { approveInvoice, getCustomerInvoices } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to approve this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          approveInvoice(invoiceId, moment().format('LL')).then(() => {
-            getCustomerInvoices();
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
+    return new Promise((resolve, reject) => {
+      if (invoiceId) {
+        const { approveInvoice, getCustomerInvoices } = this.props;
+        confirm({
+          okText: 'Yes',
+          cancelText: 'No',
+          title: 'Are you sure you want to approve this invoice?',
+          onOk() {
+            nodeToBeUpdated = node;
+            approveInvoice(invoiceId, moment().format('LL')).then(() => {
+              getCustomerInvoices().then(() => resolve(true));
+            });
+          },
+          onCancel() {
+            reject(false);
+          },
+        });
+      }
+      else {
+        notification.warning({
+          message: 'Invoice Approval',
+          description: 'Invalid Invoice',
+          top: 65
+        });
+        reject(false);
+      }
+    })
   }
 
   showUnApproveConfirm = (invoiceId, node) => {
-    if (invoiceId) {
-      const { unapproveInvoice, getCustomerInvoices } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to unapprove this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          unapproveInvoice(invoiceId).then(() => {
-            getCustomerInvoices();
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
+    return new Promise((resolve, reject) => {
+      if (invoiceId) {
+        const { unapproveInvoice, getCustomerInvoices } = this.props;
+        confirm({
+          okText: 'Yes',
+          cancelText: 'No',
+          title: 'Are you sure you want to unapprove this invoice?',
+          onOk() {
+            nodeToBeUpdated = node;
+            unapproveInvoice(invoiceId).then(() => {
+              getCustomerInvoices().then(() => resolve(true));
+            });
+          },
+          onCancel() {
+            reject(false);
+          },
+        });
+      } else {
+        notification.warning({
+          message: 'Invoice Approval',
+          description: 'Invalid Invoice',
+          top: 65
+        });
+        reject(false);
+      }
+    })
   }
 
   selectDate = (updatedDate, shipment_id) => {
@@ -430,7 +439,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ value }) => {
         return (
           <div>
-            { value}
+            {value}
             <Icon type="edit" style={{ float: 'left', fontSize: '12px', marginTop: '5px', paddingRight: '4px' }} />
           </div>
         )
@@ -453,7 +462,11 @@ class Grid extends React.Component {
                 <Button
                   style={{ width: 35 }}
                   size='small'
-                  onClick={() => this.showApproveConfirm(id, node)}>
+                  onClick={() => {
+                    this.showApproveConfirm(id, node).then((res) => {
+                      res && this.gridApi.refreshCells({ rowNodes: [node], force: true });
+                    })
+                  }}>
                   <Icon type='check-circle' />
                 </Button>
               </Tooltip>
@@ -465,7 +478,11 @@ class Grid extends React.Component {
                 <Button
                   style={{ width: 35, marginRight: 5 }}
                   size='small'
-                  onClick={() => this.showUnApproveConfirm(id, node)}>
+                  onClick={() => {
+                    this.showUnApproveConfirm(id, node).then((res) => {
+                      res && this.gridApi.refreshCells({ rowNodes: [node], force: true });
+                    })
+                  }}>
                   <Icon type="close-square" />
                 </Button>
               </Tooltip>
@@ -566,7 +583,7 @@ class Grid extends React.Component {
   handleAchive = ({ id, archived, node }) => {
     const { updateInvoice, getCustomerInvoices } = this.props;
     updateInvoice(id, 'archived', !archived).then(() => {
-      getCustomerInvoices();
+      getCustomerInvoices().then(() => this.gridApi.refreshCells({ rowNodes: [node], force: true }));
     })
   }
 
@@ -669,7 +686,7 @@ class Grid extends React.Component {
       current_default_source_bank
     }).then(() => {
       this.closeModalForChargeAmount();
-      getCustomerInvoices();
+      getCustomerInvoices().then(() => this.gridApi.refreshCells({ rowNodes: [selectedRow], force: true }));
     });
   }
   showShipmentUsersDropdown = () => {
