@@ -1,7 +1,7 @@
 import React from 'react';
-import UploadPurchaseOrderContainer from './newPurchaseOrderContainers/uploadPurchaseOrderContainer.jsx';
-import SimplePurchaseOrderContainer from './newPurchaseOrderContainers/simplePurchaseOrderContainer.jsx';
-import PendingPurchaseOrderContainer from './newPurchaseOrderContainers/pendingPurchaseOrderContainer.jsx';
+import UploadPurchaseOrderContainer from './newPurchaseOrderContainers/uploadPurchaseOrderContainer';
+import SimplePurchaseOrderContainer from './newPurchaseOrderContainers/simplePurchaseOrderContainer';
+import PendingPurchaseOrderContainer from './newPurchaseOrderContainers/pendingPurchaseOrderContainer';
 
 class NewPurchaseOrdersContainer extends React.Component {
     render(){
