@@ -2,7 +2,7 @@ import React, { Component, Fragment } from 'react';
 import { PageHeader, Spin, Row, Col, Pagination, Button, Icon, Select, Input, Tooltip, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment'
-import AddToInternalStorageGrid from './addToInternalStorage';
+import AddToInternalStorageGrid from './addToInternalStorage.jsx';
 
 const { Option } = Select
 const { Group } = Input

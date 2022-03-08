@@ -4,9 +4,9 @@ import { AgGridReact } from 'ag-grid-react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
-import AddToInternalStorageGrid from './addToInternalStorage';
-import ArrivalModal from './ArrivalModal';
-import SuperSelect from '../customComponents/SuperSelect';
+import AddToInternalStorageGrid from './addToInternalStorage.jsx';
+import ArrivalModal from './ArrivalModal.jsx';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 import moment from 'moment';
 import _ from 'lodash';
 

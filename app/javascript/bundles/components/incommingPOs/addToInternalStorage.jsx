@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Drawer, Spin, Pagination, Button, Icon, Select, InputNumber, Tooltip, Modal, Form, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import HistoryModal from './HistoryModal';
+import HistoryModal from './HistoryModal.jsx';
 
 const { Group } = Input;
 const { Option } = Select;

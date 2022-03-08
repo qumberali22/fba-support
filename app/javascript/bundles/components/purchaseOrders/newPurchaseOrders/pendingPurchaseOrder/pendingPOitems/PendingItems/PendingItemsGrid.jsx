@@ -7,10 +7,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
 
-import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
-import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
-import ShipmentContent from './ShipmentContent';
-import RecipientFormModal from './RecipientFormModal';
+import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal.jsx';
+import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal.jsx';
+import ShipmentContent from './ShipmentContent.jsx';
+import RecipientFormModal from './RecipientFormModal.jsx';
 import { wholeNumber } from '../../../../../../../utils/regex';
 import { CONDITION_TYPE } from '../../../../../../constants/products'
 import thirtyUpLabels from '../../../../../../../utils/utils';

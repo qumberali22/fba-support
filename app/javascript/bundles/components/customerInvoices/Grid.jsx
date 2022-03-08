@@ -4,8 +4,8 @@ import moment from 'moment';
 import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider, Tag, Drawer } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
-import ShipmentInovicesState from './Stats';
-import AggregateStats from './Aggregated_Stats';
+import ShipmentInovicesState from './Stats.jsx';
+import AggregateStats from './Aggregated_Stats.jsx';
 import { exportAsXlsx } from '../../actions/utils/export';
 
 const { confirm } = Modal;

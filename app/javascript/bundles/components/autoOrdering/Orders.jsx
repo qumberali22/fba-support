@@ -3,12 +3,11 @@ import XLSX from 'xlsx';
 import { Alert, Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
 import { notification, Form, Button, Select, PageHeader, Switch, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
-const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
-import { round, invert, isNull } from 'lodash'
+import { round, invert, isNull } from 'lodash';
 import moment from 'moment';
 import AWS from "aws-sdk";
-import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus';
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
 import LabelIcon from '@material-ui/icons/Label';
@@ -18,16 +17,18 @@ import InfoIcon from '@material-ui/icons/Info';
 import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
-import VAProcessingForm from './VAProcessingForm';
-import VerifyMatchForm from './VerifyMatchForm';
-import LabelProcessingForm from './LabelProcessingForm';
+import VAProcessingForm from './VAProcessingForm.jsx';
+import VerifyMatchForm from './VerifyMatchForm.jsx';
+import LabelProcessingForm from './LabelProcessingForm.jsx';
+const { Text } = Typography;
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
-message.config({ top: 60 });
 const { RangePicker } = DatePicker;
 const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
+message.config({ top: 60 });
+
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],

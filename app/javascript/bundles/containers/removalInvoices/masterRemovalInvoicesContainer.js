@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
 // eslint-disable-next-line import/no-unresolved
-import Grid from '../../components/removalInvoices/master/Grid';
+import Grid from '../../components/removalInvoices/master/Grid.jsx';
 import * as actions from '../../actions/removalInvoices/masterRemovalInvoices';
 
 const mapStateToProps = ({

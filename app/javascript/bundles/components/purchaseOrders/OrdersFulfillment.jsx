@@ -7,8 +7,8 @@ import _ from 'lodash';
 import LabelIcon from '@material-ui/icons/Label';
 import CheckIcon from '@material-ui/icons/Check';
 import CallMissed from '@material-ui/icons/CallMissed';
-import LabelProcessingForm from './LabelProcessingForm';
-import OrderItemsGrid from './OrderItems';
+import LabelProcessingForm from './LabelProcessingForm.jsx';
+import OrderItemsGrid from './OrderItems.jsx';
 import { CARRIERS } from '../../constants/aoStatus';
 
 const { Text } = Typography;

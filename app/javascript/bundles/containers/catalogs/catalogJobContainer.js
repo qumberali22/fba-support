@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Grid from '../../components/catalogs/catalogJobs/Grid';
+import Grid from '../../components/catalogs/catalogJobs/Grid.jsx';
 import * as actions from '../../actions/catalog/catalogJob';
 import { withRouter } from 'react-router';
 

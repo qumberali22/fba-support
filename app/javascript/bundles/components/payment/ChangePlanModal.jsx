@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal } from 'antd';
-import Plans from './Plans';
+import Plans from './Plans.jsx';
 
 export default ({ subscribeToPlan, onClose, isChangePlanOpen, getSubscription , ...rest }) => {
   const { payment } = rest || {};
