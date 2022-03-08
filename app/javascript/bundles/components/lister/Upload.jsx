@@ -5,10 +5,10 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
-import RemoveItemModal from './RemoveItemModal';
-import DimensionsModal from './DimensionsModal';
-import MissingProductsModal from './MissingProductsModal'
-import SourceModal from './SourceModal'
+import RemoveItemModal from './RemoveItemModal.jsx';
+import DimensionsModal from './DimensionsModal.jsx';
+import MissingProductsModal from './MissingProductsModal.jsx'
+import SourceModal from './SourceModal.jsx'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 

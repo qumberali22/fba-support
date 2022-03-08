@@ -2,11 +2,11 @@ import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
 import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip, Modal } from 'antd';
-const { confirm } = Modal;
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
-
 import WEBSITE_NAMES from '../../constants/dropShips';
+
+const { confirm } = Modal;
 const { Option } = Select;
 class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {

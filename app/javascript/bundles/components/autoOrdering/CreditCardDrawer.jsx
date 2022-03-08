@@ -17,7 +17,7 @@ import {
   DatePicker
 } from "antd";
 import { AgGridReact } from "ag-grid-react";
-import AddressForm from './AddressForm';
+import AddressForm from './AddressForm.jsx';
 
 const { Option } = Select;
 const { confirm } = Modal;

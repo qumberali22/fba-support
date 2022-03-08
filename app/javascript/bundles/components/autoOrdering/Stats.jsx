@@ -1,9 +1,9 @@
 import React from 'react';
 import { Spin, DatePicker, Modal, Typography, Input } from 'antd';
-const { Text, Title } = Typography;
 import moment from 'moment';
 import { List } from 'antd';
 
+const { Text, Title } = Typography;
 const { RangePicker } = DatePicker;
 const defaultValue = [ moment().subtract(7, 'days'), moment() ]
 class Stats extends React.Component {

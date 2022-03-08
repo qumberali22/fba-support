@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
 import { Icon, Spin, Pagination, PageHeader, Row, Col, Button, Tag, Tooltip, Input, Select, Modal, Switch, Typography } from 'antd';
-const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
-import DimensionsModal from './DimensionsModal';
+import DimensionsModal from './DimensionsModal.jsx';
 
+const { Text } = Typography;
 const { Option } = Select;
 const { confirm } = Modal;
 

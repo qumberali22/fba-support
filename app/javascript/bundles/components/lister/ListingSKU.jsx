@@ -1,7 +1,7 @@
 import React, { useEffect, Fragment } from 'react';
 import { PageHeader, Spin, Row, Col, Button, Pagination, Select, Form, InputNumber } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import SuperSelect from '../customComponents/SuperSelect';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { Option } = Select;
 

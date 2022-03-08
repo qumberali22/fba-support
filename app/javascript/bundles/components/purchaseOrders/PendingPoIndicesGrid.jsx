@@ -11,7 +11,7 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
-import OrdersProgressDrawer from './OrdersProgress';
+import OrdersProgressDrawer from './OrdersProgress.jsx';
 import FileSaver from 'file-saver';
 import axios from 'axios';
 
