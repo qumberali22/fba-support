@@ -31,7 +31,7 @@ class Grid extends React.Component {
   }
 
   componentDidMount(){
-    const { pathname } = location;
+    const { pathname } = window.location;
     const pathName = pathname.split('/');
     const shipment_id = pathName[3];
     this.shipmentId = shipment_id

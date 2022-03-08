@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, Card, Tag } from 'antd';
+import moment from 'moment';
 
 const PaymentStatusModal = (props) => {
   const {

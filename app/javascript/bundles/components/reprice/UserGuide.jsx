@@ -1,8 +1,8 @@
 import React from "react";
 import { Steps, Icon, message, Button, Spin } from "antd";
-import Introduction from "./guide/introduction";
-import ListGuide from "./guide/listGuide";
-import EnabledRePricer from "./guide/enabledRePricer";
+import Introduction from "./guide/introduction.jsx";
+import ListGuide from "./guide/listGuide.jsx";
+import EnabledRePricer from "./guide/enabledRePricer.jsx";
 import StargiesImg from "../../../../assets/images/guide/Strategies.png";
 import fileImg from "../../../../assets/images/guide/Products.png";
 import Price from "../../../../assets/images/guide/PriceChanges.png";
@@ -13,7 +13,7 @@ import SelectStrategyImage from "../../../../assets/images/guide/SELECT-STRATEGY
 import ProductHistoryImage from "../../../../assets/images/guide/PRICE-HISTORY-DETAILS.png";
 import ProductHistoryDetailsImage from "../../../../assets/images/guide/PRODUCT DETAILS.png";
 
-import dataSync from "./guide/dataSync";
+import dataSync from "./guide/dataSync.jsx";
 const { Step } = Steps;
 const step = [
   {

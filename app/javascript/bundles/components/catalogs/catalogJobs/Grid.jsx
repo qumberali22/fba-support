@@ -5,7 +5,7 @@ import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload, Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import ListDrawer from './SelectList'
+import ListDrawer from './SelectList.jsx';
 
 const { Dragger } = Upload;
 const { Option } = Select;

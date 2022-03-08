@@ -10,32 +10,32 @@ const initialState = {
 
 const subscriptionInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_PAYMENT_INVOICE_REQUEST': {
+    case 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_REQUEST': {
       return {
         ...state,
         loading: true
       };
     }
-    case 'GET_PAYMENT_INVOICE_SUCCESS': {
+    case 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_SUCCESS': {
       return {
         ...state,
         loading: false,
         ...action.payload
       };
     }
-    case 'GET_PAYMENT_INVOICE_FAILED': {
+    case 'SUBSCRIPTION_INVOICES_GET_PAYMENT_INVOICE_FAILED': {
       return {
         ...state,
         loading: false
       };
     }
-    case 'SET_INVOICE_PAGE_NUMBER': {
+    case 'SUBSCRIPTION_INVOICES_SET_INVOICE_PAGE_NUMBER': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_INVOICE_PAGE_SIZE': {
+    case 'SUBSCRIPTION_INVOICES_SET_INVOICE_PAGE_SIZE': {
       return {
         ...state,
         ...action.payload

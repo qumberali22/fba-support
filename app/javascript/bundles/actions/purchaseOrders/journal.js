@@ -90,11 +90,11 @@ export const amountAdjustment = (adjustment_amount, adjustment_reason, po_code) 
 }
 
 export const setPage = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } });
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_JOURNAL', payload: { page_num } });
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PER_PAGE', payload: { per_page } });
+  dispatch({ type: 'SET_PER_PAGE_FOR_JOURNAL', payload: { per_page } });
 }
 export const setUserIdFilter = (user_id) => (dispatch) => {
   dispatch({ type: 'SET_USER_ID', payload: { user_id } })
@@ -136,7 +136,7 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
     } else {
       notification.error({
         message: 'PAYMENT HISTORY',
-        description: mesage || 'Failed to get',
+        description: 'Failed to get',
         top: 65
       });
       return dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })
@@ -147,7 +147,7 @@ export const getPaymentHistory = (pending_po_index_id, user_id) => (dispatch) =>
     const { message } = data || {};
     notification.error({
       message: 'PAYMENT HISTORY',
-      description: mesage || error.message || 'Failed to get',
+      description: message || error.message || 'Failed to get',
       top: 65
     });
     dispatch({ type: 'GET_PYAMENT_HISTORY_FAILED' })

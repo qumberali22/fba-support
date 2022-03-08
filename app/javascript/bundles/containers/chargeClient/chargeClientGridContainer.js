@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import ChargeClient from '../../components/chargeClient/Grid';
+import ChargeClient from '../../components/chargeClient/Grid.jsx';
 import * as combinedOrderActions from '../../actions/purchaseOrders/combinedOrders/combinedOrders';
 import * as paymentActions from '../../actions/payment';
 

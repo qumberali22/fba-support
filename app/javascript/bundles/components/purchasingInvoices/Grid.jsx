@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import _, { round } from 'lodash';
+
 const { Option } = Select;
 const Grid = ({
   getPurchasingInvoices,
@@ -34,30 +36,30 @@ const Grid = ({
     }, {
       headerName: 'Order',
       children: [{
-          headerName: 'Quantity',
-          field: 'total_order_quantity',
-          width: 240,
-          cellRenderer: ({ value }) => value ? value : 'N/A'
-        }, {
-          headerName: 'Cost',
-          field: 'total_order_quantity_cost',
-          width: 240,
-          cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
-        }
+        headerName: 'Quantity',
+        field: 'total_order_quantity',
+        width: 240,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
+      }, {
+        headerName: 'Cost',
+        field: 'total_order_quantity_cost',
+        width: 240,
+        cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
+      }
       ]
     }, {
       headerName: 'Received',
       children: [{
-          headerName: 'Quantity',
-          field: 'total_quantity_received_in_warehouse',
-          width: 240,
-          exportRenderer: ({ value }) => this.formatAmount(value),
-        }, {
-          headerName: 'Cost',
-          field: 'total_quantity_received_in_warehouse_cost',
-          width: 240,
-          cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
-        }
+        headerName: 'Quantity',
+        field: 'total_quantity_received_in_warehouse',
+        width: 240,
+        exportRenderer: ({ value }) => this.formatAmount(value),
+      }, {
+        headerName: 'Cost',
+        field: 'total_quantity_received_in_warehouse_cost',
+        width: 240,
+        cellRenderer: ({ value }) => value ? `$ ${value}` : 'N/A'
+      }
       ]
     },
   ];

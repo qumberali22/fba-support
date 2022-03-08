@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Col, Icon, Input, PageHeader, Pagination, Row, Spin, Tooltip, Select, Button, Modal, Form, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import { exportAsXlsx } from '../../actions/utils/export';
 import { downloadAccountSummaryPDF } from '../../../utils/invoices/poInvoice';
 import moment from 'moment';

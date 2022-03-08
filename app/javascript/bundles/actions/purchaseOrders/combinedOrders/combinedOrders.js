@@ -535,7 +535,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId, source_type, 
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
+    return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success: false });
   });
 };
 
@@ -1015,8 +1015,8 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
         message: 'ADD ITEMS TO WORK ORDER',
         description: message || 'Items added successfull',
         top: 65
-      }),
-        dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
+      });
+      dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
     } else {
       notification.error({
         message: 'ADD ITEMS TO WORK ORDER',
@@ -1236,7 +1236,7 @@ export const getRemainingReApprovedInvoices = () => (dispatch) => {
 }
 
 export const getUsersList = () => (dispatch) => {
-  dispatch({ type: 'FETCH_USERS_LIST_REQUEST' });
+  dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_REQUEST' });
 
   return axios({
     method: 'GET',
@@ -1244,7 +1244,7 @@ export const getUsersList = () => (dispatch) => {
   }).then(({ data }) => {
     const { users, success } = data || {};
     if (success) {
-      return dispatch({ type: 'FETCH_USERS_LIST_SUCCESS', payload: { usersList: users } })
+      return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_SUCCESS', payload: { usersList: users } })
     }
     else {
       notification.error({
@@ -1253,7 +1253,7 @@ export const getUsersList = () => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'FETCH_USERS_LIST_FAILED' });
+      return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED' });
     }
   }).catch((error) => {
     if (axios.isCancel(error)) return;
@@ -1264,7 +1264,7 @@ export const getUsersList = () => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'FETCH_USERS_LIST_FAILED' });
+    return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED' });
   })
 }
 
@@ -1363,7 +1363,7 @@ export const getCreditDataList = () => (dispatch) => {
 
     notification.error({
       message: 'GET CREDIT DATA LIST',
-      description: error.message || 'Failed To Fetch',
+      description: 'Failed To Fetch',
       top: 65
     });
 

@@ -81,25 +81,25 @@ const incommingPOs = (state = initialState, action) => {
         fetchingPOS: true
       };
     }
-    case 'GET_COMPANIES_REQUEST':
+    case 'INCOMMING_POS_GET_COMPANIES_REQUEST':
     case "MARKED_AS_RECEIVED_SUCCEED":
     case "MARKED_AS_RECEIVED_FAILED":
     case "HIDE_INCOMMING_PO_REQUEST":
     case "GET_USERS_REQUEST":
-    case "GET_ALL_USERS_REQUEST": {
+    case "INCOMMING_POS_GET_ALL_USERS_REQUEST": {
       return {
         ...state,
         fetching: true,
       };
     }
-    case 'GET_COMPANIES_SUCCESS': {
+    case 'INCOMMING_POS_GET_COMPANIES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       }
     }
-    case 'GET_COMPANIES_FAILED': {
+    case 'INCOMMING_POS_GET_COMPANIES_FAILED': {
       return {
         ...state,
         fetching: false
@@ -132,8 +132,8 @@ const incommingPOs = (state = initialState, action) => {
         total
       };
     }
-    case "SET_PAGE_NUMBER":
-    case "SET_PAGE_SIZE": {
+    case "SET_PAGE_NUMBER_FOR_INCOMMING_POS":
+    case "SET_PAGE_SIZE_FOR_INCOMMING_POS": {
       return {
         ...state,
         pagination: {
@@ -143,19 +143,19 @@ const incommingPOs = (state = initialState, action) => {
         fetching: false,
       };
     }
-    case 'CLEAR_FILTERS': {
+    case 'CLEAR_FILTERS_FOR_INCOMMING_POS': {
       return {
         ...state,
         filters: []
       };
     }
     case "SET_WAREHOUSE_ADMIN":
-    case "SET_KEYWORD_FILTER":
-    case "SET_FILTER":
+    case "SET_KEYWORD_FILTER_FOR_INCOMMING_POS":
+    case "SET_FILTER_FOR_INCOMMING_POS":
     case "GET_USERS_SUCCESS":
     case "GET_USERS_FAILED":
     case 'GET_ALL_USERS_FAILED':
-    case 'GET_ALL_USERS_SUCCESS': {
+    case 'INCOMMING_POS_GET_ALL_USERS_SUCCESS': {
       return {
         ...state,
         ...action.payload,

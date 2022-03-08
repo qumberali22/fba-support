@@ -4,7 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/customerInvoicesStore';
 import CustomerInvoiceContainer from '../containers/CustomerInvoicesContainer';
-import InvoiceSettingsPage from '../components/customerInvoices/Settings';
+import InvoiceSettingsPage from '../components/customerInvoices/Settings.jsx';
 import '../../utils/interseptors';
 
 import "ag-grid-community/dist/styles/ag-grid.css";

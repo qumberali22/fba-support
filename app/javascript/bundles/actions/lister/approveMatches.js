@@ -68,11 +68,11 @@ export const changeStatusMatches = ({ match_id, is_approved }) => (dispatch, get
 }
 
 export const setPageNum = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_APPROVE_MATCHES', payload: { page_num } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_SIZE', payload: { per_page } })
+  dispatch({ type: 'SET_PAGE_SIZE_FOR_APPROVE_MATCHES', payload: { per_page } })
 }
 
 export const setStatus = (status) => (dispatch) => {
@@ -111,7 +111,7 @@ export const getSuppliers = () => (dispatch) => {
       is_approve_matches: true
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GETTING_SUPPLIERS_SUCCESS', payload: { suppliers: data } })
+    return dispatch({ type: 'GETTING_SUPPLIERS_FOR_APPROVE_MATCHES_SUCCESS', payload: { suppliers: data } })
   }).catch((error) => {
 
     const { response } = error || {};
@@ -124,7 +124,7 @@ export const getSuppliers = () => (dispatch) => {
       top: 65
     })
 
-    return dispatch({ type: 'GETTING_SUPPLIERS_FAILED' })
+    return dispatch({ type: 'GETTING_SUPPLIERS_FOR_APPROVE_MATCHES_FAILED' })
 
   })
 }

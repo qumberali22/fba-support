@@ -7,8 +7,6 @@ const formItemStyle = {
   marginBottom: '0px'
 }
 
-const stripe = Stripe(process.env.STRIPE_PUBLISHABLE_KEY);
-
 const BankAccountModal = (props) => {
   const {
     form,

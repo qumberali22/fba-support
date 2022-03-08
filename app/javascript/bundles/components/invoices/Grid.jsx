@@ -1,7 +1,7 @@
 import React from "react";
 import { Empty, Tooltip, Spin, Row, Col, Drawer, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { round, findIndex } from 'lodash';
+import _, { round, findIndex } from 'lodash';
 import moment from 'moment';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
 

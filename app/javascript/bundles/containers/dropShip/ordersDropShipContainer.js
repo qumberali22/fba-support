@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Orders from '../../components/dropShips/Orders';
+import Orders from '../../components/dropShips/Orders.jsx';
 import * as actions from '../../actions/dropShip/ordersDropShip';
 
 const mapStateToProps = ({

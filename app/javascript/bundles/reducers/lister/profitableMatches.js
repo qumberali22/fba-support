@@ -34,7 +34,7 @@ const reducer = (state = inittialState, action) => {
     }
     case 'APPROVE_REQUEST_SUCCESS':
     case 'DIS-APPROVE_REQUEST_SUCCESS':
-    case 'SET_FILTER': {
+    case 'SET_FILTER_FOR_PROFITABLE_MATCHES': {
       return {
         ...state,
         fetching: false,
@@ -49,7 +49,7 @@ const reducer = (state = inittialState, action) => {
         fetching: false
       }
     }
-    case 'CHANGE_PER_PAGE': {
+    case 'CHANGE_PER_PAGE_FOR_PROFITABLE_MATCHES': {
       return {
         ...state,
         pagination: {
@@ -58,7 +58,7 @@ const reducer = (state = inittialState, action) => {
         }
       }
     }
-    case 'CHANGE_PAGE_NUM': {
+    case 'CHANGE_PAGE_NUM_FOR_PROFITABLE_MATCHES': {
       return {
         ...state,
         pagination: {

@@ -156,7 +156,7 @@ export const products = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'UPDATE_PRODUCT_INFO_FAILED': {
+    case 'UPDATE_PRODUCTS_INFO_FAILED': {
       return {
         ...state,
         fetching: false

@@ -20,13 +20,11 @@ import {
     notification,
     InputNumber
 } from "antd";
-
-const { Option } = Select;
-
 import { AgGridReact } from "ag-grid-react";
 import { createVendor } from "../../actions/vendors";
-import AddressForm from './AddressForm';
+import AddressForm from './AddressForm.jsx';
 
+const { Option } = Select;
 const { Panel } = Collapse;
 
 const amazon_categories = ['Adhesive Bandages',

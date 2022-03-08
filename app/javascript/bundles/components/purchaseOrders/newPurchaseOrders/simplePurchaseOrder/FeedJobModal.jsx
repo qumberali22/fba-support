@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Input, Form } from 'antd';
 
 const handleFeedJobSubmission = (props, closeFeedModal) => {
-  const { form, gridApi, selectedItems, vendorId, createFeedJob, getFeedJobs, getPurchaseOrderDetails } = props;
+  const { form, gridApi, selectedItems, vendorId, createFeedJob, getFeedJobs, getPurchaseOrderDetails, clearValidatedOrderItems } = props;
   form.validateFieldsAndScroll((err, values) => {
     if (!err) {
       const { email } = values;

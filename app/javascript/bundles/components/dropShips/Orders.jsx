@@ -1,10 +1,10 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
-import VAProcessingForm from './VAProcessingForm';
+import VAProcessingForm from './VAProcessingForm.jsx';
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 
 const { RangePicker } = DatePicker;
@@ -16,6 +16,11 @@ class Orders extends Component {
     status: {},
     isVAModalVisible: false,
     activeOrder: null,
+    isUserDeliveryDateModalVisible: false,
+    userDeliveryDateFormData: {
+      userDeliveryDate: moment().utc(),
+      trackingId: ''
+    }
   }
 
   componentDidMount() {
@@ -309,6 +314,32 @@ class Orders extends Component {
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
+      headerName: 'Label Tracking Id',
+      width: 160,
+      cellRendererFramework: ({data}) => {
+        const { order } = data;
+        return (
+          <div >
+            {order && order.trackingId ? order.trackingId : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
+      headerName: 'Warehouse Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: ({data}) => {
+        const { supplierOrder } = data;
+        return (
+          <div >
+            {supplierOrder && supplierOrder.userDeliveryDate ? supplierOrder.userDeliveryDate : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Profit',
       width: 90,
       pinned: 'right',
@@ -365,13 +396,14 @@ class Orders extends Component {
     },
     {
       headerName: 'Actions',
-      width: 100,
+      width: 150,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { userDeliveryDate } = data?.supplierOrder || {};
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
-          { !data.supplierOrderId ? 
+          { !data.supplierOrderId && 
               <Tooltip title='Mark Fulfilled By VA'>
                 <Button
                   style={{ width: 35, marginRight: '5px' }}
@@ -381,7 +413,19 @@ class Orders extends Component {
                   <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
                 </Button>
               </Tooltip>
-            : ""
+          }
+          { !userDeliveryDate && data.supplierOrderId ?
+            <Tooltip title={"Update Warehouse Delivery Date Info"}>
+              <Button
+                style={{ width: 35, marginRight: '15px' }}
+                size='small'
+                onClick={() => this.showUserDeliveryDateModal(data)}
+              >
+                <Icon type="edit" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+            :
+            <></>
           }
           </div>
         )
@@ -430,9 +474,43 @@ class Orders extends Component {
     getOrders()
   }
 
+  showUserDeliveryDateModal = (data) => {
+    this.setState({
+      isUserDeliveryDateModalVisible: true,
+      activeOrder: data
+    });
+  }
+
+  closeUserDeliveryDateModal = () => {
+    this.setState({
+      activeOrder: null,
+      isUserDeliveryDateModalVisible: false,
+    })
+  }
+
+  handleUserDeliveryChange = (itemValue, itemKey) => {
+    const { userDeliveryDateFormData } = this.state;
+    this.setState({
+      userDeliveryDateFormData: {
+        ...userDeliveryDateFormData,
+        [itemKey]: itemValue
+      },
+    })
+  }
+
+  handleUserDeliveryModalChange = (data) => {
+    const { supplierOrderId } = data;
+    const { updateSupplierOrder, getOrders } = this.props;
+    const { userDeliveryDateFormData } = this.state;
+    updateSupplierOrder({id: supplierOrderId, ...userDeliveryDateFormData}).then(() => {
+      getOrders();
+    });
+    this.closeUserDeliveryDateModal();
+  }
+
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted } = this.props;
-    const { isVAModalVisible, activeOrder } = this.state;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse } = this.props;
+    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible } = this.state;
 
     return (
       <Fragment>
@@ -546,14 +624,47 @@ class Orders extends Component {
             </Row>
           </div>
         </div>
-        <VAProcessingForm
+        {isVAModalVisible && <VAProcessingForm
          isVAModalVisible={isVAModalVisible}
          closeVAModal={this.closeVAModal}
          getOrders={getOrders}
          activeOrder={activeOrder}
          setting={setting}
          markCompleted={markCompleted}
-        />
+         getNearestWarehouse={getNearestWarehouse}
+        />}
+        <Modal 
+          title="User Delivery Date and Tracking Info"
+          okText="Submit"
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isUserDeliveryDateModalVisible}
+          onCancel={() => this.closeUserDeliveryDateModal()}
+          onOk={() => this.handleUserDeliveryModalChange(activeOrder)}
+        >
+          <div style={{ textAlign: 'center' }}>
+            <Form layout='vertical'>
+              <Row gutter={12} style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+                <Col >
+                  <Form.Item 
+                    label="Tracking Id"
+                    name="trackingId"
+                    rules={[{ required: true }]}
+                  >
+                    <Input onChange={e => this.handleUserDeliveryChange(e.target.value, 'trackingId')} style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+                <Col >
+                  <Form.Item 
+                    label="Delivery Date"
+                  >
+                    <DatePicker format='YYYY/MM/DD' allowClear={false} value={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </div>
+        </Modal>
       </Fragment>
     );
   }

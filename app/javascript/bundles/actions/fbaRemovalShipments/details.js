@@ -101,7 +101,7 @@ export const saveItemForStorage = ({
   vendorItemId,
   removalId
 }) => (dispatch) => {
-  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+  dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
   // eslint-disable-next-line max-len
   if (vendorItemId) {
@@ -127,20 +127,20 @@ export const saveItemForStorage = ({
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
-      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', success });
+      return dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_SUCCESS', success });
     }
     notification.warning({
       top: 80,
       message
     });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success });
+    return dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_FAILED', success });
   }).catch(({ response, message }) => {
     const { data } = response || {};
     notification.error({
       top: 80,
       message: (data && data.message) ? data.message : message
     });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
+    return dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
   });
 };
 
@@ -152,7 +152,7 @@ export const addIntoInternalStorage = ({
   vendor,
   location
 }) => (dispatch) => {
-  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+  dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_REQUEST' });
 
   return axios({
     method: 'POST',
@@ -175,7 +175,7 @@ export const addIntoInternalStorage = ({
         top: 65
       });
 
-      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+      dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_SUCCESS' });
       return { isAdded: true };
     })
     .catch((error) => {
@@ -188,7 +188,7 @@ export const addIntoInternalStorage = ({
         description: message || error.message,
         top: 65
       });
-      dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+      dispatch({ type: 'DETAILS_SAVE_ITEM_FOR_STORAGE_FAILED' });
       return { error };
     });
 };

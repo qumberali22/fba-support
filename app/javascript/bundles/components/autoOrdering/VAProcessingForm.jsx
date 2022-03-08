@@ -1,10 +1,10 @@
 import React from "react";
 import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Typography, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
-const { Text } = Typography;
 import { round } from 'lodash';
 import { STATES } from '../../constants/vendors';
-const { Option } = Select;
 
+const { Text } = Typography;
+const { Option } = Select;
 class VAModal extends React.Component {
   state = {
     visible: true,
@@ -14,7 +14,7 @@ class VAModal extends React.Component {
       shippingCost: 0,
       promotions: 0,
       tax: 0,
-      orderTotal: 0,
+      orderTotal: 0
     },
     formFilled: false,
     selectedAddress: null,
@@ -235,7 +235,6 @@ class VAModal extends React.Component {
               </Form.Item>
             </Col>
           </Row>
-
           <Divider />
           <Row style={{ marginBottom: '-20px'}}>
             <Form.Item>

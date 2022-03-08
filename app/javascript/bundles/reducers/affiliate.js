@@ -59,7 +59,7 @@ const initialState = {
 
 const affiliate = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
+    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -67,7 +67,7 @@ const affiliate = (state = initialState, action) => {
     }
     case 'SET_FILTERS_ADMIN':
     case 'SET_AFFILIATE_ID':
-    case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS':
+    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_SUCCESS':
     case 'GET_AFFILIATES_GRAPH_DATA_SUCCESS': {
       return {
         ...state,
@@ -76,7 +76,7 @@ const affiliate = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED': {
+    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED': {
       return {
         ...state,
         fetching: false

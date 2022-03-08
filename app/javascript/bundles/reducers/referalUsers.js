@@ -34,8 +34,8 @@ const referals = (state = initialState, action) => {
         loading: false
       }
     }
-    case 'SET_PAGE_NUMBER':
-    case 'SET_PAGE_SIZE': {
+    case 'SET_PAGE_NUMBER_FOR_REFERAL_USERS':
+    case 'SET_PAGE_SIZE_FOR_REFERAL_USERS': {
       return {
         ...state,
         pagination: {

@@ -1,8 +1,9 @@
 import React, { Component } from 'react'
 import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Tooltip, Icon, Input, Tag } from 'antd';
 
-import NewLocationForm from './NewLocation';
+import NewLocationForm from './NewLocation.jsx';
 import getProductInfoLabel from '../../../actions/utils/ProductInfoLabelPdf';
+import moment from 'moment';
 
 const { Text } = Typography;
 const { Option } = Select;

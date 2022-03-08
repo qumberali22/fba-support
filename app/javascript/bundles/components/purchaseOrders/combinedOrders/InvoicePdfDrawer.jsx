@@ -6,12 +6,11 @@ import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round, extend } from 'lodash';
 import moment from 'moment';
 import axios from 'axios';
+import PaymentModal from './PaymentModal.jsx';
+import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
-
-import PaymentModal from './PaymentModal.jsx';
-import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
   const {
@@ -285,14 +284,14 @@ const InvoicePdfPreview = (props) => {
             <div style={{ float: 'left' }}>
               {pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
             </div>
-            <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
+            {/* <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
               {
                 pdfType === 'salesOrder' &&
                 <Checkbox disabled={(salesConfirmationEmailSentAt || isInvoiceAlreadyCharged || Number(balanceDue) <= 0) ? true : false} checked={isSkipSurcharged} onChange={({ target }) => handleSkipCreditSubCharge(skipCreditSubCharge, pendingPoIndexId, target.checked)}>
                   Skip credit surcharge
                 </Checkbox>
               }
-            </div>
+            </div> */}
           </div>
         }
         width='70%'

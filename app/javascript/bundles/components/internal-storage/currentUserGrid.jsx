@@ -1,12 +1,13 @@
 import React from "react";
 import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification, Checkbox } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { isEmpty } from 'lodash';
+import _, { isEmpty } from 'lodash';
 
-import AddToWorkOrderModal from './AddToWorkOrderModal';
-import RelabelModal from './RelabelModal';
+import AddToWorkOrderModal from './AddToWorkOrderModal.jsx';
+import RelabelModal from './RelabelModal.jsx';
 import { exportAsXlsx } from '../../actions/utils/export';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
+import moment from "moment";
 
 const { confirm } = Modal;
 const { Group } = Input;

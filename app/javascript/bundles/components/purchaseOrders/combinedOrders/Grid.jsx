@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { round, isEmpty, extend } from 'lodash';
+import _, { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message, Popover } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
+import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -17,8 +18,8 @@ import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
-import PendingPosDrawer from './PendingPosDrawer';
-import PaymentStatusModal from './PaymentStatusModal';
+import PendingPosDrawer from './PendingPosDrawer.jsx';
+import PaymentStatusModal from './PaymentStatusModal.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -822,7 +823,7 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
             description: 'Something went wrong !!',
             top: 65,
           });
-          console.log({ err })
+          console.log({ error })
         }
         else {
           const { previewPDF, balanceDue } = updatePdfPreview({

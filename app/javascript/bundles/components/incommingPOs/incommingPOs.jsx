@@ -4,10 +4,11 @@ import { AgGridReact } from 'ag-grid-react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
-import AddToInternalStorageGrid from './addToInternalStorage';
-import ArrivalModal from './ArrivalModal';
-import SuperSelect from '../customComponents/SuperSelect';
+import AddToInternalStorageGrid from './addToInternalStorage.jsx';
+import ArrivalModal from './ArrivalModal.jsx';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 import moment from 'moment';
+import _ from 'lodash';
 
 const { Option } = Select;
 const { confirm } = Modal;
@@ -313,7 +314,7 @@ class IncommingPosComponent extends Component {
 
   selectUserHandler = (index) => {
     const { setFilter, getAddresses, allusers, setPageNumber } = this.props;
-    const { id = undefined, full_name = undefined} = allusers[index] || {};
+    const { id = undefined, full_name = undefined } = allusers[index] || {};
     setPageNumber(1);
     this.setState({
       filters: {
@@ -361,7 +362,7 @@ class IncommingPosComponent extends Component {
   render() {
     const { addresses, pending_po_indices, pagination, total, allusers, companies, fetchingPOS } = this.props;
     const { openArrivalModal, modalData, filters } = this.state || {};
-    const { address, company, user, searchAny} = filters;
+    const { address, company, user, searchAny } = filters;
 
     const usersList = allusers && allusers.map(({ id, full_name, email }, index) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -406,7 +407,7 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Address'
                 onChange={this.handleRoleFilter}
                 allowClear
-                value = {address || undefined}  
+                value={address || undefined}
               >
                 {
                   addresses.map((item, index) => {
@@ -423,7 +424,7 @@ class IncommingPosComponent extends Component {
                 placeholder='Search By Company Name'
                 onChange={this.handleCompanyNameFilter}
                 allowClear
-                value = {company || undefined}
+                value={company || undefined}
               >
                 {companies?.map(({ id, name }, item) => <Option key={id} value={item}>{name}</Option>)}
               </Select>,
@@ -435,7 +436,7 @@ class IncommingPosComponent extends Component {
                 optionFilterProp="label"
                 placeholder="Search By Users"
                 onChange={this.selectUserHandler}
-                value = {user || undefined}
+                value={user || undefined}
               >
                 {usersList}
               </Select>,
@@ -448,7 +449,7 @@ class IncommingPosComponent extends Component {
                 key='2'
                 placeholder="Search"
                 style={{ width: '20rem', marginRight: 5 }}
-                value = {searchAny || undefined}
+                value={searchAny || undefined}
                 onChange={this.updateSearchState}
               />
             ]

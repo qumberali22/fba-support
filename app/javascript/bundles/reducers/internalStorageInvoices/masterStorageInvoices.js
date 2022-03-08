@@ -41,7 +41,7 @@ const masterStorageInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_STORAGE_INVOICE_REQUEST':
+    case 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_REQUEST':
     case 'PAYMENT_STORAGE_INVOICES_REQUEST':
     case 'GET_MASTER_STORAGE_INVOICES_REQUEST': {
       return {
@@ -66,7 +66,7 @@ const masterStorageInvoices = (state = initialState, action) => {
         storageInvoices: storage_invoices
       };
     }
-    case 'GET_STORAGE_INVOICE_FAILED':
+    case 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_FAILED':
     case 'PAYMENT_STORAGE_INVOICES_FAILED':
     case 'GET_MASTER_STORAGE_INVOICES_FAILED': {
       return {
@@ -114,7 +114,7 @@ const masterStorageInvoices = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_STORAGE_INVOICE_SUCCESS':
+    case 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_SUCCESS':
     case 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,

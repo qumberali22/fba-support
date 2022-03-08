@@ -32,7 +32,7 @@ const adminUsers = (state = initialState, action) => {
     case 'GET_CSV_FILE_SUCCESS':
     case 'ADD_AFFILIATE_FAILED':
     case 'ADD_AFFILIATE_SUCCESS':
-    case 'SET_FILTERS_ADMIN':
+    case 'SET_FILTERS_FOR_ADMIN_USERS':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
       return {
         ...state,
@@ -46,7 +46,7 @@ const adminUsers = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_PAGINATION_ADMIN_USERS': {
+    case 'SET_PAGINATION_FOR_ADMIN_USERS': {
       return {
         ...state,
         pagination: {
@@ -55,7 +55,7 @@ const adminUsers = (state = initialState, action) => {
         }
       };
     }
-    case 'SET_SORT_OPTIONS_ADMIN_USERS': {
+    case 'SET_SORT_OPTIONS_FOR_ADMIN_USERS': {
       return {
         ...state,
         ...action.payload
