@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Grid from '../../components/affiliate/UsersGrid';
+import Grid from '../../components/affiliate/UsersGrid.jsx';
 import * as actions from '../../actions/affiliate';
 
 const mapStateToProps = ({

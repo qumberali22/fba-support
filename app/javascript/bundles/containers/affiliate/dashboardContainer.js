@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Stats from '../../components/dashboard/Stats';
+import Stats from '../../components/dashboard/Stats.jsx';
 import * as actions from '../../actions/affiliate';
 
 const mapStateToProps = ({ affiliate, currentUser }) => ({

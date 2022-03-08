@@ -1,6 +1,6 @@
 import React, { Component, Fragment } from 'react';
 import { Modal, Form, Input, Tooltip, Button, Divider, Select } from 'antd';
-import SuperSelect from '../customComponents/SuperSelect';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
 
 const { Option } = Select;
 const formItemLayout = {

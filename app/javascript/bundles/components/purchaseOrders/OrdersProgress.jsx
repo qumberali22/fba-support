@@ -1,8 +1,8 @@
 import React, { Component } from 'react';
 import { Drawer, Row, Col, Button, Tooltip } from 'antd';
 
-import PoStatusProgress from './OrdersProgressUpdatesGrid';
-import LocationProgressUpdates from './LocationStats';
+import PoStatusProgress from './OrdersProgressUpdatesGrid.jsx';
+import LocationProgressUpdates from './LocationStats.jsx';
 import { exportStatsAsXlsx } from '../../../bundles/actions/utils/export';
 class OrdersProgressGrid extends Component {
 

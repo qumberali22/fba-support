@@ -1,10 +1,10 @@
 import React from 'react';
 import { round } from 'lodash';
 import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button } from 'antd';
-import ProductGrid from './grid/ProductList';
+import ProductGrid from './grid/ProductList.jsx';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
-import ProductListingContainer from '../../components/reprice/ProductsListing';
+import ProductListingContainer from '../../components/reprice/ProductsListing.jsx';
 import queryString from 'query-string';
 
 const { TabPane } = Tabs;

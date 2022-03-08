@@ -6,11 +6,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
-import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
+import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal.jsx';
 import { exportAsXlsx } from '../../actions/utils/export';
-import SuperSelect from '../customComponents/SuperSelect';
-import RelabelModal from './RelabelModal';
-import AddToWorkOrderModal from './AddToWorkOrderModal';
+import SuperSelect from '../customComponents/SuperSelect.jsx';
+import RelabelModal from './RelabelModal.jsx';
+import AddToWorkOrderModal from './AddToWorkOrderModal.jsx';
 import moment from "moment";
 
 const { confirm } = Modal;

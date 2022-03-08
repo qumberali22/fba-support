@@ -1,7 +1,8 @@
 import React from "react";
 import { Row, Col, Input, Typography, InputNumber, Button, Modal, Form, Select, Divider, Card } from 'antd';
-const { Text } = Typography;
 import { round } from 'lodash';
+
+const { Text } = Typography;
 const { Option } = Select;
 
 class VAModal extends React.Component {

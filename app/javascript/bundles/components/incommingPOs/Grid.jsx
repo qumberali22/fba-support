@@ -1,16 +1,13 @@
 import React, { Component, Fragment, createRef } from 'react';
 import { Tabs, Spin, Row, Col, Card, Statistic, Modal, Badge, Icon, Tooltip } from 'antd';
-import IncommingGrid from './incommingPOs';
-import ArrivalGrid from './Arrivals';
+import IncommingGrid from './incommingPOs.jsx';
+import ArrivalGrid from './Arrivals.jsx';
 import { camelCase } from 'lodash';
-import UnitsModal from './unitsModal';
+import UnitsModal from './unitsModal.jsx';
 
 const { TabPane } = Tabs;
 
-
-
 class Grid extends Component {
-
 
   constructor(props) {
     super(props);

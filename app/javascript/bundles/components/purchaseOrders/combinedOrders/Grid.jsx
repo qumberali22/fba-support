@@ -18,8 +18,8 @@ import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
-import PendingPosDrawer from './PendingPosDrawer';
-import PaymentStatusModal from './PaymentStatusModal';
+import PendingPosDrawer from './PendingPosDrawer.jsx';
+import PaymentStatusModal from './PaymentStatusModal.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;

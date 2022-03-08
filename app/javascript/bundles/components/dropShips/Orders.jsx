@@ -4,7 +4,7 @@ import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
-import VAProcessingForm from './VAProcessingForm';
+import VAProcessingForm from './VAProcessingForm.jsx';
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 
 const { RangePicker } = DatePicker;
