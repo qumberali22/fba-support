@@ -3,7 +3,7 @@ import _, { round } from 'lodash';
 import moment from 'moment';
 import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Icon, PageHeader, Tag, Input, Row, Col, Select, Button, Checkbox, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDownFilter from '../../ag-grid/customDropdownFilter.jsx';
+import customDropDownFilter from '../../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../../constants/products';
 import ProductDetailModal from './ProductDetailModal.jsx';
 import { exportAsXlsx } from '../../../actions/utils/export';
