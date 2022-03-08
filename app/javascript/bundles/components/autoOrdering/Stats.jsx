@@ -34,7 +34,7 @@ class Stats extends React.Component {
           this.setState({
             isVacationStatusModalVisible: true,
             reason,
-            link: '/react/auto_ordering?status=creditCard'
+            link: '/react/auto_ordering?tab=creditCard'
           });
         } else {
           this.setState({
@@ -107,7 +107,7 @@ class Stats extends React.Component {
             </div>
             <div style={{ marginTop: "20px" }}>
               <Text >1: {reason}, </Text>
-              <a href={link}>
+              <a target='_blank' href={link}>
                 Click here to Review and Fix.
               </a>
             </div>
