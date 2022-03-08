@@ -416,7 +416,7 @@
 							</li>
 						<% end %>
 
-						<% if current_user.admin? %>
+						<% if current_user.master_shipment_enabled == true %>
 							<li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
 								<%= link_to 'Shipment [Master]', react_invoices_path %>
 							</li>
