@@ -1,6 +1,6 @@
 import React from 'react';
-import CatalogJobsContainer from './catalogJobContainer.jsx';
-import CatalogListingsContainer from './processedCatalogMainContainer.jsx';
+import CatalogJobsContainer from './catalogJobContainer';
+import CatalogListingsContainer from './processedCatalogMainContainer';
 
 class CentralCatalogContainerGrid extends React.Component {
     render(){
