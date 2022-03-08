@@ -381,6 +381,7 @@ class User < ApplicationRecord
       hash[:qb_accounts] = qb_accounts
       hash[:total_affiliates] = affiliates.load.size
       hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+      hash[:refresh_token_for] = own_information.ao_marketplace
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -842,7 +843,12 @@ class User < ApplicationRecord
       }
       response = HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
       if response.parsed_response["success"]
-        update_columns(auto_ordering_auth_token: response.parsed_response["authToken"])
+        update_columns(auto_ordering_auth_token: response.parsed_response['authToken'])
+        if own_information.ao_marketplace.nil?
+          own_information.update(ao_marketplace: 'Walmart')
+        else
+          own_information.update(ao_marketplace: 'Both')
+        end
         return true
       else
         errors.add(:base, response.parsed_response["message"])
@@ -955,6 +961,11 @@ class User < ApplicationRecord
       response = HTTParty.post(url, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
       if response.dig('createRes', 'authToken')
         update(auto_ordering_auth_token: response['createRes']['authToken'])
+        if own_information.ao_marketplace.nil?
+          own_information.update(ao_marketplace: 'Amazon')
+        else
+          own_information.update(ao_marketplace: 'Both')
+        end
       end
     rescue => e
       ExceptionNotifier.notify_exception(
