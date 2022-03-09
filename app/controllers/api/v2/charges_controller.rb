@@ -211,7 +211,7 @@ class Api::V2::ChargesController < ActionController::API
     qb_creds, c_name = if invoice_model == ShipmentInvoice
                          user.with_new_qb_account ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
                        else
-                         user.with_new_qb_account ? [user.logistics, 'logistics'] : [user.dd_llc, 'dd_llc']
+                         [user.dd_llc, 'dd_llc']
                        end
     if qb_creds&.customer_id.blank?
       UserMailer.send_invalid_card_notification(user).deliver_now
