@@ -14,7 +14,7 @@ class ManageRequestedInvoicesService
         c_name = if invoice.instance_of('ShipmentInvoice')
                    user.with_new_qb_account ? 'affiliates' : 'dd_llc'
                  else
-                   user.with_new_qb_account ? 'logistics' : 'dd_llc'
+                   'dd_llc'
                  end
         charge = send_request(url, 'get', {}, {}, c_name, invoice.user)
         next if charge[:result]["status"] == 'PENDING'
@@ -39,7 +39,7 @@ class ManageRequestedInvoicesService
     qb_creds, c_name = if invoice.instance_of('ShipmentInvoice')
                          user.with_new_qb_account ? [invoice.user.affiliate_qb, 'affiliates'] : [invoice.user.dd_llc, 'dd_llc']
                        else
-                         user.with_new_qb_account ? [invoice.user.affiliate_qb, 'logistics'] : [invoice.user.dd_llc, 'dd_llc']
+                         [invoice.user.dd_llc, 'dd_llc']
                        end
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
     cards = send_request(url, 'get', {}, {}, c_name, invoice.user)
