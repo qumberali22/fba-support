@@ -105,6 +105,10 @@
 #  prep_fee                                 :float(24)
 #  marketplace_id                           :string(255)
 #  restock_status                           :boolean
+#  inbound_receiving_quantity               :integer
+#  inbound_shipped_quantity                 :integer
+#  inbound_working_quantity                 :integer
+#  total_quantity                           :integer
 #
 # Indexes
 #
@@ -119,6 +123,7 @@
 #
 
 class SellerSku < ApplicationRecord
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to  :user
   belongs_to  :vendorasin
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'

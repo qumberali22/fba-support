@@ -16,15 +16,17 @@
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
 #  marketplace_id             :string(255)
+#  report_date                :date
 #
 # Indexes
 #
-#  index_inventory_histories_on_seller_sku_id  (seller_sku_id)
+#  index_inventory_histories_on_report_date_and_seller_sku_id  (report_date,seller_sku_id) UNIQUE
+#  index_inventory_histories_on_seller_sku_id                  (seller_sku_id)
 #
 
 class InventoryHistory < ApplicationRecord
   belongs_to :seller_sku
-
+  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   scope :within_days, -> (count = 30) { where(created_at: (Time.now - count.to_i.days)..(Time.now)) }
   scope :with_stock, -> { where.not(total_quantity: 0) }
   scope :without_stock, -> { where(total_quantity: 0) }

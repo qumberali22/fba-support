@@ -20,9 +20,9 @@ class SpApiService
     end
   end
 
-  def get_assume_role
+  def get_assume_role(region)
     result = Aws::STS::Client.new(
-      region: "us-east-1",
+      region: region,
       credentials: Aws::Credentials.new(
         ENV["SP_ACCESS_KEY_ID"],
         ENV["SP_SECRET_ACCESS_KEY"])
@@ -87,5 +87,11 @@ class SpApiService
       client_secret: ENV["CLIENT_SECRET"],
       grant_type: "authorization_code",
       code: code }
+  end
+
+  def url_and_region_maping
+    {
+      "us-east-1": ENV["SP_API_BASE_URL_North_America_REGION"]
+    }
   end
 end

@@ -95,6 +95,7 @@
 #  pdf_image_url                         :text(65535)
 #  return_order_items                    :integer          default(0)
 #  labels_generated_count                :integer
+#  two_step_shipping_status              :boolean
 #
 # Indexes
 #
@@ -183,6 +184,8 @@ class User < ApplicationRecord
   has_many :file_uploads
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
   has_many :qb_accounts
+  has_many :stores
+  has_many :amz_marketplaces, through: :stores
 
   scope :affiliate_managers, -> { where(is_affiliate_manager: true) }
   scope :active_users, -> { where(active: true) }
