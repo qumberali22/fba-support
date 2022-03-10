@@ -571,8 +571,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Reset Completed Successfully!"}, status: 200
   end
 
-  def destroy
+  def destroy 
     dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first
+    units = @work_order.loose_box ? @work_order.working_quantity : (@work_order.box_qty * @work_order.case_qty) * @work_order.ppo_bundle_quantity
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless ['WORKING', 'DELETED', 'CANCELLED'].include? shipment.shipment_status
@@ -580,14 +581,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
-
+      dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1) if @work_order.created_at.to_date == Date.current
+      remove_units_and_shipment_for_received(units)
       unless ['DELETED', 'CANCELLED'].include? shipment.shipment_status
         result = updateshipment(shipment.id, @work_order.id, 0)
         if result[:status]
           result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
           if result[:status]
-            dashboard.recieved_shipment -= in_shipment_quantity.to_i
-            dashboard.in_progress_unit -= in_shipment_quantity.to_i
+            # dashboard.recieved_shipment -= in_shipment_quantity.to_i
+            # dashboard.in_progress_unit -= in_shipment_quantity.to_i
             shipment_item.quantity_shipped = new_qty
             shipment_item.save
             shipment_item.destroy if new_qty <= 0
@@ -598,11 +600,30 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
         end
       end
+    else
+      dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
+      remove_units_and_shipment_for_received(units)
     end
-    dashboard.update(recieved_unit: dashboard.recieved_unit - (in_shipment_quantity || dashboard.recieved_unit)) if @work_order.created_at.to_date == Date.current
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
+  end
+
+  def remove_units_and_shipment_for_received(units)
+    if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
+      dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
+      
+
+    elsif current_user.is_owner_warehouse && @work_order.pending_po_id.present?
+      pending_po_index_id = PendingPo.find_by_id(id: @work_order.id).pending_po_index_id
+      pending_po_index = PendingPoIndex.find_by_id(pending_po_index_id)
+      if pending_po_index.vendor.user != current_user
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
+        dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
+      
+      end
+    end
   end
 
   def remove_from_belt
