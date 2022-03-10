@@ -213,9 +213,9 @@ class UploadForm extends React.Component {
   };
 
   checkChange = (value) => {
-    const { updateWalMartStatus, currentUser } = this.props || {};
+    const { updateUser, currentUser } = this.props || {};
     const { id } = currentUser || {}
-    updateWalMartStatus(value, id);
+    updateUser('is_walmart_plus_account', value, id);
   }
   gridReady = (params) => {
     window.grid = params;
