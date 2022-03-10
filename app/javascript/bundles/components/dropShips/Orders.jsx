@@ -50,7 +50,7 @@ class Orders extends Component {
 
   handleDropDownChange = (value, id) => {
     const { updateOrderItem, getOrders } = this.props;
-    updateOrderItem({ id, status: value }).then(({ payload }) => {
+    updateOrderItem({ id, orderStatus: value }).then(({ payload }) => {
       const { success } = payload || {};
       if (success) {
         getOrders()
@@ -380,9 +380,9 @@ class Orders extends Component {
       field: 'user_status',
       pinned: 'right',
       width: 170,
-      cellRendererFramework: ({ value, data }) => {
-        const { id } = data || {}
-        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+      cellRendererFramework: ({ data }) => {
+        const { id, orderStatus } = data || {}
+        return orderStatus ? <Select defaultValue={orderStatus} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
           <Option value="Ordered">Ordered</Option>
           <Option value="Refunded">Refunded</Option>
           <Option value="Cancelled">Cancelled</Option>
