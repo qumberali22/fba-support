@@ -183,7 +183,8 @@ class Api::V2::UsersController < ActionController::API
       :is_walmart_plus_account,
       :columns_not_required_for_amazon_file,
       :columns_not_required_for_walmart_file,
-      :pdf_image_url
+      :pdf_image_url,
+      :handling_time
     )
   end
 end

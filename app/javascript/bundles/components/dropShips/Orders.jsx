@@ -50,7 +50,7 @@ class Orders extends Component {
 
   handleDropDownChange = (value, id) => {
     const { updateOrderItem, getOrders } = this.props;
-    updateOrderItem({ id, status: value }).then(({ payload }) => {
+    updateOrderItem({ id, orderStatus: value }).then(({ payload }) => {
       const { success } = payload || {};
       if (success) {
         getOrders()
@@ -349,11 +349,14 @@ class Orders extends Component {
         const walmartOrderTotal = data.supplierOrder?.orderTotal;
         const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
-        const profit = round( amazonOrderTotal - walmartOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        let profit = amazonOrderTotal - walmartOrderTotal - tax;
+        if (data.isTwoStepEnable) {
+          profit = profit - twoStepShippingFee - packagingFee;
+        }
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
-        </div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+            {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
+          </div>
         )
       }
     },
@@ -367,11 +370,14 @@ class Orders extends Component {
         const priceWithTax = (price * 1) + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
-        const maxPrice = totalPrice  - twoStepFee;
+        let maxPrice = totalPrice;
+        if (data.isTwoStepEnable) {
+          maxPrice = maxPrice  - twoStepFee;
+        }
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {round(maxPrice,2)}
-        </div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+            {round(maxPrice,2)}
+          </div>
         )
       }
     },
@@ -380,9 +386,9 @@ class Orders extends Component {
       field: 'user_status',
       pinned: 'right',
       width: 170,
-      cellRendererFramework: ({ value, data }) => {
-        const { id } = data || {}
-        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+      cellRendererFramework: ({ data }) => {
+        const { id, orderStatus } = data || {}
+        return orderStatus ? <Select defaultValue={orderStatus} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
           <Option value="Ordered">Ordered</Option>
           <Option value="Refunded">Refunded</Option>
           <Option value="Cancelled">Cancelled</Option>
