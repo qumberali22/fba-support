@@ -525,7 +525,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
       units = 0
       shipment.inbound_shipment_items.each do |shipped|
-        units += shipment.quantity_shipped  * shipped.outbound_shipments.last.ppo_bundle_quantity
+        units += shipped.quantity_shipped  * shipment.outbound_shipments.last.ppo_bundle_quantity
       end
       dashboard.update(shipped_shipment: dashboard.shipped_shipment + 1, shipped_unit: dashboard.shipped_unit + units)
       if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
