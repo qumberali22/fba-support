@@ -93,12 +93,12 @@ class VAModal extends React.Component {
     const { fetching, form, activeOrder } = this.props;
     const { formData } = this.state;
     const { getFieldDecorator } = form;
-    const { price, shipping, tax, shippingFee, packagingFee = 2} = activeOrder;
+    const { price, shipping, tax, shippingFee, packagingFee = 2 } = activeOrder;
     const priceWithTax = (price * formData.quantity) + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
     const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
     let maxPrice = totalPrice;
-    if (data.isTwoStepEnable) {
+    if (activeOrder.isTwoStepEnable) {
       maxPrice = maxPrice  - twoStepFee;
     }
     return (
