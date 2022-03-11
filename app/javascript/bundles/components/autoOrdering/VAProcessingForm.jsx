@@ -96,7 +96,10 @@ class VAModal extends React.Component {
     const { price, shipping, tax, shippingFee, packagingFee = 2} = activeOrder;
     const priceWithTax = (price * formData.quantity) + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
-    const maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01) - shippingFee - packagingFee;
+    let maxPrice = totalPrice + (totalPrice * setting.lossThreshold * 0.01);
+    if (data.isTwoStepEnable) {
+      maxPrice = maxPrice - shippingFee - packagingFee;
+    }
     return (
       <div style={{ textAlign: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '15px'}}>
