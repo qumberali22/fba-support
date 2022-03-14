@@ -409,17 +409,15 @@ class Orders extends Component {
         const { userDeliveryDate } = data?.supplierOrder || {};
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
-          { !data.supplierOrderId && 
-              <Tooltip title='Mark Fulfilled By VA'>
-                <Button
-                  style={{ width: 35, marginRight: '5px' }}
-                  size='small'
-                  onClick={() => this.showVAModal(data)}
-                >
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
-                </Button>
-              </Tooltip>
-          }
+            <Tooltip title={ data.supplierOrderId ? 'Edit Source Order Details' : 'Mark Fulfilled By VA'}>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.showVAModal(data)}
+              >
+                <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
           { !userDeliveryDate && data.supplierOrderId ?
             <Tooltip title={"Update Warehouse Delivery Date Info"}>
               <Button
@@ -515,7 +513,7 @@ class Orders extends Component {
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder } = this.props;
     const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible } = this.state;
 
     return (
@@ -638,6 +636,7 @@ class Orders extends Component {
          setting={setting}
          markCompleted={markCompleted}
          getNearestWarehouse={getNearestWarehouse}
+         updateSupplierOrder={updateSupplierOrder}
         />}
         <Modal 
           title="User Delivery Date and Tracking Info"

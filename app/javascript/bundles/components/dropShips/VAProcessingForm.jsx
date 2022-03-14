@@ -15,7 +15,8 @@ class VAModal extends React.Component {
       promotions: 0,
       tax: 0,
       orderTotal: 0,
-      creditCardNum: 0
+      creditCardNum: 0,
+      sourceOrderId: '',
     },
     formFilled: false,
     selectedAddress: null,
@@ -28,14 +29,29 @@ class VAModal extends React.Component {
   componentDidMount() {
     const { getNearestWarehouse, activeOrder } = this.props;
     let { user: { loginEmail }, sourceOrderAddress, warehouseId } = activeOrder.order;
+    let { supplierOrder } = activeOrder;
     let postalCode = sourceOrderAddress.postalCode.split("-")[0];
-    if (!warehouseId) {
+    if (!warehouseId && !supplierOrder) {
       getNearestWarehouse(loginEmail, postalCode).then(({payload}) => {
         const { response } = payload;
         this.setState({warehouseAddress: response})
       })
     } else {
-      this.setState({isAddressModalVisible: false})
+      const { cost = 0, creditCardNum = '', orderTotal = 0, promotions = 0, quantity = 0, shippingCost = 0, source = '', sourceOrderId = '', tax = 0 } = supplierOrder || {};
+      this.setState({
+        isAddressModalVisible: false,
+        formData: {
+          cost,
+          creditCardNum,
+          promotions,
+          quantity,
+          shippingCost,
+          source,
+          sourceOrderId,
+          tax,
+          orderTotal
+        }
+      })
     }
 
   }
@@ -48,12 +64,12 @@ class VAModal extends React.Component {
       const { form: { setFieldsValue } } = this.props;
       setFieldsValue({
         ...formData,
-        orderTotal: 0
+        // orderTotal: 0
       });
       this.setState({
         formData: {
           ...formData,
-          orderTotal: 0
+          // orderTotal: 0
         }
       })
       this.setState({ formFilled: true });
@@ -62,7 +78,7 @@ class VAModal extends React.Component {
 
   handleSubmitForVA = (e) => {
     e.preventDefault();
-    const { form, activeOrder, updateOrder } = this.props;
+    const { form, activeOrder, updateSupplierOrder } = this.props;
     const { selectedAddress , warehouseAddress } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       const { markCompleted, getOrders } = this.props;
@@ -72,10 +88,17 @@ class VAModal extends React.Component {
           if (selectedAddress === 'warehouse') {
             data.warehouseId = warehouseAddress.id
           }
-          markCompleted(data).then(() => {
-            getOrders();
-            this.cancelVAUpdate();
-          });
+          if (activeOrder.supplierOrderId) {
+            updateSupplierOrder({id: activeOrder.supplierOrderId, ...values}).then(() => {
+              getOrders();
+              this.cancelVAUpdate()
+            })
+          } else {
+            markCompleted(data).then(() => {
+              getOrders();
+              this.cancelVAUpdate();
+            });
+          }
         }
       }
     });
@@ -140,7 +163,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <Input />
+                  <Input onChange={e => this.handleOnChange(e, 'sourceOrderId')}/>
                   )}
               </Form.Item>
             </Col>
@@ -246,12 +269,12 @@ class VAModal extends React.Component {
                     rules: [
                     {
                       required: true,
-                      type: 'number',
+                      type: 'string',
                       message: 'Invalid Credit Card Number'
                     },
                   ],
                 })(
-                  <InputNumber onChange={e => this.handleOnChange(e, 'creditCardNum')} style={{width: "100%"}} />
+                  <Input onChange={e => this.handleOnChange(e, 'creditCardNum')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
