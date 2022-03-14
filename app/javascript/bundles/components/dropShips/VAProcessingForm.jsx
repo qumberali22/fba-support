@@ -64,12 +64,10 @@ class VAModal extends React.Component {
       const { form: { setFieldsValue } } = this.props;
       setFieldsValue({
         ...formData,
-        // orderTotal: 0
       });
       this.setState({
         formData: {
           ...formData,
-          // orderTotal: 0
         }
       })
       this.setState({ formFilled: true });
