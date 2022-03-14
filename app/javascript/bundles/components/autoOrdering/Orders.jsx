@@ -632,7 +632,10 @@ class OrdersGrid extends React.Component {
         const amazonOrderTotal = data.supplierOrder?.orderTotal;
         const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0 } = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
-        const profit = round(walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        let profit = walmartOrderTotal - amazonOrderTotal - tax;
+        if (data.isTwoStepEnable) {
+          profit = profit - twoStepShippingFee - packagingFee;
+        }
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
             {this.formatAmount(profit)}
@@ -653,7 +656,10 @@ class OrdersGrid extends React.Component {
         if (suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
           lossThreshold = suppliers.setting.lossThreshold;
         }
-        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - packagingFee;
+        let maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01);
+        if (data.isTwoStepEnable) {
+          maxPrice = maxPrice - shippingFee - packagingFee;
+        }
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
             {round(maxPrice, 2)}

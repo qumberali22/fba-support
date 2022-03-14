@@ -2,18 +2,20 @@
 #
 # Table name: locations
 #
-#  id             :integer          not null, primary key
-#  pallet         :string(255)
-#  row            :string(255)
-#  user_id        :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  removal_action :boolean          default(FALSE)
-#  warehouse_id   :integer
+#  id                      :integer          not null, primary key
+#  pallet                  :string(255)
+#  row                     :string(255)
+#  user_id                 :integer
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  removal_action          :boolean          default(FALSE)
+#  warehouse_id            :integer
+#  fba_removal_shipment_id :integer
 #
 # Indexes
 #
-#  index_locations_on_user_id  (user_id)
+#  index_locations_on_fba_removal_shipment_id  (fba_removal_shipment_id)
+#  index_locations_on_user_id                  (user_id)
 #
 
 class Location < ApplicationRecord

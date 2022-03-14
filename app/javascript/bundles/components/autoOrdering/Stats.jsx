@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spin, DatePicker, Modal, Typography, Input } from 'antd';
+import { Spin, DatePicker, Modal, Typography, Input, notification } from 'antd';
 import moment from 'moment';
 import { List } from 'antd';
 
@@ -15,36 +15,44 @@ class Stats extends React.Component {
   componentDidMount() {
     const { getStats, currentUser: { id, cunsumer_key }, getVacationStatus } = this.props || {};
     getStats(defaultValue);
-    getVacationStatus(cunsumer_key).then(({payload}) => {
-      const { vacation_mode, reason } = payload;
-      if (vacation_mode) {
-        if (reason === 'You have 2 pending 2-STEP invoices') {
-          this.setState({
-            isVacationStatusModalVisible: true,
-            reason,
-            link: '/react/two_step_invoices?status=notPaid'
-          });
-        } else if (reason === 'You don’t have any active purchasing account') {
-          this.setState({
-            isVacationStatusModalVisible: true,
-            reason,
-            link: '/react/auto_ordering?tab=buyingAccounts'
-          });
-        } else if (reason === 'You don’t have any credit card attached to your account') {
-          this.setState({
-            isVacationStatusModalVisible: true,
-            reason,
-            link: '/react/auto_ordering?tab=creditCard'
-          });
-        } else {
-          this.setState({
-            isVacationStatusModalVisible: true,
-            reason: reason || "Enabled By User",
-            link: '/react/lister/upload'
-          });
+    if (cunsumer_key) {
+      getVacationStatus(cunsumer_key).then(({payload}) => {
+        const { vacation_mode, reason } = payload;
+        if (vacation_mode) {
+          if (reason === 'You have 2 pending 2-STEP invoices') {
+            this.setState({
+              isVacationStatusModalVisible: true,
+              reason,
+              link: '/react/two_step_invoices?status=notPaid'
+            });
+          } else if (reason === 'You don’t have any active purchasing account') {
+            this.setState({
+              isVacationStatusModalVisible: true,
+              reason,
+              link: '/react/auto_ordering?tab=buyingAccounts'
+            });
+          } else if (reason === 'You don’t have any credit card attached to your account') {
+            this.setState({
+              isVacationStatusModalVisible: true,
+              reason,
+              link: '/react/auto_ordering?tab=creditCard'
+            });
+          } else {
+            this.setState({
+              isVacationStatusModalVisible: true,
+              reason: reason || "Enabled By User",
+              link: '/react/lister/upload'
+            });
+          }
         }
-      }
-    })
+      })
+    } else {
+      notification.warning({
+        message: 'Warning',
+        description: 'No Walmart Account Found',
+        top: 65
+      });
+    }
   }
   handleChangeRange = (range) => {
     const { getStats } = this.props || {};
