@@ -384,7 +384,6 @@ class User < ApplicationRecord
       hash[:qb_accounts] = qb_accounts
       hash[:total_affiliates] = affiliates.load.size
       hash[:affiliate_manager_email] = affiliate_manager.try(:email)
-      hash[:refresh_token_for] = own_information.ao_marketplace
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
