@@ -28,7 +28,7 @@ class GlobalReadFbaRemovalWorker
         response.each  do |line|
           sku_str = line["sku"]
           next if sku_str.blank?
-          sku = user.seller_skus.where(:sku => sku_str).first_or_create
+          # sku = user.seller_skus.where(:sku => sku_str).first_or_create
           sku.fnsku = line["fnsku"].to_s
 
 

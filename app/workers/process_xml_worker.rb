@@ -122,7 +122,7 @@ class ProcessXmlWorker
             bbp_30_drop_pct = item['BuyBox30DayDropPct'].to_s
             bbp_90_drop_pct = item['BuyBox90DayDropPct'].to_s
 
-            asin = Vendorasin.where(:asin => asintext).first_or_create
+            # asin = Vendorasin.where(:asin => asintext).first_or_create
 
             asin.reference_offer = reference_offer.to_f
             asin.reference_offer_type = reference_offer_type
@@ -192,7 +192,7 @@ class ProcessXmlWorker
 
             asin.save
 
-            vendoritem = vendor.vendoritems.where(:asin => asintext).first_or_create
+            # vendoritem = vendor.vendoritems.where(:asin => asintext).first_or_create
             vendoritem.vendorasin_id = asin.id                      # vendoritem id : ID
             vendoritem.vendortitle = itemname
             vendoritem.upc = upc                                    # vendoritem upc : UPC

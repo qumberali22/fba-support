@@ -113,7 +113,7 @@ class Api::V2::LocationsController < ActionController::API
       vendor = @location_item.user.vendors.where(name: vendor_name).first_or_create
       vendoritem = vendor.vendoritems.find_by(vendorasin_id: vendorasin.id, seller_sku_id: @seller_sku.id)
       unless vendoritem
-        vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+        # vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
         vendoritem.update(seller_sku_id: @seller_sku.id)
       end
       @location_item.update(storeditem_id: vendoritem.id, relist_status: 'Completed', relist_asin: nil, relist_sku: nil)
@@ -277,7 +277,7 @@ class Api::V2::LocationsController < ActionController::API
   def vendorasin
     asin = Vendorasin.find_by(asin: params[:new_asin])
     if asin.blank?
-      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
+      # asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
     end
     asin
   end

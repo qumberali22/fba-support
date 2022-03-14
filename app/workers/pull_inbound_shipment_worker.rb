@@ -116,7 +116,7 @@ class PullInboundShipmentWorker
       shipment_id = member["ShipmentId"]
       next unless shipment_id == shipment.shipment_id
 
-      seller_sku = SellerSku.where(sku: member["SellerSKU"]).first_or_create
+      # seller_sku = SellerSku.where(sku: member["SellerSKU"]).first_or_create
       item = shipment.inbound_shipment_items.find_or_create_by(seller_sku: member["SellerSKU"])
       inbound_shipment_items_data << {
         id: item.id,

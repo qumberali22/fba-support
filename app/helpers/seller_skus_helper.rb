@@ -445,7 +445,7 @@ module SellerSkusHelper
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
           item[:seller_sku].update(sku: item[:sku_title]) if item[:seller_sku]
-          new_sku = user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).first_or_create
+          # new_sku = user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).first_or_create
           new_sku.update(status: "Active")
           user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
             vi.seller_sku_id = new_sku.id
