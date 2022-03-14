@@ -91,7 +91,7 @@ class PullOfferChangedWorker
             end
           end
 
-          # asin = Vendorasin.where(:asin => asin_string).first_or_create
+          asin = Vendorasin.where(asin: asin_string, marketplace_id: 'ATVPDKIKX0DER').first_or_create
           asin.buyboxprice = bbp
           asin.amazon_selling = amazon_selling
           asin.salesrank = rank

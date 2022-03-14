@@ -238,11 +238,11 @@ class SaveMwsReportData < BaseService
   end
 
   def create_vendoritem(i_s_list, seller_sku)
-    # vendorasin = Vendorasin.where(asin: i_s_list.asin).first_or_create
+    vendorasin = Vendorasin.where(asin: i_s_list.asin, marketplace_id: 'ATVPDKIKX0DER').first_or_create
     return unless vendorasin.id == seller_sku.vendorasin_id
     seller_sku.update(vendorasin_id: vendorasin.id)
     @vendor.update(vendor_category_id: @vendor_category.id)
-    # vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
     vendoritem.update(packcount: vendorasin.pack_count_for_vendor_item, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
   end
 

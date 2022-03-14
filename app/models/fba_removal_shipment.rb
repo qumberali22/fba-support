@@ -184,7 +184,7 @@ class FbaRemovalShipment < ApplicationRecord
     else
       asin = Vendorasin.find_by(id: seller_sku.vendorasin.id)
     end
-    # vendor_item = vendor.vendoritems.where(vendorasin_id: asin.id).first_or_create
+    vendor_item = vendor.vendoritems.where(vendorasin_id: asin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
     vendor_item.update(packcount: asin.packagequantity, asin: asin.asin, vendortitle: asin.name)
     purchase_order = auto_add_to_po(vendor_item, false)
 

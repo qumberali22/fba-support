@@ -96,7 +96,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       user = @fba_removal_shipment.user
       sku = user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
       v_asin = Vendorasin.find(sku.vendorasin_id)
-      # vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
     end
 
@@ -175,7 +175,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
     if vendorasin.present?
-      # vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       item_sku = current_user.seller_skus.find_by(vendorasin_id: vendorasin.id)
       vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: item_sku.try(:id))
 
@@ -288,7 +288,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def vendorasin
     asin = Vendorasin.find_by(asin: params[:new_asin])
     if asin.blank?
-      # asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
+      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0, marketplace_id: 'ATVPDKIKX0DER')
     end
     asin
   end
