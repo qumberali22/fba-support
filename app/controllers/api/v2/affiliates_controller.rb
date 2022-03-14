@@ -200,7 +200,6 @@ class Api::V2::AffiliatesController < ActionController::API
   def add_qb
     ((render json: { success: false, message: 'You are not allowed to do this action!' }, status: 422);return) unless current_user.master_shipment_enabled
     ((render json: { success: false, message: 'Incorrect Params!' }, status: 422);return) if params['client_id'].blank? || params['client_secret'].blank?
-    ((render json: { success: false, message: 'You are not an affiliate manager!' }, status: 422);return) if current_user.affiliate_manager.nil? && !current_user.is_affiliate_manager
     user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
     user_id = current_user.id if current_user.is_owner?
     new_qb = Quickbook.find_or_create_by(creds_for: 'affiliates', user_id: user_id)
@@ -213,7 +212,6 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def quickbook
     ((render json: { success: false, message: 'You are not allowed to do this action!' }, status: 422);return) unless current_user.master_shipment_enabled
-    ((render json: { success: false, message: 'You are not an affiliate manager!' }, status: 422);return) if current_user.affiliate_manager.nil? && !current_user.is_affiliate_manager
     user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
     user_id = current_user.id if current_user.is_owner?
     qb = Quickbook.where(creds_for: 'affiliates', user_id: user_id).select(:client_secret, :client_id, :realm_id).last
