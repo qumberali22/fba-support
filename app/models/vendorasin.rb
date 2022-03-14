@@ -114,7 +114,7 @@ class Vendorasin < ApplicationRecord
   has_many :asin_sellers, foreign_key: :asin_str, primary_key: :asin
   has_many :asin_with_costs
 
-  default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
 
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee
