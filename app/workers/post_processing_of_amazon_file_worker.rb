@@ -17,9 +17,9 @@ class PostProcessingOfAmazonFileWorker
   def vendorasin_bulk_import(data_array)
     columns = %i[asin brand_id name salesrank packagequantity buyboxprice referenceoffer referenceoffertype
                  commissionpct commissiionfee totaloffers fbafee fbaoffers product_type_id variableclosingfee
-                 fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc amazon_selling
+                 fbmoffers lowestfbaoffer lowestfbmoffer isbuyboxfba ean upc isbn amazon_selling small_image
                  height width length weight packageweight packageheight packagelength packagewidth
-                 small_image outer_category reference_offer reference_offer_type isbn prep_instructions size_tier]
+                 outer_category reference_offer reference_offer_type prep_instructions size_tier marketplace_id]
     data_arr = process_records_for_vendorasins(data_array)
     data_arr.each_slice(500).each do |data_arr_slice|
       Vendorasin.import(
@@ -70,7 +70,8 @@ class PostProcessingOfAmazonFileWorker
     import_array = []
     records = data_array.reject { |entry| entry['status'].include?('error') }
     records.each do |record|
-      import_array << {
+      import_array <<
+        {
           asin: record['asin'].presence,
           brand_id: Brand.find_or_create_by(name: record['brand']).id,
           product_type_id: ProductType.find_or_create_by(name: record['product_type']).id,
@@ -107,8 +108,9 @@ class PostProcessingOfAmazonFileWorker
           reference_offer_type: record['reference_offer_type'].presence,
           isbn: record['isbn'].presence,
           prep_instructions: record['prep_instructions'].presence,
-          size_tier: record['size_tier'].presence
-      }
+          size_tier: record['size_tier'].presence,
+          marketplace_id: 'ATVPDKIKX0DER'
+        }
     end
     import_array
   end
