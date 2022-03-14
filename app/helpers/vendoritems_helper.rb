@@ -15,7 +15,7 @@ module VendoritemsHelper
       begin
         vendoritem = vendor.vendoritems.find_by(vendorasin_id: asin.id)
         if vendoritem.nil?
-          vendoritem = vendor.vendoritems.create(vendorasin_id: asin.id)
+          vendoritem = vendor.vendoritems.create(vendorasin_id: asin.id, marketplace_id: 'ATVPDKIKX0DER')
         end
         vendoritem.asin = asin.asin
         vendoritem.vendorsku = vendor_sku

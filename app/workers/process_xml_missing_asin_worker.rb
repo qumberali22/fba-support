@@ -75,7 +75,7 @@ class ProcessXmlMissingAsinWorker
         producttype = ProductType.where(:name => producttype_text).first_or_create
 
 
-        asin = Vendorasin.where(:asin => asintext).first_or_create
+        asin = Vendorasin.where(asin: asintext, marketplace_id: 'ATVPDKIKX0DER').first_or_create
 
         asin.brand_id= brand.id
         asin.name= itemname                             # vendorasin name : NAME
