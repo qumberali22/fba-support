@@ -4,6 +4,7 @@ import { Tabs, Tooltip, notification } from 'antd';
 import DropShipApp from './DropShipApp.jsx';
 import AutoOrderingApp from './AutoOrderingApp.jsx';
 import ListerApp from './ListerApp.jsx';
+import MarketPlaceSettingsApp from './MarketPlaceSettingsApp.jsx';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -100,6 +101,9 @@ class DropShipAndAOCombinedApp extends Component {
           </TabPane>
           <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
             {currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
+          </TabPane>
+          <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px' }}>
+            {currentComponent === 'Settings' ? <MarketPlaceSettingsApp {...this.props} /> : null}
           </TabPane>
         </Tabs>
       </div>
