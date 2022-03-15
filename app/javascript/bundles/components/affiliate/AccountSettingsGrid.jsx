@@ -40,22 +40,11 @@ function AccountSettingsGrid(props) {
           <Form.Item>
             <Card>
               <h4>Account Settings</h4>
-              <Card name="Account Settings" style={{ margin: '35px 8px 8px', padding: '25px 10px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Form.Item style={{ width: '70%', marginBottom: 20 }}>
-                    {getFieldDecorator('client_secret', {
-                      rules: [{ required: true, message: 'Please Enter Client Secret Key' }],
-                      initialValue: currentClientSecret
-                    }
-                    )(
-                      <Input
-                        placeholder="Please Enter Client Secret"
-                        addonBefore={<b>Client Secret Key</b>}
-                        onChange={(e) => e.target.value != (currentClientSecret || '') ? setIsClientSecretUpdated(true) : setIsClientSecretUpdated(false)}
-                      />
-                    )}
-                  </Form.Item>
-                </div>
+              <div style={{ padding: '10px 25px' }}>
+                <h5 style={{ fontWeight: 'bolder', display: 'inline-block', margin: 5 }}>Note:</h5>
+                Please add this URI: <b>{window.location.origin}/api/v2/affiliate_quickbooks_auth</b> into your Quickbook's app by going to your app's Production Settings {'-->'} Keys & credentials {'-->'} Redirect URIs before connecting.
+              </div>
+              <Card name="Account Settings" style={{ margin: '25px 8px 8px', padding: '25px 10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Form.Item style={{ width: '70%', marginBottom: 20 }}>
                     {getFieldDecorator('client_id', {
@@ -67,6 +56,21 @@ function AccountSettingsGrid(props) {
                         placeholder="Please Enter Client ID"
                         addonBefore={<b>Client ID</b>}
                         onChange={(e) => e.target.value != (currentClientId || '') ? setIsClientIdUpdated(true) : setIsClientIdUpdated(false)}
+                      />
+                    )}
+                  </Form.Item>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Form.Item style={{ width: '70%', marginBottom: 20 }}>
+                    {getFieldDecorator('client_secret', {
+                      rules: [{ required: true, message: 'Please Enter Client Secret Key' }],
+                      initialValue: currentClientSecret
+                    }
+                    )(
+                      <Input
+                        placeholder="Please Enter Client Secret"
+                        addonBefore={<b>Client Secret Key</b>}
+                        onChange={(e) => e.target.value != (currentClientSecret || '') ? setIsClientSecretUpdated(true) : setIsClientSecretUpdated(false)}
                       />
                     )}
                   </Form.Item>

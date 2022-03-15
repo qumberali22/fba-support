@@ -36,7 +36,7 @@ class PostProcessingOfAmazonFileWorker
   end
 
   def vendor_item_bulk_import(data_array)
-    columns = %i[vendorasin_id asin catalog_cost vendortitle case_quantity vendorsku
+    columns = %i[vendorasin_id marketplace_id asin catalog_cost vendortitle case_quantity vendorsku
                  vendor_id item_description inbound_fee]
 
     Vendoritem.import(
@@ -60,7 +60,8 @@ class PostProcessingOfAmazonFileWorker
         vendorsku: record['sku'].presence,
         vendor_id: record['vendor_id'].presence,
         item_description: record['item_description'].presence,
-        inbound_fee: record['inbound_fee'].presence
+        inbound_fee: record['inbound_fee'].presence,
+        marketplace_id: 'ATVPDKIKX0DER'
       }
     end
     import_array

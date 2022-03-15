@@ -74,7 +74,7 @@ class Location < ApplicationRecord
 
   def item_by_ref(item, vendor_id)
     if item[:item_ref].length == 10
-      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
+      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref], marketplace_id: 'ATVPDKIKX0DER')
       vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]

@@ -33,7 +33,7 @@ class ProcessXmlFastWorkerWorker
         if !vendor.blank?
           user = vendor.user
           asin_columns = [:asin, :marketplace_id, :brand_id, :name, :salesrank, :packagequantity, :buyboxprice, :amazonoffer,  :totalfbafee, :fbafee, :storagefee, :variableclosingfee, :commissionpct, :commissiionfee, :salespermonth, :totaloffers, :fbaoffers, :fbmoffers, :lowestfbaoffer, :lowestfbmoffer, :product_type_id, :ranked_category_id, :product_groups_id, :weight, :length, :width, :height, :packageweight, :packageheight, :packagewidth, :packagelength, :notes, :review, :numreview, :small_image, :large_image, :ean, :mpn, :isbuyboxfba, :invalidid]
-          vendor_column = [:asin, :vendorasin_id, :vendortitle, :upc, :cost, :vendorsku, :packcount, :vendor_id]
+          vendor_column = [:asin, :marketplace_id, :vendorasin_id, :vendortitle, :upc, :cost, :vendorsku, :packcount, :vendor_id]
           asin_values = []
           vendor_values = []
           i = 0
@@ -107,7 +107,7 @@ class ProcessXmlFastWorkerWorker
 
             asin_values << [asintext, 'ATVPDKIKX0DER', brand.id, itemname, rank, packagequantity, buyboxprice, amazonoffers,  totalfbafee, fbafee, storagefee, variableclosingfee, commissionpct, commissionfee, estsalespermonth, numtotaloffers, numfbaoffer, numfbmoffer, lowestfbaoffer, lowestfbmoffer, producttype.id, rankcategory.id, productgroup.id, itemweight, itemlength, itemwidth, itemheight, packageweight, packageheight, packagewidth, packagelength, notes, reviewrating, numreview, small_image, large_image, ean, mpn, isbuyboxfba, invalidid]
 
-            vendor_values << [asintext, 0, itemname, upc, purchaseprice, vendorsku, packagequantity, vendor.id]
+            vendor_values << [asintext, 'ATVPDKIKX0DER', 0, itemname, upc, purchaseprice, vendorsku, packagequantity, vendor.id]
             # vendoritem = vendor.vendoritems.where(:asin => asintext).first_or_create
             # vendoritem.vendorasin_id = asin.id                      # vendoritem id : ID
             # vendoritem.vendortitle = itemname

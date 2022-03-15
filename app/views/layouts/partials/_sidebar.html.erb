@@ -418,7 +418,7 @@
 							</li>
 						<% end %>
 
-						<% if current_user.master_shipment_enabled == true %>
+						<% if current_user.admin? || current_user.master_shipment_enabled %>
 							<li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
 								<%= link_to 'Shipment [Master]', react_invoices_path %>
 							</li>
@@ -470,7 +470,7 @@
 							</li>
 						<% end %>
 
-						<% if current_user.admin? %>
+						<% if current_user.admin? || current_user.master_shipment_enabled %>
 							<li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
 								<%= link_to 'Settings', react_invoices_settings_path %>
 							</li>
