@@ -93,16 +93,16 @@ class DropShipApp extends Component {
           const { status, message } = data;
           if (status === true) {
             notification.success({
-              message: 'USER ACCOUNT UPDATION SUCCESSFUL',
-              description: message,
+              message: 'SUCCESS',
+              description: "FBM enabled successfully",
               top: 65
             })
             window.location.reload();
           }
         }).catch((error) => {
           notification.error({
-            message: 'USER ACCOUNT UPDATION PLUS FAILED',
-            description: error.message,
+            message: 'Error',
+            description: "something went wrong",
             top: 65
           })
         })
@@ -111,8 +111,8 @@ class DropShipApp extends Component {
         const { data } = response || {};
         const { message, success } = data || {};
         notification.error({
-          message: 'USER ACCOUNT UPDATION PLUS FAILED',
-          description: message,
+          message: 'Error',
+          description: "FBM not enabled yet, Kindly reauthorize",
           top: 65
         })
         this.setState({isAuthorizationModalEnable: true, reason: message})
