@@ -99,7 +99,7 @@ class GlobalReadReportWorker
 
       seller_asins = seller_asins.uniq
       # THIS NEED TO BE CHANGED AS IT WILL ALWAYS ASK SKYNET TO FETCH THESE ASINs ON fetched: 0
-      seller_asins_hash = seller_asins.uniq.map{ |asin| { asin: asin, fetched: 0 } }
+      seller_asins_hash = seller_asins.uniq.map{ |asin| { asin: asin, fetched: 0, marketplace_id: 'ATVPDKIKX0DER' } }
       Vendorasin.import(seller_asins_hash, on_duplicate_key_ignore: true)
       seller_asins_vendorasin_id_mapping = Vendorasin.where(asin: seller_asins).pluck(:asin, :id).to_h
 

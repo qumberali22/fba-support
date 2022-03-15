@@ -37,6 +37,7 @@
 #
 
 class Vendoritem < ApplicationRecord
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to :vendorasin
   belongs_to :user
   belongs_to :seller_sku

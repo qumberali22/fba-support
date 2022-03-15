@@ -1,6 +1,6 @@
 class React::InvoicesController < ApplicationController
   before_action :authenticate_user!
-  before_action :authenticate_admin, only: [:index, :settings, :two_step_master_invoices]
+  before_action :authenticate_master_shipment_enabled, only: [:index, :settings, :two_step_master_invoices]
   before_action :authenticate_user_should_not_be_a_worker, only: [:two_step_invoices]
   skip_before_action :check_basic_plan
 
@@ -15,5 +15,11 @@ class React::InvoicesController < ApplicationController
   end
 
   def settings
+  end
+
+  private
+
+  def authenticate_master_shipment_enabled
+    redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action" unless current_user && current_user.master_shipment_enabled
   end
 end
