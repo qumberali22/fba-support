@@ -70,39 +70,6 @@ export const updateServerlessDB = (fileName) => (dispatch) => {
   });
 };
 
-export const updateWalMartStatus = (value, id) => (dispatch) => {
-  dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_REQUEST' })
-
-  return axios({
-    method: 'PUT',
-    url: `/api/v2/users/${id}`,
-    data: {
-      user: {
-        is_walmart_plus_account: value
-      }
-    }
-  }).then(({ data }) => {
-    const { status, message } = data;
-    if (status === true) {
-      notification.success({
-        message: message,
-        description: 'Walmart Plus Account updation successful',
-        top: 65
-      })
-      dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS' })
-      dispatch({ type: 'UPDATE_USER', payload: { is_walmart_plus_account: value } });
-    }
-  }).catch((error) => {
-    notification.error({
-      message: 'WALMART PLUS FAILED',
-      description: error.message,
-      top: 65
-    })
-    dispatch({ type: 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_FAILED' })
-  })
-
-}
-
 export const UpdateTwoStepStatus = (value) => (dispatch) => {
   dispatch({ type: 'UPDATE_TWO_STEP_STATUS_REQUEST' })
 
@@ -132,4 +99,36 @@ export const UpdateTwoStepStatus = (value) => (dispatch) => {
     dispatch({ type: 'UPDATE_TWO_STEP_STATUS_FAILED' })
   })
 
+}
+
+export const updateUser = (key, value, id) => (dispatch) => {
+  dispatch({ type: 'UPDATE_USER_REQUEST' })
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/users/${id}`,
+    data: {
+      user: {
+        [key]: value
+      }
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === true) {
+      notification.success({
+        message: 'USER ACCOUNT UPDATION SUCCESSFUL',
+        description: message,
+        top: 65
+      })
+      dispatch({ type: 'UPDATE_USER_SUCCESS' })
+      dispatch({ type: 'UPDATE_USER', payload: { is_walmart_plus_account: value } });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'USER ACCOUNT UPDATION PLUS FAILED',
+      description: error.message,
+      top: 65
+    })
+    dispatch({ type: 'UPDATE_USER_FAILED' })
+  })
 }

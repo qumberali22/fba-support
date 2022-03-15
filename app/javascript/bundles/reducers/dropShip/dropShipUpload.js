@@ -1,7 +1,6 @@
 
 const initialState = {
-  fetchingForUploading: false,
-  updatingWalMartStatus: false
+  fetchingForUploading: false
 };
 
 export const dropShipUpload = (state = initialState, action) => {
@@ -32,25 +31,14 @@ export const dropShipUpload = (state = initialState, action) => {
         fetchingForUploading: false
       };
     }
-    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_REQUEST': {
-      return {
-        ...state,
-        updatingWalMartStatus: true
-      }
-    }
-    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_SUCCESS':
-    case 'UPDATE_USER_ACCOUNT_FOR_WALMART_PLUS_FAILED': {
-      return {
-        ...state,
-        updatingWalMartStatus: false,
-        ...action.payload
-      }
-    }
+    case 'UPDATE_USER_REQUEST':
     case 'UPDATE_TWO_STEP_STATUS_REQUEST': {
       return {
         ...state
       }
     }
+    case 'UPDATE_USER_SUCCESS':
+    case 'UPDATE_USER_FAILED':
     case 'UPDATE_TWO_STEP_STATUS_SUCCESS':
     case 'UPDATE_TWO_STEP_STATUS_FAILED': {
       return {
