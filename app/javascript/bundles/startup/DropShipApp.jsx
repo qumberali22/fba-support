@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
-import { Tabs, PageHeader, Button, Modal, Typography, Switch as AntdSwitch } from 'antd';
+import { Tabs, PageHeader, Button, Modal, Typography, Switch as AntdSwitch, notification } from 'antd';
 const { Text } = Typography;
 import axios from 'axios';
 
@@ -31,7 +31,6 @@ class DropShipApp extends Component {
 
   componentDidMount() {
     const { currentUser: { authToken, refresh_token } } = this.props;    
-    console.log("🚀 ~ file: DropShipApp.jsx ~ line 34 ~ DropShipApp ~ componentDidMount ~ this.props", this.props)
     if (authToken) {
       if(refresh_token) {
         try{
@@ -76,11 +75,11 @@ class DropShipApp extends Component {
         method: 'POST',
         url: `${process.env.AO_API_URL}/unauthorized/add-amazon-supplier`,
         data: {
-          email: 'tayyab@qbatch.com',
+          email,
           refreshToken: refresh_token
         }
       }).then(({data}) => {
-        console.log("🚀 ~ file: DropShipApp.jsx ~ line 83 ~ DropShipApp ~ data", data)
+        this.setState({isAuthorizationModalEnable: false})
         const { authToken } = data.createRes;
         axios({
           method: 'PUT',
@@ -98,6 +97,7 @@ class DropShipApp extends Component {
               description: message,
               top: 65
             })
+            window.location.reload();
           }
         }).catch((error) => {
           notification.error({
@@ -107,14 +107,15 @@ class DropShipApp extends Component {
           })
         })
       }).catch((error) => {
-        console.log("🚀 ~ file: DropShipApp.jsx ~ line 43 ~ DropShipApp ~ componentDidMount ~ error", error)
         const { response } = error || {};
         const { data } = response || {};
         const { message, success } = data || {};
-        console.log("🚀 ~ file: DropShipApp.jsx ~ line 46 ~ DropShipApp ~ componentDidMount ~ message", message)
-        if( message )
+        notification.success({
+          message: 'USER ACCOUNT UPDATION PLUS FAILED',
+          description: message,
+          top: 65
+        })
         this.setState({isAuthorizationModalEnable: true, reason: message})
-
       })
     } catch (e){}
   }
@@ -146,14 +147,12 @@ class DropShipApp extends Component {
               {isAuthorizationModalEnable &&
                 <Modal
                   title="Amazon Supplier Authorization"
-                  // okText="Submit"
                   maskClosable={false}
                   destroyOnClose={true}
                   width='612px'
                   visible={isAuthorizationModalEnable}
                   footer={false}
-                  // onCancel={() => this.closeAuthorizationModal()}
-                  // onOk={() => this.handleUserDeliveryModalChange(activeOrder)}
+                  onCancel={() => this.closeAuthorizationModal()}
                 >
                   <div>
                     {
