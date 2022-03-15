@@ -208,11 +208,7 @@ class User < ApplicationRecord
   before_update :update_email_over_auto_ordering
 
   def qb_credentials
-    if with_new_qb_account
-      [qb_accounts.find_or_create_by(name: 'ss_new_jersey_inc'), "ss_new_jersey_inc"]
-    else
-      [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
-    end
+    [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
   end
 
   def distro
@@ -225,6 +221,10 @@ class User < ApplicationRecord
 
   def dd_llc
     qb_accounts.find_by(name: "dd_llc")
+  end
+
+  def affiliate_qb
+    qb_accounts.find_by(name: 'affiliates')
   end
 
   def ss_new_jersey_inc

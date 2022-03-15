@@ -9,4 +9,7 @@ class React::AffiliateController < ApplicationController
   def dashboard
   end
 
+  def account_settings
+  end
+
 end
