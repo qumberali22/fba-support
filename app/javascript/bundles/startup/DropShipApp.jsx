@@ -110,7 +110,7 @@ class DropShipApp extends Component {
         const { response } = error || {};
         const { data } = response || {};
         const { message, success } = data || {};
-        notification.success({
+        notification.error({
           message: 'USER ACCOUNT UPDATION PLUS FAILED',
           description: message,
           top: 65
