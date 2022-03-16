@@ -35,11 +35,12 @@ class DropShipApp extends Component {
       if(refresh_token) {
         try{
           axios({
-            method: 'GET',
+            method: 'POST',
             url: `${process.env.AO_API_URL}/supplier/check-supplier`,
             headers: {
               'Authorization': `Bearer ${authToken}`
-            }
+            },
+            body: { refresh_token }
           }).then((payload) => {
             this.setState({isAuthorizationModalEnable: false})
           }).catch((error) => {
