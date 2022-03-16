@@ -8,15 +8,13 @@ class Api::V2::DashboardController < ActionController::API
 
   def arrived_shipments_units_graph
     dashboard = stats_for_graph
-    dashboard = dashboard.sort_by(&:dashboard_date)
-    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :arriving_unit).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:arriving_unit)}
+    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :arriving_unit).sort_by(&:dashboard_date).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:arriving_unit)}
     render json: response
   end
 
   def shipped_shipments_units_graph
     dashboard = stats_for_graph
-    dashboard = dashboard.sort_by(&:dashboard_date)
-    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :recieved_unit).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:recieved_unit)}
+    response = {success: true, arrived_units_graph: dashboard.select(:dashboard_date, :recieved_unit).sort_by(&:dashboard_date).as_json({response_for_graphs: true}), total_arrived_units: dashboard.sum(:recieved_unit)}
     render json: response
   end
 
