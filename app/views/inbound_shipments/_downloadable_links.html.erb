@@ -26,7 +26,7 @@
     <% if @transport_plan.truck_and_partnered? || true %>
       <div>
         <span>PALLETE LABELS</span>
-        <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id, @token), class: "btn btn-success btn-md" %>
+        <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id,token: @token), class: "btn btn-success btn-md" %>
       </div>
     <% end %>
   </div>
@@ -35,7 +35,7 @@
     <% if @transport_plan.bill_of_lading_enabled || true %>
       <div>
         <span>BILL OF LADING</span>
-        <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id, @token), class: "btn btn-success btn-md" %>
+        <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id,token: @token), class: "btn btn-success btn-md" %>
       </div>
     <% end %>
   </div>

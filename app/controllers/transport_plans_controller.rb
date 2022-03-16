@@ -228,12 +228,12 @@ class TransportPlansController < ApplicationController
       error_message  = transport_content.check_plan_structure
       if transport_content.save and error_message.nil?
         TransportContentService.new(transport_content.id).upload_to_amazon
-        redirect_to inbound_shipment_path(transport_content.inbound_shipment), notice: "Successfully Updated!"
+        redirect_to "/inbound_shipments/#{transport_content.id}?token=#{params['token']}&#{transport_content.inbound_shipment}", notice: "Successfully Updated!"
       else
-        redirect_to inbound_shipment_path(transport_content.inbound_shipment), notice: error_message.try(:first).presence || transport_content.errors.full_messages
+        redirect_to "/inbound_shipments/#{transport_content.id}?token=#{params['token']}&#{transport_content.inbound_shipment}", notice: error_message.try(:first).presence || transport_content.errors.full_messages
       end
     rescue => e
-      redirect_to inbound_shipment_path(transport_content.inbound_shipment), notice: e.to_s
+      redirect_to "/inbound_shipments/#{transport_content.id}?token=#{params['token']}&#{transport_content.inbound_shipment}", notice: e.to_s
     end
   end
 
@@ -247,7 +247,8 @@ class TransportPlansController < ApplicationController
 
   def remove_tracking
     tracking = Tracking.find_by(id: params[:id])
-    transport_content = tracking.transport_content
+    transport_content_id = tracking.transport_content_id
+    transport_content = TransportContent.find(transport_content_id)
     tracking.destroy
     response = TransportContentService.new(transport_content.id).upload_to_amazon if transport_content.trackings.count != 0
     redirect_to request.referrer
