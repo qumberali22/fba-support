@@ -99,9 +99,9 @@ function initComplete(){
 
     } );
 }
-
+var token = undefined;
 function initEditor(value){
-    var token = value;
+    token = value;
     var default_provider_options = [];
     var default_provider_payment = [];
     $.getJSON(`/warehouse_vendors/list?type=3&token=${token}`, function (data) {
@@ -120,7 +120,7 @@ function initEditor(value){
             });
         });
         editor = new $.fn.DataTable.Editor( {
-            ajax: "/warehouse_vendors/update_fields",
+            ajax: `/warehouse_vendors/update_fields?token=${token}`,
             table: "#dataable_warehouse_vendor",
             idSrc:  'id',
             fields: [ 
