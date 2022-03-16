@@ -44,7 +44,7 @@ class VAModal extends React.Component {
           cost,
           creditCardNum,
           promotions,
-          quantity: activeOrder.quantity,
+          quantity,
           shippingCost,
           source,
           sourceOrderId,
@@ -208,7 +208,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber disabled={true} onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
