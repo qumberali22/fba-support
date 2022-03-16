@@ -1,7 +1,7 @@
 import React from 'react';
 import { Col, Row, Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination, Button, Modal, notification, Alert, Checkbox, Statistic } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { round, find, set, forEach, isEmpty } from 'lodash';
+import _, { round, find, set, forEach, isEmpty } from 'lodash';
 import queryString from 'query-string';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -48,14 +48,15 @@ class Products extends React.Component {
   }
 
   componentDidMount() {
-    const { isDataSynced, getRepricerProducts, setFilter } = this.props;
-    const { error } = queryString.parse(location.search);
+    const { isDataSynced, getRepricerProducts, setFilter, setProductsPageNumber } = this.props;
+    const { error } = queryString.parse(window.location.search);
 
     setFilter({
       field: 'error',
       value: (error && error == 'true'),
       operator: 'boolen'
     });
+    setProductsPageNumber(1);
     getRepricerProducts();
   }
 

@@ -154,6 +154,10 @@ when 'production'
     rake "reports:affiliates_performance_report_to_manager", :environment => :production
   end
 
+  every 1.day, at: '06:00 pm' do
+    runner "VendorPerfomanceReportWorker.new.perform", :environment => :production
+  end
+
   every 1.month, at: '12:00 am' do
     runner "GenerateAffiliateInvoicesWorker.new.perform(1)", :environment => :production
   end
@@ -180,7 +184,11 @@ when 'production'
 
   every 2.hour do
     runner "UserStatWorkerService.new.stats_for_users", :environment => :production
-   end
+  end
+
+  every 2.hour do
+    runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
+  end
 
   every 1.day, at: '11:00 am' do
     runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production

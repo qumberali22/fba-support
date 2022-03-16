@@ -1,10 +1,10 @@
 import React, { Component } from 'react'
 import { Steps, Button, Icon, Modal } from 'antd';
-const { Step } = Steps;
-
 import CreatePlanForm from './CreatePlanForm';
 import ChoosePlanForm from './ChoosePlanForm';
 import UpdateQuantityForm from './UpdateQuantityForm';
+
+const { Step } = Steps;
 
 const steps = [
   {

@@ -401,9 +401,29 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def marked_as_arrived
     pending_po_index = PendingPoIndex.find_by_id(params[:pending_po_index_id])
     pending_po_index.update(received_at: DateTime.current) unless pending_po_index.nil?
-
-    PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index_id: pending_po_index&.id, received_at: DateTime.current)
+    @arrived_pending_po_index = PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index_id: pending_po_index&.id, received_at: DateTime.current)
+    if @arrived_pending_po_index.save!
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+      arrrived_units = pending_po_index.checked_in_units
+      dashboard.update(arriving_shipment: dashboard.arriving_shipment + 1, arriving_unit: dashboard.arriving_unit + arrrived_units) 
+    
+      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+        update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.affiliate_manager_id)
+      elsif current_user.is_owner_warehouse
+        if pending_po_index.vendor.user != current_user
+          update_dashboard_for_arrving_units_and_shipment(arrrived_units, pending_po_index.vendor.user.id)
+        end
+      end
     render json: { status: 200, message: "Add to Arrived" }
+    else
+      render json: {status: false, message: 'Not added to Arrived'}, status: 422
+      return
+    end
+  end
+
+  def update_dashboard_for_arrving_units_and_shipment(arrrived_units, user_id_for_dashboard)
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: user_id_for_dashboard).first_or_create!
+    dashboard.update(arriving_shipment: dashboard.arriving_shipment + 1, arriving_unit: dashboard.arriving_unit + arrrived_units)    
   end
 
   def pos
@@ -579,6 +599,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :tracking_number,
       :company_address_id,
       :order_id,
+      :po_credit_amount,
       :pending_status,
       :is_credit_added,
       :invoice_approved_at,

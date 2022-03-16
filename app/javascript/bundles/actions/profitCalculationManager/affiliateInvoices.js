@@ -26,7 +26,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   } else if (keyword) {
     filters[filterIndex].value = keyword;
-  } else {
+  } else if (filterIndex !== -1 && !keyword) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
@@ -42,7 +42,7 @@ export const setYearFilter = (selectedYear) => (dispatch, getState) => {
     });
   } else if (selectedYear) {
     filters[filterIndex].value = selectedYear;
-  } else {
+  } else if (filterIndex !== -1 && !selectedYear) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
@@ -58,7 +58,7 @@ export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
     });
   } else if (selectedMonth) {
     filters[filterIndex].value = selectedMonth;
-  } else {
+  } else if (filterIndex !== -1 && !selectedMonth) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
@@ -74,7 +74,7 @@ export const setUserFilter = (userId) => (dispatch, getState) => {
     });
   } else if (userId) {
     filters[filterIndex].value = userId;
-  } else {
+  } else if (filterIndex !== -1 && !userId) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
@@ -90,7 +90,7 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
     });
   } else if (status) {
     filters[filterIndex].value = status;
-  } else {
+  } else if (filterIndex !== -1 && !status) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
@@ -106,7 +106,7 @@ export const setInvoiceTypeFilter = (status) => (dispatch, getState) => {
     });
   } else if (status) {
     filters[filterIndex].value = status;
-  } else {
+  } else if (filterIndex !== -1 && !status) {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });

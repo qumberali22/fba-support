@@ -41,11 +41,11 @@ export const getUsers = () => (dispatch, getState) => {
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ADMIN_USERS', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ADMIN_USERS', payload: { pageSize } });
 };
 
 export const removeFromAffiliateManager = (userId) => (dispatch) => {
@@ -102,11 +102,11 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 };
 
 // export const setSortOptions = (sortOptions) => (dispatch) => {
-//   dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
+//   dispatch({ type: 'SET_SORT_OPTIONS_FOR_ADMIN_USERS', payload: { sortOptions } });
 // };
 
 export const setShowAffiliateFilter = (showAffiliate) => (dispatch, getState) => {
@@ -122,7 +122,7 @@ export const setShowAffiliateFilter = (showAffiliate) => (dispatch, getState) =>
     filters.push({ field: 'is_affiliate_manager', value: showAffiliate });
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 }
 
 export const setRoleFilter = (roleId) => (dispatch, getState) => {
@@ -138,7 +138,7 @@ export const setRoleFilter = (roleId) => (dispatch, getState) => {
     filters.push({ field: 'role_id', value: roleId });
   }
 
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ADMIN_USERS', payload: { filters } });
 }
 
 export const createAffliliateUser = (email, first_name, last_name) => (dispatch) => {
@@ -152,7 +152,7 @@ export const createAffliliateUser = (email, first_name, last_name) => (dispatch)
         email,
         first_name,
         last_name,
-        password: Math.random().toString(36).substring(0, 10)
+        password: '14hkhwuOop0@erN'
       }
     }
   }).then(({ data }) => {

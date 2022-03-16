@@ -1,5 +1,5 @@
 import React from 'react';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import moment from 'moment';
 import { Switch, Tooltip, Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -502,7 +502,7 @@ class Grid extends React.Component {
                 icon='user-add'
                 type='primary'>
                 Affiliate Manager
-                    </Button>
+              </Button>
             </Tooltip>,
             <Select
               key='4'

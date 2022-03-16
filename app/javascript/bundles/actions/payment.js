@@ -432,7 +432,7 @@ export const downloadShipmentInvoice = (invoiceId) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
+    return dispatch({ type: 'DOWNLOAD_SHIPMENT_FAILED' });
   });
 };
 
@@ -518,14 +518,15 @@ export const deleteAcount = () => (dispatch) => {
     });
 };
 
-export const addBankAccountWithIntuit = (token) => (dispatch) => {
+export const addBankAccountWithIntuit = ({ token, userId }) => (dispatch) => {
   dispatch({ type: 'ADD_BANK_ACCOUNT_WITH_INTUIT_REQUEST' });
 
   return axios({
     method: 'POST',
-    url: '/api/v2/charges/add_bank',
+    url: '/api/v2/distro_charges/add_bank',
     data: {
-      token
+      token,
+      user_id: userId
     }
   }).then(({ data }) => {
     const { success } = data || {};
@@ -732,6 +733,12 @@ export const getBankAccountToken = ({ accountNo, name, phoneNo, rountingNumber, 
       })
       return dispatch({ type: 'ACCESS_TOKEN_SUCCESSFUL', payload: { token: value } })
     }
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: 'Something went wrong !!',
+      top: 65
+    })
+    return dispatch({ type: 'ACCESS_TOKEN_FAILED' })
   }).catch((error) => {
 
     let errorMessage = null;

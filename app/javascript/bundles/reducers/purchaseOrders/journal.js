@@ -11,7 +11,8 @@ const initialState = {
   message: "",
   payment_history: [],
   fetchingPaymentHistory: false,
-  addingManualAdjustment: false
+  addingManualAdjustment: false,
+  updatingChargedAmount: false
 }
 
 const journal = (state = initialState, action) => {
@@ -47,8 +48,8 @@ const journal = (state = initialState, action) => {
         fetchJournals: false
       }
     }
-    case 'SET_PAGE_NUMBER':
-    case 'SET_PER_PAGE': {
+    case 'SET_PAGE_NUMBER_FOR_JOURNAL':
+    case 'SET_PER_PAGE_FOR_JOURNAL': {
       return {
         ...state,
         pagination: {
@@ -75,6 +76,19 @@ const journal = (state = initialState, action) => {
         ...state,
         ...action.payload,
         addingManualAdjustment: false
+      }
+    }
+    case 'UPDATE_CHARGED_AMOUNT_REQUEST': {
+      return {
+        ...state,
+        updatingChargedAmount: true
+      }
+    }
+    case 'UPDATE_CHARGED_AMOUNT_SUCCESS':
+    case 'UPDATE_CHARGED_AMOUNT_FAILED': {
+      return {
+        ...state,
+        updatingChargedAmount: false
       }
     }
     default: {

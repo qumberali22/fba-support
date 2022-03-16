@@ -43,7 +43,8 @@ const Dashboard = (state = initialState, action) => {
     case 'GET_DATA_SYNCED_FLAG_SUCCESS': {
       return {
         ...state,
-        ...action.payload
+        ...action.payload,
+        fetching: false
       };
     }
     case 'GET_DATA_SYNCED_FLAG_FAILED': {

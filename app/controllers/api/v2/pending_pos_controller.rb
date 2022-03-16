@@ -154,6 +154,7 @@ class Api::V2::PendingPosController < ActionController::API
     working_qty = params[:working_qty].to_i
     loose_box = params[:loose_box]
     exp_date = params[:exp_date]
+    received_units = 0
     pending_po = PendingPo.find(params[:id])
     location = Location.find_by_id(params[:location_id])
     if pending_po.try(:id).present?
@@ -191,6 +192,7 @@ class Api::V2::PendingPosController < ActionController::API
       pending_po.pending_po_index.update(received_after_approval: true) if pending_po.pending_po_index.invoice_approved_at
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
+        received_units = units
         pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           begin
@@ -203,6 +205,7 @@ class Api::V2::PendingPosController < ActionController::API
         end
       else
         units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
+        received_units = units
         pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           if box_qty > 0 && case_qty > 0
@@ -222,11 +225,24 @@ class Api::V2::PendingPosController < ActionController::API
           end
         end
       end
-      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
-      dashboard.update(recieved_unit: dashboard.recieved_unit+units)
+
+      calculate_and_add_units_for_received(current_user.id, received_units)
+      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+        calculate_and_add_units_for_received(current_user.affiliate_manager_id, received_units)
+      elsif current_user.is_owner_warehouse && pending_po.pending_po_index_id.present?
+        pending_po_index = PendingPoIndex.find_by_id(pending_po.pending_po_index_id)
+        if pending_po_index.vendor.user != current_user
+          calculate_and_add_units_for_received(pending_po_index.vendor.user.id, received_units)
+        end
+      end
       ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
+  end
+
+  def calculate_and_add_units_for_received(user_id, received_units)
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: user_id).first_or_create!
+    dashboard.update(recieved_unit: dashboard.recieved_unit + received_units, recieved_shipment: dashboard.recieved_shipment + 1)
   end
 
   def map_filters(filters_hash)

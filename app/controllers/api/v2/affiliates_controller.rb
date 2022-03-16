@@ -202,9 +202,7 @@ class Api::V2::AffiliatesController < ActionController::API
     emails = params['emails']
     emails.each do |email|
       user = User.find_by(email: email)
-      message = if user.nil?
-                  'User not found'
-                elsif user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
+      message = if user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
                   'mikeakrel@gmail.com'
                 else
                   'steven@dailydistro.com'

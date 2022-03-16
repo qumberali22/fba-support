@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import moment from 'moment';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import { Link } from "react-router-dom";
 import { AgGridReact } from 'ag-grid-react';
 import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';

@@ -16,13 +16,11 @@ import {
   Modal,
   DatePicker
 } from "antd";
-
-const { Option } = Select;
-const { confirm } = Modal;
-
 import { AgGridReact } from "ag-grid-react";
 import AddressForm from './AddressForm';
 
+const { Option } = Select;
+const { confirm } = Modal;
 const { Panel } = Collapse;
 class UpdateVendorForm extends React.Component {
   state = {

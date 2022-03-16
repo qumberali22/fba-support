@@ -386,7 +386,7 @@ export const uploadVendorInvoiceFile = (base64Pdf, id, fileName) => (dispatch) =
 
     notification.error({
       message: 'UPLOAD VENDORS INVOICE',
-      description: error.message,
+      description: 'Failed to Upload',
       top: 65
     });
 

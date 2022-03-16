@@ -63,32 +63,6 @@
 #  additional_cost                  :float(24)        default(0.0)
 #  distro_stripe_id                 :string(255)
 #  credit_amount                    :float(24)
-#  allow_editing_of_costs           :boolean          default(TRUE)
-#  lms_student_id                   :integer
-#  is_walmart_plus_account          :boolean          default(FALSE)
-#  qb_customer_id                   :string(255)
-#  default_qb_source_id             :string(255)
-#  distro_qb_customer_id            :string(255)
-#  distro_default_qb_card_id        :string(255)
-#  default_qb_source_type           :string(255)
-#  trial_start_at                   :datetime
-#  trial_subscription_id            :integer
-#  walmart_consumer_key             :string(255)
-#  walmart_secret_key               :string(255)
-#  users_data                       :text(65535)
-#  with_new_qb_account              :boolean          default(FALSE)
-#  referral_code                    :string(255)
-#  referral_id                      :integer
-#  profit_percentage                :integer          default(30)
-#  informed_marketplace_id          :string(255)
-#  informed_api_key_flag            :boolean          default(FALSE)
-#  walmart_key_valid                :boolean          default(FALSE)
-#  auto_ordering_auth_token         :string(255)
-#  unverified_order_items_count     :integer          default(0)
-#  due_today_items                  :integer          default(0)
-#  fullfilled_order_items           :integer          default(0)
-#  issues_order_items               :integer          default(0)
-#  informed_marketplace_key         :string(255)
 #
 # Indexes
 #
@@ -383,6 +357,7 @@ class User < ApplicationRecord
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
+        hash[:two_step_shipping_status] = two_step_shipping_status
       end
       if options[:set_stats]
         hash[:qb_plan] = qb_subscription&.qb_plan
@@ -936,6 +911,26 @@ class User < ApplicationRecord
       )
     end
   end
+
+  def update_crendetial_over_ao
+    begin
+      url = "https://ao-api.sales.support/api/v1/unauthorized/add-amazon-supplier"
+      body = {
+        "email": email,
+        "refreshToken": refresh_token
+      }
+
+      response = HTTParty.post(url, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
+      if response.dig('createRes', 'authToken')
+        update(auto_ordering_auth_token: response['createRes']['authToken'])
+      end
+    rescue => e
+      ExceptionNotifier.notify_exception(
+        e,
+        data: { user_id: id, error: "Error in Repricer #{e}"}
+      )
+    end
+  end 
 
   def account_title_for_lister(account_type = 'Walmart')
     "#{account_type}-#{user_name}".upcase

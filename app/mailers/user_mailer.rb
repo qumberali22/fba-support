@@ -39,7 +39,18 @@ class UserMailer < ApplicationMailer
 		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
+  def rollout_email_for_drop_ship_mapping(name, email)
+    @name = name
+    @email = email
+    mail(to: get_to_address(@email), from: "info@sales.support", subject: "Authorization email")
+  end
 
+  def new_visitor_email(name, email, created_at)
+    @name = name
+    @email = email
+    @created_at = created_at
+    mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
+  end
 
 	def send_skynetnotification(user, skynet)
 		@url = skynet.outputfileurl
@@ -163,6 +174,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
+  def distro_charge_link(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Distro Payment for #{pending_po_index.formatted_po_name} Requested!")
+  end
+
   def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
@@ -184,7 +201,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'm.adeel@qbatch.com'] : emails
+    Rails.env == 'production' ? emails : ['zain.asif@qbatch.com', 'm.adeel@qbatch.com']
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -325,6 +342,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
+  def vendors_sales_report(email, file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["vendors_sales_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com", "m.adeel@qbatch.com"], from: "info@sales.support", subject: "Vendors Sales Report")
+  end
+
   def notify_recieving_blocked(user)
     @user = user
     affiliate_manager_email = user.affiliate_manager&.email
@@ -362,6 +385,15 @@ class UserMailer < ApplicationMailer
   def feed_completion(feed)
     @feed = feed
     mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
+  end
+
+  def refresh_all_pos_completion(vendor)
+    @vendor = vendor
+    if @vendor.user.email.include?('mikeakrel@gmail.com')
+      mail(to: get_to_address(['mikeakrel@gmail.com', 'alexg@opulentsupply.com']), from: "info@sales.support", subject: "Refresh Pos Completion")
+    else
+      mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
+    end
   end
 
   def feed_processing_error(feed)

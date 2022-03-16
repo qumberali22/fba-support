@@ -170,7 +170,7 @@ export const submitAddToWorkOrder = ({
   boxInQty,
   bundleQuantity
 }) => (dispatch, getState) => {
-  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
+  dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
 
   return axios({
     method: 'POST',
@@ -193,7 +193,7 @@ export const submitAddToWorkOrder = ({
           top: 65
         });
 
-        return dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+        return dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
       }
 
       const { currentUserInternalStorage } = getState();
@@ -202,7 +202,7 @@ export const submitAddToWorkOrder = ({
       locationsItems[index] = location_item;
 
       dispatch({
-        type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
+        type: 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
         payload: {
           ...currentUserInternalStorage,
           locationsItems,
@@ -233,12 +233,12 @@ export const submitAddToWorkOrder = ({
         top: 65
       });
 
-      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+      dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
     });
 };
 
 export const lookupExistingListing = (asin) => (dispatch) => {
-  dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
+  dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
 
   return axios({
     method: 'get',
@@ -258,11 +258,11 @@ export const lookupExistingListing = (asin) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS', payload: { relist_sku: sku } });
+      return dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS', payload: { relist_sku: sku } });
     }
 
-    return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
-  }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
+    return dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
+  }).catch(() => dispatch({ type: 'CURRENT_USER_INTERNAL_STORAGE_SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
 };
 
 export const clearRelistSKU = () => (dispatch) => {
@@ -294,7 +294,7 @@ export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
       description: message,
       top: 65
     });
-    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+    return dispatch({ type: 'SAVE_RELISTING_CURRENT_INTERNAL_STORAGE_FAILED' });
   }).catch((error) => {
     let errorMessage = error.message || '';
     if (error.response && error.response.data && error.response.data.message) {

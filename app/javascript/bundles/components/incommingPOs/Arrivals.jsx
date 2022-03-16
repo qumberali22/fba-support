@@ -14,7 +14,8 @@ class Arrivals extends Component {
     addToWorkModalOpen: false,
     addToInternalStorageGridData: [],
     locationsForSecondGrid: [],
-    pending_po_index_id: ''
+    pending_po_index_id: '',
+    searchUser: undefined
   }
 
   defaultColDef = {
@@ -173,9 +174,14 @@ class Arrivals extends Component {
 
 
 
-  seleUserHandler = (userId) => {
-    const { setFilter, getArrivedData } = this.props;
-    setFilter('user_id', userId);
+  seleUserHandler = (index) => {
+    const { setFilter, getArrivedData, allusers, setPageNumber } = this.props;
+    const { id = undefined, full_name = undefined} = allusers[index] || {};
+    setPageNumber(1);
+    this.setState({
+        searchUser: full_name
+    });
+    setFilter('user_id', id);
     getArrivedData();
   }
 
@@ -188,16 +194,23 @@ class Arrivals extends Component {
     resetPersistedState();
   }
 
+  resetArrivalStates = () => {
+    this.setState({
+      searchUser: undefined,
+    });
+  }
+
 
   render() {
     const { pagination, totalArrivedRecords, pending_po_index_arriveds, fetchingForArrivedData, allusers } = this.props || {};
+    const { searchUser } = this.state;
 
-    const usersList = allusers && allusers.map(({ id, full_name, email }) => {
+    const usersList = allusers && allusers.map(({ id, full_name, email }, index) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
       let label = email;
       if (full_name) label = `${full_name}${email}`;
       return (
-        <Option key={id} value={id} label={label}>
+        <Option key={id} value={index} label={label}>
           <div>{full_name}</div>
           <div style={{ fontSize: "13px" }}>{email}</div>
         </Option>
@@ -212,14 +225,14 @@ class Arrivals extends Component {
           title="Arrived In"
           extra={[
             <Select
-              style={{ width: '20rem', marginRight: '1rem' }}
+              style={{ width: '20rem', marginRight: '1rem', textAlign: 'left' }}
               placeholder="Search By Users"
               key="1"
               optionFilterProp="label"
+              onChange={this.seleUserHandler}
               allowClear
               showSearch
-              onChange={this.seleUserHandler}
-
+              value = {searchUser || undefined}
             >
               {usersList}
             </Select>

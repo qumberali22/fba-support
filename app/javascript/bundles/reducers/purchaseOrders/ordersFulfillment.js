@@ -214,6 +214,21 @@ const reducer = (state = initialState, action) => {
         ...state
       };
     }
+    case 'MARKING_ORDERS_MISSIN_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'MARKING_ORDERS_MISSIN_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'MARKING_ORDERS_MISSIN_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

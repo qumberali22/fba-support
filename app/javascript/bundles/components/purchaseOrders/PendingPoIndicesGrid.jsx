@@ -1,6 +1,6 @@
 import PropTypes, { node } from 'prop-types';
 import React from 'react';
-import { indexOf, round, isEmpty } from 'lodash';
+import _, { indexOf, round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Popconfirm, Switch, Upload, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -12,6 +12,8 @@ import { formatDefaultCurrency } from '../../../utils/format'
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
 import OrdersProgressDrawer from './OrdersProgress';
+import FileSaver from 'file-saver';
+import axios from 'axios';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -54,7 +56,8 @@ class Grid extends React.Component {
     fileList: [],
     selectedRows: [],
     openOrdersDrawer: false,
-    isLoadingOrdersSummary: false
+    isLoadingOrdersSummary: false,
+    isApprovedInvoiceDownloading: false
   };
 
   formatAmount = (amount) => {
@@ -366,7 +369,7 @@ class Grid extends React.Component {
   statusHandle = (id, value, node) => {
     const { updatePendingPoIndices } = this.props;
     if (value) {
-      updatePendingPoIndices({ id, updateObj: { pending_status: value } }).then(({ payload }) => {
+      updatePendingPoIndices({ id, updateObj: { pending_status: value !== 'N/A'? value: '' } }).then(({ payload }) => {
         if (payload) {
           notification.success({
             message: 'Status',
@@ -516,7 +519,9 @@ class Grid extends React.Component {
           'Order Pending Shipment with Vendor',
           'Order Shipped by Vendor(Invoice Retrieved)',
           'Inbound to Amazon FBA',
-          'Order Cancelled',
+          'Cancelled: Not Charged',
+          'Cancelled: Refunded to Card',
+          'Cancelled: Vendor Credit',
           'Sent to Client for Approval',
           'Order Paid (Waiting on shipment/invoice)',
           'Order Pending at 3PL (Ready for Recon)',
@@ -542,6 +547,25 @@ class Grid extends React.Component {
             }
           </Select>
         );
+      },
+    },
+    {
+      headerName: "Credit Amount",
+      field: "po_credit_amount",
+      width: 130,
+      sortable: false,
+      editable: true,
+      valueSetter: this.setCreditCharge,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value !== null? formatDefaultCurrency({ value }): 'N/A'}
+            <Icon 
+              type="edit"
+              style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
+            />
+          </div>
+        )
       },
     },
     {
@@ -776,7 +800,7 @@ class Grid extends React.Component {
       // },
     },
     {
-      headerName: "Invoice Link",
+      headerName: "Invoice Link/Credit Memo",
       field: "invoice_file.url",
       width: 420,
       filter: false,
@@ -872,12 +896,12 @@ class Grid extends React.Component {
     },
     {
       headerName: "Actions",
-      width: 175,
+      width: 210,
       sortable: false,
       pinned: "right",
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { invoice_file, received_quantity, id: pendingPoIndexId } = data;
+        const { invoice_file, received_quantity, id: pendingPoIndexId, po_for_distro, invoice_urls, charged } = data || {};
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
           return (
@@ -889,7 +913,7 @@ class Grid extends React.Component {
               }}
               {...this.uploadFileProps}
             >
-              <Tooltip title="Upload Vendor Invoice">
+              <Tooltip title="Upload Vendor Invoice Link/Credit Memo">
                 <Button
                   style={{ width: 35, marginRight: "5px" }}
                   size="small"
@@ -923,9 +947,10 @@ class Grid extends React.Component {
               onConfirm={() => this.handleDeletePoIndices(data)}
               okText="Yes"
               cancelText="No"
+              disabled={charged}
             >
-              <Tooltip title="Delete po">
-                <Button style={{ width: 35, marginRight: "5px" }} size="small">
+              <Tooltip title={charged ? 'You cannot delete as PO is already charged' : 'Delete po'}>
+                <Button style={{ width: 35, marginRight: "5px" }} size="small" disabled={charged}>
                   <Icon type="delete" />
                 </Button>
               </Tooltip>
@@ -962,12 +987,48 @@ class Grid extends React.Component {
                 <Icon type='download' />
               </Button>
             </Tooltip>
+            <Tooltip placement="left" title={po_for_distro ? invoice_urls.length ? 'Download Approved Invoices' : 'No Invoice To Download' : 'Not A Distro PO'}>
+              <Button
+                style={{ width: 35, marginRight: "5px" }}
+                size="small"
+                disabled={!po_for_distro}
+                onClick={() => invoice_urls?.length && this.handleDownloadApprovedInvoices(invoice_urls)}
+              >
+                <Icon type='download' />
+              </Button>
+            </Tooltip>
             {disableUploadInvoicePdf()}
           </div>
         );
       },
     },
   ];
+
+  handleDownloadApprovedInvoices = (invoice_urls) => {
+    this.setState({ isApprovedInvoiceDownloading: true });
+    const promises = invoice_urls.map((url) => {
+      return axios({
+        method: 'GET',
+        url,
+        responseType: 'blob',
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Access-Control-Allow-Origin': '*'
+        }
+      }).catch(() => this.setState({ isApprovedInvoiceDownloading: false }))
+    })
+    axios.all(promises).then((responses) => {
+      responses.forEach((res, index) => {
+
+        const { data } = res || {};
+        if (data) {
+          const blob = new Blob([data], { type: 'arraybuffer' });
+          FileSaver.saveAs(blob, `Approved_Invoice_${index}.pdf`);
+        }
+      });
+    }).then(() => this.setState({ isApprovedInvoiceDownloading: false })
+    ).catch(() => this.setState({ isApprovedInvoiceDownloading: false }));
+  }
 
   deleteInvoiceUrl = ({ pending_po_indeces_id, invoice_url, params }) => {
     const { node } = params
@@ -1171,6 +1232,7 @@ class Grid extends React.Component {
       fetchingVendors
     } = pendingPoIndices;
     let vendorNamesList = [];
+    const { isApprovedInvoiceDownloading } = this.state;
     const statuses = pendingPoStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
     });
@@ -1197,160 +1259,162 @@ class Grid extends React.Component {
             />
           </Spin>
         </div>
-        <div style={{ height: 'calc(100% - 130px)' }}>
-          <PageHeader
-            style={{ height: "90px" }}
-            title="Confirmed Purchase Orders"
-            extra={[
-              isAdmin &&
-              <SuperSelect
-                key="1"
-                showSearch
-                allowClear
-                optionFilterProp='children'
-                style={{ width: "190px", marginRight: 5 }}
-                loading={fetchingUsers}
-                placeholder="Select User"
-                onChange={this.selectUser}
-                notFoundContent={
-                  <div style={{ textAlign: 'center' }}>
-                    Not Found
-                  </div>
-                }>
-                {usersList}
-              </SuperSelect>,
-              <Select
-                key="2"
-                showSearch
-                getPopupContainer={trigger => trigger.parentNode}
-                allowClear
-                optionFilterProp="children"
-                style={{ width: "220px", marginRight: 5 }}
-                placeholder="Select PO Status"
-                onChange={this.selectPoStatus}
-              >
-                {statuses}
-              </Select>,
-              <Select
-                key="3"
-                allowClear
-                showSearch
-                getPopupContainer={trigger => trigger.parentNode}
-                loading={fetchingVendors}
-                optionFilterProp="children"
-                style={{ width: "190px", marginRight: 5 }}
-                placeholder="Search by Vendors"
-                onChange={this.selectVendorFilter}
-              >
-                {vendorNamesList && vendorNamesList}
-              </Select>,
-              <Input
-                suffix={
-                  <Tooltip title="PO #/Tracking #">
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-                key="4"
-                onChange={(e) => {
-                  e.persist();
-                  this.onKeywordFilterChange(e);
-                }}
-                placeholder="Search ..."
-                style={{ width: 200, marginRight: '-5px' }}
-              />,
-              <div style={{ marginTop: '5px' }}>
-                <div style={{ float: 'right' }}>
-                  <Button
-                    style={{ marginRight: '2px' }}
-                    key='orders_drawer'
-                    type='primary'
-                    onClick={this.openOrdersDrawer}
-                    loading={isLoadingOrdersSummary}
-                  >
-                    Purchase Orders Summary
-                  </Button>
-                  <Button
-                    style={{ marginRight: '2px' }}
-                    key='export-sale-data'
-                    onClick={this.handleExportAsXslx}
-                    type='primary'
-                  >
-                    Export
-                  </Button>
-                  <Button
-                    disabled={!selectedRows || !selectedRows.length}
-                    key='export-recon-data'
-                    onClick={this.handleReconExcel}
-                    icon='file-excel'
-                    type='primary'
-                    style={{ marginRight: '2px' }}
-                  >
-                    Recon. Excel
-                  </Button>
-                </div>
-              </div>
-            ]}
-          />
-          <div style={{ height: 'calc(100% - 90px)' }}>
-            <Spin tip="Loading..." spinning={fetching}>
-              <div
-                className="ag-theme-balham"
-                style={{ height: '100%', padding: "10px" }}
-              >
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={this.gridReady}
-                  rowSelection="multiple"
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.columnDefinitions}
-                  rowData={purchaseOrders}
-                  rowHeight={30}
-                  enableCellTextSelection={true}
-                  getRowNodeId={({ id }) => id}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  sideBar={sideBar}
-                  defaultColDef={this.defaultColDef}
-                  onSortChanged={this.onSortChange}
-                  onRowSelected={this.handleRowSelected}
-                  onFilterChanged={this.onFilterChange}
-                />
-              </div>
-            </Spin>
-            <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
-              <Row gutter={24}>
-                <Col span={22}>
-                  <Pagination
-                    style={{ float: "right" }}
-                    current={pagination.pageNumber}
-                    defaultPageSize={pagination.pageSize}
-                    pageSizeOptions={["25", "50", "100"]}
-                    showSizeChanger
-                    onShowSizeChange={this.onPageSizeChange}
-                    showQuickJumper
-                    total={total_records}
-                    onChange={this.onPageChange}
-                    showTotal={(total, [start, end]) =>
-                      `${start}-${end} of ${total} items`
-                    }
-                  />
-                </Col>
-                <Col span={1}>
-                  <div>
+        <div style={{ height: 'calc(100% - 109px)' }}>
+          <Spin tip='Downloading...' spinning={isApprovedInvoiceDownloading}>
+            <PageHeader
+              style={{ height: "90px" }}
+              title="Confirmed Purchase Orders"
+              extra={[
+                isAdmin &&
+                <SuperSelect
+                  key="1"
+                  showSearch
+                  allowClear
+                  optionFilterProp='children'
+                  style={{ width: "190px", marginRight: 5 }}
+                  loading={fetchingUsers}
+                  placeholder="Select User"
+                  onChange={this.selectUser}
+                  notFoundContent={
+                    <div style={{ textAlign: 'center' }}>
+                      Not Found
+                    </div>
+                  }>
+                  {usersList}
+                </SuperSelect>,
+                <Select
+                  key="2"
+                  showSearch
+                  getPopupContainer={trigger => trigger.parentNode}
+                  allowClear
+                  optionFilterProp="children"
+                  style={{ width: "220px", marginRight: 5 }}
+                  placeholder="Select PO Status"
+                  onChange={this.selectPoStatus}
+                >
+                  {statuses}
+                </Select>,
+                <Select
+                  key="3"
+                  allowClear
+                  showSearch
+                  getPopupContainer={trigger => trigger.parentNode}
+                  loading={fetchingVendors}
+                  optionFilterProp="children"
+                  style={{ width: "190px", marginRight: 5 }}
+                  placeholder="Search by Vendors"
+                  onChange={this.selectVendorFilter}
+                >
+                  {vendorNamesList && vendorNamesList}
+                </Select>,
+                <Input
+                  suffix={
+                    <Tooltip title="PO #/Tracking #">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                  key="4"
+                  onChange={(e) => {
+                    e.persist();
+                    this.onKeywordFilterChange(e);
+                  }}
+                  placeholder="Search ..."
+                  style={{ width: 200, marginRight: '-5px' }}
+                />,
+                <div style={{ marginTop: '5px' }}>
+                  <div style={{ float: 'right' }}>
                     <Button
-                      onClick={this.refreshGrid}
-                      key='refresh'
-                      type="primary"
-                      icon="reload"
-                    ></Button>
+                      style={{ marginRight: '2px' }}
+                      key='orders_drawer'
+                      type='primary'
+                      onClick={this.openOrdersDrawer}
+                      loading={isLoadingOrdersSummary}
+                    >
+                      Purchase Orders Summary
+                    </Button>
+                    <Button
+                      style={{ marginRight: '2px' }}
+                      key='export-sale-data'
+                      onClick={this.handleExportAsXslx}
+                      type='primary'
+                    >
+                      Export
+                    </Button>
+                    <Button
+                      disabled={!selectedRows || !selectedRows.length}
+                      key='export-recon-data'
+                      onClick={this.handleReconExcel}
+                      icon='file-excel'
+                      type='primary'
+                      style={{ marginRight: '2px' }}
+                    >
+                      Recon. Excel
+                    </Button>
                   </div>
-                </Col>
-              </Row>
+                </div>
+              ]}
+            />
+            <div style={{ height: 'calc(100% - 90px)' }}>
+              <Spin tip="Loading..." spinning={fetching}>
+                <div
+                  className="ag-theme-balham"
+                  style={{ height: '100%', padding: "10px" }}
+                >
+                  <AgGridReact
+                    reactNext={true}
+                    onGridReady={this.gridReady}
+                    rowSelection="multiple"
+                    deltaRowDataMode={false}
+                    animateRows={true}
+                    columnDefs={this.columnDefinitions}
+                    rowData={purchaseOrders}
+                    rowHeight={30}
+                    enableCellTextSelection={true}
+                    getRowNodeId={({ id }) => id}
+                    pagination={false}
+                    suppressRowClickSelection={true}
+                    suppressPaginationPanel={true}
+                    suppressScrollOnNewData={true}
+                    sideBar={sideBar}
+                    defaultColDef={this.defaultColDef}
+                    onSortChanged={this.onSortChange}
+                    onRowSelected={this.handleRowSelected}
+                    onFilterChanged={this.onFilterChange}
+                  />
+                </div>
+              </Spin>
+              <div style={{ marginTop: "5px", marginBottom: "3px", height: "23px" }}>
+                <Row gutter={24}>
+                  <Col span={22}>
+                    <Pagination
+                      style={{ float: "right" }}
+                      current={pagination.pageNumber}
+                      defaultPageSize={pagination.pageSize}
+                      pageSizeOptions={["25", "50", "100"]}
+                      showSizeChanger
+                      onShowSizeChange={this.onPageSizeChange}
+                      showQuickJumper
+                      total={total_records}
+                      onChange={this.onPageChange}
+                      showTotal={(total, [start, end]) =>
+                        `${start}-${end} of ${total} items`
+                      }
+                    />
+                  </Col>
+                  <Col span={1}>
+                    <div>
+                      <Button
+                        onClick={this.refreshGrid}
+                        key='refresh'
+                        type="primary"
+                        icon="reload"
+                      ></Button>
+                    </div>
+                  </Col>
+                </Row>
+              </div>
             </div>
-          </div>
+          </Spin>
         </div>
         <OrdersProgressDrawer
           {...this.props}
