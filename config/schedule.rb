@@ -187,7 +187,7 @@ when 'production'
   end
 
   every 2.hour do
-    runner "DashboardCalculationsForUnitsService.new.stats_for_dashboard", :environment => :production
+    runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '11:00 am' do
