@@ -1,7 +1,13 @@
 class DashboardCalculationsForUnitsService
+
+  def def initialize(users = nil, date = nil)
+    @users = User.all.uniq if user_id = nil
+    @date = Date.current if date = nil
+  end
+
   def stats_for_dashboard
-    User.all.uniq.each do |user|
-      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: user.id).first_or_create!
+      @users.each do |user|
+      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
       arriving_units_and_shipment(user, dashboard)
       received_units_and_shipment(user, dashboard)
       shipped_units_and_shipments(user, dashboard)

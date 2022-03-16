@@ -27,7 +27,7 @@ class UserStatWorker
     else
       user = User.find_by(id: user_id)
       if user.present? && user.pending_pos.present?
-        update_po_stat(user)
+        update_po_stat(user, user.pending_pos.ids)
       end
     end
   end
