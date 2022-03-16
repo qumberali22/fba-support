@@ -44,7 +44,7 @@ class VAModal extends React.Component {
           cost,
           creditCardNum,
           promotions,
-          quantity,
+          quantity: activeOrder.quantity,
           shippingCost,
           source,
           sourceOrderId,
@@ -107,7 +107,7 @@ class VAModal extends React.Component {
     const newFormData = {...formData, [key]: e}
     this.setState({ formData: newFormData });
     const { cost, quantity, shippingCost, promotions, tax } = newFormData;
-    const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
+    const  orderTotal = cost + shippingCost + promotions + tax;
     setFieldsValue({ orderTotal });
   }
   renderFormVA = () => {
@@ -115,7 +115,7 @@ class VAModal extends React.Component {
     const { formData } = this.state;
     const { getFieldDecorator } = form;
     const { price, shipping, tax, shippingFee, packagingFee = 2 } = activeOrder;
-    const priceWithTax = (price * formData.quantity) + shipping + tax;
+    const priceWithTax = price + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
     const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
     let maxPrice = totalPrice;
@@ -208,7 +208,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
+                  <InputNumber disabled={true} onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
