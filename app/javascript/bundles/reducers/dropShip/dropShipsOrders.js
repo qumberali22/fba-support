@@ -17,7 +17,8 @@ const dropShipOrders = (state = initialState, action) => {
     case 'GETTING_ORDERS_REQUEST': {
       return {
         ...state,
-        fetchingForOrders: true
+        fetchingForOrders: true,
+        orders: []
       }
     }
     case 'GETTING_ORDERS_SUCCESS': {

@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import { Modal, Spin, Drawer, Button, Icon, Tooltip, Layout, Menu, Dropdown, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from 'lodash';
-import ItemsInBox from './ItemsInBox';
+import ItemsInBox from './ItemsInBox.jsx';
 
 const { Sider } = Layout;
 export default class AddToShipmentModal extends Component {

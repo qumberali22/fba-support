@@ -26,6 +26,8 @@
 class MwsReportRequest < ApplicationRecord
     belongs_to  :user
 
+    default_scope { where(report_type: "_GET_STRANDED_INVENTORY_UI_DATA_") }
     scope :not_listed, -> {where("attempt < 5 and report_read_status = 'not_yet'")}
     scope :readable_listed, -> {where("report_read_status = 'ready'").or(where(done_no_data: true))}
+
 end

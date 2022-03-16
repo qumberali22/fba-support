@@ -214,14 +214,14 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_REQUEST': 
+    case 'GET_IPI_STORAGE_INFORMATION_REQUEST':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_REQUEST': {
       return {
         ...state,
         fetchingIpiStorageInformation: true
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS': 
+    case 'GET_IPI_STORAGE_INFORMATION_SUCCESS':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_SUCCESS': {
       return {
         ...state,
@@ -229,7 +229,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_IPI_STORAGE_INFORMATION_FAILED': 
+    case 'GET_IPI_STORAGE_INFORMATION_FAILED':
     case 'UPDATE_IPI_LIMITS_FOR_STORAGE_FAILED': {
       return {
         ...state,

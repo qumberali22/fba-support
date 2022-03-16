@@ -1,5 +1,5 @@
 class Api::V2::UsersController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   before_action :set_user, only: [:update, :cc_info]
   impersonates :user
@@ -16,7 +16,7 @@ class Api::V2::UsersController < ActionController::API
     else
       response = {
         status: 404,
-        message: "You are not allowed to do this action",
+        message: 'You are not allowed to do this action',
         users: []
       }
     end
@@ -45,7 +45,7 @@ class Api::V2::UsersController < ActionController::API
 
   def update
     @user.update(user_params)
-    render json: {status: true, message: "Updated Successfully!", user: @user.as_json}, status: 200
+    render json: {status: true, message: 'Updated Successfully!', user: @user.as_json}, status: 200
   end
 
   def cc_info
@@ -129,61 +129,107 @@ class Api::V2::UsersController < ActionController::API
 
   def credit_summary
     user = User.find_by_id(params[:id])
-    ((render json: {status: false, message: 'Invalid User!'}, status: 422);return) if user.nil?
+    ((render json: { status: false, message: 'Invalid User!' }, status: 422);return) if user.nil?
     summary_data = []
-    user.pending_po_indices.where(charged: true).order("charged_at asc").each do |ppoi|
-      summary_data << {order_id: ppoi.order_id,po_code: ppoi.po_code || ppoi.po_name, charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at, credit_issued: ppoi.credit_issued, credit_issued_at: ppoi.credit_issued_at, charged_by_card: ppoi.charged_by_card, credit_used: ppoi.credit_used, warehouse_received_amount: ppoi.warehouse_received_amount.to_f}
+    user.pending_po_indices.where(charged: true).order('charged_at asc').each do |ppoi|
+      summary_data << credit_summary_hash(ppoi)
     end
-    render json: {status: true, summary_data: summary_data, remaining_balance: user.credit_amount.to_f}, status: 200
+    render json: { status: true, summary_data: summary_data, remaining_balance: user.credit_amount.to_f }, status: 200
+  end
+
+  def credit_summary_hash(ppoi)
+    {
+      order_id: ppoi.order_id, po_code: ppoi.po_code || ppoi.po_name,
+      charged: ppoi.charged, charged_amount: ppoi.charged_amount, charged_at: ppoi.charged_at,
+      credit_issued: ppoi.credit_issued,
+      credit_issued_at: ppoi.credit_issued_at,
+      charged_by_card: ppoi.charged_by_card,
+      credit_used: ppoi.credit_used,
+      warehouse_received_amount: ppoi.warehouse_received_amount.to_f
+    }
   end
 
   def quickbooks_auth
-    oauth_client = IntuitOAuth::Client.new(ENV['OAUTH_CLIENT_ID'], ENV['OAUTH_CLIENT_SECRET'], ENV['QUICKBOOK_REDIRECT_URI'], Rails.env)
-    result = oauth_client.token.get_bearer_token(params[:code])
-    Quickbook.create({creds_for: 'dd_llc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
-    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+    creds = quickbooks_creds('dd_llc')
+    update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def distro_quickbooks_auth
-    oauth_client = IntuitOAuth::Client.new(ENV['DISTRO_OAUTH_CLIENT_ID'], ENV['DISTRO_OAUTH_CLIENT_SECRET'], ENV['DISTRO_QUICKBOOK_REDIRECT_URI'], Rails.env)
-    result = oauth_client.token.get_bearer_token(params[:code])
-    Quickbook.create({creds_for: 'distro', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
-    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+    creds = quickbooks_creds('distro')
+    update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
+  end
+
+  def affiliate_quickbooks_auth
+    creds = quickbooks_creds('affiliates')
+    update_qb_credentials(creds)
+    ReplicateAllCardsWorker.perform_async(current_user.id)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
   def logistics_quickbooks_auth
-    oauth_client = IntuitOAuth::Client.new(ENV['LOGISTICS_OAUTH_CLIENT_ID'], ENV['LOGISTICS_OAUTH_CLIENT_SECRET'], ENV['LOGISTICS_QUICKBOOK_REDIRECT_URI'], Rails.env)
-    result = oauth_client.token.get_bearer_token(params[:code])
-    Quickbook.create({creds_for: 'logistics', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
-    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+    creds = quickbooks_creds('logistics')
+    update_qb_credentials(creds)
+    render json: { success: true, message: 'Authorised Successfully!' }, status: 200
   end
 
-  def ss_new_jersey_inc_quickbooks_auth
-    oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env)
+  def update_qb_credentials(creds)
+    oauth_client = quickbook_client(creds)
+    ((render json: { status: false, message: 'Quickbook account not found!' }, status: 422);return) if oauth_client.nil?
+
     result = oauth_client.token.get_bearer_token(params[:code])
-    Quickbook.create({creds_for: 'ss_new_jersey_inc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
-    render json: {success: true, message: "Authorised Successfully!"}, status: 200
+    creds.update(
+      { access_token: result.access_token,
+        expires_at: (DateTime.now + (result.expires_in / 60 / 60).to_i.hours),
+        refresh_token: result.refresh_token,
+        x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in / 60 / 60).to_i.hours),
+        realm_id: params[:realmId] }
+    )
   end
+
+  # def ss_new_jersey_inc_quickbooks_auth
+  #   oauth_client = IntuitOAuth::Client.new(ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_ID'], ENV['NEW_JERSEY_LLC_OAUTH_CLIENT_SECRET'], ENV['NEW_JERSEY_LLC_QUICKBOOK_REDIRECT_URI'], Rails.env)
+  #   result = oauth_client.token.get_bearer_token(params[:code])
+  #   Quickbook.create({creds_for: 'ss_new_jersey_inc', access_token: result.access_token, expires_at: (DateTime.now + (result.expires_in/60/60).to_i.hours), refresh_token: result.refresh_token, x_refresh_token_expires_at: (DateTime.now + (result.x_refresh_token_expires_in/60/60).to_i.hours), realm_id: params[:realmId]})
+  #   render json: {success: true, message: "Authorised Successfully!"}, status: 200
+  # end
 
   private
 
+  def quickbook_client(creds)
+    return nil if creds.nil?
+
+    IntuitOAuth::Client.new(creds.client_id, creds.client_secret, creds.redirect_url, Rails.env)
+  end
+
+  def quickbooks_creds(creds_for)
+    return Quickbook.where(creds_for: creds_for).last unless creds_for.include?('affiliates')
+
+    affiliate_manager_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
+    affiliate_manager_id = current_user.id if affiliate_manager_id.nil?
+    Quickbook.where(creds_for: creds_for, user_id: affiliate_manager_id).last
+  end
+
   def vendor_params
-    params[:vendor] = JSON.parse(params[:vendor]);
+    params[:vendor] = JSON.parse(params[:vendor])
     params.require(:vendor).permit(:name)
   end
 
   def set_user
     @user = User.find_by(id: params[:id])
-    ((render json: {success: false, message: "User is not valid."}, status: 422);return) unless @user
+    ((render json: { success: false, message: 'User is not valid.' }, status: 422);return) unless @user
   end
 
   def user_params
     params[:user] = JSON.parse(params[:user]) rescue  params[:user]
     params.require(:user).permit(
+      :auto_ordering_auth_token,
       :is_walmart_plus_account,
       :columns_not_required_for_amazon_file,
       :columns_not_required_for_walmart_file,
-      :pdf_image_url
+      :pdf_image_url,
+      :handling_time
     )
   end
 end

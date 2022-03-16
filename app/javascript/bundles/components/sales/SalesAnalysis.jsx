@@ -366,8 +366,7 @@ class SalesAnalysis extends React.Component {
       width: 100,
       sortable: false,
       cellRenderer: (params) => {
-        const value = Math.abs(params.value);
-        return this.formatAmount(value);
+        return this.formatAmount(params?.value);
       }
     },
     {
@@ -388,8 +387,7 @@ class SalesAnalysis extends React.Component {
       sortable: false,
       sortingOrder: ['desc', 'asc', null],
       cellRenderer: (params) => {
-        const value = Math.abs(params.value);
-        return this.formatAmount(value);
+        return this.formatAmount(params?.value);
       }
     },
     {

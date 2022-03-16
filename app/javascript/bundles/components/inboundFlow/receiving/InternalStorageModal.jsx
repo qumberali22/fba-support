@@ -2,7 +2,7 @@ import React, { Fragment, useState, useEffect } from 'react';
 import { Modal, Select, InputNumber, Input, Form, Button, Tooltip } from 'antd';
 
 import { ASIN, UPC } from '../../../../utils/regex';
-import NewLocationForm from './NewLocation';
+import NewLocationForm from './NewLocation.jsx';
 
 const { Option } = Select;
 const { Group } = Input;

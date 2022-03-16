@@ -5,6 +5,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 import configureStore from '../store/affiliateStore';
 import AffiliateContainer from '../containers/affiliate/affiliateContainer';
 import dashboardContainer from '../containers/affiliate/dashboardContainer';
+import AccountSettingsContainer from '../containers/affiliate/accountSettingsContainer';
 
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
@@ -14,9 +15,10 @@ const AffiliateApp = (props) => (
     <BrowserRouter>
         <Switch>
           <ContainerRoute exact path="/react/affiliate/dashboard" component={dashboardContainer} />
+          <ContainerRoute exact path="/react/affiliate/account_settings" component={AccountSettingsContainer} />
           <ContainerRoute path="/react/affiliate" component={AffiliateContainer} />
         </Switch>
-     </BrowserRouter>
+     </BrowserRouter> 
   </Provider>
 );
 
