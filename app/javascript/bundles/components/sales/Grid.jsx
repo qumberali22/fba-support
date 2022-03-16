@@ -1,9 +1,9 @@
 import React from 'react'
 import { Tabs } from 'antd';
-const { TabPane } = Tabs;
+import SalesAnalysisGrid from './SalesAnalysis.jsx';
+import MiscellaneousExpensesGrid from './MiscellaneousExpenses.jsx';
 
-import SalesAnalysisGrid from './SalesAnalysis';
-import MiscellaneousExpensesGrid from './MiscellaneousExpenses';
+const { TabPane } = Tabs;
 
 function Grid(props) {
   return (

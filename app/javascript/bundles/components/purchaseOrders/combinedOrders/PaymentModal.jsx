@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Modal, List, Row, Col, Card, Icon, Spin, Button, Tooltip, Steps, Alert, Form, Input } from 'antd';
 import { round, isEmpty } from 'lodash';
 import { Elements, StripeProvider } from 'react-stripe-elements';
+import NewCardPayment from './NewCardPayment.jsx';
 
 const { Step } = Steps;
-
-import NewCardPayment from './NewCardPayment.jsx';
 
 const formatAmount = (amount) => {
   let value = '$0.00';

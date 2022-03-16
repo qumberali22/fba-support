@@ -80,10 +80,10 @@ class VendoritemsController < ApplicationController
       asin_text = item[:asin]
       cost = item[:cost]
       vendorsku = item[:vendorsku]
-      vendoritem = vendor.vendoritems.where(:asin => asin_text).first_or_create
+      vendoritem = vendor.vendoritems.where(asin: asin_text, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       vendoritem.vendorsku = vendorsku
       if !asin_text.empty?
-        asin = Vendorasin.where(:asin => asin_text).first_or_create
+        asin = Vendorasin.where(asin: asin_text, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       end
 
     end

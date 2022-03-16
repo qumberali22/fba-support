@@ -176,7 +176,7 @@ class SalesAnalysis extends React.Component {
 
           let totalSale_amazon = 0, totalSale_walmart = 0, totalSale = 0;
           let formatedString = '';
-          $.each(this.points, (index, point) => {
+          this.points.forEach((index, point) => {
             const seriesName = point.series.name;
             const value = point.y;
 
@@ -196,7 +196,8 @@ class SalesAnalysis extends React.Component {
               }
             }
           });
-          const unit = $('input[name=frequency]:checked').val();
+          // const unit = $('input[name=frequency]:checked').val();
+          const unit = undefined;
           const dateString = `<br/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
 
           market_filter === "walmart" ? totalSale = totalSale_walmart : totalSale = totalSale_amazon;
@@ -239,7 +240,7 @@ class SalesAnalysis extends React.Component {
         },
         events: {
           setExtremes: (e) => {
-            $.each(this.series, (index, obj) => {
+            this.series.forEach((index, obj) => {
               obj.options.dataGrouping.units = [['day', [1]]];
             });
           }

@@ -1,20 +1,23 @@
 import React from 'react';
 import { Input, Space } from 'antd';
 import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification } from 'antd';
-const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
+import _ from 'lodash';
 import LabelIcon from '@material-ui/icons/Label';
+import CallMissed from '@material-ui/icons/CallMissed';
 import CheckIcon from '@material-ui/icons/Check';
 import LabelProcessingForm from './LabelProcessingForm';
 import OrderItemsGrid from './OrderItems';
 import { CARRIERS } from '../../constants/aoStatus';
 
+const { Text } = Typography;
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
-message.config({ top: 60 });
 const { RangePicker } = DatePicker;
+
+message.config({ top: 60 });
 const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
 class OrdersGrid extends React.Component {
@@ -24,9 +27,11 @@ class OrdersGrid extends React.Component {
     isOrderItemsDrawerVisible: false,
     selectedOrder: null,
     activeSource: 'All',
+    cancelledOrderSwitch: false
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
+    let key = `open${Date.now()}`;
     resetFilters();
     const data = {
       field: "tab",
@@ -41,7 +46,30 @@ class OrdersGrid extends React.Component {
           message: `Warning`,
           description: `You have ${returnCounts} cancelled order, please download return label and return the order`,
           top: 65,
-          duration: 0
+          duration: 0,
+          key,
+          btn: (
+            <div>
+              <Button
+                style={{ margin: '10px'}}
+                onClick={ () => {
+                  notification.close(key)
+                }}
+              >
+                Skip
+              </Button>
+              <Button
+                style={{ margin: '10px'}}
+                onClick={ () => {
+                  notification.close(key)
+                  notification.close(key)
+                  this.toggleCancelledOrders(true)
+                }}
+              >
+                View All
+              </Button>
+            </div>
+          )
         });
       }
     });
@@ -56,12 +84,34 @@ class OrdersGrid extends React.Component {
     resizable: true
   }
 
-  toggleCancelledOrders = (showCancelled) => {
+  toggleCancelledOrders = (value) => {
     const { getOrders, setPageNum, addToFilters } = this.props || {};
+    this.setState({cancelledOrderSwitch: value})
     const data = {
       field: "aoCancelled",
       operator: "equal",
-      value: showCancelled
+      value: value
+    }
+    setPageNum(1);
+    addToFilters(data);
+    getOrders();
+  }
+
+  toggleMissingOrders = (value) => {
+    const { getOrders, setPageNum, addToFilters } = this.props || {};
+    let data = {};
+    if (value) {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: value
+      }
+    } else {
+      data = {
+        field: "missingOrder",
+        operator: "equal",
+        value: null
+      }
     }
     setPageNum(1);
     addToFilters(data);
@@ -99,6 +149,21 @@ class OrdersGrid extends React.Component {
   closeOrderItemsDrawer = () => {
     this.setState({
       isOrderItemsDrawerVisible: false
+    });
+  }
+
+  markAsMissing = (id) => {
+    const { getOrders, markMissing } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to Mark order as Missing?',
+      onOk() {
+        markMissing({ id, isMissing: true }).then(() => {
+          getOrders();
+        });
+      },
+      onCancel() { },
     });
   }
 
@@ -172,11 +237,18 @@ class OrdersGrid extends React.Component {
     }
   }
 
-  markReturned = (id, returnLabelUrl) => {
+  markReturned = (id) => {
     const { getOrders, updateOrder } = this.props;
-    window.open(returnLabelUrl);
-    updateOrder({id, isReturned: true}).then(() => {
-      getOrders();
+    confirm({
+      okText: 'Yes',
+      cancelText: 'Cancel',
+      title: 'Are you sure you want to Mark order as Shipped?',
+      onOk() {
+        updateOrder({id, isReturned: true}).then(() => {
+          getOrders();
+        });
+      },
+      onCancel() { },
     });
   }
 
@@ -305,7 +377,22 @@ class OrdersGrid extends React.Component {
           cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
         }
       ]
-    }, {
+    },
+    {
+      headerName: 'Warehouse Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: ({data}) => {
+        const { supplierOrder } = data?.orderItems[0];
+        return (
+          <div >
+            {supplierOrder && supplierOrder.userDeliveryDate ? moment(supplierOrder.userDeliveryDate).utc().format('DD, MMM YYYY, h A') : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Tracking Id',
       width: 160,
       pinned: 'right',
@@ -317,19 +404,31 @@ class OrdersGrid extends React.Component {
           </div>
         )
       }
-    }, {
+    },
+    {
       headerName: 'Actions',
-      width: 160,
+      width: 170,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { labelUrl, returnLabelUrl, orderItems, id } = data;
+        const { labelUrl, returnLabelUrl, orderItems, id, isMissing, estimatedShipDate } = data;
+        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
           if(item.status === 'Cancelled') return false;
           else return true;
         })
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
+            <Tooltip title={ days <= 0 ? isMissing ? 'Already Marked as Missing' : 'Mark as Missing' : "You can mark order as missing only if delivery date is passed."}>
+              <Button
+                style={{ width: 35, marginRight: '15px',color: "green" }}
+                size='small'
+                disabled={isMissing || days > 0}
+                onClick={() => this.markAsMissing(id)}
+              >
+                <CallMissed style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }}/>
+              </Button>
+            </Tooltip>
             <Tooltip title='Order Details'>
               <Button
                 style={{ width: 35, marginRight: '15px',color: "green" }}
@@ -359,9 +458,22 @@ class OrdersGrid extends React.Component {
                 <Button
                   style={{ width: 35, marginRight: '15px' }}
                   size='small'
-                  onClick={() => this.markReturned(id, returnLabelUrl)}
+                  onClick={() => window.open(returnLabelUrl)}
                 >
                 <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip> 
+              :
+              <></>
+            }
+            { returnLabelUrl ? 
+              <Tooltip title='Mark as Shipped'>
+                <Button
+                  style={{ width: 35, marginRight: '15px' }}
+                  size='small'
+                  onClick={() => this.markReturned(id)}
+                >
+                <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
                 </Button>
               </Tooltip> 
               :
@@ -384,10 +496,13 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { orderItems, isReturned } = params.data;
+    const { orderItems, isReturned, isMissing } = params.data;
     const { status } = orderItems[0];
     if ( status === 'Cancelled' && !isReturned) { // Upgrade
       return { background: '#ffa39e' };
+    }
+    if ( isMissing) {
+      return { background: '#ffaf4eeb' };
     }
     return { background: 'white' };
   };
@@ -411,13 +526,14 @@ class OrdersGrid extends React.Component {
   }
 
   searchFulfillments = _.debounce(function (event) {
-    const { getOrders, addToFilters } = this.props || {};
+    const { getOrders, addToFilters, setPageNum } = this.props || {};
     const searchText = event.target.value;
     const data = {
       field: "searchText",
       operator: "contains",
       value: searchText
     }
+    setPageNum(1);
     addToFilters(data);
     getOrders();
   }, 500);
@@ -506,7 +622,7 @@ class OrdersGrid extends React.Component {
   render() {
     const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource } = this.state;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -514,7 +630,7 @@ class OrdersGrid extends React.Component {
           <Row>
             <Input
               suffix={
-                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id">
+                <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id / Customer Name">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
@@ -529,7 +645,7 @@ class OrdersGrid extends React.Component {
             />
             <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Download Return Label Orders</Text>
-              <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleCancelledOrders} />
+              <Switch key='2' style={{ marginRight: 5 }} checked={cancelledOrderSwitch} onChange={this.toggleCancelledOrders} />
             </div>
             <Select
               
@@ -542,6 +658,10 @@ class OrdersGrid extends React.Component {
               <Option value='amazon' key={'Amazon'}>Amazon</Option>
               <Option value='walmart' key={'Walmart'}>Walmart</Option>
             </Select>
+            <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+              <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Due Today</Text>
+              <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
+            </div>
           </Row>
         </div>
         {

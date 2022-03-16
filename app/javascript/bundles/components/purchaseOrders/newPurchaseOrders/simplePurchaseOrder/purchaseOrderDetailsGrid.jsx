@@ -1,11 +1,11 @@
 import React from "react";
 import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form, Statistic } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { isEmpty, round, find } from 'lodash';
+import _, { isEmpty, round, find } from 'lodash';
 
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
-import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
-import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm.jsx';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm.jsx';
 import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
 import IpiStorageInfoModal from './IpiStorageInfoModal.jsx';
@@ -84,7 +84,7 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const queryString = location.pathname;
+    const queryString = window.location.pathname;
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 

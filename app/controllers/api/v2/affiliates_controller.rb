@@ -111,6 +111,7 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliates = User.where(id: params[:affiliate_ids])
     affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
     affiliates.update_all(affiliate_manager_id: affiliate_manager.id)
+    ReplicateAllCardsWorker.perform_async(affiliate_manager.id)
     render json: {
       status: 200,
       affiliate_manager: affiliate_manager
@@ -119,7 +120,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def remove_affiliates
     affiliate = User.find_by(id: params[:id])
-    affiliate.update(affiliate_manager_id: nil)
+    affiliate.update(affiliate_manager_id: nil, with_new_qb_account: false)
     render json: {
       success: true,
       affiliate: affiliate
@@ -196,15 +197,35 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def add_qb
+    ((render json: { success: false, message: 'You are not allowed to do this action!' }, status: 422);return) unless current_user.master_shipment_enabled
+    ((render json: { success: false, message: 'Incorrect Params!' }, status: 422);return) if params['client_id'].blank? || params['client_secret'].blank?
+    user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
+    user_id = current_user.id if current_user.is_owner?
+    new_qb = Quickbook.find_or_create_by(creds_for: 'affiliates', user_id: user_id)
+    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], redirect_url: "#{ENV['DOMAIN']}api/v2/affiliate_quickbooks_auth")
+    oauth_client = IntuitOAuth::Client.new(new_qb.client_id, new_qb.client_secret, new_qb.redirect_url, Rails.env)
+    scopes = ['com.intuit.quickbooks.accounting', 'com.intuit.quickbooks.payment']
+    authorization_code_url = oauth_client.code.get_auth_uri(scopes)
+    render json: { auth_url: authorization_code_url, message: 'Updated Successfully!', success: true}, status: 200
+  end
+
+  def quickbook
+    ((render json: { success: false, message: 'You are not allowed to do this action!' }, status: 422);return) unless current_user.master_shipment_enabled
+    user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
+    user_id = current_user.id if current_user.is_owner?
+    qb = Quickbook.where(creds_for: 'affiliates', user_id: user_id).select(:client_secret, :client_id, :realm_id).last
+    ((render json: { success: false, message: 'Quickbook for user doesnt exist!' }, status: 422);return) if qb.nil?
+    render json: { quickbook: qb, success: true }, status: 200
+  end
+
   def manager
     ((render json: { success: false, message: "Incorrect Params!" }, status: 422);return) if params['emails'].blank?
     response = []
     emails = params['emails']
     emails.each do |email|
       user = User.find_by(email: email)
-      message = if user.nil?
-                  'User not found'
-                elsif user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
+      message = if user&.affiliate_manager&.email == 'mikeakrel@gmail.com'
                   'mikeakrel@gmail.com'
                 else
                   'steven@dailydistro.com'

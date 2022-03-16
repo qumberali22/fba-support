@@ -264,7 +264,7 @@ export const confirmPayment = ({ invoiceId, amount, userId, current_default_sour
 };
 
 export const getStorageInvoice = (invoiceId) => (dispatch, getState) => {
-  dispatch({ type: 'GET_STORAGE_INVOICE_REQUEST' });
+  dispatch({ type: 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_REQUEST' });
 
   return axios({
     method: 'get',
@@ -272,7 +272,7 @@ export const getStorageInvoice = (invoiceId) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { storage_invoice } = data || {};
 
-    return dispatch({ type: 'GET_STORAGE_INVOICE_SUCCESS', payload: { storage_invoice } });
+    return dispatch({ type: 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_SUCCESS', payload: { storage_invoice } });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
@@ -281,6 +281,6 @@ export const getStorageInvoice = (invoiceId) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_STORAGE_INVOICE_FAILED' });
+    return dispatch({ type: 'MASTER_STORAGE_INVOICES_GET_STORAGE_INVOICE_FAILED' });
   });
 };

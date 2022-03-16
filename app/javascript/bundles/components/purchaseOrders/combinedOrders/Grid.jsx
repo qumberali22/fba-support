@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { round, isEmpty, extend } from 'lodash';
+import _, { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message, Popover } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
+import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -17,8 +18,8 @@ import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
-import PendingPosDrawer from './PendingPosDrawer';
-import PaymentStatusModal from './PaymentStatusModal';
+import PendingPosDrawer from './PendingPosDrawer.jsx';
+import PaymentStatusModal from './PaymentStatusModal.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -822,7 +823,7 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
             description: 'Something went wrong !!',
             top: 65,
           });
-          console.log({ err })
+          console.log({ error })
         }
         else {
           const { previewPDF, balanceDue } = updatePdfPreview({
@@ -868,15 +869,17 @@ const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getSt
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
-  getStatsByOrderId(po_id, po_code).then(({ payload }) => {
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
-  })
+  // getStatsByOrderId(po_id, po_code).then(({ payload }) => {
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  // })
+
+  getStatsByOrderId(null, po_code);
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
@@ -1162,14 +1165,18 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setIsPendingPoDrawerOpen(false);
-  getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
-    const { records } = payload || {};
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
+  // getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
+  //   const { records } = payload || {};
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  // })
+
+  getStatsByOrderId(null, drawerTitle).then(() => {
     setDrawerExtras({});
   })
 };
@@ -1181,19 +1188,26 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  // getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  //   getRemainingReApprovedInvoices();
+  //   revertDisAbledButton();
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  //   setNodeReference({});
+  // });
+
+  getStatsByOrderId(null, po_name).then(() => {
     getRemainingReApprovedInvoices();
     revertDisAbledButton();
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
     setDrawerExtras({});
     setNodeReference({});
-  });
+  })
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {

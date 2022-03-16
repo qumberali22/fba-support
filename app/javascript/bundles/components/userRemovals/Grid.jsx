@@ -1,9 +1,9 @@
 import React from 'react';
-import { roundp } from 'lodash';
+import _, { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import CustomDropDown from '../ag-grid/dropDownSelector';
+import CustomDropDown from '../ag-grid/dropDownSelector.jsx';
 
 const { Text } = Typography;
 
@@ -128,7 +128,7 @@ class Grid extends React.Component {
         }
         this.skipRelisting({ selectedRow: data });
       } else {
-        const { updateRemovalShipment } = this.props;
+        const { updateRemovalShipment, getUserRemovals } = this.props;
         updateRemovalShipment(id, field, newValue).then(() => {
           getUserRemovals();
         });

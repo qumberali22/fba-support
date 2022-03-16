@@ -432,7 +432,7 @@ export const downloadShipmentInvoice = (invoiceId) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
+    return dispatch({ type: 'DOWNLOAD_SHIPMENT_FAILED' });
   });
 };
 

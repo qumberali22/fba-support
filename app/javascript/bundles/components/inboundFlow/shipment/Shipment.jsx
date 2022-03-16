@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex } from 'lodash';
+import _, { round, findIndex } from 'lodash';
 
 import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -7,10 +7,10 @@ import { connect } from 'react-redux';
 
 import * as actions from '../../../actions/inboundFlow/shipment';
 import { getStagingInventory } from '../../../actions/stagingInventory';
-import ViewItemsDrawer from './ViewItemsDrawer';
-import Mix2DModel from './Mix2DLabelModal';
-import LocationModal from './LocationModal';
-import ChooseLocationModal from './ChooseLocationModal';
+import ViewItemsDrawer from './ViewItemsDrawer.jsx';
+import Mix2DModel from './Mix2DLabelModal.jsx';
+import LocationModal from './LocationModal.jsx';
+import ChooseLocationModal from './ChooseLocationModal.jsx';
 
 const { Option } = Select;
 

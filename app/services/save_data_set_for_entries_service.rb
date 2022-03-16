@@ -25,15 +25,16 @@ class SaveDataSetForEntriesService
         @data_set[report_name].each do |pricing_data_set|
           vendor_asins << parse_pricing_data(pricing_data_set)
         end
-        columns = [:asin, :totaloffers, :fbaoffers, :fbmoffers, :lowestfbaoffer, :lowestfbmoffer]
+        columns = %i[asin marketplace_id totaloffers fbaoffers fbmoffers lowestfbaoffer lowestfbmoffer]
       elsif report_name == "FetchCompetitivePricingDataService"
         @data_set[report_name].each do |competitive_data_set|
           vendor_asins << parse_competitive_data(competitive_data_set)
         end
-        columns = [:asin, :referenceoffertype, :referenceoffer, :reference_offer_type, :reference_offer, :isbuyboxfba, :buyboxprice]
+        columns = %i[asin marketplace_id referenceoffertype referenceoffer reference_offer_type reference_offer
+                     isbuyboxfba buyboxprice]
       end
       vendor_asins.flatten.reject(&:blank?).each_slice(100).each do |list|
-        Vendorasin.import(columns, list, on_duplicate_key_update: columns - [:asin])
+        Vendorasin.import(columns, list, on_duplicate_key_update: columns - %i[asin marketplace_id])
       end
 
     end
@@ -120,7 +121,7 @@ class SaveDataSetForEntriesService
                         .sort_by{|item| item["Price"]["ListingPrice"]["Amount"].to_f}
       lowestfbaoffer = amazon_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
       lowestfbmoffer = merchant_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
-      price_data << {asin: asin, totaloffers: amazon_offers.count + merchant_offers.count, fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count, lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer}
+      price_data << {asin: asin, marketplace_id: 'ATVPDKIKX0DER', totaloffers: amazon_offers.count + merchant_offers.count, fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count, lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer}
     end
     price_data
   end
@@ -147,7 +148,7 @@ class SaveDataSetForEntriesService
                                "Lowest FBA"
                              end
       reference_offer_type = "#{reference_offer["condition"]} - #{reference_offer_type}"
-      vendor_asin = {asin: asin, referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f, reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,isbuyboxfba: is_buybox_fba, buyboxprice: 0.0}
+      vendor_asin = {asin: asin, marketplace_id: 'ATVPDKIKX0DER', referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f, reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,isbuyboxfba: is_buybox_fba, buyboxprice: 0.0}
       competitive_price.each do |item|
         if item["condition"].to_s == "New" and item["CompetitivePriceId"] == "1"
           price = item["Price"]["LandedPrice"]["Amount"].to_f rescue 999999

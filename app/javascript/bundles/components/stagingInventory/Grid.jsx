@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, findIndex, findKey } from 'lodash';
+import _, { round, findIndex, findKey } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
@@ -8,14 +8,14 @@ import moment from 'moment';
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel, setShipmentSelectedId, openShipmentDrawer, getShipmentItems } from '../../actions/inboundFlow/shipment';
 import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
-import AddToShipmentModal from './AddToShipmentModal';
-import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
+import AddToShipmentModal from './AddToShipmentModal.jsx';
+import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer.jsx';
 import newLabelVersion from '../../actions/utils/mix2DLablePdf';
 import oldLabelVersion from '../../actions/utils/mix2DLablePdfForTesting';
-import UploadPictureDrawer from './UploadPictureDrawer';
-import GatedActions from './GatedActions';
-import DefaultActions from './DefaultActions';
-import AddToStorageModal from './AddToStorageModal';
+import UploadPictureDrawer from './UploadPictureDrawer.jsx';
+import GatedActions from './GatedActions.jsx';
+import DefaultActions from './DefaultActions.jsx';
+import AddToStorageModal from './AddToStorageModal.jsx';
 import { CONDITION_TYPE } from '../../constants/products';
 import thirtyUpLabels from '../../../utils/utils';
 import zebraLabels from '../../../utils/zebraLabels';
@@ -979,7 +979,7 @@ class Grid extends React.Component {
   }
 
   handleOnChangeGated = () => {
-    const { filters } = this.props;
+    const { filters, setScanFilter, getStagingInventory } = this.props;
     const { isBeltMode } = this.state;
     if (!isBeltMode) {
       const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');

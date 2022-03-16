@@ -42,13 +42,13 @@ export const getUsers = () => (dispatch) => {
 };
 
 export const getUsersForInternalStorage = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_REQUEST' });
+  dispatch({ type: 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/locations/users'
   })
-    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS', payload: { usersForInternalStorage: data } }))
+    .then(({ data }) => dispatch({ type: 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_SUCCESS', payload: { usersForInternalStorage: data } }))
     .catch((error) => {
       notification.error({
         message: 'GET USERS FOR INTERNAL STORAGE',
@@ -56,7 +56,7 @@ export const getUsersForInternalStorage = () => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'GET_USERS_FOR_INTERNAL_STORAGE_FAILED' });
+      return dispatch({ type: 'INBOUND_FLOW_GET_USERS_FOR_INTERNAL_STORAGE_FAILED' });
     });
 };
 
@@ -604,7 +604,7 @@ export const addDimensions = (dimension_url_params, vendorItemId) => (dispatch, 
         description: message,
         top: 65
       });
-      return dispatch({ type: 'ADDIN_DIMENSIONS_SUCCESSFUL', payload: { success } })
+      return dispatch({ type: 'ADDING_DIMENSIONS_SUCCESSFUL', payload: { success } })
     } else {
       notification.error({
         message: 'ADDING DIMENSIONS FAILED',

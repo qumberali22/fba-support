@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Drawer, PageHeader, Button, Spin } from 'antd'
-import AmazonListFile from './AmazonList';
-import WalmartFile from './WalmartCheckList';
+import AmazonListFile from './AmazonList.jsx';
+import WalmartFile from './WalmartCheckList.jsx';
 
 const SelectList = (props) => {
   const {

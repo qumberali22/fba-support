@@ -46,9 +46,9 @@ export const getReferals = () => (dispatch, getState) => {
 }
 
 export const setPageNumber = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_REFERAL_USERS', payload: { page_num } })
 }
 
 export const setPageSize = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_SIZE', payload: { per_page } })
+  dispatch({ type: 'SET_PAGE_SIZE_FOR_REFERAL_USERS', payload: { per_page } })
 }

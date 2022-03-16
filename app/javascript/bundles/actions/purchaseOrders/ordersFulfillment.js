@@ -79,6 +79,30 @@ export const updateOrder = (reqData) => (dispatch, getState) => {
   });
 };
 
+export const markMissing = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARKING_ORDERS_MISSIN_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-as-missing`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      return dispatch({ type: 'MARKING_ORDERS_MISSIN_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    dispatch({ type: 'MARKING_ORDERS_MISSIN_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });

@@ -394,7 +394,7 @@ Rails.application.routes.draw do
       get '/quickbooks_auth' => 'users#quickbooks_auth'
       get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
       get '/logistics_quickbooks_auth' => 'users#logistics_quickbooks_auth'
-      get '/ss_new_jersey_inc_quickbooks_auth' => 'users#ss_new_jersey_inc_quickbooks_auth'
+      get '/affiliate_quickbooks_auth' => 'users#affiliate_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -465,6 +465,8 @@ Rails.application.routes.draw do
           get :list_all_users
           get :presiged_url
           post :manager
+          post :add_qb
+          get :quickbook
         end
         member do
           get :by_user
@@ -876,6 +878,7 @@ Rails.application.routes.draw do
 
   get '/admin/users' => 'react/admin_users#index'
   get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+  get '/react/affiliate/account_settings' => 'react/affiliate#account_settings'
   get '/react/master-internal-storage' => 'react/internal_storages#index'
   get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'

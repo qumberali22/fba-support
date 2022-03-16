@@ -22,9 +22,9 @@ class AmazonOffersDetail  < BaseService
       begin
         threads = []
         @data_set = []
-        @columns = [:asin, :amazon_selling]
-        (0...thread_size).each_with_index do |thread_cnt|
-          threads << Thread.new { do_scrap() }
+        @columns = %i[asin marketplace_id amazon_selling]
+        (0...thread_size).each do
+          threads << Thread.new { do_scrap }
         end
 
         threads.each { |t| t.join }
@@ -70,7 +70,7 @@ class AmazonOffersDetail  < BaseService
   end
 
   def parse_detail(agent, offers_page, asin)
-    add_to_data_set({asin: asin, amazon_selling: offers_page.xpath("//img[@alt='Amazon.com']").size > 0})
+    add_to_data_set({ asin: asin, marketplace_id: 'ATVPDKIKX0DER', amazon_selling: offers_page.xpath("//img[@alt='Amazon.com']").size > 0 })
   end
 
   def add_to_data_set(data)
