@@ -317,11 +317,11 @@ class Grid extends React.Component {
 
   changeInvoiceStatus = (invoiceStatus) => {
     const { addToFilters, getTwoStepInvoices } = this.props;
-    const data = {
+    let data = {
       field: "statusTab",
       operator: "equal",
-      value: invoiceStatus
-    }
+      value: invoiceStatus == 'all' ? null : invoiceStatus
+    };
     addToFilters(data);
     getTwoStepInvoices(false);
   }
@@ -340,8 +340,9 @@ class Grid extends React.Component {
               style={{ width: '125px' }}
               getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select Status'
-              value={paymentStatus && paymentStatus}
+              defaultValue={paymentStatus || "All"}
               onChange={this.changeInvoiceStatus}>
+              <Option value='all'>All</Option>
               <Option value='paid'>Paid</Option>
               <Option value='notPaid'>Not Paid</Option>
             </Select>,

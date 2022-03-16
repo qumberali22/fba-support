@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Grid from '../components/products/Grid';
+import Grid from '../components/products/Grid.jsx';
 
 import * as repricerProdAction from '../actions/reprice';
 import * as ProdActions from '../actions/products';

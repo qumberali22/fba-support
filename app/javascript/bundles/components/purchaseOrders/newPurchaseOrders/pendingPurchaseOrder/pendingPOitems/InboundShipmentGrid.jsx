@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input, notification, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
-import ShipmentItemsModal from './ShipmentItemsModal';
+import ShipmentItemsModal from './ShipmentItemsModal.jsx';
 const { Group } = Input;
 
 export default class InboundShipmentGrid extends Component {

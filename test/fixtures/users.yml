@@ -95,6 +95,7 @@
 #  pdf_image_url                         :text(65535)
 #  return_order_items                    :integer          default(0)
 #  labels_generated_count                :integer
+#  two_step_shipping_status              :boolean
 #
 # Indexes
 #

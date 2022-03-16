@@ -384,66 +384,62 @@ class UserMailer < ApplicationMailer
 
   def feed_completion(feed)
     @feed = feed
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
+    mail(to: @feed.mail_to, from: 'info@sales.support', subject: 'We finished processing your Purchase order. Its SAFE to order it now!')
   end
 
-  def refresh_all_pos_completion(vendor)
+  def refresh_all_pos_completion(vendor, emails)
     @vendor = vendor
-    if @vendor.user.email.include?('mikeakrel@gmail.com')
-      mail(to: get_to_address(['mikeakrel@gmail.com', 'alexg@opulentsupply.com']), from: "info@sales.support", subject: "Refresh Pos Completion")
-    else
-      mail(to: get_to_address(@vendor.user.email), from: "info@sales.support", subject: "Refresh Pos Completion")
-    end
+    mail(to: get_to_address(emails), from: 'info@sales.support', subject: 'Refresh Pos Completion')
   end
 
   def feed_processing_error(feed)
     @feed = feed
     @error_message = @feed.error_message
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
+    mail(to: @feed.mail_to, from: 'info@sales.support', subject: 'Error in Feed Processing')
   end
 
   def feed_error_to_developers(feed, error_sku_create, result)
     @feed = feed
     @error_sku_create = error_sku_create
     @errored_skus = result[:error_skus] unless result.nil?
-    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+    mail(to: ['zain.asif@qbatch.com', 'waqas.awan@qbatch.com', 'qumber.ali@qbatch.com'], from: 'info@sales.support', subject: 'Error in Feed Processing (Developer Only)')
   end
 
   def enqueued_feeds(feeds)
     @feeds = feeds
-    mail(to: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+    mail(to: ['zain.asif@qbatch.com'], from: 'info@sales.support', subject: 'Too many feeds still unprocessed')
   end
 
   def notify_for_lms_lifter(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+    mail(to: get_to_address(@user.email), from: 'info@sales.support', subject: 'Login Credentials for Free FBA Course')
   end
 
   def stripe_acive_users(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Notfication about Payments Sources!")
+    mail(to: get_to_address(@user.email), from: 'info@sales.support', subject: 'Notfication about Payments Sources!')
   end
 
   def notify_missing_lms_accounts(users)
     @users = users
-    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+    mail(to: ['zain.asif@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Login Credentials for Free FBA Course')
   end
 
   def drop_ship_stuck_items(user, total_stuck)
     @user = user
     @total_stuck = total_stuck
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship stuck items count")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Drop Ship stuck items count')
   end
 
   def walmart_specific_error_notifier(user, total_stuck)
     @user = user
     @total_error_items = total_stuck
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship error items count")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Drop Ship error items count')
   end
 
   def qb_exception_notifier(error_message)
     @error_message = error_message
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Quickbook Exception Notifier')
   end
 
   def qb_daily_charge_stats(subscriptions, shipment_invoices, ppois)

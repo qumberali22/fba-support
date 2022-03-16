@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { Upload, PageHeader, Form, Button, Icon, Row, Col, Select, Spin, Pagination, Input, Tooltip, message, notification, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
-import SuggestionModal from './SuggestionsModal';
+import SuggestionModal from './SuggestionsModal.jsx';
 import axios from 'axios';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';

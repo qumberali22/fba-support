@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
 import { faArrowCircleUp, faCaretSquareDown, faTimesCircle, faCaretSquareUp, faDollarSign, faTrophy } from "@fortawesome/free-solid-svg-icons";
 
-import ProductDetailModal from './ProductListing/ProductDetailModal';
+import ProductDetailModal from './ProductListing/ProductDetailModal.jsx';
 import { DECIMAL } from '../../../utils/regex';
 import moment from 'moment'
 

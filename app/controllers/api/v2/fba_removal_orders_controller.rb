@@ -32,7 +32,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
-    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
     @fba_removal_order.update(relist_status: 'Pending')
 
@@ -83,7 +83,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   end
 
   def vendorasin
-    Vendorasin.where(asin: params[:new_asin]).first_or_create
+    Vendorasin.where(asin: params[:new_asin], marketplace_id: 'ATVPDKIKX0DER').first_or_create
   end
 
   def validate_asin

@@ -3,7 +3,7 @@ import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Divider, T
 import states from '../../../../../constants/states';
 
 import { countries } from '../../../../../constants/Countries';
-import SuperSelect from '../../../../customComponents/SuperSelect';
+import SuperSelect from '../../../../customComponents/SuperSelect.jsx';
 
 const { Option } = Select;
 

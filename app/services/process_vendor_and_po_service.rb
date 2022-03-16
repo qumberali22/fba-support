@@ -5,7 +5,7 @@ class ProcessVendorAndPoService
     vendor = Vendor.find_by(id: vendor_hash['vendorId'])
     return nil if vendor_hash['identityColumn'].blank? || vendor.nil? || !['asin', 'upc'].include?(vendor_hash['identityType']) || vendor_hash['bundleQuantity'].to_i.zero?
     vendor_asin = Vendorasin.where(vendor_hash['identityType'] => vendor_hash['identityColumn'].to_s.strip).first
-    vendor_asin = Vendorasin.create(vendor_hash['identityType'] => vendor_hash['identityColumn'].to_s.strip, fetched: 0) unless vendor_asin
+    vendor_asin = Vendorasin.create(vendor_hash['identityType'] => vendor_hash['identityColumn'].to_s.strip, fetched: 0, marketplace_id: 'ATVPDKIKX0DER') unless vendor_asin
     user = vendor.user
     seller_sku = user.seller_skus.find_by(sku: vendor_hash['sellerSku'], vendorasin_id: vendor_asin.id)
     seller_sku = user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id) if seller_sku.nil?

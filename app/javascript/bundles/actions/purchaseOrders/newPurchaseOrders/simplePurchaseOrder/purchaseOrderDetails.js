@@ -258,12 +258,13 @@ export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) =>
   });
 };
 
-export const refreshAllPoItems = ({ vendorId }) => (dispatch) => {
+export const refreshAllPoItems = ({ vendorId, emails }) => (dispatch) => {
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/refresh_all',
     params: {
-      vendor_id: vendorId
+      vendor_id: vendorId,
+      emails
     }
   }).then(({ data }) => {
     const { success, message, last_refreshed_at } = data || {};

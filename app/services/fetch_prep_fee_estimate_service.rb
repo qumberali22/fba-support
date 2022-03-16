@@ -25,11 +25,11 @@ class FetchPrepFeeEstimateService
             instruction_str += "#{[instruction["PrepInstruction"]].flatten.join(",")}," if instruction.present?
           end
 
-          response_array << {asin: asin_information["ASIN"], prep_instructions: instruction_str.chomp(",")}
+          response_array << { asin: asin_information['ASIN'], marketplace_id: 'ATVPDKIKX0DER', prep_instructions: instruction_str.chomp(',') }
         end
       end
     end
-    Vendorasin.import([:asin, :prep_instructions], response_array, validate: true, on_duplicate_key_update: [:prep_instructions])
+    Vendorasin.import(%i[asin marketplace_id prep_instructions], response_array, validate: true, on_duplicate_key_update: [:prep_instructions])
   rescue => e
     retries += 1
     if e.message.include?("throttling")

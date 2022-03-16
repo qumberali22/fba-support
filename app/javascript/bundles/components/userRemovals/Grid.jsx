@@ -3,7 +3,7 @@ import _, { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import CustomDropDown from '../ag-grid/dropDownSelector';
+import CustomDropDown from '../ag-grid/dropDownSelector.jsx';
 
 const { Text } = Typography;
 

@@ -5,7 +5,6 @@ import moment from 'moment';
 import { isEmpty } from 'lodash'
 import { calculateTotalAmount } from '../../actions/utils/generatePDF';
 
-
 const { Group } = Input
 
 class HistoryGrid extends Component {

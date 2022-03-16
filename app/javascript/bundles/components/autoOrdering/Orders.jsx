@@ -3,12 +3,11 @@ import XLSX from 'xlsx';
 import { Alert, Input, Space } from 'antd';
 import downloadCsv from 'download-csv';
 import { notification, Form, Button, Select, PageHeader, Switch, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Typography } from 'antd';
-const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
-import { round, invert, isNull } from 'lodash'
+import { round, invert, isNull } from 'lodash';
 import moment from 'moment';
 import AWS from "aws-sdk";
-import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
+import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus';
 import upload from '../../actions/utils/uploadJsonToS3';
 import CheckIcon from '@material-ui/icons/Check';
 import LabelIcon from '@material-ui/icons/Label';
@@ -18,16 +17,18 @@ import InfoIcon from '@material-ui/icons/Info';
 import VerifiedUserIcon from '@material-ui/icons/VerifiedUser';
 import TrendingUpIcon from '@material-ui/icons/TrendingUp';
 import KeyboardBackspaceIcon from '@material-ui/icons/KeyboardBackspace';
-import VAProcessingForm from './VAProcessingForm';
-import VerifyMatchForm from './VerifyMatchForm';
-import LabelProcessingForm from './LabelProcessingForm';
+import VAProcessingForm from './VAProcessingForm.jsx';
+import VerifyMatchForm from './VerifyMatchForm.jsx';
+import LabelProcessingForm from './LabelProcessingForm.jsx';
+const { Text } = Typography;
 const { Option } = Select;
 const { confirm } = Modal;
 const { TabPane } = Tabs;
-message.config({ top: 60 });
 const { RangePicker } = DatePicker;
 const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
+message.config({ top: 60 });
+
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -542,6 +543,47 @@ class OrdersGrid extends React.Component {
         },
       ]
     }, {
+      headerName: 'Fees',
+      children: [
+        {
+          headerName: 'Source Tax',
+          field: 'supplierOrder.tax',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Shipping Fee',
+          field: 'supplierOrder.shippingCost',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Source Promotions',
+          field: 'supplierOrder.promotions',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Packaging Fee',
+          field: 'packagingFee',
+          width: 150,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Two Step Shipping Fee',
+          width: 150,
+          cellRendererFramework: (params) => {
+            const data = params.data;
+            const { shippingFee, actualShippingFee } = data || {};
+            return (
+            <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+              {this.formatAmount(actualShippingFee ? actualShippingFee : shippingFee)}
+            </div>
+            )
+          }
+        }
+      ]
+    }, {
       headerName: "Notes",
       field: "notes",
       width: 150,
@@ -553,6 +595,18 @@ class OrdersGrid extends React.Component {
           </div>
         );
       },
+    },
+    {
+      headerName: 'Label Tracking Id',
+      width: 160,
+      cellRendererFramework: ({data}) => {
+        const { order } = data;
+        return (
+          <div >
+            {order && order.trackingId ? order.trackingId : 'N/A'}
+          </div>
+        )
+      }
     },
     {
       headerName: 'Warehouse Delivery Date',
@@ -578,7 +632,10 @@ class OrdersGrid extends React.Component {
         const amazonOrderTotal = data.supplierOrder?.orderTotal;
         const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0 } = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
-        const profit = round(walmartOrderTotal - amazonOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        let profit = walmartOrderTotal - amazonOrderTotal - tax;
+        if (data.isTwoStepEnable) {
+          profit = profit - twoStepShippingFee - packagingFee;
+        }
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
             {this.formatAmount(profit)}
@@ -599,7 +656,10 @@ class OrdersGrid extends React.Component {
         if (suppliers && suppliers.setting && suppliers.setting.lossThreshold) {
           lossThreshold = suppliers.setting.lossThreshold;
         }
-        const maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01) - shippingFee - packagingFee;
+        let maxPrice = totalPrice + (totalPrice * lossThreshold * 0.01);
+        if (data.isTwoStepEnable) {
+          maxPrice = maxPrice - shippingFee - packagingFee;
+        }
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
             {round(maxPrice, 2)}
@@ -1459,7 +1519,7 @@ class OrdersGrid extends React.Component {
                   <Form.Item 
                     label="Delivery Date"
                   >
-                    <DatePicker format='YYYY/MM/DD' allowClear={false} value={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                    <DatePicker format='YYYY/MM/DD' allowClear={false} defaultValue={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
                   </Form.Item>
                 </Col>
               </Row>

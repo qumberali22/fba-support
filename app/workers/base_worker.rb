@@ -230,7 +230,7 @@ class BaseWorker
 
   def update_asin(item)
     asin_str = item["ASIN"].to_s
-    asin = Vendorasin.where(:asin => asin_str).first_or_create
+    asin = Vendorasin.where(asin: asin_str, marketplace_id: 'ATVPDKIKX0DER').first_or_create
     url = "";
     if item["ImageSets"].present?
       images_array = [item["ImageSets"]["ImageSet"]].flatten
@@ -603,7 +603,7 @@ class BaseWorker
       package_length = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Length"]["__content__"] rescue 0
       package_width = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Width"]["__content__"] rescue 0
       small_image = asin_data["AttributeSets"]["ItemAttributes"]["SmallImage"]["URL"] rescue ""
-      vendorasin = Vendorasin.where(asin: asin).first_or_create
+      vendorasin = Vendorasin.where(asin: asin, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       vendorasin.update({
         name: title,
         brand_id: brand.id,
