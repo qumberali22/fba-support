@@ -1,7 +1,7 @@
 import React, { Component, Fragment } from 'react'
 import { Form, Select, InputNumber, Switch, Typography, Button, Input, Divider, Row, Col } from 'antd';
 
-import AddWarehouseModel from './AddWarehouseModel';
+import AddWarehouseModel from './AddWarehouseModel.jsx';
 const { Group } = Input;
 const { Text, Title } = Typography;
 const { Option } = Select;

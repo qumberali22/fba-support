@@ -21,9 +21,9 @@ class GetCategoryParseService < BaseService
   def start
     return if @file.blank?
     @threads = []
-    @columns = [:asin, :outer_category]
-    (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+    @columns = %i[asin marketplace_id outer_category]
+    (0...@thread_size).each do
+      @threads << Thread.new { do_scrap }
     end
     @threads.each { |t| t.join }
     Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category])
@@ -80,7 +80,7 @@ class GetCategoryParseService < BaseService
         retry if retries <=3
       end
     end
-    {asin: asin, outer_category: outer_category_name}
+    { asin: asin, marketplace_id: 'ATVPDKIKX0DER', outer_category: outer_category_name }
   end
 
   def map_category(categories)

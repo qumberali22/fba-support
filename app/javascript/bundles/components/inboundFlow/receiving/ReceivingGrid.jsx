@@ -1,5 +1,5 @@
 import React from 'react';
-import DimensionModal from './DimensionModal';
+import DimensionModal from './DimensionModal.jsx';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import _, { findKey } from 'lodash';
@@ -34,8 +34,8 @@ import thirtyUpLabels from '../../../../utils/utils';
 import zebraLabels from '../../../../utils/zebraLabels';
 
 import { CONDITION_TYPE } from '../../../constants/products';
-import ReceiveModal from './ReceiveModal';
-import InternalStorageModal from './InternalStorageModal';
+import ReceiveModal from './ReceiveModal.jsx';
+import InternalStorageModal from './InternalStorageModal.jsx';
 
 const { Option } = Select;
 const { Group } = Input;

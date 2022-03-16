@@ -25,7 +25,7 @@ class AmazonProductDetail < BaseService
       begin
         threads = []
         @data_set = []
-        @columns = [:asin, :outer_category, :notes]
+        @columns = %i[asin marketplace_id outer_category notes]
         (0...thread_size).each_with_index do |thread_cnt, thread_num|
           threads << Thread.new { do_scrap(thread_num) }
         end
@@ -92,9 +92,8 @@ class AmazonProductDetail < BaseService
     if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
       puts "#{Time.now}, Thread: #{thread_num}, Start adding to dataset"
-      add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
+      add_to_data_set({ asin: vendor_asin.asin, marketplace_id: 'ATVPDKIKX0DER', outer_category: outer_category, notes: product_description })
     end
-
   end
 
   def add_to_data_set(data)

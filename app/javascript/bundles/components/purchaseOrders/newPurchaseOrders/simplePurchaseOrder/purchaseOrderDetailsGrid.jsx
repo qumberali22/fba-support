@@ -4,8 +4,8 @@ import { AgGridReact } from "ag-grid-react";
 import _, { isEmpty, round, find } from 'lodash';
 
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
-import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
-import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm.jsx';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm.jsx';
 import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
 import IpiStorageInfoModal from './IpiStorageInfoModal.jsx';

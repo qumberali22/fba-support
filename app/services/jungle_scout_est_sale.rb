@@ -22,9 +22,9 @@ class JungleScoutEstSale < BaseService
 
     @threads = []
     @data_set = []
-    @columns = [:asin, :salespermonth]
-    (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+    @columns = %i[asin marketplace_id salespermonth]
+    (0...@thread_size).each do
+      @threads << Thread.new { do_scrap }
     end
     @threads.each { |t| t.join }
     @data_set.each_slice(100).each do |data_set|
@@ -84,7 +84,7 @@ class JungleScoutEstSale < BaseService
     result = JSON.parse(result.body)
     if result["status"]
       sales_per_month = result["estSalesResult"] == "N.A." ? 0 : result["estSalesResult"].to_i
-      add_to_data_set({asin: vendor_asin.asin, salespermonth: sales_per_month})
+      add_to_data_set({ asin: vendor_asin.asin, marketplace_id: 'ATVPDKIKX0DER', salespermonth: sales_per_month })
     end
   end
 

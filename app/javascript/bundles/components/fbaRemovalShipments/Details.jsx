@@ -25,9 +25,9 @@ import axios from 'axios';
 import Compressor from 'compressorjs';
 import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
-import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
-import AddToWorkOrderModal from './AddToWorkOrderModal';
-import MediaModal from './ImageCapture/MediaModal';
+import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal.jsx';
+import AddToWorkOrderModal from './AddToWorkOrderModal.jsx';
+import MediaModal from './ImageCapture/MediaModal.jsx';
 
 const { Option } = Select;
 const acceptableFileType = ['image/png', 'image/jpg', 'image/gif', 'image/jpeg']

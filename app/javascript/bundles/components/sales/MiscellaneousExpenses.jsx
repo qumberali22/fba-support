@@ -3,7 +3,7 @@ import 'antd/dist/antd.css';
 import { PageHeader, Button, Row, Col, Pagination, Spin, Input, Icon, Tooltip, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from "lodash";
-import ExpenseModal from './ExpenseModal';
+import ExpenseModal from './ExpenseModal.jsx';
 import moment from 'moment';
 
 const { Group } = Input;

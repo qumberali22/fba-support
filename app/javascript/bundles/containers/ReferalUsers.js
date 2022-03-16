@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Grid from '../components/referalUsers/Grid';
+import Grid from '../components/referalUsers/Grid.jsx';
 import * as actions from '../actions/referalUsers';
 
 const mapStateToProps = ({ referals, current_user }) => ({

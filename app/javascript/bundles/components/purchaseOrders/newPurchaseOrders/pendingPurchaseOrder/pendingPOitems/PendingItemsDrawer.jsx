@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Drawer } from 'antd';
-import PendingItemsGrid from './PendingItems/PendingItemsGrid';
-import InboundShipmentGrid from './InboundShipmentGrid';
+import PendingItemsGrid from './PendingItems/PendingItemsGrid.jsx';
+import InboundShipmentGrid from './InboundShipmentGrid.jsx';
 
 let refPendingItemsGrid;
 
