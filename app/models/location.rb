@@ -74,19 +74,19 @@ class Location < ApplicationRecord
 
   def item_by_ref(item, vendor_id)
     if item[:item_ref].length == 10
-      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
-      vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref], marketplace_id: 'ATVPDKIKX0DER')
+      vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
       vendoritem = nil
       if vendorasin.present?
-        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create
       else
         vendorasin = parse_product_data(item[:item_ref])
-        vendorasin = Vendorasin.where(upc: item[:item_ref]).first_or_create if vendorasin.blank?
-        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create if vendorasin.present?
+        vendorasin = Vendorasin.where(upc: item[:item_ref], marketplace_id: 'ATVPDKIKX0DER').first_or_create if vendorasin.blank?
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id, marketplace_id: 'ATVPDKIKX0DER').first_or_create if vendorasin.present?
       end
       auto_attach_sku(vendorasin, vendoritem)
       [vendoritem&.id, vendorasin&.id]
@@ -109,7 +109,7 @@ class Location < ApplicationRecord
       asins = [matching_products["Products"]["Product"]].flatten
       asins.each do |asin_data|
         asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-        vendorasin = Vendorasin.where(asin: asin).first_or_create
+        vendorasin = Vendorasin.where(asin: asin, marketplace_id: 'ATVPDKIKX0DER').first_or_create
         vendorasin.update(upc: upc)
         break
       end

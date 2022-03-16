@@ -7,7 +7,7 @@ namespace :pay_invoices do
     invoices_hash = []
     users.each do |user|
       invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
-      qb_creds, c_name = (user.with_new_qb_account) ? [user.logistics, "logistics"] : [user.dd_llc, "dd_llc"]
+      qb_creds, c_name = user.with_new_qb_account ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
@@ -15,48 +15,48 @@ namespace :pay_invoices do
       success_paid, failed_paid, requested_invoices = [], [], []
       invoices.each do |invoice|
         amount = invoice.total
-        # (invoice.update(paid_date: Time.current);next) if amount < 0.5
-         begin
-          if qb_creds.source_type == "card"
+          # (invoice.update(paid_date: Time.current);next) if amount < 0.5
+        begin
+          if qb_creds.source_type == 'card'
             payloads = {
               amount: amount,
-              currency: "USD",
+              currency: 'USD',
               context: {
-                mobile: "false",
-                isEcommerce: "true"
+                mobile: 'false',
+                isEcommerce: 'true'
               },
               description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
               cardOnFile: qb_creds&.source_id
             }
-            url = get_qb_payments_url("/quickbooks/v4/payments/charges")
+            url = get_qb_payments_url('/quickbooks/v4/payments/charges')
           else
             payloads = {
               description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
-              paymentMode: "WEB",
+              paymentMode: 'WEB',
               amount: amount,
               bankAccountOnFile: qb_creds&.source_id
             }
-            url = get_qb_payments_url("/quickbooks/v4/payments/echecks")
+            url = get_qb_payments_url('/quickbooks/v4/payments/echecks')
           end
           charge = send_request(url, 'post', payloads, {}, c_name, user)
-          if charge[:result]["status"] == "CAPTURED"
-            invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: false, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
-            success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
-            invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
-          elsif charge[:result]["status"] == "PENDING"
-            invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]["id"],
-                           default_source_bank: charge[:result]["card"].present? ? false : true, source_last_four: charge[:result]["card"]["number"]&.split("x").last)
-            requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
-            invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
+          if charge[:result]['status'] == 'CAPTURED'
+            invoice.update(paid_date: Time.current, qb_charge_id: charge[:result]['id'],
+                           default_source_bank: false, source_last_four: charge[:result]['card']['number']&.split('x').last)
+            success_paid << { amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name }
+            invoices_hash << { status: true, message: 'Charged successfully.', amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
+          elsif charge[:result]['status'] == 'PENDING'
+            invoice.update(payment_requested_at: Time.current, qb_charge_id: charge[:result]['id'],
+                           default_source_bank: charge[:result]['card'].present? ? false : true, source_last_four: charge[:result]['card']['number']&.split('x').last)
+            requested_invoices << { amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name }
+            invoices_hash << { status: true, message: 'Invoice Charged requsted.', amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           else
-            invoices_hash << { status: false, message: "Payment Failed.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
-            failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
+            invoices_hash << { status: false, message: 'Payment Failed.', amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
+            failed_paid << { amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name }
           end
         rescue => e
           invoice.update(declined: true)
           invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
-          failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
+          failed_paid << { amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name }
         end
       end
       # UserMailer.send_invalid_card_notification(user).deliver_now unless failed_paid.blank?

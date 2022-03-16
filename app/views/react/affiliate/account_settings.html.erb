@@ -1,0 +1,22 @@
+<style>
+    #AffiliateApp-parent-component{
+        height: 100%;
+    }
+    
+    #mainDivForAffiliate .ant-spin-container{
+        height: 100%;
+    }
+    #containerForGraph div{
+        height: 100%;
+    }
+    #mainDivForAffiliate .ant-spin-nested-loading{
+        height: calc(100%);
+    }
+</style>
+<%= react_component("AffiliateApp", props: {
+    currentUser: {
+        name: current_user.full_name,
+        isOwner: current_user.is_owner?,
+        _id: current_user.id
+    }
+}, prerender: false, id: "AffiliateApp-parent-component") %>
