@@ -9,7 +9,7 @@ class DashboardCalculationsForUnitsService
     end
   end
   def arriving_units_and_shipment(user, dashboard)
-    arrived_pending_po_index_ids = PendingPoIndexArrived.where.not(pending_po_index_id: nil).where( "Date(received_at) = ?", Date.today).where(user_id: user.id).pluck(:pending_po_index_id)
+    arrived_pending_po_index_ids = PendingPoIndexArrived.where.not(pending_po_index_id: nil).where( "Date(received_at) = ? and user_id = ?", Date.today, user.id).pluck(:pending_po_index_id)
     pending_po_indices = PendingPoIndex.where(id: arrived_pending_po_index_ids)
     arrived_units = 0
     arrived_shipment = 0
