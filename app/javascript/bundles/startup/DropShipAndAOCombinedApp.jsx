@@ -45,23 +45,29 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   componentDidMount() {
-    const { refresh_token_for } = this.props?.currentUser || {};
+    const { authToken, mws_key_valid } = this.props?.currentUser || {};
     const { currentComponent } = this.state;
-    if (['Amazon', 'Both'].includes(refresh_token_for)) {
+    if(mws_key_valid && currentTab === 'Amazon' ) {
       if(currentComponent !== 'Amazon') {
         currentTab ='Amazon'
         this.setState({ currentComponent: 'Amazon' })
       }
-    } else if (['Walmart', 'Both'].includes(refresh_token_for)) {
-      if(currentComponent !== 'Walmart') {
-        currentTab ='Walmart'
-        this.setState({ currentComponent: 'Walmart' })
-      }
-    } else if (currentTab === 'Lister' && currentComponent !== 'Lister') {
-      currentTab = 'Lister';
-      this.setState({ currentComponent: 'Lister' })
+      this.repricerNotification();
     } else {
-      window.location = "https://sales.support/profile#edit-walmart-credentials"
+      if (!authToken) {
+        window.location = "https://sales.support/profile#edit-walmart-credentials"
+      } else {
+        if (currentTab === 'Lister' && currentComponent !== 'Lister') {
+          currentTab = 'Lister';
+          this.setState({ currentComponent: 'Lister' })
+        } else if (currentTab === 'Walmart' && currentComponent !== 'Walmart') {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        } else if (currentTab === 'Amazon') {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        }
+      }
     }
   }
   componentDidUpdate() {
@@ -73,19 +79,19 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   render() {
-    const { authToken, mws_key_valid, refresh_token_for } = this.props?.currentUser || {};
+    const { authToken, mws_key_valid } = this.props?.currentUser || {};
     const { currentComponent } = this.state || {};
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
         <Tabs onChange={this.tabChanges} type="card" activeKey={currentComponent} style={{ height: '100%' }}>
-          <TabPane disabled={ !mws_key_valid || refresh_token_for === 'Walmart'} tab={
+          <TabPane disabled={!mws_key_valid} tab={
             <Tooltip title={!mws_key_valid ? 'Please provide MWS credentials over Profile Page to view this tab!' : ''}>
               Amazon
             </Tooltip>
           } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
             {currentComponent === 'Amazon' ? <DropShipApp {...this.props} currentComponent={currentComponent} /> : null}
           </TabPane>
-          <TabPane disabled={ !authToken || refresh_token_for === 'Amazon'} tab={
+          <TabPane disabled={!authToken} tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>
               Walmart
             </Tooltip>

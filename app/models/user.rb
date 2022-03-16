@@ -845,12 +845,7 @@ class User < ApplicationRecord
       }
       response = HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
       if response.parsed_response["success"]
-        update_columns(auto_ordering_auth_token: response.parsed_response['authToken'])
-        if own_information.ao_marketplace.nil?
-          own_information.update(ao_marketplace: 'Walmart')
-        else
-          own_information.update(ao_marketplace: 'Both')
-        end
+        update_columns(auto_ordering_auth_token: response.parsed_response["authToken"])
         return true
       else
         errors.add(:base, response.parsed_response["message"])
