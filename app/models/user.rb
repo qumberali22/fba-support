@@ -958,11 +958,6 @@ class User < ApplicationRecord
       response = HTTParty.post(url, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
       if response.dig('createRes', 'authToken')
         update(auto_ordering_auth_token: response['createRes']['authToken'])
-        if own_information.ao_marketplace.nil?
-          own_information.update(ao_marketplace: 'Amazon')
-        else
-          own_information.update(ao_marketplace: 'Both')
-        end
       end
     rescue => e
       ExceptionNotifier.notify_exception(
