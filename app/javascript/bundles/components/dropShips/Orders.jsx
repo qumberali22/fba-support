@@ -345,7 +345,7 @@ class Orders extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {walmartOrderTotal
         const data = params.data;
-        const amazonOrderTotal = data.price * data.quantity +  data.shipping;
+        const amazonOrderTotal = data.price +  data.shipping;
         const walmartOrderTotal = data.supplierOrder?.orderTotal;
         const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
@@ -367,7 +367,7 @@ class Orders extends Component {
       cellRendererFramework: (params) => {
         const data = params.data;
         const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
-        const priceWithTax = (price * 1) + shipping + tax;
+        const priceWithTax = price + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
         let maxPrice = totalPrice;
@@ -663,7 +663,7 @@ class Orders extends Component {
                   <Form.Item 
                     label="Delivery Date"
                   >
-                    <DatePicker format='YYYY/MM/DD' allowClear={false} value={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                    <DatePicker format='YYYY/MM/DD' allowClear={false} defaultValue={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
                   </Form.Item>
                 </Col>
               </Row>
