@@ -1,5 +1,6 @@
 class Api::V2::DashboardController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def load_dashboard
     response = {success: true, dashboard: Dashboard.find_by(dashboard_date: Date.current, user_id: current_user.id).as_json}

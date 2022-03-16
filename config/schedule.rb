@@ -184,7 +184,11 @@ when 'production'
 
   every 2.hour do
     runner "UserStatWorkerService.new.stats_for_users", :environment => :production
-   end
+  end
+
+  every 2.hour do
+    runner "DashboardCalculationsForUnitsService.new.stats_for_dashboard", :environment => :production
+  end
 
   every 1.day, at: '11:00 am' do
     runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production

@@ -304,7 +304,7 @@
 // }
 
 // export default Stats;
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Row,
   Col,
@@ -323,81 +323,148 @@ import AutorenewOutlinedIcon from '@material-ui/icons/AutorenewOutlined';
 import InboxOutlinedIcon from '@material-ui/icons/InboxOutlined';
 import CheckCircleOutlineOutlinedIcon from '@material-ui/icons/CheckCircleOutlineOutlined';
 
-const Stats = () => {
+const Stats = (props) => {
 
-  const [summary, setSummary] = useState(25)
-  const { Step } = Steps;
+  const { 
+    summaryLoading,
+    panelLoading,
+    shippedGraphLoading,
+    arrivedGraphLoading,
+    arrived_units_graph,
+    totalShippedUnits,
+    totalArrivedUnits,
+    shipped_units_graph,
+    summary_for_dashboard,
+    four_panels_summary,
+    getArrivedShipmentGraphData,
+    getDashboardSummaryData,
+    getSummaryDataForPanel,
+    getShippedShipmentGraphData
+  } = props;
+   
+const getDashboardData = ( ) => {
+  getArrivedShipmentGraphData();
+  getShippedShipmentGraphData();
+  getDashboardSummaryData();
+  getSummaryDataForPanel();
+}
+
+  const { 
+    order_quantity = 0,
+    warehouse_pending_quantity = 0,
+    warehouse_received_quantity = 0,
+    amz_received_quantity = 0,
+    shipped_to_amz_quantity = 0 } = summary_for_dashboard[0] || {};
+    
+  const {
+    arriving_shipment = 0,
+    arriving_unit = 0,
+    id = null,
+    in_progress_shipment = 0,
+    in_progress_unit = 0,
+    received_unit_percentage = 0,
+    recent_shipment_percentage = 0,
+    recieved_shipment = 0,
+    recieved_unit = 0,
+    shipped_shipment = 0,
+    shipped_unit = 0
+  } = four_panels_summary[0] || {};
+
+  useEffect(() => {
+    getDashboardData();
+  }, [])
+
+  const checkPercentage = () => {
+    let value = 0;
+    if(order_quantity) value = 10;
+    if(warehouse_pending_quantity) value = 25;
+    if(warehouse_received_quantity) value = 50;
+    if(shipped_to_amz_quantity) value = 75;
+    if(amz_received_quantity) value = 100;
+    return value;
+  }
+
+  const arrivedUnits = arrived_units_graph.map((item) => item.arriving_unit);
+  const arrivedDates = arrived_units_graph.map((item) => item.dashboard_date);
+
+  const shippedUnits = shipped_units_graph.map(item => item.recieved_unit);
+  const shippedDates = shipped_units_graph.map(item => item.dashboard_date);
+  
   return (
     <div className="affilateDashboard">
       <PageHeader
         title="Dashboard"
-        extra={[
-          <Select defaultValue="paul@gmail.com" style={{ width: 170 }}>
-            <Option value="paul@gmail.com">paul@gmail.com</Option>
-          </Select>
-        ]}
+        // extra={[
+        //   <Select defaultValue="paul@gmail.com" style={{ width: 170 }}>
+        //     <Option value="paul@gmail.com">paul@gmail.com</Option>
+        //   </Select>
+        // ]}
       />
       <div className="add-scroll">
         <div className="summary">
           <div className="text-center">
             <h4>Summary</h4>
           </div>
+          <Spin tip='Fetching...' spinning={summaryLoading}>
           <div className="inner-content">
             <div className="icons-portion">
-              <div className={summary >= 0 ? "active" : ""}>
+              <div className={order_quantity ? "active" : ""}>
                 <AutorenewOutlinedIcon fontSize="large" />
               </div>
-              <div className={summary >= 25 ? "active" : ""}>
+              <div className={warehouse_pending_quantity ? "active" : ""}>
                 <LocalShippingOutlinedIcon fontSize="large" />
               </div>
-              <div>
+              <div className={warehouse_received_quantity ? "active" : ""}>
                 <InboxOutlinedIcon fontSize="large" />
               </div>
-              <div>
+              <div className={shipped_to_amz_quantity ? "active" : ""}>
                 <LocalShippingOutlinedIcon fontSize="large" />
               </div>
-              <div>
+              <div className={amz_received_quantity ? "active" : ""}>
                 <CheckCircleOutlineOutlinedIcon fontSize="large" />
               </div>
             </div>
-            <Progress percent={summary} status="active" />
+            <Progress percent={checkPercentage} status="active" />
             <div className="info-portion">
-              <div className={summary >= 0 ? "active" : ""}>
+              <div className={order_quantity ? "active" : ""}>
                 <span>in Progress</span>
-                <span>18K</span>
+                <span>{order_quantity? order_quantity: 0}</span>
                 <span>Units</span>
               </div>
-              <div className={summary >= 25 ? "active" : ""}>
+              <div className={warehouse_pending_quantity ? "active" : ""}>
                 <span>In transit</span>
-                <span>16k</span>
+                <span>{warehouse_pending_quantity? warehouse_pending_quantity: 0}</span>
                 <span>Units</span>
               </div>
-              <div>
+              <div className={warehouse_received_quantity ? "active" : ""}>
                 <span>At Warehous</span>
-                <span>0k</span>
+                <span>{warehouse_received_quantity? warehouse_received_quantity: 0}</span>
                 <span>Units</span>
               </div>
-              <div>
+              <div className={shipped_to_amz_quantity ? "active" : ""}>
                 <span>At transit</span>
-                <span>0</span>
+                <span>{shipped_to_amz_quantity? shipped_to_amz_quantity: 0}</span>
                 <span>Units</span>
               </div>
-              <div>
+              <div className={amz_received_quantity ? "active" : ""}>
                 <span>Completed</span>
-                <span>0K</span>
+                <span>{amz_received_quantity? amz_received_quantity: 0}</span>
                 <span>Units</span>
               </div>
             </div>
 
           </div>
+          </Spin>
         </div>
+        
 
         <div className="date-picker">
           <h4>Shipment to Demo Center</h4>
-          <div>
+          {/* <div>
             <DatePicker />
-          </div>
+          </div> */}
         </div>
+        <Spin tip='Fetching...' spinning={panelLoading}>
         <Row className="m-0" gutter={20}>
           <Col md={12} sm={24}>
             <div className="arriving-today">
@@ -405,58 +472,54 @@ const Stats = () => {
               <div className="shipped-detail">
                 <div className="shipment">
                   <span><LocalShippingOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{arriving_shipment? arriving_shipment: 0}</span>
                   <span>Shipments</span>
                 </div>
                 <div className="units">
                   <span><InboxOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{arriving_unit? arriving_unit: 0}</span>
                   <span>Units</span>
                 </div>
               </div>
             </div>
           </Col>
           <Col md={12} sm={24}>
-            <div className="received-today">
+            <div className="arriving-today">
               <span>Received Today</span>
               <div className="shipped-detail">
                 <div className="shipment">
-                  <Progress type="circle" percent={63} width={90} />
+                  <span><LocalShippingOutlinedIcon fontSize="large" /></span>
+                  <span>{recieved_shipment? recieved_shipment: 0}</span>
                   <span>Shipments</span>
                 </div>
                 <div className="units">
-                  <Progress type="circle" percent={37} width={90} />
+                  <span><InboxOutlinedIcon fontSize="large" /></span>
+                  <span>{recieved_unit? recieved_unit: 0}</span>
                   <span>Units</span>
                 </div>
               </div>
             </div>
           </Col>
         </Row>
+        </Spin>
+        <Spin tip='Loading...' spinning={arrivedGraphLoading}>
         <div className="unit_received">
           <HighchartsReact
             highcharts={Highcharts}
 
             options={{
               title: {
-                text: 'Units Received',
+                text: 'Units Arrived',
 
               },
               subtitle: {
-                text: '435,789'
+                text: totalArrivedUnits
               },
               chart: {
                 type: 'area',
               },
               xAxis: {
-                categories: [
-                  'Monday',
-                  'Tuesday',
-                  'Wednesday',
-                  'Thursday',
-                  'Friday',
-                  'Saturday',
-                  'Sunday'
-                ],
+                categories: arrivedDates,
               },
               tooltip: {
                 shared: true,
@@ -471,8 +534,8 @@ const Stats = () => {
                 }
               },
               series: [{
-                name: 'John',
-                data: [12, 10, 20, 25, 14, 20, 12],
+                name: 'Arrived',
+                data: arrivedUnits,
                 color: '#b5e6f7',
               }],
               credits: {
@@ -481,12 +544,14 @@ const Stats = () => {
             }}
           />
         </div>
+        </Spin>
         <div className="date-picker">
           <h4>Amazon</h4>
-          <div>
+          {/* <div>
             <DatePicker />
-          </div>
+          </div> */}
         </div>
+        <Spin tip='Fetching...' spinning={panelLoading}>
         <Row className="m-0" gutter={20}>
           <Col md={12} sm={24}>
             <div className="shipped_today">
@@ -494,12 +559,12 @@ const Stats = () => {
               <div className="shipped-detail">
                 <div className="shipment">
                   <span><LocalShippingOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{shipped_shipment? shipped_shipment: 0}</span>
                   <span>Shipments</span>
                 </div>
                 <div className="units">
                   <span><InboxOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{shipped_unit? shipped_unit: 0}</span>
                   <span>Units</span>
                 </div>
               </div>
@@ -511,43 +576,37 @@ const Stats = () => {
               <div className="shipped-detail">
                 <div className="shipment">
                   <span><LocalShippingOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{in_progress_shipment? in_progress_shipment: 0}</span>
                   <span>Shipments</span>
                 </div>
                 <div className="units">
                   <span><InboxOutlinedIcon fontSize="large" /></span>
-                  <span>18k</span>
+                  <span>{in_progress_unit? in_progress_unit: 0}</span>
                   <span>Units</span>
                 </div>
               </div>
             </div>
           </Col>
         </Row>
+        </Spin>
+        <Spin tip='Fetching...' spinning={shippedGraphLoading}>
         <div className="unit_received">
           <HighchartsReact
             highcharts={Highcharts}
 
             options={{
               title: {
-                text: 'Units Received',
+                text: 'Units Shipped',
 
               },
               subtitle: {
-                text: '435,789'
+                text: totalShippedUnits
               },
               chart: {
                 type: 'area',
               },
               xAxis: {
-                categories: [
-                  'Monday',
-                  'Tuesday',
-                  'Wednesday',
-                  'Thursday',
-                  'Friday',
-                  'Saturday',
-                  'Sunday'
-                ],
+                categories: shippedDates,
               },
               tooltip: {
                 shared: true,
@@ -562,8 +621,8 @@ const Stats = () => {
                 }
               },
               series: [{
-                name: 'John',
-                data: [12, 10, 20, 25, 14, 20, 12],
+                name: 'Shipped',
+                data: shippedUnits,
                 color: '#cef2c5',
               }],
               credits: {
@@ -572,6 +631,7 @@ const Stats = () => {
             }}
           />
         </div>
+      </Spin>
       </div>
     </div>
   )
