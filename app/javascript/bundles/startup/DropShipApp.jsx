@@ -40,7 +40,7 @@ class DropShipApp extends Component {
             headers: {
               'Authorization': `Bearer ${authToken}`
             },
-            body: { refresh_token }
+            data: { refreshToken: refresh_token }
           }).then((payload) => {
             this.setState({isAuthorizationModalEnable: false})
           }).catch((error) => {
