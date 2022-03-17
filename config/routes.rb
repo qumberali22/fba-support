@@ -467,6 +467,8 @@ Rails.application.routes.draw do
           post :manager
           post :add_qb
           get :quickbook
+          post :update_affiliate_address
+          get :affiliate_address
         end
         member do
           get :by_user
