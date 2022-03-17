@@ -213,7 +213,7 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
 }
 
-export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
+export const downloadInvoice = (invoiceId, { companyAddressObj, companyName, companyLogo }) => (dispatch, getState) => {
   dispatch({ type: 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_REQUEST' });
 
   return axios({
@@ -225,7 +225,10 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
     downloadCustomerInvoice({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
+      chargeList: shipment_invoice.preparation_charges || [],
+      companyAddressObj,
+      companyName,
+      companyLogo
     });
 
     return dispatch({ type: 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_SUCCESS' });

@@ -1,6 +1,8 @@
 const initialState = {
   fetchingAccountSettingDetails: false,
   updatingAccountSettingDetails: false,
+  fetchingShipmentInvoiceSettingDetails: false,
+  updatingShipmentInvoiceSettingDetails: false,
 };
 
 const affiliateAccountSettings = (state = initialState, action) => {
@@ -36,6 +38,34 @@ const affiliateAccountSettings = (state = initialState, action) => {
       return {
         ...state,
         updatingAccountSettingDetails: false,
+      };
+    }
+
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetchingShipmentInvoiceSettingDetails: true
+      };
+    }
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_SUCCESS':
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetchingShipmentInvoiceSettingDetails: false
+      };
+    }
+
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_REQUEST': {
+      return {
+        ...state,
+        updatingShipmentInvoiceSettingDetails: true
+      };
+    }
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_SUCCESS':
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_FAILED': {
+      return {
+        ...state,
+        updatingShipmentInvoiceSettingDetails: false
       };
     }
 
