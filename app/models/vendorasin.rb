@@ -296,7 +296,7 @@ class Vendorasin < ApplicationRecord
     skus_ids = skus.ids
     fulfillable_quantity = 0
     skus.each do |sku|
-      fulfillable_quantity += sku.inventory_histories.last.try(:fulfillable_quantity).to_i
+      fulfillable_quantity += sku.final_fullfillable_quantity.to_i
     end
     sales = FinancialEvent.where(seller_sku_id: skus_ids).principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).sum(:quantity)
 
