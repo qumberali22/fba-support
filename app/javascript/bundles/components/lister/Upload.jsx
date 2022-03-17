@@ -186,10 +186,10 @@ class UploadForm extends React.Component {
     let sampleList, headers;
     if (is_listing) {
       sampleList = [
-        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
+        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492', bundleQuantity: 1 },
       ];
 
-      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
+      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL', bundleQuantity: 'Bundle Quantity' };
     } else {
       sampleList = [
         {
@@ -679,7 +679,7 @@ class UploadForm extends React.Component {
                     <Form layout='inline'>
                       {is_listing ?
                         <Row>
-                          <Col span={12}>
+                          <Col span={8}>
                             <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
                             <Form.Item style={{ width: '95%' }}>
                               {getFieldDecorator('sourceUrl', {
@@ -703,7 +703,7 @@ class UploadForm extends React.Component {
                             </Form.Item>
                           </Col>
 
-                          <Col span={12}>
+                          <Col span={8}>
                             <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
                             <Form.Item style={{ width: '95%' }}>
                               {getFieldDecorator('destinationUrl', {
@@ -720,6 +720,29 @@ class UploadForm extends React.Component {
                                   showSearch
                                   optionFilterProp='children'
                                   onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
+
+                          <Col span={8}>
+                            <h5>Bundle Quantity <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('bundleQuantity', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select bundle quantity',
+                                  },
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'bundleQuantity')}>
                                   {columnOptions}
                                 </Select>
                               )}
