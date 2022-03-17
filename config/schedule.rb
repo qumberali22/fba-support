@@ -182,8 +182,8 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
-  every 2.hour do
-    runner "UserStatWorkerService.new.stats_for_users", :environment => :production
+  every 4.hour, at: '12:00 pm' do
+    runner "UserStatWorker.perform_async()", :environment => :production
   end
 
   every 2.hour do
