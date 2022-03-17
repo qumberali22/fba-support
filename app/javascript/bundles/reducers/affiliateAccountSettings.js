@@ -3,6 +3,7 @@ const initialState = {
   updatingAccountSettingDetails: false,
   fetchingShipmentInvoiceSettingDetails: false,
   updatingShipmentInvoiceSettingDetails: false,
+  convertingImageToBase64: false
 };
 
 const affiliateAccountSettings = (state = initialState, action) => {
@@ -66,6 +67,19 @@ const affiliateAccountSettings = (state = initialState, action) => {
       return {
         ...state,
         updatingShipmentInvoiceSettingDetails: false
+      };
+    }
+
+    case 'CONVERTING_IMAGE_TO_BASE64_REQUEST': {
+      return {
+        ...state,
+        convertingImageToBase64: true
+      };
+    }
+    case 'CONVERTING_IMAGE_TO_BASE64_SUCCESS': {
+      return {
+        ...state,
+        convertingImageToBase64: false
       };
     }
 

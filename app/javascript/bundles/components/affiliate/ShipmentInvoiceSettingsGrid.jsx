@@ -5,7 +5,6 @@ import SuperSelect from '../customComponents/SuperSelect.jsx';
 import { countries } from '../../constants/Countries';
 
 function ShipmentInvoiceSettingsGrid(props) {
-  console.log({ PROPS: props });
 
   const [fileList, setFileList] = useState([]);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -126,7 +125,7 @@ function ShipmentInvoiceSettingsGrid(props) {
   const countryList = countries?.map(({ name, code }, index) => {
     let label = name;
     return (
-      <Option key={code} value={code} label={label}>
+      <Option key={code} value={name} label={label}>
         <div>{name}</div>
       </Option>
     );

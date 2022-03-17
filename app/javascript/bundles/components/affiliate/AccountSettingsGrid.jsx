@@ -3,7 +3,6 @@ import { Card, Input, Form, Button, Spin } from "antd";
 import ShipmentInvoiceSettingsGrid from './ShipmentInvoiceSettingsGrid.jsx';
 
 function AccountSettingsGrid(props) {
-  console.log({ props });
   const { updateAccountSettingDetails, getAccountSettingDetails, form, affiliateAccountSettings } = props || {};
   const { updatingAccountSettingDetails, fetchingAccountSettingDetails } = affiliateAccountSettings || {};
   const { validateFieldsAndScroll, getFieldDecorator } = form || {};

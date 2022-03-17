@@ -116,9 +116,16 @@ class Grid extends React.Component {
   }
 
   handleDownloadInvoice = (invoiceId) => {
-    const { downloadInvoice } = this.props;
+    const { downloadInvoice, getShipmentInvoiceSettingDetails, pdf_image_url, convertImgToBase64 } = this.props || {};
+    getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+      const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+      const companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
 
-    downloadInvoice(invoiceId);
+      let img64;
+      convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
+        downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+      });
+    });
   }
 
   calculateTotalBalance = (selectedRow) => {
@@ -770,7 +777,8 @@ class Grid extends React.Component {
 
 
   render() {
-    const { customerInvoices } = this.props;
+    const { customerInvoices, affiliateAccountSettings } = this.props;
+    const { convertingImageToBase64 } = affiliateAccountSettings || {};
     const { pagination, total_records, invoices, fetching, totalBalanceToCharge, cities } = customerInvoices;
     const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
@@ -852,7 +860,7 @@ class Grid extends React.Component {
             </div>,
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        <Spin tip='Loading...' spinning={fetching || convertingImageToBase64}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}

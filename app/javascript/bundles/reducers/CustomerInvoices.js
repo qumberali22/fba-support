@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import affiliateAccountSettings from './affiliateAccountSettings';
 
 const initialState = {
   fetching: false,
@@ -212,6 +213,6 @@ const customerInvoices = (state = initialState, action) => {
   }
 };
 
-const customerInvoicesReducer = combineReducers({ customerInvoices, current_user_role: (state = initialState) => state, current_user_id: (state = initialState) => state });
+const customerInvoicesReducer = combineReducers({ customerInvoices, affiliateAccountSettings, current_user_role: (state = initialState) => state, current_user_id: (state = initialState) => state, pdf_image_url: (state = initialState) => state });
 
 export default customerInvoicesReducer;

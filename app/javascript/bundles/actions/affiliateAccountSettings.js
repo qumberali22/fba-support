@@ -132,3 +132,32 @@ export const getShipmentInvoiceSettingDetails = () => (dispatch) => {
     return dispatch({ type: 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_FAILED' });
   });
 };
+
+export const convertImgToBase64 = (url, callback, outputFormat) => (dispatch) => {
+  dispatch({ type: 'CONVERTING_IMAGE_TO_BASE64_REQUEST' });
+
+  return new Promise((resolve, reject) => {
+    if (!url) {
+      dispatch({ type: 'CONVERTING_IMAGE_TO_BASE64_SUCCESS' });
+      reject(url);
+      return;
+    }
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var img = new Image;
+    img.crossOrigin = 'Anonymous';
+    img.onload = function () {
+      canvas.height = img.height;
+      canvas.width = img.width;
+      ctx.drawImage(img, 0, 0);
+      var dataURL = canvas.toDataURL(outputFormat || 'image/jpeg');
+      callback.call(this, dataURL);
+      // Clean up
+      canvas = null;
+      dispatch({ type: 'CONVERTING_IMAGE_TO_BASE64_SUCCESS' });
+      resolve(dataURL);
+    };
+    img.src = url;
+  })
+}
+
