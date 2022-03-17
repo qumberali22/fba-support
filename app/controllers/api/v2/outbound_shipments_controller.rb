@@ -611,7 +611,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def remove_units_and_shipment_for_received(units)
-    if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+    if current_user.affiliate_manager_id.present?
       dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
       dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
       

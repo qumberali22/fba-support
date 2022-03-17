@@ -227,7 +227,7 @@ class Api::V2::PendingPosController < ActionController::API
       end
 
       calculate_and_add_units_for_received(current_user.id, received_units)
-      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+      if current_user.affiliate_manager_id.present?
         calculate_and_add_units_for_received(current_user.affiliate_manager_id, received_units)
       elsif current_user.is_owner_warehouse && pending_po.pending_po_index_id.present?
         pending_po_index = PendingPoIndex.find_by_id(pending_po.pending_po_index_id)

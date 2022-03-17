@@ -407,7 +407,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       arrrived_units = pending_po_index.checked_in_units
       dashboard.update(arriving_shipment: dashboard.arriving_shipment + 1, arriving_unit: dashboard.arriving_unit + arrrived_units) 
     
-      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+      if current_user.affiliate_manager_id.present?
         update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.affiliate_manager_id)
       elsif current_user.is_owner_warehouse
         if pending_po_index.vendor.user != current_user

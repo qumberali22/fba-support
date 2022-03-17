@@ -170,7 +170,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         units = (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
         dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
         dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-        if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+        if current_user.affiliate_manager_id.present?
           dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
           dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
         elsif current_user.is_owner_warehouse && work_order.pending_po_id.present?
@@ -345,7 +345,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
     dashboard.update(in_progress_unit: (dashboard.in_progress_unit - units), in_progress_shipment: dashboard.in_progress_shipment - 1) 
-    if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+    if current_user.affiliate_manager_id.present?
       dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
       dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
     elsif current_user.is_owner_warehouse && inbound_shipment_item.pending_po_id.present?
@@ -530,7 +530,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         units += shipped.quantity_shipped  * shipment.outbound_shipments.last.ppo_bundle_quantity
       end
       dashboard.update(shipped_shipment: dashboard.shipped_shipment + 1, shipped_unit: dashboard.shipped_unit + units)
-      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+      if current_user.affiliate_manager_id.present?
         dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
         dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
       elsif current_user.is_owner_warehouse && shipment.pending_po_index_id.present?
@@ -786,7 +786,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         units += shipment.quantity_shipped  * shipped.outbound_shipments.last.ppo_bundle_quantity
       end
       dashboard.update(shipped_shipment: dashboard.shipped_shipment - 1, shipped_unit: dashboard.shipped_unit - units)
-      if current_user.is_affiliate_manager.nil? && current_user.affiliate_manager_id.present?
+      if current_user.affiliate_manager_id.present?
         dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
         dashboard.update(shipped_unit: dashboard.shipped_unit - units, shipped_shipment: dashboard.shipped_shipment - 1)
       elsif current_user.is_owner_warehouse && shipment.pending_po_index_id.present?
