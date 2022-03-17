@@ -29,6 +29,7 @@ class AuthController < ApplicationController
       response = JSON.parse(response.body)
       @user.update(refresh_token: response["refresh_token"], mws_access_token: mws_auth_token)
       @user.update_crendetial_over_ao if @user.drop_ship_mappings.count > 0
+      @user.update_refresh_token_over_lister
     rescue => e
       puts e.message
     end
