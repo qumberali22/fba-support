@@ -604,7 +604,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
       remove_units_and_shipment_for_received(units)
     end
-    dashboard.update(recieved_unit: dashboard.recieved_unit - (in_shipment_quantity || dashboard.recieved_unit)) if @work_order.created_at.to_date == Date.current
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
