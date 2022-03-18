@@ -45,16 +45,17 @@ function Grid(props) {
     fetchingMarketPlacesSettingDetails,
     updatingAmazonSettingDetails,
     updatingWalmartSettingDetails,
+    updateMarketPlaceStatus,
+    updatingMarketPlaceStatus,
     form
   } = props || {};
-  const { walmart_consumer_key, walmart_secret_key } = currentUser || {};
+  const { walmart_consumer_key, walmart_secret_key, id: sale_support_user_id, email } = currentUser || {};
   const { getFieldDecorator } = form || {};
 
   const handleAmazonMarketPlaceDetails = () => {
-    const { updateAmazonSettingDetails, currentUser: { id, email } = {} } = props || {};
+    const { updateAmazonSettingDetails, currentUser: { id } = {} } = props || {};
     const amazon_data_hash = {
-      user: { sale_support_user_id: id, email },
-      enable_marketplace: amazonToggled,
+      user: { client_id: null, sale_support_user_id: id },
       marketplace: 'Amazon',
       vacation_mode: { vacation_mode_status: amazonListerVacationMode.current_value, vacation_mode_reason: `Manual ${amazonListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
       manual_refresher: amazonListerManualRefresher.current_value,
@@ -72,15 +73,14 @@ function Grid(props) {
   };
 
   const handleWalmartMarketPlaceDetails = () => {
-    const { updateWalmartSettingDetails, form, currentUser: { id, email, walmart_consumer_key } = {} } = props || {};
+    const { updateWalmartSettingDetails, form, currentUser: { id, walmart_consumer_key } = {} } = props || {};
     const { validateFieldsAndScroll } = form || {};
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { informed_marketplace_id, informed_marketplace_key } = values;
         const walmart_data_hash = {
-          user: { client_id: walmart_consumer_key, sale_support_user_id: id, email },
-          enable_marketplace: walmartToggled,
+          user: { client_id: walmart_consumer_key, sale_support_user_id: id },
           marketplace: 'Walmart',
           vacation_mode: { vacation_mode_status: walmartListerVacationMode.current_value, vacation_mode_reason: `Manual ${walmartListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
           manual_refresher: walmartListerManualRefresher.current_value,
@@ -105,6 +105,8 @@ function Grid(props) {
     border: '1px solid lightgray', display: 'flex', justifyContent: 'space-between', margin: '10px 0px', padding: 10, boxShadow: '1px 1px 3px 1px lightgray'
   };
 
+  const marketplace_status_hash = { user: { sale_support_user_id, email } };
+
   return (
     <div id='marketplaceSettingsMainDiv'>
       <PageHeader
@@ -114,12 +116,16 @@ function Grid(props) {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Spin tip={updatingAmazonSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingAmazonSettingDetails}>
+          <Spin tip={updatingAmazonSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingAmazonSettingDetails || updatingMarketPlaceStatus}>
             <Card
               size='small'
               style={{ height: 480 }}
               title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
-              extra={<Switch checked={amazonToggled} onClick={() => setAmazonToggled(!amazonToggled)} />}
+              extra={<Switch checked={amazonToggled} onClick={() => {
+                marketplace_status_hash.enable_marketplace = !amazonToggled;
+                marketplace_status_hash.marketplace = 'Amazon';
+                !amazonToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(!amazonToggled)) : setAmazonToggled(!amazonToggled);
+              }} />}
             >
               <div style={{ padding: '10px 30px' }}>
                 <div onClick={() => amazonToggled && setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
@@ -151,7 +157,7 @@ function Grid(props) {
         </Col>
 
         <Col span={12}>
-          <Spin tip={updatingWalmartSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingWalmartSettingDetails}>
+          <Spin tip={updatingWalmartSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingWalmartSettingDetails || updatingMarketPlaceStatus}>
             <Card
               size='small'
               style={{ height: 480 }}
@@ -159,7 +165,13 @@ function Grid(props) {
               extra={
                 <div>
                   {!(walmart_consumer_key || walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
-                  <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => (walmart_consumer_key && walmart_secret_key) && setWalmartToggled(!walmartToggled)} />
+                  <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => {
+                    if (walmart_consumer_key && walmart_secret_key) {
+                      marketplace_status_hash.enable_marketplace = !walmartToggled;
+                      marketplace_status_hash.marketplace = 'Walmart';
+                      !walmartToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(!walmartToggled)) : setWalmartToggled(!walmartToggled);
+                    }
+                  }} />
                 </div>
               }>
               <div style={{ padding: '10px 30px' }}>

@@ -3,7 +3,8 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetchingMarketPlacesSettingDetails: false,
   updatingAmazonSettingDetails: false,
-  updatingWalmartSettingDetails: false
+  updatingWalmartSettingDetails: false,
+  updatingMarketPlaceStatus: false
 };
 
 const marketPlaceSettings = (state = initialState, action) => {
@@ -47,6 +48,20 @@ const marketPlaceSettings = (state = initialState, action) => {
       return {
         ...state,
         updatingWalmartSettingDetails: false,
+      };
+    }
+    
+    case 'UPDATING_MARKET_PLACE_STATUS_REQUEST': {
+      return {
+        ...state,
+        updatingMarketPlaceStatus: true
+      };
+    }
+    case 'UPDATING_MARKET_PLACE_STATUS_SUCCESS':
+    case 'UPDATING_MARKET_PLACE_STATUS_FAILED': {
+      return {
+        ...state,
+        updatingMarketPlaceStatus: false,
       };
     }
 

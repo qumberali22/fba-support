@@ -104,3 +104,37 @@ export const updateWalmartSettingDetails = (walmart_data_hash) => (dispatch) => 
     return dispatch({ type: 'UPDATING_WALMART_SETTING_DETAILS_FAILED' });
   });
 };
+
+export const updateMarketPlaceStatus = (marketplace_status_hash) => (dispatch) => {
+  dispatch({ type: 'UPDATING_MARKET_PLACE_STATUS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/enable_marketplace`,
+    data: { ...marketplace_status_hash }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      return dispatch({ type: 'UPDATING_MARKET_PLACE_STATUS_SUCCESS', payload: success });
+    }
+
+    notification.error({
+      message: 'UPDATING MARKET PLACE STATUS',
+      description: message || 'Failed To Update'
+    });
+
+    return dispatch({ type: 'UPDATING_MARKET_PLACE_STATUS_FAILED' });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
+
+    notification.error({
+      message: 'UPDATING MARKET PLACE STATUS',
+      description: message || error.message || 'Failed To Update',
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATING_MARKET_PLACE_STATUS_FAILED' });
+  });
+};
