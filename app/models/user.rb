@@ -877,7 +877,6 @@ class User < ApplicationRecord
         return true
       else
         errors.add(:base, response.parsed_response["message"])
-        throw :abort
       end
     end
   end
