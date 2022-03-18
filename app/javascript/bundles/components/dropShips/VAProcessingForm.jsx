@@ -262,12 +262,13 @@ class VAModal extends React.Component {
           </Row>
           <Row gutter={24}>
             <Col span={12}>
-              <Form.Item label="Credit Card">
+              <Form.Item label="Last 4 of Credit Card">
                 {getFieldDecorator('creditCardNum', {
                     rules: [
                     {
                       required: true,
                       type: 'string',
+                      len: 4,
                       message: 'Invalid Credit Card Number'
                     },
                   ],
