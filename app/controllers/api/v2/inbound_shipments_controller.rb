@@ -520,7 +520,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def release_locations
-    # current_user = User.find(8)
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
@@ -545,7 +544,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     else
     end
     transport_plan = shipment.latest_transport_plan
-    # ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
+    ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     if shipment.user.declined_invoices_present? and !(shipment.user.is_owner_repricer?) and !(shipment.user.email == 'andrtlinn@gmail.com')
       UserMailer.notify_recieving_blocked(shipment.user).deliver_now
       ((render json: {success: false, message: "Shipment cannot be marked as shipped because of declined payments for Shipment Invoices!"}, status: 422);return)
