@@ -1,57 +1,59 @@
 import { combineReducers } from 'redux';
-import upload from '../reducers/lister/upload';
 
 const initialState = {
-  fetchingSettingDetails: false,
-  updatingSettingDetails: false,
-  setting_details: []
+  fetchingMarketPlacesSettingDetails: false,
+  updatingAmazonSettingDetails: false,
+  updatingWalmartSettingDetails: false
 };
 
 const marketPlaceSettings = (state = initialState, action) => {
   switch (action.type) {
-    case 'FETCHING_MARKET_PLACE_SETTING_DETAILS_REQUEST': {
+    case 'FETCHING_MARKET_PLACES_SETTING_DETAILS_REQUEST': {
       return {
         ...state,
-        fetchingSettingDetails: true
+        fetchingMarketPlacesSettingDetails: true
       };
     }
-    case 'FETCHING_MARKET_PLACE_SETTING_DETAILS_SUCCESS': {
+    case 'FETCHING_MARKET_PLACES_SETTING_DETAILS_SUCCESS':
+    case 'FETCHING_MARKET_PLACES_SETTING_DETAILS_FAILED': {
       return {
         ...state,
-        fetchingSettingDetails: false,
-        ...action.payload
-      };
-    }
-    case 'FETCHING_MARKET_PLACE_SETTING_DETAILS_FAILED': {
-      return {
-        ...state,
-        fetchingSettingDetails: false
+        fetchingMarketPlacesSettingDetails: false,
       };
     }
 
-    case 'UPDATING_MARKET_PLACE_SETTING_DETAILS_REQUEST': {
+    case 'UPDATING_AMAZON_SETTING_DETAILS_REQUEST': {
       return {
         ...state,
-        updatingSettingDetails: true
+        updatingAmazonSettingDetails: true
       };
     }
-    case 'UPDATING_MARKET_PLACE_SETTING_DETAILS_SUCCESS': {
+    case 'UPDATING_AMAZON_SETTING_DETAILS_SUCCESS':
+    case 'UPDATING_AMAZON_SETTING_DETAILS_FAILED': {
       return {
         ...state,
-        updatingSettingDetails: false,
-        ...action.payload
+        updatingAmazonSettingDetails: false,
       };
     }
-    case 'UPDATING_MARKET_PLACE_SETTING_DETAILS_FAILED': {
+
+    case 'UPDATING_WALMART_SETTING_DETAILS_REQUEST': {
       return {
         ...state,
-        updatingSettingDetails: false
+        updatingWalmartSettingDetails: true
       };
     }
+    case 'UPDATING_WALMART_SETTING_DETAILS_SUCCESS':
+    case 'UPDATING_WALMART_SETTING_DETAILS_FAILED': {
+      return {
+        ...state,
+        updatingWalmartSettingDetails: false,
+      };
+    }
+
     default:
       return state;
   }
 };
 
-const marketPlaceSettingsReducer = combineReducers({ marketPlaceSettings, upload });
+const marketPlaceSettingsReducer = combineReducers({ marketPlaceSettings });
 export default marketPlaceSettingsReducer;
