@@ -41,14 +41,13 @@ class Grid extends React.Component {
       case Shipment: {
         getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
           const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
-          const companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+          let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+          !affiliate_address && (companyAddressObj = null);
 
           let img64;
           convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
             downloadShipmentInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
-          }).catch(() => {
-            downloadShipmentInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
-          });
+          })
         });
         break;
       }

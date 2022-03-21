@@ -139,7 +139,7 @@ export const convertImgToBase64 = (url, callback, outputFormat) => (dispatch) =>
   return new Promise((resolve, reject) => {
     if (!url) {
       dispatch({ type: 'CONVERTING_IMAGE_TO_BASE64_SUCCESS' });
-      reject(url);
+      resolve(url);
       return;
     }
     var canvas = document.createElement('canvas');

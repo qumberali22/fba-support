@@ -244,7 +244,7 @@ export const downloadInvoice = (invoiceId, { companyAddressObj, companyName, com
   });
 };
 
-export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState) => {
+export const approveInvoice = (invoiceId, approval_date, { companyAddressObj, companyName, companyLogo }) => (dispatch, getState) => {
   dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_REQUEST' });
   return axios({
     method: 'get',
@@ -255,7 +255,10 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
     let [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
+      chargeList: shipment_invoice.preparation_charges || [],
+      companyAddressObj,
+      companyName,
+      companyLogo
     });
 
     if (shipment_invoice.current_default_source_bank === false) {
