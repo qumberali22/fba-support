@@ -39,7 +39,9 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def affiliate_address
-    affiliate_address = Address.find_by(addressable_type: 'Affiliate', addressable_id: current_user.id)
+    user_id = current_user.is_affiliate_manager? ? current_user.id : current_user.affiliate_manager.id
+    user_id = current_user.id if user_id.nil?
+    affiliate_address = Address.find_by(addressable_type: 'Affiliate', addressable_id: user_id)
     render json: {
       success: true,
       affiliate_address: affiliate_address,
