@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import affiliateAccountSettings from './affiliateAccountSettings';
 
 const initialState = {
   loading: false,
@@ -310,6 +311,6 @@ const payment = (state = initialState, action) => {
   }
 };
 
-const paymentReducer = combineReducers({ payment, current_user: (state = initialState) => state });
+const paymentReducer = combineReducers({ payment, current_user: (state = initialState) => state, affiliateAccountSettings });
 
 export default paymentReducer;

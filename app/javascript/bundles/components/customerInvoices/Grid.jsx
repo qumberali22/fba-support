@@ -124,6 +124,8 @@ class Grid extends React.Component {
       let img64;
       convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
         downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+      }).catch(() => {
+        downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
       });
     });
   }

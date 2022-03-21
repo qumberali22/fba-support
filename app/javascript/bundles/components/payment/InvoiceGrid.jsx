@@ -24,7 +24,10 @@ class Grid extends React.Component {
       downloadSubscriptionInvoice,
       downloadShipmentInvoice,
       downloadRemovalInvoices,
-      invoice: { invoices }
+      invoice: { invoices },
+      getShipmentInvoiceSettingDetails,
+      convertImgToBase64,
+      current_user: { pdf_image_url } = {}
     } = this.props;
 
     const { Shipment, Removal, Subscription } = invoiceTypes;
@@ -36,7 +39,17 @@ class Grid extends React.Component {
         break;
       }
       case Shipment: {
-        downloadShipmentInvoice(invoice.id)
+        getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+          const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+          const companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+
+          let img64;
+          convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
+            downloadShipmentInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+          }).catch(() => {
+            downloadShipmentInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+          });
+        });
         break;
       }
       case Removal: {
@@ -212,9 +225,11 @@ class Grid extends React.Component {
         total,
         pageNo,
         pageSize
-      }
-    } = this.props;
+      },
+      affiliateAccountSettings
+    } = this.props || {};
 
+    const { convertingImageToBase64 } = affiliateAccountSettings || {};
     const { Subscription, Shipment, Removal } = invoiceTypes;
 
     return (
@@ -253,7 +268,7 @@ class Grid extends React.Component {
             </Select>
           ]}
         />
-        <Spin tip='Loading...' spinning={loading}>
+        <Spin tip='Loading...' spinning={loading || convertingImageToBase64}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
