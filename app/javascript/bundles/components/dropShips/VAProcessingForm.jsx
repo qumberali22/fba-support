@@ -44,7 +44,7 @@ class VAModal extends React.Component {
           cost,
           creditCardNum,
           promotions,
-          quantity: activeOrder.quantity,
+          quantity,
           shippingCost,
           source,
           sourceOrderId,
@@ -208,7 +208,7 @@ class VAModal extends React.Component {
                     },
                   ],
                 })(
-                  <InputNumber disabled={true} onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
+                  <InputNumber onChange={e => this.handleOnChange(e, 'quantity')} style={{width: "100%"}} />
                   )}
               </Form.Item>
             </Col>
@@ -262,12 +262,13 @@ class VAModal extends React.Component {
           </Row>
           <Row gutter={24}>
             <Col span={12}>
-              <Form.Item label="Credit Card">
+              <Form.Item label="Last 4 of Credit Card">
                 {getFieldDecorator('creditCardNum', {
                     rules: [
                     {
                       required: true,
                       type: 'string',
+                      len: 4,
                       message: 'Invalid Credit Card Number'
                     },
                   ],

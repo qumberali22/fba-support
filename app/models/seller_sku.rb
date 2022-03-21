@@ -433,12 +433,12 @@ class SellerSku < ApplicationRecord
   end
 
   def quantity_for_restocking
-    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
+    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : final_fullfillable_quantity.to_i
   end
 
   def quantity_in_inventory_history
     inventory_history = inventory_histories.last
-    inventory_history&.fulfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + inventory_history&.reserved_quantity.to_i
+    final_fullfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + reserved_quantity.to_i
   end
 
   def quantity_in_inventory
