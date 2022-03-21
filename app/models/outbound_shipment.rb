@@ -568,7 +568,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def purchase_order_name
-    return "N/A" if workable.nil? || workable.pending_po_index.nil?
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
 
     workable.pending_po_index.po_name
   end
@@ -616,7 +616,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def warehouse_address
-    return "N/A" if workable.nil? || workable.pending_po_index.nil?
+    return "N/A" if workable.nil? || workable_type != 'PendingPo' || workable.pending_po_index.nil?
 
     workable.pending_po_index.warehouse_address
   end

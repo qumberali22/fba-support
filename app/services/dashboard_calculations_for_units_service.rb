@@ -1,8 +1,8 @@
 class DashboardCalculationsForUnitsService
 
-  def def initialize(users = nil, date = nil)
-    @users = User.all.uniq if user_id = nil
-    @date = Date.current if date = nil
+  def initialize(user_id = nil, date = nil)
+    @users = user_id.nil? ? User.all.uniq : User.where(id: user_id)
+    @date = date.nil? ? Date.current : date
   end
 
   def stats_for_dashboard
