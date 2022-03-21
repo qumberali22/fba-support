@@ -149,7 +149,7 @@ const generatePDF = ({
   let [address, name, logo] = [companyAddressObj, companyName, companyLogo];
   if (!logo) logo = imageDat;
   if (!name) name = defaultName;
-  if (!address) address = defaultAddress;
+  if (isEmpty(address)) address = defaultAddress;
   else if (address) {
     const { address_line_1, address_line_2, city, state_or_province, zipcode, country } = companyAddressObj || {};
     address = [`${address_line_1 || ''} ${address_line_2 || ''}`, `${city || ''}, ${state_or_province || ''} ${zipcode || ''}, ${country || ''}`];
@@ -862,8 +862,8 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
   return formatValue(balanceDue);
 };
 
-export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const { pdfDoc, balanceDue } = generatePDF({ invoice, invoiceItems, chargeList });
+export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList, companyAddressObj, companyName, companyLogo }) => {
+  const { pdfDoc, balanceDue } = generatePDF({ invoice, invoiceItems, chargeList, companyAddressObj, companyName, companyLogo });
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF, balanceDue];
 };

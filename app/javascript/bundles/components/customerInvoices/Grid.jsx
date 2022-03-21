@@ -118,15 +118,15 @@ class Grid extends React.Component {
   handleDownloadInvoice = (invoiceId) => {
     const { downloadInvoice, getShipmentInvoiceSettingDetails, pdf_image_url, convertImgToBase64 } = this.props || {};
     getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+
       const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
-      const companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+      let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+      !affiliate_address && (companyAddressObj = null);
 
       let img64;
       convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
         downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
-      }).catch(() => {
-        downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
-      });
+      })
     });
   }
 
@@ -157,15 +157,25 @@ class Grid extends React.Component {
   showApproveConfirm = (invoiceId, node) => {
     return new Promise((resolve, reject) => {
       if (invoiceId) {
-        const { approveInvoice, getCustomerInvoices } = this.props;
+        const { approveInvoice, getCustomerInvoices, getShipmentInvoiceSettingDetails, pdf_image_url, convertImgToBase64 } = this.props;
         confirm({
           okText: 'Yes',
           cancelText: 'No',
           title: 'Are you sure you want to approve this invoice?',
           onOk() {
             nodeToBeUpdated = node;
-            approveInvoice(invoiceId, moment().format('LL')).then(() => {
-              getCustomerInvoices().then(() => resolve(true));
+            getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+              const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+              let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+              !affiliate_address && (companyAddressObj = null);
+
+              let img64;
+              convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
+                approveInvoice(invoiceId, moment().format('LL'),
+                  { companyAddressObj, companyName: title, companyLogo: img64 }).then(() => {
+                    getCustomerInvoices().then(() => resolve(true));
+                  });
+              })
             });
           },
           onCancel() {
