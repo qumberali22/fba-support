@@ -307,6 +307,7 @@ class VAModal extends React.Component {
   renderWarehouseForm = () => {
     const { activeOrder } = this.props;
     const { warehouseAddress, selectedAddress, highlightColor } = this.state;
+    let { ssId } = activeOrder?.order || {};
     let { name, address1, address2, city, country, state, postalCode, phoneNo } = activeOrder?.order?.sourceOrderAddress || {};
     let { id: warehouseId, name: warehouseName, address1: warehouseAddress1, address2: warehouseAddress2, city: WarehouseCity, country: WarehouseCountry, state: WarehouseState, postalCode: WarehousePostalCode, phoneNo: WarehousePhoneNo } = warehouseAddress || {};
     
@@ -327,7 +328,7 @@ class VAModal extends React.Component {
             onClick={() => this.handleWarehouseChange(warehouseId)}
           >
             <div style={{ display: 'grid', textAlign: 'initial' }}>
-              <Text>Name: {warehouseName || "N/A"}</Text>
+              <Text>Name: {warehouseName ? ssId ? `${ssId}_${warehouseName.split(' ')[0]} ${ssId}` : warehouseName : "N/A"}</Text>
               <Text>Phone No: {WarehousePhoneNo || "N/A"}</Text>
               <Text>Address 1: {warehouseAddress1 || "N/A"}</Text>
               <Text>Address 2: {warehouseAddress2 || "N/A"}</Text>
