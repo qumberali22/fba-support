@@ -211,7 +211,8 @@ class Orders extends Component {
           width: 170,
           cellRendererFramework: (params) => {
             const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
-            const  name = warehouseId ? ssId ? `${ssId}_${warehouse?.name}` : warehouse?.name : sourceOrderAddress?.name;
+            let { name: warehouseName } = warehouse || {};
+            const  name = warehouseId ? ssId ? `${ssId}_${warehouseName.split(' ')[0]} ${ssId}` : warehouse?.name : sourceOrderAddress?.name;
             return (
               <div >
                 {name}
