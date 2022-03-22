@@ -25,12 +25,27 @@ class UploadForm extends React.Component {
     fileData: [],
     columnOptions: [],
     isHandlingTimeModalVisible: false,
-    handlingTime: 0
+    handlingTime: this.props.currentUser.handling_time,
+    isAuthorizationModalEnable: false,
+    reason: '',
+    switchDefaultCheck: false,
   }
 
   componentDidMount() {
-    const { currentUser: { handling_time } } = this.props;
-    this.setState({ handlingTime: handling_time });
+    const { currentUser: { authToken, refresh_token }, checkSupplier } = this.props;
+    if (authToken) {
+      if(refresh_token) {
+        checkSupplier().then(({payload}) => {
+          const { success, reason } = payload || {};
+          if (success) this.setState({isAuthorizationModalEnable: false});
+          else this.setState({isAuthorizationModalEnable: true, reason})
+        })
+      } else {
+        this.setState({isAuthorizationModalEnable: true, reason: 'Refresh token not found'});
+      }
+    } else {
+      this.setState({isAuthorizationModalEnable: true, reason: 'Auth token not found'});
+    };
   }
 
   checkMultipleFileSelection = (file) => {
@@ -440,9 +455,26 @@ class UploadForm extends React.Component {
     this.setState({isHandlingTimeModalVisible: false});
   }
 
+  closeAuthorizationModal = () => {
+    this.setState({isAuthorizationModalEnable: false})
+  }
+
+  handleSwitchChange = () => {
+    const { currentUser: { email, refresh_token, id }, addAmazonSupplier } = this.props;
+    addAmazonSupplier(id, email, refresh_token).then(({payload}) => {
+      const { success, reason } = payload || {};
+      if (success) {
+        window.location.reload();
+      }
+      else {
+        this.setState({isAuthorizationModalEnable: true, reason, switchDefaultCheck: false});
+      }
+    })
+  }
+
   render() {
     const { currentUser } = this.props;
-    const { isHandlingTimeModalVisible, handlingTime } = this.state;
+    const { isHandlingTimeModalVisible, handlingTime, isAuthorizationModalEnable, reason, switchDefaultCheck } = this.state;
     return (
       <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -506,6 +538,33 @@ class UploadForm extends React.Component {
                   </Col>
                 </Row>
               </Form>
+            </div>
+          </Modal>
+        }
+        {isAuthorizationModalEnable &&
+          <Modal
+            title="Amazon Supplier Authorization"
+            maskClosable={false}
+            destroyOnClose={true}
+            width='612px'
+            visible={isAuthorizationModalEnable}
+            footer={false}
+            onCancel={() => this.closeAuthorizationModal()}
+          >
+            <div>
+              {
+                ['Supplier not founds', 'Refresh token not found', 'Auth token not found', "wrong refresh token", "Something went wrong"].includes(reason) ?
+                  <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>
+                    {'Your account is not setup with Amazon FBM yet. Please turn on here: '}
+                    <Switch defaultChecked={switchDefaultCheck} onChange={() => this.handleSwitchChange()} />
+                  </Text>
+                  : ['Invalid refresh token'].includes(reason) ?
+                    < Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>
+                      {'You need to reauthorize Sales Support application over Seller Central. '}
+                      <a href='https://sellercentral.amazon.com/apps/authorize/consent?application_id=amzn1.sellerapps.app.5ddb8e47-d21c-4ad4-b2d7-db98f8d2b613'>Click here to Re Authorize.</a>
+                    </Text>
+                    : <></>
+              }
             </div>
           </Modal>
         }
