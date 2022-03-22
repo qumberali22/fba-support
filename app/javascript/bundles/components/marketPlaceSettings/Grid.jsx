@@ -90,9 +90,9 @@ function Grid(props) {
         };
         updateWalmartSettingDetails(walmart_data_hash).then(({ payload } = {}) => {
           if (payload) {
-            setAmazonListerVacationMode({ ...amazonListerVacationMode, original_value: amazonListerVacationMode.current_value });
-            setAmazonListerManualRefresher({ ...amazonListerManualRefresher, original_value: amazonListerManualRefresher.current_value });
-            setAmazonListerTwoStep({ ...amazonListerTwoStep, original_value: amazonListerTwoStep.current_value });
+            setWalmartListerVacationMode({ ...walmartListerVacationMode, original_value: walmartListerVacationMode.current_value });
+            setWalmartListerManualRefresher({ ...walmartListerManualRefresher, original_value: walmartListerManualRefresher.current_value });
+            setWalmartListerTwoStep({ ...walmartListerTwoStep, original_value: walmartListerTwoStep.current_value });
             setInformedMarketPlaceId({ value: informed_marketplace_id, updated: false });
             setInformedMarketPlaceKey({ value: informed_marketplace_key, updated: false });
           }
@@ -104,6 +104,20 @@ function Grid(props) {
   const commonDivStyle = {
     border: '1px solid lightgray', display: 'flex', justifyContent: 'space-between', margin: '10px 0px', padding: 10, boxShadow: '1px 1px 3px 1px lightgray'
   };
+
+  const enabledText = {
+    backgroundColor: 'white',
+    color: 'black',
+    boxShadow: '1px 1px 3px 1px lightgray',
+    border: '1px solid lightgray', padding: '0px 8px', margin: 0, borderRadius: 3
+  }
+
+  const disabledText = {
+    backgroundColor: 'lightgray',
+    color: 'gray',
+    boxShadow: 'none',
+    border: '1px solid lightgray', padding: '0px 8px', margin: 0, borderRadius: 3
+  }
 
   const marketplace_status_hash = { user: { sale_support_user_id, email } };
 
@@ -130,19 +144,39 @@ function Grid(props) {
               <div style={{ padding: '10px 30px' }}>
                 <div onClick={() => amazonToggled && setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                   Vacation Mode
-                  <Checkbox value='vacation_mode' checked={amazonListerVacationMode.current_value} disabled={!amazonToggled} onClick={() => setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={amazonListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!amazonListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
                 <div onClick={() => amazonToggled && setAmazonListerManualRefresher({ ...amazonListerManualRefresher, current_value: !amazonListerManualRefresher.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                   Manual Refresher
-                  <Checkbox value='manual_refresher' checked={amazonListerManualRefresher.current_value} disabled={!amazonToggled} onClick={() => setAmazonListerManualRefresher({ ...amazonListerManualRefresher, current_value: !amazonListerManualRefresher.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={amazonListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!amazonListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
                 <div onClick={() => amazonToggled && setAmazonListerTwoStep({ ...amazonListerTwoStep, current_value: !amazonListerTwoStep.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                   2-Step DropShipping
-                  <Checkbox value='two_step' checked={amazonListerTwoStep.current_value} disabled={!amazonToggled} onClick={() => setAmazonListerTwoStep({ ...amazonListerTwoStep, current_value: !amazonListerTwoStep.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={amazonListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!amazonListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
                 <div onClick={() => amazonToggled && setWalmartPlus({ ...walmartPlus, current_value: !walmartPlus.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                   Walmart Plus
-                  <Checkbox value='walmart_plus' checked={walmartPlus.current_value} disabled={!amazonToggled} onClick={() => setWalmartPlus({ ...walmartPlus, current_value: !walmartPlus.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={walmartPlus.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!walmartPlus.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
                 <Button style={{ position: 'absolute', bottom: 20, right: 20 }}
                   disabled={!amazonToggled ||
@@ -175,17 +209,32 @@ function Grid(props) {
                 </div>
               }>
               <div style={{ padding: '10px 30px' }}>
-                <div onClick={() => walmartToggled && setWalmartListerVacationMode({ ...walmartListerVacationMode, current_value: !walmartListerVacationMode.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle, /*backgroundColor: walmartListerVacationMode.current_value ? '#1890ff' : 'white'*/ }}>
+                <div onClick={() => walmartToggled && setWalmartListerVacationMode({ ...walmartListerVacationMode, current_value: !walmartListerVacationMode.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
                   Vacation Mode
-                  <Checkbox value='vacation_mode' checked={walmartListerVacationMode.current_value} disabled={!walmartToggled} onClick={() => setWalmartListerVacationMode({ ...walmartListerVacationMode, current_value: !walmartListerVacationMode.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={walmartListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!walmartListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
-                <div onClick={() => walmartToggled && setWalmartListerManualRefresher({ ...walmartListerManualRefresher, current_value: !walmartListerManualRefresher.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle, /*backgroundColor: walmartListerManualRefresher.current_value ? '#1890ff' : 'white'*/ }}>
+                <div onClick={() => walmartToggled && setWalmartListerManualRefresher({ ...walmartListerManualRefresher, current_value: !walmartListerManualRefresher.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
                   Manual Refresher
-                  <Checkbox value='manual_refresher' checked={walmartListerManualRefresher.current_value} disabled={!walmartToggled} onClick={() => setWalmartListerManualRefresher({ ...walmartListerManualRefresher, current_value: !walmartListerManualRefresher.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={walmartListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!walmartListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
-                <div onClick={() => walmartToggled && setWalmartListerTwoStep({ ...walmartListerTwoStep, current_value: !walmartListerTwoStep.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle, /*backgroundColor: walmartListerTwoStep.current_value ? '#1890ff' : 'white'*/ }}>
+                <div onClick={() => walmartToggled && setWalmartListerTwoStep({ ...walmartListerTwoStep, current_value: !walmartListerTwoStep.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
                   2-Step DropShipping
-                  <Checkbox value='two_step' checked={walmartListerTwoStep.current_value} disabled={!walmartToggled} onClick={() => setWalmartListerTwoStep({ ...walmartListerTwoStep, current_value: !walmartListerTwoStep.current_value })} />
+                  {
+                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                      <p style={walmartListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
+                      <p style={!walmartListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
+                    </p>
+                  }
                 </div>
 
                 <h5 style={{ margin: '40px 0px 15px' }}>INFORMED CREDENTIALS</h5>
