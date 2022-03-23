@@ -123,10 +123,6 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :stores do
-    post  :add_market_places_for_store
-  end
-
   resources :ship_cus_invoices do
     collection do
       get :load_invoices
@@ -211,6 +207,12 @@ Rails.application.routes.draw do
         end
         member do
           get :pos
+        end
+      end
+
+      resources :stores do
+        member do
+          post  :add_market_places_for_store
         end
       end
       resources :seller_skus do
