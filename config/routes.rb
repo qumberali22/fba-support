@@ -122,6 +122,11 @@ Rails.application.routes.draw do
       post :update_name_for_user
     end
   end
+
+  resources :stores do
+    post  :add_market_places_for_store
+  end
+
   resources :ship_cus_invoices do
     collection do
       get :load_invoices
