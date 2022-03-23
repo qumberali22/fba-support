@@ -328,7 +328,8 @@ class VAModal extends React.Component {
             onClick={() => this.handleWarehouseChange(warehouseId)}
           >
             <div style={{ display: 'grid', textAlign: 'initial' }}>
-              <Text>Name: {warehouseName ? ssId ? `${ssId}_${warehouseName.split(' ')[0]} ${ssId}` : warehouseName : "N/A"}</Text>
+              <Text>First Name: {warehouseName ? name : "N/A"}</Text>
+              <Text>Last Name: {warehouseName ? ssId ? ssId : "N/A" : "N/A"}</Text>
               <Text>Phone No: {WarehousePhoneNo || "N/A"}</Text>
               <Text>Address 1: {warehouseAddress1 || "N/A"}</Text>
               <Text>Address 2: {warehouseAddress2 || "N/A"}</Text>
