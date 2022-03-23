@@ -31,7 +31,7 @@ class Grid extends React.Component {
     } = this.props;
 
     const { Shipment, Removal, Subscription } = invoiceTypes;
-    const { invoiceable_type: invoiceType, invoice } = invoices.find(invoice => invoice.id === invoiceId);
+    const { invoiceable_type: invoiceType, invoice } = invoices.find(invoice => invoice.invoiceable_id === invoiceId);
 
     switch (invoiceType) {
       case Subscription: {
@@ -135,7 +135,7 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { id } = data;
+        const { invoiceable_id } = data;
         return (
           <div style={{ textAlign: 'center' }}>
             <Tooltip title='Download invoice'>
@@ -143,7 +143,7 @@ class Grid extends React.Component {
                 style={{ width: 35, marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  this.handleDownloadInvoice(id);
+                  this.handleDownloadInvoice(invoiceable_id);
                 }}
               >
                 <Icon type='download' />
