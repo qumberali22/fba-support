@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, Switch, Input, Card, Button, Form, PageHeader, Checkbox, Spin } from 'antd';
+import { Row, Col, Switch, Input, Card, Button, Form, PageHeader, Spin, notification } from 'antd';
 
 function Grid(props) {
   const [amazonToggled, setAmazonToggled] = useState(false);
@@ -17,10 +17,22 @@ function Grid(props) {
   const [walmartListerManualRefresher, setWalmartListerManualRefresher] = useState({ original_value: true, current_value: true });
   const [walmartListerTwoStep, setWalmartListerTwoStep] = useState({ original_value: true, current_value: true });
 
+  const {
+    currentUser,
+    fetchingMarketPlacesSettingDetails,
+    updatingAmazonSettingDetails,
+    updatingWalmartSettingDetails,
+    updateMarketPlaceStatus,
+    updatingMarketPlaceStatus,
+    form
+  } = props || {};
+  const { walmart_consumer_key, walmart_secret_key, id: sale_support_user_id, email, refresh_token } = currentUser || {};
+  const { getFieldDecorator, validateFieldsAndScroll } = form || {};
+  const marketplace_status_hash = { user: { sale_support_user_id, email } };
+
   useEffect(() => {
-    const { fetchMarketPlacesSettingDetails, currentUser } = props || {};
-    const { id } = currentUser || {};
-    fetchMarketPlacesSettingDetails(id).then(({ payload } = {}) => {
+    const { fetchMarketPlacesSettingDetails } = props || {};
+    fetchMarketPlacesSettingDetails(sale_support_user_id).then(({ payload } = {}) => {
       const { marketPlacesData } = payload || {};
       const { amazon_settings, walmart_settings } = marketPlacesData || {};
       const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus } = amazon_settings || {};
@@ -37,25 +49,24 @@ function Grid(props) {
       setWalmartListerTwoStep({ current_value: walmart_two_level, original_value: walmart_two_level });
       setInformedMarketPlaceId({ value: marketplace_id, updated: false });
       setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
+
+      if (amazon_enable_marketplace && !refresh_token) {
+        marketplace_status_hash.enable_marketplace = false;
+        marketplace_status_hash.marketplace = 'Amazon';
+        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+      }
+      if (walmart_enable_marketplace && !(walmart_consumer_key && walmart_secret_key)) {
+        marketplace_status_hash.enable_marketplace = false;
+        marketplace_status_hash.marketplace = 'Walmart';
+        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+      }
     });
   }, [])
 
-  const {
-    currentUser,
-    fetchingMarketPlacesSettingDetails,
-    updatingAmazonSettingDetails,
-    updatingWalmartSettingDetails,
-    updateMarketPlaceStatus,
-    updatingMarketPlaceStatus,
-    form
-  } = props || {};
-  const { walmart_consumer_key, walmart_secret_key, id: sale_support_user_id, email } = currentUser || {};
-  const { getFieldDecorator } = form || {};
-
   const handleAmazonMarketPlaceDetails = () => {
-    const { updateAmazonSettingDetails, currentUser: { id } = {} } = props || {};
+    const { updateAmazonSettingDetails } = props || {};
     const amazon_data_hash = {
-      user: { client_id: null, sale_support_user_id: id },
+      user: { client_id: null, sale_support_user_id },
       marketplace: 'Amazon',
       vacation_mode: { vacation_mode_status: amazonListerVacationMode.current_value, vacation_mode_reason: `Manual ${amazonListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
       manual_refresher: amazonListerManualRefresher.current_value,
@@ -73,14 +84,13 @@ function Grid(props) {
   };
 
   const handleWalmartMarketPlaceDetails = () => {
-    const { updateWalmartSettingDetails, form, currentUser: { id, walmart_consumer_key } = {} } = props || {};
-    const { validateFieldsAndScroll } = form || {};
+    const { updateWalmartSettingDetails } = props || {};
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { informed_marketplace_id, informed_marketplace_key } = values;
         const walmart_data_hash = {
-          user: { client_id: walmart_consumer_key, sale_support_user_id: id },
+          user: { client_id: walmart_consumer_key, sale_support_user_id },
           marketplace: 'Walmart',
           vacation_mode: { vacation_mode_status: walmartListerVacationMode.current_value, vacation_mode_reason: `Manual ${walmartListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
           manual_refresher: walmartListerManualRefresher.current_value,
@@ -119,8 +129,6 @@ function Grid(props) {
     border: '1px solid lightgray', padding: '0px 8px', margin: 0, borderRadius: 3
   }
 
-  const marketplace_status_hash = { user: { sale_support_user_id, email } };
-
   return (
     <div id='marketplaceSettingsMainDiv'>
       <PageHeader
@@ -135,12 +143,24 @@ function Grid(props) {
               size='small'
               style={{ height: 480 }}
               title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
-              extra={<Switch checked={amazonToggled} onClick={() => {
-                marketplace_status_hash.enable_marketplace = !amazonToggled;
-                marketplace_status_hash.marketplace = 'Amazon';
-                !amazonToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(!amazonToggled)) : setAmazonToggled(!amazonToggled);
-              }} />}
-            >
+              extra={
+                <div>
+                  {!refresh_token && <a href={`${window.location.origin}/profile`}>Enter Amazon Credentials</a>}
+                  <Switch style={{ marginLeft: 15 }} checked={amazonToggled} onClick={() => {
+                    if (refresh_token) {
+                      marketplace_status_hash.enable_marketplace = !amazonToggled;
+                      marketplace_status_hash.marketplace = 'Amazon';
+                      !amazonToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(!amazonToggled)) : setAmazonToggled(!amazonToggled);
+                    }
+                    else {
+                      notification.info({
+                        message: 'Please Enter Amazon Credentials',
+                        top: 65
+                      });
+                    }
+                  }} />
+                </div>
+              }>
               <div style={{ padding: '10px 30px' }}>
                 <div onClick={() => amazonToggled && setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                   Vacation Mode
@@ -198,12 +218,18 @@ function Grid(props) {
               title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
               extra={
                 <div>
-                  {!(walmart_consumer_key || walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
+                  {!(walmart_consumer_key && walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
                   <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => {
                     if (walmart_consumer_key && walmart_secret_key) {
                       marketplace_status_hash.enable_marketplace = !walmartToggled;
                       marketplace_status_hash.marketplace = 'Walmart';
                       !walmartToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(!walmartToggled)) : setWalmartToggled(!walmartToggled);
+                    }
+                    else {
+                      notification.info({
+                        message: 'Please Enter Walmart Credentials',
+                        top: 65
+                      });
                     }
                   }} />
                 </div>

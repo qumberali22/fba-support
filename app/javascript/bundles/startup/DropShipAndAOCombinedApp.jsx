@@ -20,7 +20,7 @@ const { TabPane } = Tabs;
 const url = new URL(window.location.href);
 const splitedURL = url.pathname.split('/');
 let currentTab = splitedURL[2] == 'auto_ordering' ? 'Walmart' : splitedURL[2] === 'lister' ? 'Lister' : 'Amazon';
-let notificationKey ;
+let notificationKey;
 class DropShipAndAOCombinedApp extends Component {
   state = {
     currentComponent: currentTab
@@ -48,9 +48,9 @@ class DropShipAndAOCombinedApp extends Component {
   componentDidMount() {
     const { authToken, mws_key_valid } = this.props?.currentUser || {};
     const { currentComponent } = this.state;
-    if(mws_key_valid && currentTab === 'Amazon' ) {
-      if(currentComponent !== 'Amazon') {
-        currentTab ='Amazon'
+    if (mws_key_valid && currentTab === 'Amazon') {
+      if (currentComponent !== 'Amazon') {
+        currentTab = 'Amazon'
         this.setState({ currentComponent: 'Amazon' })
       }
       this.repricerNotification();
@@ -76,11 +76,19 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   tabChanges = (tab) => {
-    this.setState({ currentComponent: tab });
+    const { authToken } = this.props?.currentUser || {};
+    if (tab === 'Lister' && !authToken) {
+      notification.info({
+        message: 'Please Enter Walmart Credentials',
+        top: 65
+      });
+    }
+
+    this.setState({ currentComponent: (tab === 'Lister' && !authToken) ? 'Settings' : tab });
   }
 
   render() {
-    const { authToken, mws_key_valid,  } = this.props?.currentUser || {};
+    const { authToken, mws_key_valid, } = this.props?.currentUser || {};
     const { currentComponent } = this.state || {};
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
