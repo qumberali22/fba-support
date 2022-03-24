@@ -195,27 +195,34 @@ class DashboardCalculationsForUnitsService
   def calulate_units_and_shipments_for_affiliates
     affiliate_users = @users.where(is_affiliate_manager: true)
     affiliate_users.each do |affiliate_user|
-      calculation_for_affiliates(affiliate_users)
+      calculation_for_affiliates(affiliate_user)
     end
   end
 
   def calculation_for_affiliates(user)
-    arriving_shipments = 0, arriving_units = 0, recieved_shipments = 0, recieved_units = 0, shipped_shipments = 0, shipped_units = 0, in_progress_shipments = 0, in_progress_units = 0
-      user_ids = user.affiliates.pluck(:id)
-      user_ids << user.id
-      affiliate_manager_dashboard = Dashboard.where(dashboard_date: Date.today, user_id: @user.id).first_or_create!
-      affiliate_manager_dashboard.update(arriving_shipment: 0, arriving_unit: 0, recieved_shipment: 0, recieved_unit: 0, shipped_shipment: 0, shipped_unit: 0, in_progress_shipment: 0, in_progress_unit: 0)
-      user_ids.each do |user_id|
-        dashboard = Dashboard.find_by(dashboard_date: Date.today, user_id: user_id)
-        arriving_shipments += dashboard.arriving_shipment
-        arriving_units += dashboard.arriving_unit
-        recieved_shipments += dashboard.recieved_shipment
-        recieved_units += dashboard.recieved_unit
-        shipped_shipments += dashboard.shipped_shipment
-        shipped_units += dashboard.shipped_unit
-        in_progress_shipments += dashboard.in_progress_shipment
-        in_progress_units += dashboard.in_progress_unit
-      end
+    arriving_shipments = 0
+    arriving_units = 0
+    recieved_shipments = 0
+    recieved_units = 0
+    shipped_shipments = 0
+    shipped_units = 0
+    in_progress_shipments = 0
+    in_progress_units = 0
+    user_ids = user.affiliates.pluck(:id)
+    user_ids << user.id
+    affiliate_manager_dashboard = Dashboard.where(dashboard_date: Date.today, user_id: user.id).first_or_create!
+    user_ids.each do |user_id|
+      dashboard = Dashboard.find_by(dashboard_date: Date.today, user_id: user_id)
+      next if dashboard.nil?
+      arriving_shipments += dashboard.arriving_shipment
+      arriving_units += dashboard.arriving_unit
+      recieved_shipments += dashboard.recieved_shipment
+      recieved_units += dashboard.recieved_unit
+      shipped_shipments += dashboard.shipped_shipment
+      shipped_units += dashboard.shipped_unit
+      in_progress_shipments += dashboard.in_progress_shipment
+      in_progress_units += dashboard.in_progress_unit
+    end
     affiliate_manager_dashboard.update(arriving_shipment: arriving_shipments, arriving_unit: arriving_units, recieved_shipment: recieved_shipments, recieved_unit: recieved_units, shipped_shipment: shipped_shipments, shipped_unit: shipped_units, in_progress_shipment: in_progress_shipments, in_progress_unit: in_progress_units)
   end
 end
