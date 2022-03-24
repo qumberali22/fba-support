@@ -14,6 +14,7 @@ const formatValue = (value) => {
   return `$${value.toFixed(2)}`;
 }
 
+let img64;
 class Grid extends React.Component {
   state = {
     showChargeModal: false,
@@ -21,6 +22,7 @@ class Grid extends React.Component {
     selectedPackQuantity: null,
     prepChecked: false,
     outboundShipments: [],
+    affiliate_address: {}
   }
   formatAmount = (amount) => {
     let value = 'N/A';
@@ -32,21 +34,33 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const { getInvoice } = this.props;
+    const { getInvoice, getShipmentInvoiceSettingDetails, convertImgToBase64, current_user: { pdf_image_url } = {} } = this.props || {};
     getInvoice();
+
+    getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+      this.setState({ affiliate_address });
+      convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url });
+    });
   }
 
   componentWillReceiveProps(nextProps, nextState) {
     if (!nextProps.fetching) {
-      const { invoice, invoiceItems, chargeList } = nextProps;
+      const { invoices: { invoice, invoiceItems, chargeList } = {} } = nextProps || {};
 
       if (invoice.id) {
+        const { affiliate_address } = this.state;
+        const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+        let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+        !affiliate_address && (companyAddressObj = null);
+
         const [pdfDoc, previewPDF, balanceDue] = getCustomerInvoicePDF({
           invoice,
           invoiceItems,
-          chargeList
+          chargeList,
+          companyAddressObj,
+          companyName: title,
+          companyLogo: img64
         });
-
         this.setState({ previewPDF, balanceDue });
         this.pdfDoc = pdfDoc;
 
@@ -549,7 +563,8 @@ class Grid extends React.Component {
   }
 
   downloadPDF = () => {
-    const { invoice } = this.props;
+    const { invoices } = this.props || {};
+    const { invoice } = invoices || {};
     this.pdfDoc.save(`${invoice.name}.pdf`);
   }
 
@@ -597,7 +612,8 @@ class Grid extends React.Component {
     let quantity = this.quantityInput.current.state.value;
     let price = this.priceInput.current.state.value;
 
-    const { addCharge, chargeList } = this.props;
+    const { addCharge, invoices } = this.props || {};
+    const { chargeList } = invoices || {};
 
     if (name && quantity && price) {
       quantity = parseInt(quantity, 10);
@@ -704,7 +720,7 @@ class Grid extends React.Component {
               type='primary'
               onClick={this.clearLocalState}>
               Close
-              </Button>
+            </Button>
           </div>
         </Drawer>
       </div>
@@ -733,15 +749,26 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = () => {
-    const { approveInvoice, invoice } = this.props;
+    const { approveInvoice, invoices } = this.props || {};
+    const { affiliate_address } = this.state;
+    const { invoice } = invoices || {};
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
+        const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+        let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+        !affiliate_address && (companyAddressObj = null);
+
         approveInvoice(
           invoice.id,
           moment().format('LL'),
+          {
+            companyAddressObj,
+            companyName: title,
+            companyLogo: img64
+          }
         );
       },
       onCancel() {
@@ -764,12 +791,12 @@ class Grid extends React.Component {
   }
 
   goToTransport = () => {
-    const { invoice } = this.props;
+    const { invoices: { invoice } = {} } = this.props || {};
     window.open(`/inbound_shipments/${invoice.inbound_shipment_id}`);
   }
 
   showApproveOrUnApproveButton = () => {
-    const { invoice, pendingChanges } = this.props;
+    const { invoices: { invoice, pendingChanges } = {} } = this.props || {};
 
     if (!invoice.approval_date) {
       if (!pendingChanges) {
@@ -813,7 +840,8 @@ class Grid extends React.Component {
   }
 
   showSaveChangesButton = () => {
-    const { invoice, pendingChanges } = this.props;
+    const { invoices } = this.props || {};
+    const { invoice, pendingChanges } = invoices || {};
 
     if (!invoice.approval_date && pendingChanges) {
       return (
@@ -848,7 +876,7 @@ class Grid extends React.Component {
   }
 
   showEmailButton = () => {
-    const { pendingChanges } = this.props;
+    const { invoices: { pendingChanges } = {} } = this.props || {};
 
     if (!pendingChanges) {
       return (
@@ -872,7 +900,7 @@ class Grid extends React.Component {
   }
 
   showDownloadButton = () => {
-    const { pendingChanges } = this.props;
+    const { invoices: { pendingChanges } = {} } = this.props || {};
 
     if (!pendingChanges) {
       return (
@@ -896,7 +924,7 @@ class Grid extends React.Component {
   }
 
   showInputs = () => {
-    const { invoice, default_shipping_fee } = this.props;
+    const { invoices: { invoice } = {} } = this.props || {};
 
     if (invoice && invoice.id) {
       const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
@@ -950,7 +978,8 @@ class Grid extends React.Component {
   }
 
   invoiceEditTemplate = () => {
-    const { invoice, invoiceItems, chargeList } = this.props;
+    const { invoices } = this.props || {};
+    const { invoice, invoiceItems, chargeList } = invoices || {};
     const showSpinner = !invoice.approval_date;
 
     const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }} />;
@@ -974,8 +1003,8 @@ class Grid extends React.Component {
               <Tooltip key="charge" title='Add New Charge'>
                 <Button key="chargeButton" onClick={this.showModal}>
                   <Icon type="plus-circle" />
-                Custom Charge
-              </Button>
+                  Custom Charge
+                </Button>
               </Tooltip>,
               this.showSaveChangesButton()
             ]}
@@ -1061,12 +1090,14 @@ class Grid extends React.Component {
 
   render() {
     const { previewPDF } = this.state;
-    const { invoice, invoiceItems, chargeList, fetching } = this.props;
+    const { invoices, affiliateAccountSettings } = this.props || {};
+    const { convertingImageToBase64 } = affiliateAccountSettings || {};
+    const { invoice, invoiceItems, chargeList, fetching } = invoices || {};
 
     const showLoading = (fetching || !invoice.id);
     return (
       <div id="mainDivForInvoices" style={{ height: '100%' }}>
-        <Spin tip='Loading...' spinning={showLoading}>
+        <Spin tip='Loading...' spinning={showLoading || convertingImageToBase64}>
           <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
             {this.invoiceEditTemplate()}
             <Col span={9} style={{ height: '100%', overflowY: 'auto' }}>

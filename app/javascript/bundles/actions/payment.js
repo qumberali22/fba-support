@@ -408,7 +408,7 @@ export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
   dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
 };
 
-export const downloadShipmentInvoice = (invoiceId) => (dispatch, getState) => {
+export const downloadShipmentInvoice = (invoiceId, { companyAddressObj, companyName, companyLogo }) => (dispatch, getState) => {
   dispatch({ type: 'DOWNLOAD_SHIPMENT_REQUEST' });
 
   return axios({
@@ -420,7 +420,10 @@ export const downloadShipmentInvoice = (invoiceId) => (dispatch, getState) => {
     downloadCustomerInvoice({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
+      chargeList: shipment_invoice.preparation_charges || [],
+      companyAddressObj,
+      companyName,
+      companyLogo
     });
 
     return dispatch({ type: 'DOWNLOAD_SHIPMENT_SUCCESS' });

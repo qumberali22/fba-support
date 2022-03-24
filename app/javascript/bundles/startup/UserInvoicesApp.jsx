@@ -10,7 +10,7 @@ import '../../utils/interseptors';
 // This code here binds your smart component to the redux store.
 const UserInvoicesApp = (props) => (
   <Provider store={configureStore(props)}>
-    <UserInvoicesContainer />
+    <UserInvoicesContainer {...props} />
   </Provider>
 );
 

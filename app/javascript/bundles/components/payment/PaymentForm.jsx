@@ -194,7 +194,7 @@ class PaymentForm extends React.Component {
     } else {
       return <div>
         You are not subscribed to any plan!
-    </div>
+      </div>
     }
   }
 
@@ -291,7 +291,7 @@ class PaymentForm extends React.Component {
                             <div key='2'>
                               <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id, item)}>
                                 Make Default
-                            </Button>
+                              </Button>
                               <Popconfirm
                                 title={`Are you sure you want to remove this ${cardType ? 'Credit Card' : 'Bank Account'}?`}
                                 onConfirm={() => this.deleteCard(id, item)}
@@ -331,7 +331,7 @@ class PaymentForm extends React.Component {
                         icon='credit-card'
                         onClick={() => this.setState({ isCardModalOpen: true })}>
                         Add Card
-										</Button>
+                      </Button>
                     </Col>
                     {/* <Col style={{ textAlign: 'center' }} span={6} offset={9}>
                       <Tag color="volcano">OR</Tag>
@@ -457,7 +457,7 @@ class PaymentForm extends React.Component {
           </Spin>
         </div>
         <div style={{ height: '70%' }}>
-          <InvoiceGrid />
+          <InvoiceGrid {...this.props.paymentFormProps} />
         </div>
 
         <BankAccountModal

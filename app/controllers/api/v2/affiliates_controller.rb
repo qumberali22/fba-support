@@ -28,6 +28,26 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def update_affiliate_address
+    affiliate_address = Address.find_or_create_by(addressable_type: 'Affiliate', addressable_id: current_user.id)
+    affiliate_address.update(affiliate_address_params)
+    render json: {
+      success: true,
+      affiliate_address: affiliate_address,
+      status: 200
+    }
+  end
+
+  def affiliate_address
+    user_id = current_user.affiliate_manager.present? ? current_user.affiliate_manager.id : current_user.id
+    affiliate_address = Address.find_by(addressable_type: 'Affiliate', addressable_id: user_id)
+    render json: {
+      success: true,
+      affiliate_address: affiliate_address,
+      status: 200
+    }
+  end
+
   def list_all_users
     @users = User.joins(:company)
     filter_records
@@ -236,6 +256,20 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   private
+
+  def affiliate_address_params
+    params.require(:address).permit(
+        :title,
+        :address_line_1,
+        :address_line_2,
+        :city,
+        :zipcode,
+        :state_or_province,
+        :country,
+        :default_address,
+        :_destroy
+    )
+  end
 
   def affiliate_manager_params
     params[:affiliate_manager] = JSON.parse(params[:affiliate_manager])

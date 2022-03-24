@@ -1,6 +1,9 @@
 const initialState = {
   fetchingAccountSettingDetails: false,
   updatingAccountSettingDetails: false,
+  fetchingShipmentInvoiceSettingDetails: false,
+  updatingShipmentInvoiceSettingDetails: false,
+  convertingImageToBase64: false
 };
 
 const affiliateAccountSettings = (state = initialState, action) => {
@@ -36,6 +39,47 @@ const affiliateAccountSettings = (state = initialState, action) => {
       return {
         ...state,
         updatingAccountSettingDetails: false,
+      };
+    }
+
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetchingShipmentInvoiceSettingDetails: true
+      };
+    }
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_SUCCESS':
+    case 'FETCH_SHIPMENT_INVOICE_SETTING_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetchingShipmentInvoiceSettingDetails: false
+      };
+    }
+
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_REQUEST': {
+      return {
+        ...state,
+        updatingShipmentInvoiceSettingDetails: true
+      };
+    }
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_SUCCESS':
+    case 'UPDATE_SHIPMENT_INVOICE_SETTING_DETAILS_FAILED': {
+      return {
+        ...state,
+        updatingShipmentInvoiceSettingDetails: false
+      };
+    }
+
+    case 'CONVERTING_IMAGE_TO_BASE64_REQUEST': {
+      return {
+        ...state,
+        convertingImageToBase64: true
+      };
+    }
+    case 'CONVERTING_IMAGE_TO_BASE64_SUCCESS': {
+      return {
+        ...state,
+        convertingImageToBase64: false
       };
     }
 
