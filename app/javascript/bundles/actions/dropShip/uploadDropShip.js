@@ -132,3 +132,90 @@ export const updateUser = (key, value, id) => (dispatch) => {
     dispatch({ type: 'UPDATE_USER_FAILED' })
   })
 }
+
+export const checkSupplier = (key, value, id) => (dispatch, getState) => {
+  const { currentUser: { authToken, id, refresh_token } } = getState();
+  dispatch({ type: 'CHECK_SUPPLIER_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.AO_API_URL}/supplier/check-supplier`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    },
+    data: { refreshToken: refresh_token }
+  }).then(({ data }) => {
+    return dispatch({ type: 'CHECK_SUPPLIER_SUCCESS', payload: { success: true } });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success } = data || {};
+    return dispatch({ type: 'CHECK_SUPPLIER_FAILED', payload: { success, reason: message } })
+  })
+}
+
+export const addAmazonSupplier = (id, email, refresh_token) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_AMAZON_SUPPLIER_REQUEST' })
+
+  return axios({
+    method: 'POST',
+    url: `${process.env.AO_API_URL}/unauthorized/add-amazon-supplier`,
+    data: {
+      email,
+      refreshToken: refresh_token
+    }
+  }).then(({ data }) => {
+    const { success, authToken } = data;
+    if(!success) {
+      notification.warning({
+        message: 'WARNING',
+        description: "Supplier Already Exist",
+        top: 65
+      })
+      return dispatch({ type: 'ADD_AMAZON_SUPPLIER_SUCCESS', payload: { success: true } });
+    }
+    return axios({
+      method: 'PUT',
+      url: `/api/v2/users/${id}`,
+      data: {
+        user: {
+          auto_ordering_auth_token: authToken
+        }
+      }
+    }).then(({ data }) => {
+      const { status, message } = data;
+      if (status === true) {
+        notification.success({
+          message: 'SUCCESS',
+          description: "FBM enabled successfully",
+          top: 65
+        })
+        return dispatch({ type: 'ADD_AMAZON_SUPPLIER_SUCCESS', payload: { success: true } });
+      } else {
+        notification.error({
+          message: 'Error',
+          description: "Something went wrong",
+          top: 65
+        })
+        return dispatch({ type: 'ADD_AMAZON_SUPPLIER_FAILED', payload: { success, reason: "Something went wrong" } })
+      }
+    }).catch((error) => {
+      notification.error({
+        message: 'Error',
+        description: "Something went wrong",
+        top: 65
+      })
+      return dispatch({ type: 'ADD_AMAZON_SUPPLIER_FAILED', payload: { success, reason: "Something went wrong" } })
+    })
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success } = data || {};
+    notification.error({
+      message: 'Error',
+      description: "FBM not enabled yet, Kindly reauthorize",
+      top: 65
+    })
+    return dispatch({ type: 'ADD_AMAZON_SUPPLIER_FAILED', payload: { success, reason: message } })
+  })
+}

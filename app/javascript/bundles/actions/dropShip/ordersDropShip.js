@@ -22,27 +22,27 @@ export const getOrders = () => (dispatch, getState) => {
       });
 
       return dispatch({ type: 'GETTING_ORDERS_SUCCESS', payload: data });
-    }
-    notification.error({
-      message: 'GETTING ORDERS FAILED',
-      description: 'Getting Orders failed',
-      top: 65
-    })
-    return dispatch({ type: 'GETTING_ORDERS_FAILED' });
-  })
-    .catch((error) => {
-      const { response } = error || {};
-      const { data } = response || {};
-      const { message } = data || {};
-
+    } else {
       notification.error({
         message: 'GETTING ORDERS FAILED',
-        description: message || error.message,
+        description: 'Getting Orders failed',
         top: 65
-      });
+      })
+      return dispatch({ type: 'GETTING_ORDERS_FAILED' });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message } = data || {};
 
-      dispatch({ type: 'GETTING_ORDERS_FAILED' })
-    })
+    notification.error({
+      message: 'GETTING ORDERS FAILED',
+      description: message || error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'GETTING_ORDERS_FAILED' })
+  })
 };
 
 export const setPageNumber = (page_no) => (dispatch) => {
