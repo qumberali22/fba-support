@@ -496,15 +496,20 @@ class OrdersGrid extends React.Component {
   ]
 
   getRowStyle = (params) => {
-    const { orderItems, isReturned, isMissing } = params.data;
+    const { currentUser: { id } } = this.props;
+    const { orderItems, isReturned, isMissing, warehouse } = params.data;
     const { status } = orderItems[0];
-    if ( status === 'Cancelled' && !isReturned) { // Upgrade
-      return { background: '#ffa39e' };
+    let data;
+    if (status === 'Cancelled' && !isReturned) {
+      data = { background: '#ffa39e' };
     }
-    if ( isMissing) {
-      return { background: '#ffaf4eeb' };
+    if (isMissing) {
+      data = { background: '#ffaf4eeb' };
     }
-    return { background: 'white' };
+    if (id != warehouse.saleSupportUserId) {
+      data = { background: '#C0C0C0' };
+    }
+    return data ? data : { background: 'white' };
   };
 
   onPageSizeChange = (current, per_page) => {
