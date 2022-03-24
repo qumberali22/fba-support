@@ -154,7 +154,6 @@ class Api::V2::PendingPosController < ActionController::API
     working_qty = params[:working_qty].to_i
     loose_box = params[:loose_box]
     exp_date = params[:exp_date]
-    received_units = 0
     pending_po = PendingPo.find(params[:id])
     location = Location.find_by_id(params[:location_id])
     if pending_po.try(:id).present?
@@ -163,7 +162,7 @@ class Api::V2::PendingPosController < ActionController::API
       ((render json: {status: false, msg: "Can't receive completed PO."}, status: 422);return) if pending_po.pending_po_index.pending_status == "Completed"
 
       user = seller_sku.user
-      #((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
+      ((render json: {status: false, msg: "Can't receive for user who hasn't any active subscription."}, status: 422);return) unless (user.qb_subscription || user.cancelled_qb_subscription)
       ((render json: {status: false, msg: "Can't receive for user with Basic plan."}, status: 422);return) if !(current_user.company.addresses.find_by(owner_address: true)) && ( (user.qb_subscription&.qb_plan&.name == "Basic") || (user.cancelled_qb_subscription&.qb_plan&.name == "Basic") )
       if user.declined_invoices_present? and !(user.is_owner_repricer?) and !(user.email == 'andrtlinn@gmail.com')
         UserMailer.notify_recieving_blocked(user).deliver_now
@@ -192,7 +191,6 @@ class Api::V2::PendingPosController < ActionController::API
       pending_po.pending_po_index.update(received_after_approval: true) if pending_po.pending_po_index.invoice_approved_at
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
-        received_units = units
         pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           begin
@@ -205,7 +203,6 @@ class Api::V2::PendingPosController < ActionController::API
         end
       else
         units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
-        received_units = units
         pending_po.received_quantity = pending_po.received_quantity + units
         if pending_po.save
           if box_qty > 0 && case_qty > 0
@@ -226,13 +223,13 @@ class Api::V2::PendingPosController < ActionController::API
         end
       end
 
-      calculate_and_add_units_for_received(current_user.id, received_units)
+      calculate_and_add_units_for_received(current_user.id, units)
       if current_user.affiliate_manager_id.present?
-        calculate_and_add_units_for_received(current_user.affiliate_manager_id, received_units)
+        calculate_and_add_units_for_received(current_user.affiliate_manager_id, units)
       elsif current_user.is_owner_warehouse && pending_po.pending_po_index_id.present?
         pending_po_index = PendingPoIndex.find_by_id(pending_po.pending_po_index_id)
         if pending_po_index.vendor.user != current_user
-          calculate_and_add_units_for_received(pending_po_index.vendor.user.id, received_units)
+          calculate_and_add_units_for_received(pending_po_index.vendor.user.id, units)
         end
       end
       ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
@@ -240,9 +237,9 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
   end
 
-  def calculate_and_add_units_for_received(user_id, received_units)
+  def calculate_and_add_units_for_received(user_id, units)
     dashboard = Dashboard.where(dashboard_date: Date.current, user_id: user_id).first_or_create!
-    dashboard.update(recieved_unit: dashboard.recieved_unit + received_units, recieved_shipment: dashboard.recieved_shipment + 1)
+    dashboard.update(recieved_unit: dashboard.recieved_unit + units, recieved_shipment: dashboard.recieved_shipment + 1)
   end
 
   def map_filters(filters_hash)
