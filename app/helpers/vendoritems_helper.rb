@@ -9,7 +9,7 @@ module VendoritemsHelper
       user = vendor.user
       seller_sku = user.seller_skus.find_by(sku: seller_sku)
       if asin.nil?
-        asin = Vendorasin.find_or_create_by(type => id_value)
+        asin = Vendorasin.find_or_create_by(type: id_value, marketplace_id: 'ATVPDKIKX0DER')
         asin.update(fetched: 0)
       end
       begin

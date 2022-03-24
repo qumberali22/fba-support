@@ -1,6 +1,7 @@
 class PoRefreshService
-  def initialize(vendor_id)
+  def initialize(vendor_id, emails)
     @vendor = Vendor.find_by(id: vendor_id)
+    @emails = emails
   end
 
   def refresh_current_po
@@ -26,7 +27,7 @@ class PoRefreshService
         GenerateTestShipmentPlanService.new(user, sku, po_item.order_bundles).generate_shipment_plan
       end
       pos.update_all(is_refresh_first_time: true)
-      UserMailer.refresh_all_pos_completion(@vendor).deliver_now
+      UserMailer.refresh_all_pos_completion(@vendor, @emails).deliver_now
       @vendor.update(last_refreshed_at: DateTime.now)
     rescue Exception => error
       message = if error.to_s.downcase.include?("valid marketplace")

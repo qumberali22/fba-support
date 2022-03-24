@@ -107,7 +107,7 @@ class VAModal extends React.Component {
     const newFormData = {...formData, [key]: e}
     this.setState({ formData: newFormData });
     const { cost, quantity, shippingCost, promotions, tax } = newFormData;
-    const  orderTotal = (cost * quantity) + shippingCost + promotions + tax;
+    const  orderTotal = cost + shippingCost + promotions + tax;
     setFieldsValue({ orderTotal });
   }
   renderFormVA = () => {
@@ -115,7 +115,7 @@ class VAModal extends React.Component {
     const { formData } = this.state;
     const { getFieldDecorator } = form;
     const { price, shipping, tax, shippingFee, packagingFee = 2 } = activeOrder;
-    const priceWithTax = (price * formData.quantity) + shipping + tax;
+    const priceWithTax = price + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
     const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
     let maxPrice = totalPrice;
@@ -262,12 +262,13 @@ class VAModal extends React.Component {
           </Row>
           <Row gutter={24}>
             <Col span={12}>
-              <Form.Item label="Credit Card">
+              <Form.Item label="Last 4 of Credit Card">
                 {getFieldDecorator('creditCardNum', {
                     rules: [
                     {
                       required: true,
                       type: 'string',
+                      len: 4,
                       message: 'Invalid Credit Card Number'
                     },
                   ],
@@ -306,6 +307,7 @@ class VAModal extends React.Component {
   renderWarehouseForm = () => {
     const { activeOrder } = this.props;
     const { warehouseAddress, selectedAddress, highlightColor } = this.state;
+    let { ssId } = activeOrder?.order || {};
     let { name, address1, address2, city, country, state, postalCode, phoneNo } = activeOrder?.order?.sourceOrderAddress || {};
     let { id: warehouseId, name: warehouseName, address1: warehouseAddress1, address2: warehouseAddress2, city: WarehouseCity, country: WarehouseCountry, state: WarehouseState, postalCode: WarehousePostalCode, phoneNo: WarehousePhoneNo } = warehouseAddress || {};
     
@@ -326,7 +328,8 @@ class VAModal extends React.Component {
             onClick={() => this.handleWarehouseChange(warehouseId)}
           >
             <div style={{ display: 'grid', textAlign: 'initial' }}>
-              <Text>Name: {warehouseName || "N/A"}</Text>
+              <Text>First Name: {warehouseName ? name : "N/A"}</Text>
+              <Text>Last Name: {warehouseName ? ssId ? ssId : "N/A" : "N/A"}</Text>
               <Text>Phone No: {WarehousePhoneNo || "N/A"}</Text>
               <Text>Address 1: {warehouseAddress1 || "N/A"}</Text>
               <Text>Address 2: {warehouseAddress2 || "N/A"}</Text>

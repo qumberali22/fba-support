@@ -866,6 +866,21 @@ class User < ApplicationRecord
     end
   end
 
+  def update_refresh_token_over_lister
+    if (refresh_token_changed?) and Rails.env.production?
+      payload = {
+        sales_support_user_id: id,
+        refresh_token: refresh_token
+      }
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/sp_api_refresh_token", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        return true
+      else
+        errors.add(:base, response.parsed_response["message"])
+      end
+    end
+  end
+
   def check_walmart_credentials?
     payload = {
       account_title: account_title_for_lister,
