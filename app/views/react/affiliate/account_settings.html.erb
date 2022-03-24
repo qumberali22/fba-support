@@ -18,6 +18,6 @@
         name: current_user.full_name,
         isOwner: current_user.is_owner?,
         _id: current_user.id,
-        pdf_image_url: current_user.pdf_image_url
-    }
+        pdf_image_url: current_user.affiliate_manager.present? ? current_user.affiliate_manager.pdf_image_url : current_user.pdf_image_url
+    } 
 }, prerender: false, id: "AffiliateApp-parent-component") %>
