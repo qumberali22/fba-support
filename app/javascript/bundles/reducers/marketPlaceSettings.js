@@ -1,10 +1,16 @@
 import { combineReducers } from 'redux';
+// import { dropShipUpload } from './dropShip/dropShipUpload';
 
 const initialState = {
   fetchingMarketPlacesSettingDetails: false,
   updatingAmazonSettingDetails: false,
   updatingWalmartSettingDetails: false,
-  updatingMarketPlaceStatus: false
+  updatingMarketPlaceStatus: false,
+  fetchingAmazonSupplierStatusFromAO: false,
+  fetchingWalmartSupplierStatusFromAO: false,
+  updatingAmazonSupplierStatusOnAO: false,
+  updatingWalmartSupplierStatusOnAO: false,
+  updatingUserAuthToken: false
 };
 
 const marketPlaceSettings = (state = initialState, action) => {
@@ -50,7 +56,7 @@ const marketPlaceSettings = (state = initialState, action) => {
         updatingWalmartSettingDetails: false,
       };
     }
-    
+
     case 'UPDATING_MARKET_PLACE_STATUS_REQUEST': {
       return {
         ...state,
@@ -62,6 +68,76 @@ const marketPlaceSettings = (state = initialState, action) => {
       return {
         ...state,
         updatingMarketPlaceStatus: false,
+      };
+    }
+    
+    case 'UPDATING_AMAZON_SUPPLIER_ON_AO_REQUEST': {
+      return {
+        ...state,
+        updatingAmazonSupplierStatusOnAO: true
+      };
+    }
+    case 'UPDATING_AMAZON_SUPPLIER_ON_AO_SUCCESS':
+    case 'UPDATING_AMAZON_SUPPLIER_ON_AO_FAILED': {
+      return {
+        ...state,
+        updatingAmazonSupplierStatusOnAO: false,
+      };
+    }
+    
+    case 'UPDATING_WALMART_SUPPLIER_ON_AO_REQUEST': {
+      return {
+        ...state,
+        updatingWalmartSupplierStatusOnAO: true
+      };
+    }
+    case 'UPDATING_WALMART_SUPPLIER_ON_AO_SUCCESS':
+    case 'UPDATING_WALMART_SUPPLIER_ON_AO_FAILED': {
+      return {
+        ...state,
+        updatingWalmartSupplierStatusOnAO: false,
+      };
+    }
+    
+    case 'FETCHING_WALMART_SUPPLIER_FROM_AO_REQUEST': {
+      return {
+        ...state,
+        fetchingWalmartSupplierStatusFromAO: true
+      };
+    }
+    case 'FETCHING_WALMART_SUPPLIER_FROM_AO_SUCCESS':
+    case 'FETCHING_WALMART_SUPPLIER_FROM_AO_FAILED': {
+      return {
+        ...state,
+        fetchingWalmartSupplierStatusFromAO: false,
+      };
+    }
+
+    case 'FETCHING_AMAZON_SUPPLIER_FROM_AO_REQUEST': {
+      return {
+        ...state,
+        fetchingAmazonSupplierStatusFromAO: true
+      };
+    }
+    case 'FETCHING_AMAZON_SUPPLIER_FROM_AO_SUCCESS':
+    case 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED': {
+      return {
+        ...state,
+        fetchingAmazonSupplierStatusFromAO: false,
+      };
+    }
+    
+    case 'UPDATING_USER_AUTH_TOKEN_REQUEST': {
+      return {
+        ...state,
+        updatingUserAuthToken: true
+      };
+    }
+    case 'UPDATING_USER_AUTH_TOKEN_SUCCESS':
+    case 'UPDATING_USER_AUTH_TOKEN_FAILED': {
+      return {
+        ...state,
+        updatingUserAuthToken: false,
       };
     }
 

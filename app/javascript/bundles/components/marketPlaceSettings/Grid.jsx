@@ -24,42 +24,73 @@ function Grid(props) {
     updatingWalmartSettingDetails,
     updateMarketPlaceStatus,
     updatingMarketPlaceStatus,
-    form
+    form,
+    fetchingAmazonSupplierStatusFromAO,
+    fetchingWalmartSupplierStatusFromAO,
+    updatingAmazonSupplierStatusOnAO,
+    updatingWalmartSupplierStatusOnAO,
+    updateAmazonSupplierOnAO,
+    updateWalmartSupplierOnAO,
+    updateUserAuthToken,
+    updatingUserAuthToken
   } = props || {};
-  const { walmart_consumer_key, walmart_secret_key, id: sale_support_user_id, email, refresh_token } = currentUser || {};
+  const { walmart_consumer_key, walmart_secret_key, id: sale_support_user_id, email, refresh_token, authToken } = currentUser || {};
   const { getFieldDecorator, validateFieldsAndScroll } = form || {};
   const marketplace_status_hash = { user: { sale_support_user_id, email } };
 
   useEffect(() => {
-    const { fetchMarketPlacesSettingDetails } = props || {};
+    const { fetchMarketPlacesSettingDetails, fetchWalmartSupplierStatusFromAO, fetchAmazonSupplierStatusFromAO } = props || {};
     fetchMarketPlacesSettingDetails(sale_support_user_id).then(({ payload } = {}) => {
       const { marketPlacesData } = payload || {};
       const { amazon_settings, walmart_settings } = marketPlacesData || {};
       const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus } = amazon_settings || {};
       const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key } = walmart_settings || {};
-      setAmazonToggled(amazon_enable_marketplace);
+
       setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
       setAmazonListerManualRefresher({ current_value: amazon_manual_refresher, original_value: amazon_manual_refresher });
       setAmazonListerTwoStep({ current_value: amazon_two_level, original_value: amazon_two_level });
       setWalmartPlus({ current_value: walmart_plus, original_value: walmart_plus });
 
-      setWalmartToggled(walmart_enable_marketplace);
       setWalmartListerVacationMode({ current_value: walmart_vacation_mode, original_value: walmart_vacation_mode });
       setWalmartListerManualRefresher({ current_value: walmart_manual_refresher, original_value: walmart_manual_refresher });
       setWalmartListerTwoStep({ current_value: walmart_two_level, original_value: walmart_two_level });
       setInformedMarketPlaceId({ value: marketplace_id, updated: false });
       setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
 
-      if (amazon_enable_marketplace && !refresh_token) {
-        marketplace_status_hash.enable_marketplace = false;
-        marketplace_status_hash.marketplace = 'Amazon';
-        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+      if (refresh_token) {
+        fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
+          if (payload.success && amazon_enable_marketplace) {
+            setAmazonToggled(true);
+          }
+          else {
+            setAmazonToggled(false);
+          }
+        })
       }
-      if (walmart_enable_marketplace && !(walmart_consumer_key && walmart_secret_key)) {
-        marketplace_status_hash.enable_marketplace = false;
-        marketplace_status_hash.marketplace = 'Walmart';
-        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+      else {
+        if (amazon_enable_marketplace) {
+          marketplace_status_hash.enable_marketplace = false;
+          marketplace_status_hash.marketplace = 'Amazon';
+          updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+        }
       }
+
+      fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
+        if (payload && walmart_enable_marketplace) {
+          if (!(walmart_consumer_key && walmart_secret_key)) {
+            marketplace_status_hash.enable_marketplace = false;
+            marketplace_status_hash.marketplace = 'Walmart';
+            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+          }
+          else {
+            setWalmartToggled(true);
+          }
+        }
+        else {
+          setWalmartToggled(false);
+        }
+      })
+
     });
   }, [])
 
@@ -138,7 +169,7 @@ function Grid(props) {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Spin tip={updatingAmazonSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingAmazonSettingDetails || updatingMarketPlaceStatus}>
+          <Spin tip={updatingAmazonSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingAmazonSettingDetails || updatingMarketPlaceStatus || fetchingAmazonSupplierStatusFromAO || updatingAmazonSupplierStatusOnAO || updatingUserAuthToken}>
             <Card
               size='small'
               style={{ height: 480 }}
@@ -150,7 +181,12 @@ function Grid(props) {
                     if (refresh_token) {
                       marketplace_status_hash.enable_marketplace = !amazonToggled;
                       marketplace_status_hash.marketplace = 'Amazon';
-                      !amazonToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(!amazonToggled)) : setAmazonToggled(!amazonToggled);
+                      updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
+                        payload && updateAmazonSupplierOnAO(refresh_token, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                          success && setAmazonToggled(!amazonToggled);
+                          authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                        })
+                      });
                     }
                     else {
                       notification.info({
@@ -211,7 +247,7 @@ function Grid(props) {
         </Col>
 
         <Col span={12}>
-          <Spin tip={updatingWalmartSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingWalmartSettingDetails || updatingMarketPlaceStatus}>
+          <Spin tip={updatingWalmartSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingWalmartSettingDetails || updatingMarketPlaceStatus || fetchingWalmartSupplierStatusFromAO || updatingWalmartSupplierStatusOnAO || updatingUserAuthToken}>
             <Card
               size='small'
               style={{ height: 480 }}
@@ -223,7 +259,12 @@ function Grid(props) {
                     if (walmart_consumer_key && walmart_secret_key) {
                       marketplace_status_hash.enable_marketplace = !walmartToggled;
                       marketplace_status_hash.marketplace = 'Walmart';
-                      !walmartToggled ? updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(!walmartToggled)) : setWalmartToggled(!walmartToggled);
+                      updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
+                        payload && updateWalmartSupplierOnAO(walmart_consumer_key, walmart_secret_key, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                          success && setWalmartToggled(!walmartToggled);
+                          authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                        })
+                      });
                     }
                     else {
                       notification.info({
