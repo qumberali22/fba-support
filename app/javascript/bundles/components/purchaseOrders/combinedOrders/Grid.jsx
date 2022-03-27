@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { round, isEmpty, extend } from 'lodash';
+import _, { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge } from 'antd';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message, Popover } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
+import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -11,15 +12,18 @@ import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
 import { getPreviewForPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
+import { exportCreditAmountSummaryAsXlsx } from '../../../actions/utils/export';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
-import PendingPosDrawer from './PendingPosDrawer';
+import PendingPosDrawer from './PendingPosDrawer.jsx';
+import PaymentStatusModal from './PaymentStatusModal.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
+message.config({ top: 60 });
 
 const sideBar = {
   toolPanels: [{
@@ -169,7 +173,13 @@ const onShipToAddressChange = (props, params, id, company_address_id) => {
   }
 };
 
-const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
+const handleCopyToClipboard = (text) => {
+  navigator.clipboard.writeText(text)
+    .then(() => message.success('Copied Invoice Link'))
+    .catch((err) => message.error(err.message));
+}
+
+const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisible, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices, setIsPaymentStatusModalVisible, setPaymentStatusObj) => {
   return [
     {
       headerName: 'PO #',
@@ -299,13 +309,15 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
     },
     {
       headerName: 'Invoice Status',
-      field: 'charged',
+      field: 'invoice_status',
       width: 125,
-      exportRenderer: ({ value }) => value ? 'PAID' : 'UNPAID',
       cellRendererFramework: ({ value }) => {
         return (
-          <div>
-            <Tag color={value ? '#2BBE0A' : '#FF2E2E'}>{value ? 'PAID' : 'UNPAID'}</Tag>
+          <div style={{ textAlign: 'center' }}>
+            {value === 'PAID' && <Tag color='green'>PAID</Tag>}
+            {value === 'UNPAID' && <Tag color='orange'>UNPAID</Tag>}
+            {value === 'FAILED' && <Tag color='red'>FAILED</Tag>}
+            {value === 'REQUESTED' && <Tag color='yellow'>REQUESTED</Tag>}
           </div>
         );
       }
@@ -466,14 +478,16 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
       headerName: 'Actions',
       field: 'actions',
       pinned: 'right',
-      width: 300,
+      width: 320,
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { charged, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
+        const { charged, qb_charge_id, invoice_approved_at, user, po_name, invoice_urls, pending_po_index_id, pending_pos, fulfilled_to_work_order } = data;
         const { id } = user;
-        const { getApprovedData, fetchingApprovedInvoices, getPendingPos } = props;
+        const { getApprovedData, fetchingApprovedInvoices, getPendingPos, emailClientToChargePayment, getPaymentStatus, getDistributionDetails } = props;
         let pdfData = data;
         let downloadDisabled = invoice_urls.length > 0 ? false : true;
+        const { origin } = window.location;
+        let paymentLink = `${origin}/react/charge_client/${pending_po_index_id}`;
 
         return (
           <div style={{ textAlign: 'center' }}>
@@ -495,7 +509,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   />
                 </Tooltip>
                 <Tooltip title='Sales Confirmation'>
-                  <Button onClick={() => handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference)} size='small'>
+                  <Button onClick={() => {
+                    getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                      const { distribution } = payload || {};
+                      handleViewPdf(props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64, distribution);
+                    });
+                  }} size='small'>
                     <Icon theme='filled' style={{ color: '#FF3232' }} type='file-pdf' />
                   </Button>
                 </Tooltip>
@@ -510,7 +529,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           const { items } = payload;
                           pdfData.pending_pos = items;
                           setNodeReference(node);
-                          handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                          getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                            const { distribution } = payload || {};
+                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution);
+                          });
                         })
                       } else {
                         setNodeReference(node);
@@ -518,7 +540,10 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                           if (payload) {
                             const { pending_po_index } = payload || {};
                             pdfData.pending_pos = pending_po_index
-                            handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls);
+                            getDistributionDetails({ pending_po_index_id }).then(({ payload } = {}) => {
+                              const { distribution } = payload || {};
+                              handleViewSimplePdf(pdfData, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution);
+                            });
                           }
                         })
                       }
@@ -536,7 +561,46 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                   </Tooltip>
                 }
                 <Tooltip title={downloadDisabled ? "No Invoice Is Approved against this PO" : "Download Approved Invoices"}>
-                  <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls)} />
+                  <Button size="small" icon="download" disabled={downloadDisabled} onClick={() => handleClicked(invoice_urls, po_name, setDownloadApprovedInvoices)} />
+                </Tooltip>
+                <Tooltip title={downloadDisabled ? "No Link available as No Invoice Is Approved against this PO" : "Get Invoice Link(s)"}>
+                  <Popover content={invoice_urls?.map((element) => {
+                    return (
+                      <div>
+                        {element}
+                        <Tooltip title='Copy Link'>
+                          <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(element)} />
+                        </Tooltip>
+                      </div>
+                    )
+                  })} title="Approved Invoice Link(s)" trigger={!downloadDisabled ? "click" : ''}>
+                    <Button size="small" icon="link" disabled={downloadDisabled} />
+                  </Popover>
+                </Tooltip>
+                <Tooltip title={charged ? "No payment link available as PO is already charged" : "Get Payment Link"}>
+                  <Popover content={
+                    <div>
+                      {paymentLink}
+                      <Tooltip title='Copy Link'>
+                        <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
+                      </Tooltip>
+                    </div>
+                  } title="Payment Link" trigger={!charged ? "click" : ''}>
+                    <Button size="small" icon="link" disabled={charged} />
+                  </Popover>
+                </Tooltip>
+                <Tooltip title={charged ? 'PO is already charged' : 'Send email to client for charges'}>
+                  <Button size="small" icon="mail" disabled={charged} onClick={() => emailClientToChargePayment({ user_id: id, po_id: pending_po_index_id })} />
+                </Tooltip>
+                <Tooltip title={charged && qb_charge_id ? 'Verify Payment Status' : 'PO is not charged yet'}>
+                  <Button size="small" disabled={!(charged && qb_charge_id)} icon="question-circle" onClick={() => {
+                    getPaymentStatus({ pending_po_index_id }).then(({ payload } = {}) => {
+                      if (payload) {
+                        setPaymentStatusObj(payload)
+                        setIsPaymentStatusModalVisible(true)
+                      }
+                    });
+                  }} />
                 </Tooltip>
 
                 {/* {
@@ -575,8 +639,8 @@ const openPendingPoDrawer = (props, data, setDrawerExtras, setIsPendingPoDrawerO
 
 
 
-const handleClicked = (invoice_urls) => {
-
+const handleClicked = (invoice_urls, po_name, setDownloadApprovedInvoices) => {
+  setDownloadApprovedInvoices(true);
   const promises = invoice_urls && invoice_urls.map((url) => {
     return axios({
       method: 'GET',
@@ -586,7 +650,15 @@ const handleClicked = (invoice_urls) => {
         'Content-Type': 'application/pdf',
         'Access-Control-Allow-Origin': '*'
       }
-    }).catch(() => null)
+    }).catch((err) => {
+      console.log({ err });
+      setDownloadApprovedInvoices(false);
+      notification.error({
+        message: "Download Approved Invoices",
+        description: 'Something went wrong !!',
+        top: 65,
+      });
+    })
   })
   axios.all(promises).then((reponses) => {
     reponses.forEach((res, index) => {
@@ -594,10 +666,19 @@ const handleClicked = (invoice_urls) => {
       const { data } = res || {};
       if (data) {
         const blob = new Blob([data], { type: 'arraybuffer' });
-        FileSaver.saveAs(blob, `invoice_${index}.pdf`);
+        FileSaver.saveAs(blob, `${po_name}_invoice_${index}.pdf`);
       }
     });
-  })
+  }).then(() => setDownloadApprovedInvoices(false)
+  ).catch((err) => {
+    console.log({ err });
+    setDownloadApprovedInvoices(false)
+    notification.error({
+      message: "Download Approved Invoices",
+      description: 'Something went wrong !!',
+      top: 65,
+    });
+  });
 }
 
 const getPreSignedUrl = (invoice_name, invoice_type) => {
@@ -689,7 +770,7 @@ const handleClickedForTesting = (props, setInvoicePDF, setIsPdfDrawerVisible) =>
 
 
 
-const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices) => {
+const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64, distribution) => {
   const updateObj = {
     is_skip_surcharge: isSubChargeSkipped
   };
@@ -703,23 +784,68 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
         ...drawerExtras,
         is_skip_surcharge: isSubChargeSkipped
       }
-      const { previewPDF, balanceDue } = updatePdfPreview({
-        pendingPoData,
-        isPdfSimple: false,
-        isSubChargeSkipped
-      });
-      setDrawerExtras({
-        ...pendingPoData,
-        balanceDue,
-        pdfType
-      });
-      nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
-      subGridApi.redrawRows({
-        rowNodes: [nodeReference]
-      });
-      setInvoicePDF(previewPDF);
+
+      const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
+
+      let img64;
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address,
+        company_address
+      }
+      setConvertingImageToBase64(true);
+      convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
+        setConvertingImageToBase64(false);
+
+        const { previewPDF, balanceDue } = updatePdfPreview({
+          pendingPoData,
+          isPdfSimple: false,
+          isSubChargeSkipped,
+          distributionData
+        });
+        setDrawerExtras({
+          ...pendingPoData,
+          balanceDue,
+          pdfType
+        });
+        nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
+        subGridApi.redrawRows({
+          rowNodes: [nodeReference]
+        });
+        setInvoicePDF(previewPDF);
+      }).catch((error) => {
+        setConvertingImageToBase64(false);
+        if (error) {
+          notification.error({
+            message: "View Sales Confirmation PDF",
+            description: 'Something went wrong !!',
+            top: 65,
+          });
+          console.log({ error })
+        }
+        else {
+          const { previewPDF, balanceDue } = updatePdfPreview({
+            pendingPoData,
+            isPdfSimple: false,
+            isSubChargeSkipped,
+            distributionData
+          });
+          setDrawerExtras({
+            ...pendingPoData,
+            balanceDue,
+            pdfType
+          });
+          nodeReference.data.is_skip_surcharge = isSubChargeSkipped;
+          subGridApi.redrawRows({
+            rowNodes: [nodeReference]
+          });
+          setInvoicePDF(previewPDF);
+        }
+      })
     }
-  });
+  }).catch((err) => console.log({ err }));
 }
 
 const openPendinPosDrawer = (props, data, node, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId) => {
@@ -736,29 +862,24 @@ const openPendinPosDrawer = (props, data, node, setveiwPendingPos, setPendingPOS
 }
 
 const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getStatsByOrderId) => {
-  const { setKeywordFilter } = props;
+  const { setKeywordFilter } = props || {};
   const { po_code } = pending_pos_data || {};
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
-  getStatsByOrderId(po_code).then(({ payload }) => {
-    const { records } = payload || {}
+  // getStatsByOrderId(po_id, po_code).then(({ payload }) => {
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  // })
 
-    if (records.length) {
-      const { data } = nodeToBeUpdated || {};
-      const { pending_po_index_id: id } = data || {};
-
-      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
-      nodeToBeUpdated.data = records[recordIndex];
-
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
-
-  })
-
+  getStatsByOrderId(null, po_code);
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
@@ -774,9 +895,36 @@ const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawer
   setCreditSummaryDrawerVisible(true);
 };
 
-const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference) => {
-  const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data;
+function convertImgToBase64(url, callback, outputFormat) {
+  return new Promise((resolve, reject) => {
+    if (!url) {
+      reject(url);
+      return;
+    }
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var img = new Image;
+    img.crossOrigin = 'Anonymous';
+    img.onload = function () {
+      canvas.height = img.height;
+      canvas.width = img.width;
+      ctx.drawImage(img, 0, 0);
+      var dataURL = canvas.toDataURL(outputFormat || 'image/jpeg');
+      callback.call(this, dataURL);
+      // Clean up
+      canvas = null;
+      resolve(dataURL);
+    };
+    img.src = url;
+  })
+}
+
+const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setConvertingImageToBase64, distribution) => {
+  const { is_skip_surcharge: isSkipSurcharge, pending_po_index_id } = data || {};
   const { getPendingPos } = props || {};
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
+
+  let img64;
   getPendingPos(pending_po_index_id).then(({ payload }) => {
     if (payload) {
       const { pending_po_index } = payload || {};
@@ -787,22 +935,67 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         ...data,
         // order_id: orderIdValue
       }
-      const { previewPDF, balanceDue } = getPreviewForPDF({
-        pendingPoData,
-        isPdfSimple: false,
-        isSkipSurcharge
-      });
-      setDrawerExtras({
-        ...pendingPoData,
-        balanceDue,
-        pdfType
-      });
-      setNodeReference(node)
-      setInvoicePDF(previewPDF);
-      setIsPdfDrawerVisible(true);
+      const distributionData = {
+        distribution_logo: img64,
+        distribution_name,
+        distribution_address,
+        company_address
+      }
+      setConvertingImageToBase64(true);
+      convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+        distributionData.distribution_logo = img64;
+        setConvertingImageToBase64(false);
+        const { previewPDF, balanceDue } = getPreviewForPDF({
+          pendingPoData,
+          isPdfSimple: false,
+          isSkipSurcharge: true,
+          distributionData
+        });
+        setDrawerExtras({
+          ...pendingPoData,
+          balanceDue,
+          pdfType
+        });
+        setNodeReference(node)
+        setInvoicePDF(previewPDF);
+        setIsPdfDrawerVisible(true);
+      }).catch((error) => {
+        setConvertingImageToBase64(false);
+        if (error) {
+          notification.error({
+            message: "View Sales Confirmation PDF",
+            description: 'Something went wrong !!',
+            top: 65,
+          });
+          console.log({ error });
+        }
+        else {
+          const { previewPDF, balanceDue } = getPreviewForPDF({
+            pendingPoData,
+            isPdfSimple: false,
+            isSkipSurcharge: true,
+            distributionData
+          });
+          setDrawerExtras({
+            ...pendingPoData,
+            balanceDue,
+            pdfType
+          });
+          setNodeReference(node)
+          setInvoicePDF(previewPDF);
+          setIsPdfDrawerVisible(true);
+        }
+      })
     }
-
-  })
+  }).catch((err) => {
+    notification.error({
+      message: "View Sales Confirmation PDF",
+      description: 'Something went wrong !!',
+      top: 65,
+    });
+    console.log({ err });
+    setConvertingImageToBase64(false);
+  });
 }
 
 const handleDeleteOrder = (data, props) => {
@@ -824,34 +1017,82 @@ const handleDeleteOrder = (data, props) => {
   });
 };
 
-const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls) => {
+const handleViewSimplePdf = (data, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, invoice_urls, setConvertingImageToBase64, node, distribution) => {
   let disableApprovedButton = false;
   const pdfType = 'simple'
   const pendingPoData = {
     ...data,
     // order_id: orderIdValue
   }
+  nodeToBeUpdated = node;
 
-  const { previewPDF, balanceDue } = getPreviewForPDF({
-    pendingPoData,
-    isPdfSimple: true,
-  });
+  const { distribution_logo, distribution_name, distribution_address, company_address } = distribution || {};
+  let img64;
+  setConvertingImageToBase64(true);
+  const distributionData = {
+    distribution_logo: img64,
+    distribution_name,
+    distribution_address,
+    company_address
+  }
+  convertImgToBase64(distribution_logo, (base_url) => { img64 = base_url }).then(() => {
+    distributionData.distribution_logo = img64;
+    setConvertingImageToBase64(false);
+    const { previewPDF, balanceDue } = getPreviewForPDF({
+      pendingPoData,
+      isPdfSimple: true,
+      distributionData
+    });
 
-  disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
-    if (invoiceItem.warehouse_received_quantity_in_units > 0) {
-      return invoiceItem;
+    disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
+      if (invoiceItem.warehouse_received_quantity_in_units > 0) {
+        return invoiceItem;
+      }
+    }).length > 0 ? false : true;
+
+    setDrawerExtras({
+      ...data,
+      pdfType,
+      balanceDue,
+      invoice_urls,
+      disableApprovedButton
+    });
+    setInvoicePDF(previewPDF);
+    setIsPdfDrawerVisible(true);
+  }).catch((error) => {
+    setConvertingImageToBase64(false);
+    if (error) {
+      notification.error({
+        message: "View Invoice PDF",
+        description: 'Something went wrong !!',
+        top: 65,
+      });
+      console.log({ error });
     }
-  }).length > 0 ? false : true;
+    else {
+      const { previewPDF, balanceDue } = getPreviewForPDF({
+        pendingPoData,
+        isPdfSimple: true,
+        distributionData
+      });
 
-  setDrawerExtras({
-    ...data,
-    pdfType,
-    balanceDue,
-    invoice_urls,
-    disableApprovedButton
+      disableApprovedButton = data.pending_pos.filter((invoiceItem) => {
+        if (invoiceItem.warehouse_received_quantity_in_units > 0) {
+          return invoiceItem;
+        }
+      }).length > 0 ? false : true;
+
+      setDrawerExtras({
+        ...data,
+        pdfType,
+        balanceDue,
+        invoice_urls,
+        disableApprovedButton
+      });
+      setInvoicePDF(previewPDF);
+      setIsPdfDrawerVisible(true);
+    }
   });
-  setInvoicePDF(previewPDF);
-  setIsPdfDrawerVisible(true);
 }
 
 const handleOrderExportAsXslx = (props, data) => {
@@ -919,25 +1160,23 @@ const handleReconExportAsXslx = (props, data) => {
 };
 
 const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, drawerExtras) => {
-  const { setKeywordFilter, getStatsByOrderId } = props;
+  const { setKeywordFilter, getStatsByOrderId } = props || {};
   const { drawerTitle } = drawerExtras || {}
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setIsPendingPoDrawerOpen(false);
-  getStatsByOrderId(drawerTitle).then(({ payload }) => {
-    const { records } = payload || {};
+  // getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
+  //   const { records } = payload || {};
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  // })
 
-    if (records.length) {
-      const { data } = nodeToBeUpdated || {};
-      const { pending_po_index_id: id } = data || {};
-
-      const recordIndex = records.findIndex(({ pending_po_index_id }) => pending_po_index_id === id);
-      nodeToBeUpdated.data = records[recordIndex];
-
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
-
+  getStatsByOrderId(null, drawerTitle).then(() => {
     setDrawerExtras({});
   })
 };
@@ -945,21 +1184,30 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
 const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerExtras, setNodeReference, getStatsByOrderId, drawerExtras) => {
   const { setKeywordFilter, revertDisAbledButton, getRemainingReApprovedInvoices } = props || {}
   const { po_name } = drawerExtras || {};
+  const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  getStatsByOrderId(po_name).then(({ payload }) => {
+  // getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  //   getRemainingReApprovedInvoices();
+  //   revertDisAbledButton();
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  //   setNodeReference({});
+  // });
+
+  getStatsByOrderId(null, po_name).then(() => {
     getRemainingReApprovedInvoices();
     revertDisAbledButton();
-    const { records } = payload || {}
-
-    nodeToBeUpdated.data = records[0];
-    subGridApi.redrawRows({
-      rowNodes: [nodeToBeUpdated]
-    });
     setDrawerExtras({});
     setNodeReference({});
-  });
+  })
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
@@ -1083,10 +1331,40 @@ const savePaymentData = (charged, distroStripeId, creditAmount, drawerExtras, se
 };
 
 
-const setReAprovedFilter = (val, setReAprovedFilterAction, getStatsByOrderId) => {
+const setReAprovedFilter = (val, setReAprovedFilterAction, getStatsByOrderId, setPageNumber) => {
   setReAprovedFilterAction(val);
+  setPageNumber(1);
   getStatsByOrderId()
   // getCombinedOrders();
+}
+
+const selectUserFilter = (params, props) => {
+  const { setPageNumber, getStatsByOrderId, applyFilter } = props || {}
+  applyFilter(params, 'user');
+  setPageNumber(1);
+  getStatsByOrderId();
+}
+
+const selectInvoiceStatusFilter = (params, props) => {
+  const { setPageNumber, getStatsByOrderId, applyFilter } = props || {}
+  applyFilter(params, 'invoice_status');
+  setPageNumber(1);
+  getStatsByOrderId();
+}
+
+const handleExportCreditSummaryAsXlsx = (props) => {
+  const { getCreditDataList } = props || {};
+  getCreditDataList().then(({ payload: { credit_summary } = {} } = {}) => {
+    if (!credit_summary || !credit_summary.length) return;
+
+    exportCreditAmountSummaryAsXlsx(
+      {
+        po_gridData: credit_summary,
+        po_columns: ['User Name', 'Credit Amount'],
+        po_sheetName: 'User_Credits',
+        fileName: `Distro_Credit_Summary_${Date.now()}`,
+      });
+  })
 }
 
 const Grid = (props) => {
@@ -1110,8 +1388,17 @@ const Grid = (props) => {
     payment_history,
     pendingPoStats,
     getRemainingReApprovedInvoices,
-    re_approved_invoice_count
-  } = props;
+    re_approved_invoice_count,
+    sendingEmailToClient,
+    usersList,
+    getUsersList,
+    fetchingUsersList,
+    setPageNumber,
+    fetchingPaymentStatus,
+    fetchingDistributionDetails,
+    getDistributionDetails,
+    fetchingDistroDataListForCreditAmount
+  } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
   const [isPendingPoDrawerOpen, setIsPendingPoDrawerOpen] = useState(false);
@@ -1123,15 +1410,21 @@ const Grid = (props) => {
   const [veiwPendingPos, setveiwPendingPos] = useState(false);
   const [pending_pos_data, setPendingPOSData] = useState([]);
   const [pending_po_index_id, setPendingPoIndexId] = useState("");
+  const [convertingImageToBase64, setConvertingImageToBase64] = useState(false);
+  const [downloadApprovedInvoices, setDownloadApprovedInvoices] = useState(false);
+  const [isPaymentStatusModalVisible, setIsPaymentStatusModalVisible] = useState(false);
+  const [paymentStatusObj, setPaymentStatusObj] = useState({});
 
   const [user_id, selectedPoUserId] = useState('')
 
-  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId)
+  const columnDefinitions = detailCellRendererParams(props, setIsPdfDrawerVisible, setInvoicePDF, setDrawerExtras, setNodeReference, setMainGridNodeReference, setCreditSummaryDrawerVisibility, setIsPendingPoDrawerOpen, setveiwPendingPos, setPendingPOSData, setPendingPoIndexId, setConvertingImageToBase64, setDownloadApprovedInvoices, setIsPaymentStatusModalVisible, setPaymentStatusObj)
 
+  const invoiceStatus = ['PAID', 'UNPAID', 'REQUESTED', 'FAILED'];
 
   useEffect(() => {
     getRemainingReApprovedInvoices();
     getStatsByOrderId();
+    getUsersList();
   }, []);
   return (
     <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -1149,7 +1442,7 @@ const Grid = (props) => {
                 key="switch"
                 checkedChildren="Invoices to Re-approve"
                 unCheckedChildren="Invoices to Re-approve"
-                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId)}
+                onChange={(val) => setReAprovedFilter(val, setReAprovedFilterAction, getStatsByOrderId, setPageNumber)}
               />
             </Badge>
           </Tooltip>,
@@ -1170,6 +1463,47 @@ const Grid = (props) => {
             <Icon type='exclamation-circle' theme='filled' />
             Attach POs
           </Button>,
+          <Select
+            key='2'
+            maxTagTextLength={10}
+            showSearch
+            getPopupContainer={trigger => trigger.parentNode}
+            allowClear
+            optionFilterProp='label'
+            style={{ width: '200px', marginRight: '5px' }}
+            placeholder='Search by Users'
+            onChange={(params) => selectUserFilter(params, props)}
+          >
+            {
+              usersList && usersList.map((s, index) => {
+                return <Option key={s.id} value={s.id} label={`${s.full_name}${s.email}`}>
+                  <div>
+                    <div>
+                      {s.full_name}
+                    </div>
+                    {s.email}
+                  </div>
+                </Option>
+              })
+            }
+          </Select>,
+          <Select
+            key='5'
+            maxTagTextLength={10}
+            showSearch
+            getPopupContainer={trigger => trigger.parentNode}
+            allowClear
+            optionFilterProp='label'
+            style={{ width: '200px', marginRight: '5px' }}
+            placeholder='Search by Invoice Status'
+            onChange={(params) => selectInvoiceStatusFilter(params, props)}
+          >
+            {
+              invoiceStatus?.map((status, index) => {
+                return <Option key={status} value={status} label={status}>{status}</Option>
+              })
+            }
+          </Select>,
           <Input
             key="3"
             onChange={(e) => {
@@ -1177,19 +1511,25 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search "
-            style={{ width: 150 }}
+            style={{ width: 150, marginRight: '5px' }}
             suffix={
               <Tooltip title="Po #">
                 <Icon type="question-circle" />
               </Tooltip>
             }
           />,
-
+          <Tooltip title='Export User Credit Summary as xlsx' placement='topRight'>
+            <Button
+              type='primary'
+              onClick={() => handleExportCreditSummaryAsXlsx(props)}
+              icon='export'
+            />
+          </Tooltip>
         ]}
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip='Loading...' spinning={fetching}>
+          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1214,7 +1554,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}
@@ -1275,7 +1615,12 @@ const Grid = (props) => {
           })}
           savePaymentDataForCreditMemo={(creditAmount, isCreditAdded) => savePaymentDataForCreditMemo(creditAmount, isCreditAdded, drawerExtras, setDrawerExtras, nodeReference)}
           savePaymentData={(distroStripeId, charged, creditAmount) => savePaymentData(charged, distroStripeId, creditAmount, drawerExtras, setDrawerExtras, nodeReference)}
-          skipCreditSubCharge={(isChecked, pendingPoIndexId) => skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices)}
+          skipCreditSubCharge={(isChecked, pendingPoIndexId) => {
+            getDistributionDetails({ pending_po_index_id: pendingPoIndexId }).then(({ payload } = {}) => {
+              const { distribution } = payload || {};
+              skipCreditSubCharge(isChecked, pendingPoIndexId, nodeReference, drawerExtras, setDrawerExtras, setInvoicePDF, updatePendingPoIndices, setConvertingImageToBase64, distribution);
+            });
+          }}
           subGridApi={subGridApi}
           gridApi={gridApi}
           nodeReference={nodeReference}
@@ -1292,6 +1637,13 @@ const Grid = (props) => {
           addNewCard={addNewCard}
           invoicePdf={invoicePdf}
           {...props}
+          setConvertingImageToBase64={setConvertingImageToBase64}
+        />
+
+        <PaymentStatusModal
+          viewModal={isPaymentStatusModalVisible}
+          closeModal={() => setIsPaymentStatusModalVisible(false)}
+          paymentStatusInfo={paymentStatusObj}
         />
       </div>
     </div>

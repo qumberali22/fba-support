@@ -6,12 +6,11 @@ import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { round, extend } from 'lodash';
 import moment from 'moment';
 import axios from 'axios';
+import PaymentModal from './PaymentModal.jsx';
+import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 library.add(faEnvelope);
 const { confirm } = Modal;
-
-import PaymentModal from './PaymentModal.jsx';
-import MarkAsChargedInvoiceModal from './MarkAsChargedInvoiceModal.jsx';
 
 const handleSendEmail = (sendEmailForSalesConfirmation, pendingPoIndexId, invoicePdf, drawerExtras) => {
   const {
@@ -98,9 +97,10 @@ const uploadToS3 = ({ url, buffer, type, name }) => {
 const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_urls, closeDrawer) => {
   const { drawerExtras, setDrawerExtras, nodeReference, approveInvoice, saveApprovedInvoiceUrl, subGridApi, gridApi, mainGridNodeReference, invoicePdf } = props;
 
-  let name = `${userId}_${po_name}_1.pdf`;
   let type = 'application/pdf';
   let invoice_version = invoice_urls.length + 1;
+  let name = `${userId}_${po_name}_${invoice_version}.pdf`;
+
   const { warehouse_received_cost_in_units, balanceDue } = drawerExtras || {};
 
   approveInvoice(pendingPoIndexId, balanceDue).then(({ payload }) => {
@@ -112,7 +112,7 @@ const handleApproveInvoice = (props, pendingPoIndexId, userId, po_name, invoice_
     };
 
     Promise.all([
-      getPreSignedUrl(`${userId}_${po_name}_${invoice_version}.pdf`, 'application/pdf'),
+      getPreSignedUrl(name, 'application/pdf'),
     ]).then(([url]) => {
       const buffer = handleFileObjectToBuffer(invoicePdf);
       uploadToS3({
@@ -237,7 +237,8 @@ const InvoicePdfPreview = (props) => {
     fetchingForUpdate,
     subGridApi,
     nodeReference,
-    disabledApproveButton
+    disabledApproveButton,
+    setConvertingImageToBase64
   } = props;
   const {
     po_name,
@@ -283,14 +284,14 @@ const InvoicePdfPreview = (props) => {
             <div style={{ float: 'left' }}>
               {pdfType === 'credit' ? 'Credit Memo Invoice' : (pdfType === 'simple' ? 'Invoice' : 'Sales Confirmation')}
             </div>
-            <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
+            {/* <div style={{ float: 'right', marginRight: '40px', marginTop: '2px' }}>
               {
                 pdfType === 'salesOrder' &&
                 <Checkbox disabled={(salesConfirmationEmailSentAt || isInvoiceAlreadyCharged || Number(balanceDue) <= 0) ? true : false} checked={isSkipSurcharged} onChange={({ target }) => handleSkipCreditSubCharge(skipCreditSubCharge, pendingPoIndexId, target.checked)}>
                   Skip credit surcharge
                 </Checkbox>
               }
-            </div>
+            </div> */}
           </div>
         }
         width='70%'
@@ -397,6 +398,7 @@ const InvoicePdfPreview = (props) => {
           setMarkAsChargedInvoiceModal={setMarkAsChargedInvoiceModal}
           subGridApi={subGridApi}
           nodeReference={nodeReference}
+          setConvertingImageToBase64={setConvertingImageToBase64}
           {...props}
         />
       </Drawer>

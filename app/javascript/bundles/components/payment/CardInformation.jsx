@@ -3,8 +3,8 @@ import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Card, Button, Icon, notification, PageHeader, Input, Row, Col, Popover, Form, Spin } from 'antd';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
-import BankAccountModal from './BankAccountModal';
-import Plans from './Plans';
+import BankAccountModal from './BankAccountModal.jsx';
+import Plans from './Plans.jsx';
 
 import { getFirstDigitOfNumber, applyEncodingToValues } from '../../../utils/helpers';
 

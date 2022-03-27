@@ -188,11 +188,11 @@ export const updateSupplierDetails = (data) => (dispatch, getState) => {
 }
 
 export const setPageNum = (page_num) => (dispatch) => {
-  dispatch({ type: 'SET_PAGE_NUMBER', payload: { page_num } })
+  dispatch({ type: 'SET_PAGE_NUMBER_FOR_UPLOAD', payload: { page_num } })
 }
 
 export const setPerPage = (per_page) => (dispatch) => {
-  dispatch({ type: 'SET_PER_PAGE', payload: { per_page } })
+  dispatch({ type: 'SET_PER_PAGE_FOR_UPLOAD', payload: { per_page } })
 }
 
 export const getReasonSuggestions = () => (dispatch) => {
@@ -469,7 +469,7 @@ export const getVacationStatus = (client_id) => (dispatch) => {
   })
 }
 
-export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch) => {
+export const updateVacationMode = (cunsumer_key, vacationModeValue, reason) => (dispatch) => {
   dispatch({ type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_REQUEST' })
 
   return axios({
@@ -478,7 +478,8 @@ export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch
     data: {
       is_admin: false,
       status: vacationModeValue,
-      client_id: cunsumer_key
+      client_id: cunsumer_key,
+      reason
     }
   }).then(({ data }) => {
     return dispatch({ type: 'UPDATE_ACTIVE_ACCOUNT_STATUS_SUCCESS', payload: { vacation_mode: vacationModeValue } })
@@ -488,7 +489,7 @@ export const updateVacationMode = (cunsumer_key, vacationModeValue) => (dispatch
     const { data } = response || {};
     const { message } = data || {};
 
-    notification.error({
+    notification.warning({
       message: 'UPDATE VACATION MODE',
       description: message || error.message || 'Failed To Update',
       top: 65

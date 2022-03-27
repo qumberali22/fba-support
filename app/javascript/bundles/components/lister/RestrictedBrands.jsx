@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import { PageHeader, Form, Button, Icon, Row, Col, Spin, Pagination, Input, Tooltip, notification, Tag } from 'antd'
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
-import NewBrandsModal from './NewBrandsModal';
+import NewBrandsModal from './NewBrandsModal.jsx';
 const { Group } = Input;
 
 class RestrictedBrandsGrid extends Component {

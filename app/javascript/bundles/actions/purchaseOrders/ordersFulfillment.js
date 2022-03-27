@@ -39,7 +39,7 @@ export const addToFilters = ({ field, operator, value }) => (dispatch, getState)
     if (field) {
       filters.push({ field, operator, value });
     }
-  } else if (field) {
+  } else if (field && value) {
     filters[filterIndex].value = value;
   } else {
     filters.splice(filterIndex, 1);
@@ -79,12 +79,37 @@ export const updateOrder = (reqData) => (dispatch, getState) => {
   });
 };
 
+export const markMissing = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARKING_ORDERS_MISSIN_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-as-missing`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      return dispatch({ type: 'MARKING_ORDERS_MISSIN_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    dispatch({ type: 'MARKING_ORDERS_MISSIN_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
   const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
+  const marketplaceSource = orderItems[0]?.marketplaceSource;
   const finalWeight = weight_unit === 'oz' ? item_weight : item_weight * 16;
   const {
     name: warehouseName,
@@ -116,6 +141,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
       packageCode: 'package',
@@ -167,6 +193,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
+      marketplaceSource,
       carrierCode: carrier,
       shipment: {
         to_location: {

@@ -10,11 +10,15 @@ import {
   Row,
   Col,
   Spin,
-  Tooltip
+  Tooltip,
+  Upload
 } from "antd";
 import { AgGridReact } from "ag-grid-react";
 import { find, findIndex } from "lodash";
-import AddressForm from "./AddressForm";
+import AddressForm from "./AddressForm.jsx";
+import axios from 'axios';
+
+import Resizer from "react-image-file-resizer";
 
 class CompanyGrid extends React.Component {
   constructor() {
@@ -26,14 +30,23 @@ class CompanyGrid extends React.Component {
       nameInput: "",
       successVisible: false,
       addresses_attributes: [],
-      isAddressModalVisible: false
+      isAddressModalVisible: false,
+      fileList: [],
+      uploadingLogo: false,
+      distributionNameInput: "",
+      currentDistributionLogo: null
     };
 
     this.handleNameInputChange = this.handleNameInputChange.bind(this);
+    this.handleDistributionNameInputChange = this.handleDistributionNameInputChange.bind(this);
   }
 
   handleNameInputChange = e => {
     this.setState({ nameInput: e.target.value });
+  };
+
+  handleDistributionNameInputChange = e => {
+    this.setState({ distributionNameInput: e.target.value });
   };
 
   addAddress = addressObj => {
@@ -83,11 +96,21 @@ class CompanyGrid extends React.Component {
     getCompanies().then(() => {
       const { companies } = this.props;
       const { company } = companies;
-      const { name } = company || {};
+      const { name, distribution_name, distribution_logo } = company || {};
       const { addresses } = company || {};
       if (name) {
         this.setState({
           nameInput: name
+        });
+      }
+      if (distribution_name) {
+        this.setState({
+          distributionNameInput: distribution_name
+        });
+      }
+      if (distribution_logo) {
+        this.setState({
+          currentDistributionLogo: distribution_logo
         });
       }
       if (addresses) {
@@ -365,7 +388,8 @@ class CompanyGrid extends React.Component {
         if (company) {
           var companyUpdateObj = {
             name: this.state.nameInput,
-            addresses_attributes: [...addresses_attributes]
+            addresses_attributes: [...addresses_attributes],
+            distribution_name: this.state.distributionNameInput
           };
           updateCompany(id, companyUpdateObj)
             .then(() => {
@@ -382,7 +406,8 @@ class CompanyGrid extends React.Component {
         } else {
           var companyObj = {
             name: this.state.nameInput,
-            addresses_attributes: [...addresses_attributes]
+            addresses_attributes: [...addresses_attributes],
+            distribution_name: this.state.distributionNameInput
           };
           createCompany(companyObj)
             .then(() => {
@@ -400,82 +425,211 @@ class CompanyGrid extends React.Component {
       }
     });
   };
+
+  uploadToS3 = ({ url, buffer, type }) => {
+    return axios({
+      method: 'PUT',
+      url,
+      data: buffer,
+      headers: { 'Content-Type': type }
+    }).catch((error) => console.log(error));
+  };
+
+  uploadLogoLink = ({ url }) => {
+    const onlyImageName = url.split('?');
+    const { companies: { company: { id } = {} } = {} } = this.props || {};
+    return axios({
+      method: 'PUT',
+      url: `/api/v2/companies/${id}`,
+      data: {
+        distribution_logo: onlyImageName?.[0] || ''
+      }
+    }).catch((error) => console.log(error));
+  };
+
+  getPresignedURL = ({ name, content_type }) => {
+    return axios({
+      method: 'GET',
+      url: '/api/v2/companies/presigned_url',
+      params: {
+        file_name: name,
+        content_type
+      }
+    }).then(({ data }) => {
+      const { url } = data || {};
+
+      if (!url || !url.length) {
+        throw new Error('Presigned URL not found');
+      }
+      return { presignedUrl: url };
+    }).catch((error) => console.log(error));
+  };
+
+  handleFileObjectToBuffer = ({ file }) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    })
+  }
+
+  resizeFile = (file) =>
+    new Promise((resolve) => {
+      Resizer.imageFileResizer(
+        file,
+        500,
+        800,
+        "PNG",
+        100,
+        0,
+        (uri) => {
+          resolve(uri);
+        },
+        "file"
+      );
+    });
+
+  handleUploadCompanyLogo = ({ file }) => {
+    const { name, type } = file || {};
+    this.setState({ uploadingLogo: true })
+
+    this.resizeFile(file).then((resizedFile) => {
+      Promise.all([
+        this.getPresignedURL({ name, content_type: type }),
+        this.handleFileObjectToBuffer({ file: resizedFile })
+      ]).then(([{ presignedUrl }, buffer]) => {
+        this.uploadToS3({ url: presignedUrl, buffer, type }).then(() => this.uploadLogoLink({ url: presignedUrl })).then(() => {
+          this.setState({ uploadingLogo: false, currentDistributionLogo: presignedUrl.split('?')?.[0] })
+          notification.success({
+            top: 65,
+            message: 'UPLOAD COMPANY LOGO',
+            description: 'Successfully Uploaded!'
+          });
+        })
+      })
+    }).catch((error) => {
+      this.setState({ uploadingLogo: false })
+      notification.error({
+        top: 65,
+        message: 'UPLOAD COMPANY LOGO',
+        description: 'Something went wrong!'
+      });
+      console.log(error)
+    });
+  }
+
   render() {
     const { companies } = this.props;
     const { company } = companies || {};
     const { name } = company || {};
-    const { selectedAddress, nameInput } = this.state;
-    const { isAddressModalVisible } = this.state;
+    const { selectedAddress, nameInput, distributionNameInput, currentDistributionLogo } = this.state;
+    const { isAddressModalVisible, fileList, uploadingLogo } = this.state;
     // const { getFieldDecorator } = this.props.form;
 
     return (
       <div>
-        <Form /*onSubmit="{}"*/ className="login-form">
-          <Form.Item>
-            <Card>
-              <h4>My Company</h4>
-              <Card name="General Settings">
-                <Form.Item label="Name">
-                  <Input
-                    placeholder="Name"
-                    value={nameInput}
-                    onChange={this.handleNameInputChange}
-                  />
-                </Form.Item>
+        <Spin tip='Uploading Logo...' spinning={uploadingLogo}>
+          <Form /*onSubmit="{}"*/ className="login-form">
+            <Form.Item>
+              <Card>
+                <h4>My Company</h4>
+                <Card name="General Settings">
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Form.Item style={{ width: '45%', margin: 0 }}>
+                      <Input
+                        placeholder="Company Name"
+                        value={nameInput}
+                        onChange={this.handleNameInputChange}
+                        addonBefore={<b>Company Name</b>}
+                      />
+                    </Form.Item>
+                    {currentDistributionLogo && <img src={currentDistributionLogo} width={120} height={80} style={{ marginRight: 55, marginBottom: 5 }} />}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <Form.Item style={{ width: '45%', margin: 0 }}>
+                      <Input
+                        placeholder="Distribution Name"
+                        value={distributionNameInput}
+                        onChange={this.handleDistributionNameInputChange}
+                        addonBefore={<b>Distribution Name</b>}
+                      />
+                    </Form.Item>
+                    <Form.Item>
+                      <Upload
+                        listType='picture'
+                        accept='image/*'
+                        className="upload-list-inline"
+                        fileList={fileList}
+                        onChange={this.handleUploadCompanyLogo}
+                        beforeUpload={() => (false)}
+                        showUploadList={false}
+                        maxCount={1}
+                        multiple={false}
+                      >
+                        <Tooltip key='3' title='Upload Logo for PDF'>
+                          <Button style={{ marginRight: 5 }}>
+                            <Icon type="upload" /> {currentDistributionLogo ? 'Replace' : 'Upload'} Distribution Logo
+                          </Button>
+                        </Tooltip>
+                      </Upload>
+                    </Form.Item>
+                  </div>
+                </Card>
+                <Button
+                  style={{ float: "right", marginTop: "3px" }}
+                  onClick={this.showModal}
+                >
+                  Add Company Address
+                </Button>
               </Card>
-              <Button
-                style={{ float: "right", marginTop: "3px" }}
-                onClick={this.showModal}
-              >
-                Add Company Address
-              </Button>
-            </Card>
-          </Form.Item>
-        </Form>
-        <div
-          className="ag-theme-balham"
-          style={{ height: "300px", padding: "10px" }}
-        >
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection="multiple"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={this.state.addresses_attributes}
-            rowHeight={30}
-            enableCellTextSelection={true}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-          />
-        </div>
+            </Form.Item>
+          </Form>
+          <div
+            className="ag-theme-balham"
+            style={{ height: "300px", padding: "10px" }}
+          >
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection="multiple"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={this.state.addresses_attributes}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+            />
+          </div>
 
-        <AddressForm
-          selectedAddress={selectedAddress}
-          addAddress={this.addAddress}
-          updateAddress={this.updateAddress}
-          refreshGrid={this.refreshGrid}
-          companyName={name}
-          data={this.props}
-          closeAddressModal={this.closeAddressModal}
-          isAddressModalVisible={isAddressModalVisible}
-        />
-        <div style={{ textAlign: "center", marginTop: "10px" }}>
-          <span>
-            <Button type="primary" onClick={this.updateOrCreateCompany}>
-              Save Company
-            </Button>
-          </span>
-        </div>
+          <AddressForm
+            selectedAddress={selectedAddress}
+            addAddress={this.addAddress}
+            updateAddress={this.updateAddress}
+            refreshGrid={this.refreshGrid}
+            companyName={name}
+            data={this.props}
+            closeAddressModal={this.closeAddressModal}
+            isAddressModalVisible={isAddressModalVisible}
+          />
+          <div style={{ textAlign: "center", marginTop: "10px" }}>
+            <span>
+              <Button type="primary" onClick={this.updateOrCreateCompany}>
+                Save Company
+              </Button>
+            </span>
+          </div>
+        </Spin>
       </div>
     );
   }

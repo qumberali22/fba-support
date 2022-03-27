@@ -55,7 +55,26 @@ export const setProcessStatusFilter = (status) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
+};
+
+export const setMissingDimensionsFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().dropShipGrid;
+  const filterIndex = findIndex(filters, { field: 'user_dimensions' });
+  if (filterIndex === -1) {
+    if (status) {
+      filters.push({
+        field: 'user_dimensions',
+        operator: '=',
+        value: status
+      });
+    }
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -75,7 +94,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTER_DROP_SHIPS', payload: { filters } });
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIPS', payload: { filters } });
 };
 
 export const updateDropShip = ({
@@ -149,5 +168,38 @@ export const deleteDropShip = (id) => (dispatch) => {
         top: 65
       });
       return dispatch({ type: 'REMOVE_DROP_SHIP_FAILED' });
+    });
+};
+
+export const updateDimensions = (reqData) => (dispatch) => {
+  dispatch({ type: 'UPDATE_DIMENSIONS_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/vendor_asins/update_dimensions_drop_ship`,
+    params: reqData,
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: `UPDATE DIMENSIONS`,
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_SUCCESS' });
+    }
+    notification.warning({
+      message: `UPDATE DIMENSIONS`,
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
+  }).catch((error) => {
+      notification.error({
+        message: `UPDATE DIMENSIONS`,
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_DIMENSIONS_FAILED' });
     });
 };

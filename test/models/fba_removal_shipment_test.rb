@@ -29,9 +29,13 @@
 #  inventory_action_completed :boolean          default(FALSE)
 #  assign_to_same_shipments   :boolean          default(FALSE)
 #  removal_order_type         :string(255)
+#  marketplace_id             :string(255)
+#  company_id                 :integer
+#  warehouse_action           :string(255)
 #
 # Indexes
 #
+#  index_fba_removal_shipments_on_company_id     (company_id)
 #  index_fba_removal_shipments_on_seller_sku_id  (seller_sku_id)
 #  index_fba_removal_shipments_on_user_id        (user_id)
 #

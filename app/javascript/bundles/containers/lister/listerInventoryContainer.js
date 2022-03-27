@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
 import * as actions from '../../actions/lister/inventory';
-import Grid from '../../components/lister/Inventory';
+import Grid from '../../components/lister/Inventory.jsx';
 
 const mapStateToProps = ({ inventory, currentUser }) => ({ ...inventory, currentUser });
 

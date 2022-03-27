@@ -1,7 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { Elements, StripeProvider } from 'react-stripe-elements';
-import CardInformationForm from '../components/payment/CardInformation';
+import CardInformationForm from '../components/payment/CardInformation.jsx';
 import * as actions from '../actions/payment';
 import { withRouter } from 'react-router';
 

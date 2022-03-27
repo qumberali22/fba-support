@@ -17,6 +17,7 @@
 #  weight      :float(24)
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
+#  cost        :float(24)
 #
 
 require 'rails_helper'

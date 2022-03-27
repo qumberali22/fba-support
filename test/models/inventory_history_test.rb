@@ -15,10 +15,13 @@
 #  seller_sku_id              :bigint
 #  created_at                 :datetime         not null
 #  updated_at                 :datetime         not null
+#  marketplace_id             :string(255)
+#  report_date                :date
 #
 # Indexes
 #
-#  index_inventory_histories_on_seller_sku_id  (seller_sku_id)
+#  index_inventory_histories_on_report_date_and_seller_sku_id  (report_date,seller_sku_id) UNIQUE
+#  index_inventory_histories_on_seller_sku_id                  (seller_sku_id)
 #
 
 require 'test_helper'

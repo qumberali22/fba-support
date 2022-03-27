@@ -107,7 +107,7 @@ export const updateProductInformation = (sellerSkuId, productInformation) => (di
       top: 65
     });
 
-    dispatch({ type: 'UPDATE_PRODUCT_INFO_FAILED' });
+    dispatch({ type: 'UPDATE_PRODUCTS_INFO_FAILED' });
   });
 };
 

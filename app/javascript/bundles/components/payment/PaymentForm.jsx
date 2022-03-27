@@ -1,13 +1,14 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Icon, Popover, Form, Tooltip } from 'antd';
-import SubscriptionInfo from './Subscription';
-import InvoiceGrid from './InvoiceGrid';
+import SubscriptionInfo from './Subscription.jsx';
+import InvoiceGrid from './InvoiceGrid.jsx';
 import PlaidLink from "react-plaid-link";
 import Plaid from "plaid";
+import _ from 'lodash';
 
-import BankAccountModal from './BankAccountModal';
-import ChangePlanModal from './ChangePlanModal';
+import BankAccountModal from './BankAccountModal.jsx';
+import ChangePlanModal from './ChangePlanModal.jsx';
 
 import { getFirstDigitOfNumber, applyEncodingToValues } from '../../../utils/helpers';
 
@@ -193,7 +194,7 @@ class PaymentForm extends React.Component {
     } else {
       return <div>
         You are not subscribed to any plan!
-    </div>
+      </div>
     }
   }
 
@@ -290,7 +291,7 @@ class PaymentForm extends React.Component {
                             <div key='2'>
                               <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id, item)}>
                                 Make Default
-                            </Button>
+                              </Button>
                               <Popconfirm
                                 title={`Are you sure you want to remove this ${cardType ? 'Credit Card' : 'Bank Account'}?`}
                                 onConfirm={() => this.deleteCard(id, item)}
@@ -330,7 +331,7 @@ class PaymentForm extends React.Component {
                         icon='credit-card'
                         onClick={() => this.setState({ isCardModalOpen: true })}>
                         Add Card
-										</Button>
+                      </Button>
                     </Col>
                     {/* <Col style={{ textAlign: 'center' }} span={6} offset={9}>
                       <Tag color="volcano">OR</Tag>
@@ -456,7 +457,7 @@ class PaymentForm extends React.Component {
           </Spin>
         </div>
         <div style={{ height: '70%' }}>
-          <InvoiceGrid />
+          <InvoiceGrid {...this.props.paymentFormProps} />
         </div>
 
         <BankAccountModal

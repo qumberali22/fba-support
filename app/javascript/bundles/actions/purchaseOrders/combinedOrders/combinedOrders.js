@@ -56,6 +56,66 @@ export const getUserCards = ({ userId }) => (dispatch) => {
   });
 };
 
+export const getUserCardsAndBanks = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_USER_CARDS_AND_BANKS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/distro_charges/list_cards_and_banks?user_id=${userId}`
+  }).then(({ data }) => {
+    const { cards, banks } = data || {};
+    // return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: [...cards, ...banks] });
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_SUCCESS', payload: banks });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'GET USER CARDS & BANKS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USER_CARDS_AND_BANKS_FAILED' });
+  });
+};
+
+export const emailClientToChargePayment = ({ user_id, po_id }) => (dispatch) => {
+  dispatch({ type: 'EMAIL_CHARGE_LINK_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/purchase_orders/email_charge_link`,
+    params: {
+      user_id,
+      po_id
+    }
+  }).then(({ data }) => {
+    const { success, message } = data || {};
+    if (success) {
+      notification.success({
+        message: 'EMAIL CHARGE LINK',
+        description: message || 'Email sent to the client successfully !!',
+        top: 65
+      });
+      return dispatch({ type: 'EMAIL_CHARGE_LINK_SUCCESS' });
+    }
+    else {
+      notification.error({
+        message: 'EMAIL CHARGE LINK',
+        description: 'Something went wrong !!',
+        top: 65
+      });
+      return dispatch({ type: 'EMAIL_CHARGE_LINK_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+    notification.error({
+      message: 'EMAIL CHARGE LINK',
+      description: error.message || 'Something went wrong !!',
+      top: 65
+    });
+    return dispatch({ type: 'EMAIL_CHARGE_LINK_FAILED' });
+  });
+};
+
 export const getCreditSummary = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_CREDIT_SUMMARY_REQUEST' });
 
@@ -411,7 +471,7 @@ export const addNewCard = ({ userId, token }) => (dispatch) => {
   });
 };
 
-export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatch) => {
+export const confirmPayment = ({ amount, pendingPoIndexId, cardId, source_type, with_order_data }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_REQUEST' });
   return axios({
     method: 'post',
@@ -422,7 +482,9 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
     params: {
       amount,
       pending_po_index_id: pendingPoIndexId,
-      source: cardId
+      source: cardId,
+      source_type,
+      with_order_data
     }
   }).then(({ data }) => {
     const {
@@ -473,7 +535,7 @@ export const confirmPayment = ({ amount, pendingPoIndexId, cardId }) => (dispatc
       top: 65,
       duration: 4
     });
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
+    return dispatch({ type: 'CONFIRM_PAYMENT_COMBINED_ORDER_FAILED', success: false });
   });
 };
 
@@ -710,7 +772,7 @@ export const exportPoData = (orderId, isReconExcel) => (dispatch) => {
   });
 };
 
-export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
+export const getStatsByOrderId = (po_id, title = '') => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().combinedOrders.pagination;
   const { filters, sortOptions } = getState().combinedOrders;
 
@@ -724,9 +786,11 @@ export const getStatsByOrderId = (title = '') => (dispatch, getState) => {
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
-      }
+      },
+      // po_id
     }
   }).then(({ data }) => {
+    // if (filters.filter((obj) => obj.value == title).length > 0 || po_id) {
     if (filters.filter((obj) => obj.value == title).length > 0) {
       return dispatch({ type: 'GET_STATS_BY_ORDER_ID_SUCCESS_WITHOUT_SAVE', payload: data });
     } else {
@@ -951,8 +1015,8 @@ export const addPendingPosToWorkOrder = (pending_po_index_id) => (dispatch) => {
         message: 'ADD ITEMS TO WORK ORDER',
         description: message || 'Items added successfull',
         top: 65
-      }),
-        dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
+      });
+      dispatch({ type: 'ADD_ITEMS_TO_WORK_ORDER_SUCCESS' })
     } else {
       notification.error({
         message: 'ADD ITEMS TO WORK ORDER',
@@ -1030,13 +1094,13 @@ export const getPendingPos = (pending_po_index_id) => (dispatch) => {
     url: `/api/v2/pending_po_indices/${pending_po_index_id}/pending_pos`
   }).then(({ data }) => {
     let disableAddToWorkOrderButton = false;
-    const { status, message, pending_pos } = data || {};
+    const { status, message, pending_pos, pending_po_index } = data || {};
     if (status) {
 
       const validPendingPO = pending_pos.filter(({ available_quantity }) => available_quantity !== 0);
       validPendingPO.length > 0 ? disableAddToWorkOrderButton = false : disableAddToWorkOrderButton = true;
 
-      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_pos, disableAddToWorkOrderButton } })
+      return dispatch({ type: 'GET_PENDING_POS_SUCCESS', payload: { pending_po_index: pending_pos, disableAddToWorkOrderButton, pendingPoIndex: pending_po_index } })
     } else {
       notification.error({
         message: 'GET PENDING POS',
@@ -1113,6 +1177,12 @@ export const getCardAccessToken = ({ cardNumber, cvc, expiryMonth, expiryYear })
       });
       return dispatch({ type: 'CARD_ACCESS_TOKEN_SUCCESS', payload: { token: value } })
     }
+    notification.error({
+      message: 'GETTING TOKEN FAILED',
+      description: 'Something went wrong !!',
+      top: 65
+    })
+    return dispatch({ type: 'CARD_ACCESS_TOKEN_FAILED' })
   })
     .catch((error) => {
       let errorMessage = null;
@@ -1162,5 +1232,151 @@ export const getRemainingReApprovedInvoices = () => (dispatch) => {
     });
 
     dispatch({ type: 'GET_REAPPROVED_INVOICES_COUNT_FAILED' });
+  })
+}
+
+export const getUsersList = () => (dispatch) => {
+  dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/pending_po_indices/users',
+  }).then(({ data }) => {
+    const { users, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_SUCCESS', payload: { usersList: users } })
+    }
+    else {
+      notification.error({
+        message: 'GET USERS LIST',
+        description: 'Something went wrong !!',
+        top: 65
+      });
+
+      return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED' });
+    }
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET USERS LIST',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED' });
+  })
+}
+
+export const applyFilter = (keyword, field) => (dispatch, getState) => {
+  const { filters } = getState().combinedOrders;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push(field === 'invoice_status' ? {
+        field,
+        value: keyword
+      } : {
+        field,
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_FOR_DISTRO_PAGE', payload: { filters } });
+}
+
+export const getPaymentStatus = ({ pending_po_index_id }) => (dispatch) => {
+  dispatch({ type: 'GET_PAYMENT_STATUS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/distro_charges/payment_status',
+    params: {
+      pending_po_index_id
+    }
+  }).then(({ data }) => {
+    const { charge, message, success } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_PAYMENT_STATUS_SUCCESS', payload: { ...charge, message } })
+    }
+    notification.error({
+      message: 'GET PAYMENT STATUS',
+      description: message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET PAYMENT STATUS',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_STATUS_FAILED' });
+  })
+}
+
+export const getDistributionDetails = ({ pending_po_index_id }) => (dispatch) => {
+  dispatch({ type: 'GET_DISTRIBUTION_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/purchase_orders/distribution_details',
+    params: {
+      pending_po_index_id
+    }
+  }).then(({ data }) => {
+    const { distribution } = data || {};
+    return dispatch({ type: 'GET_DISTRIBUTION_DETAILS_SUCCESS', payload: { distribution } })
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET DISTRIBUTION DETAILS',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_DISTRIBUTION_DETAILS_FAILED' });
+  })
+}
+
+export const getCreditDataList = () => (dispatch) => {
+  dispatch({ type: 'GET_CREDIT_DATA_LIST_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: '/api/v2/purchase_orders/credit_amount_summary'
+  }).then(({ data }) => {
+    const { success, credit_summary } = data || {};
+    if (success) {
+      return dispatch({ type: 'GET_CREDIT_DATA_LIST_SUCCESS', payload: { credit_summary } })
+    }
+
+    notification.error({
+      message: 'GET CREDIT DATA LIST',
+      description: 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_CREDIT_DATA_LIST_FAILED' });
+  }).catch((error) => {
+    if (axios.isCancel(error)) return;
+
+    notification.error({
+      message: 'GET CREDIT DATA LIST',
+      description: error.message || 'Failed To Fetch',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_CREDIT_DATA_LIST_FAILED' });
   })
 }

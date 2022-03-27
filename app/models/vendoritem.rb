@@ -23,6 +23,7 @@
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
 #  catalog_cost     :float(24)        default(0.0)
+#  marketplace_id   :string(255)
 #
 # Indexes
 #
@@ -36,6 +37,7 @@
 #
 
 class Vendoritem < ApplicationRecord
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to :vendorasin
   belongs_to :user
   belongs_to :seller_sku

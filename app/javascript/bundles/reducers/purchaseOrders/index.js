@@ -12,6 +12,8 @@ import purchasingInvoices from './newPurchaseOrders/purchasingInvoices';
 import journal from './journal';
 import ordersFulfillment from './ordersFulfillment';
 
+import paymentsReducer from '../../reducers/payment';
+
 export default combineReducers({
   ordersFulfillment,
   journal,
@@ -26,5 +28,6 @@ export default combineReducers({
   combinedOrders,
   poInvoices,
   purchasingInvoices,
-  user: (state = {}) => state
+  user: (state = {}) => state,
+  paymentsReducer
 });

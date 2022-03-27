@@ -32,7 +32,15 @@ const initialState = {
     pageSize: 25
   },
   token: '',
-  re_approved_invoice_count: 0
+  re_approved_invoice_count: 0,
+  fetchingForCardsAndBanks: false,
+  cardsAndBanks: [],
+  sendingEmailToClient: false,
+  fetchingUsersList: false,
+  usersList: [],
+  fetchingPaymentStatus: false,
+  fetchingDistributionDetails: false,
+  fetchingDistroDataListForCreditAmount: false
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -41,6 +49,43 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingForCards: true
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_REQUEST': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: true
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: false,
+        cardsAndBanks: action.payload
+      };
+    }
+    case 'GET_USER_CARDS_AND_BANKS_FAILED': {
+      return {
+        ...state,
+        fetchingForCardsAndBanks: false
+      };
+    }
+    case 'EMAIL_CHARGE_LINK_REQUEST': {
+      return {
+        ...state,
+        sendingEmailToClient: true
+      };
+    }
+    case 'EMAIL_CHARGE_LINK_SUCCESS': {
+      return {
+        ...state,
+        sendingEmailToClient: false
+      };
+    }
+    case 'EMAIL_CHARGE_LINK_FAILED': {
+      return {
+        ...state,
+        sendingEmailToClient: false
       };
     }
     case 'GET_APPROVED_INVOICE_REQUEST': {
@@ -417,6 +462,73 @@ const combinedOrders = (state = initialState, action) => {
       }
     }
 
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_REQUEST': {
+      return {
+        ...state,
+        fetchingUsersList: true
+      }
+    }
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_SUCCESS': {
+      return {
+        ...state,
+        fetchingUsersList: false,
+        ...action.payload
+      }
+    }
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED': {
+      return {
+        ...state,
+        fetchingUsersList: false
+      }
+    }
+    case 'SET_FILTERS_FOR_DISTRO_PAGE': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+
+    case 'GET_PAYMENT_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetchingPaymentStatus: true
+      }
+    }
+    case 'GET_PAYMENT_STATUS_SUCCESS':
+    case 'GET_PAYMENT_STATUS_FAILED': {
+      return {
+        ...state,
+        fetchingPaymentStatus: false
+      }
+    }
+
+    case 'GET_DISTRIBUTION_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetchingDistributionDetails: true
+      }
+    }
+    case 'GET_DISTRIBUTION_DETAILS_SUCCESS':
+    case 'GET_DISTRIBUTION_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetchingDistributionDetails: false
+      }
+    }
+
+    case 'GET_CREDIT_DATA_LIST_REQUEST': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: true
+      }
+    }
+    case 'GET_CREDIT_DATA_LIST_SUCCESS':
+    case 'GET_CREDIT_DATA_LIST_FAILED': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: false
+      }
+    }
 
     default:
       return state;

@@ -1,8 +1,8 @@
 import React from 'react';
-import DimensionModal from './DimensionModal';
+import DimensionModal from './DimensionModal.jsx';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { findKey } from 'lodash';
+import _, { findKey } from 'lodash';
 import { connect } from 'react-redux';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { library } from "@fortawesome/fontawesome-svg-core";
@@ -34,8 +34,8 @@ import thirtyUpLabels from '../../../../utils/utils';
 import zebraLabels from '../../../../utils/zebraLabels';
 
 import { CONDITION_TYPE } from '../../../constants/products';
-import ReceiveModal from './ReceiveModal';
-import InternalStorageModal from './InternalStorageModal';
+import ReceiveModal from './ReceiveModal.jsx';
+import InternalStorageModal from './InternalStorageModal.jsx';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -842,7 +842,7 @@ class Grid extends React.Component {
       return (
         <Option key={id} value={id} label={label}>
           <div>{full_name}</div>
-          <div style={{ fontSize: "13px" }}>{email}</div>
+          <div className="selected-email" style={{ fontSize: "13px" }}>{email}</div>
         </Option>
       );
     });

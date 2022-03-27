@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
-import { Spin, Input, Tooltip, Button, Select, Icon } from 'antd';
+import { Spin, Input, Tooltip, Button, Select, Icon, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react'
 import moment from 'moment';
 import { isEmpty } from 'lodash'
 import { calculateTotalAmount } from '../../actions/utils/generatePDF';
-
 
 const { Group } = Input
 
@@ -61,8 +60,8 @@ class HistoryGrid extends Component {
           headerName: 'Sellable',
           field: 'sellable_quantity',
           editable: ({ data }) => {
-            const { outbound_shipment_id } = data || {}
-            outbound_shipment_id ? false : true
+            const { outbound_shipment_id } = data || {};
+            return outbound_shipment_id ? false : true;
           },
           valueSetter: (params) => this.setValue(params, 'sellable_quantity'),
           cellRendererFramework: ({ value, data }) => {
@@ -82,8 +81,8 @@ class HistoryGrid extends Component {
           headerName: 'Un-Sellable',
           field: 'unsellable_quantity',
           editable: ({ data }) => {
-            const { outbound_shipment_id } = data || {}
-            outbound_shipment_id ? false : true
+            const { outbound_shipment_id } = data || {};
+            return outbound_shipment_id ? false : true;
           },
           valueSetter: (params) => this.setValue(params, 'unsellable_quantity'),
           cellRendererFramework: ({ value, data }) => {

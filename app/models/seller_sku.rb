@@ -103,7 +103,12 @@
 #  last_refresh_date_for_status             :datetime
 #  researching_quantity                     :integer          default(0)
 #  prep_fee                                 :float(24)
+#  marketplace_id                           :string(255)
 #  restock_status                           :boolean
+#  inbound_receiving_quantity               :integer
+#  inbound_shipped_quantity                 :integer
+#  inbound_working_quantity                 :integer
+#  total_quantity                           :integer
 #
 # Indexes
 #
@@ -118,6 +123,7 @@
 #
 
 class SellerSku < ApplicationRecord
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to  :user
   belongs_to  :vendorasin
   belongs_to  :recent_vendor, foreign_key: :vendor_id, class_name: 'Vendor'
@@ -410,7 +416,7 @@ class SellerSku < ApplicationRecord
       if start_date.present? && end_date.present?
         sold_amount_between(start_date, end_date).to_f - pack_cost_of_sales(start_date, end_date).to_f - prep_fee.to_f + total_amazon_fee(start_date, end_date).to_f  + amazon_promotions(start_date, end_date).to_f + others_amazon_financials(start_date, end_date).to_f
       else
-        price - pack_cost - gross_fba_fee
+        price.to_f - pack_cost.to_f - gross_fba_fee.to_f
       end
     end
 
@@ -418,21 +424,21 @@ class SellerSku < ApplicationRecord
     if start_date.present? && end_date.present?
       sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
-      price - pack_cost - total_fba_fee
+      price.to_f - pack_cost.to_f - total_fba_fee.to_f
     end
   end
 
   def buy_box_profit
-    vendorasin.try(:buyboxprice).to_f - pack_cost - gross_fba_fee
+    vendorasin.try(:buyboxprice).to_f - pack_cost.to_f - gross_fba_fee.to_f
   end
 
   def quantity_for_restocking
-    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
+    @quantity_for_restocking ||= fulfillment_channel == 'DEFAULT' ? item_quantity : final_fullfillable_quantity.to_i
   end
 
   def quantity_in_inventory_history
     inventory_history = inventory_histories.last
-    inventory_history&.fulfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + inventory_history&.reserved_quantity.to_i
+    final_fullfillable_quantity.to_i + inventory_history&.unsellable_quantity.to_i + reserved_quantity.to_i
   end
 
   def quantity_in_inventory

@@ -78,7 +78,7 @@ class OutboundShipment < ApplicationRecord
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
     scope :location_items, -> {where(workable_type: "LocationItem").or(where.not(location_item_id: nil))}
 
-    scope :with_shipment, -> {joins(inbound_shipment_item: :inbound_shipment).where.not(shipment_id: nil).where(inbound_shipments: {shipment_status: "WORKING"})}
+    scope :with_shipment, -> {joins(inbound_shipment_item: :inbound_shipment).where.not(shipment_id: nil).where(inbound_shipments: {shipment_status: InboundShipment::FINAL_SHIPMENT_STATUS})}
     scope :by_new_flow, ->{ where(by_new_flow: true)}
     scope :by_old_flow, ->{ where(by_new_flow: false)}
 

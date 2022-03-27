@@ -1,11 +1,11 @@
 import React from 'react';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Checkbox, Input, Row, Col, Button, Tag } from 'antd';
-const { Option } = Select;
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/payment';
+const { Option } = Select;
 
 const invoiceTypes = {
   Subscription: 'SubscriptionInvoice',
@@ -24,11 +24,14 @@ class Grid extends React.Component {
       downloadSubscriptionInvoice,
       downloadShipmentInvoice,
       downloadRemovalInvoices,
-      invoice: { invoices }
+      invoice: { invoices },
+      getShipmentInvoiceSettingDetails,
+      convertImgToBase64,
+      current_user: { pdf_image_url } = {}
     } = this.props;
 
     const { Shipment, Removal, Subscription } = invoiceTypes;
-    const { invoiceable_type: invoiceType, invoice } = invoices.find(invoice => invoice.id === invoiceId);
+    const { invoiceable_type: invoiceType, invoice } = invoices.find(invoice => invoice.invoiceable_id === invoiceId);
 
     switch (invoiceType) {
       case Subscription: {
@@ -36,7 +39,16 @@ class Grid extends React.Component {
         break;
       }
       case Shipment: {
-        downloadShipmentInvoice(invoice.id)
+        getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+          const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+          let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+          !affiliate_address && (companyAddressObj = null);
+
+          let img64;
+          convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
+            downloadShipmentInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+          })
+        });
         break;
       }
       case Removal: {
@@ -95,7 +107,7 @@ class Grid extends React.Component {
             break;
           }
           default: {
-            color;
+            color = 'magenta';
           }
         }
 
@@ -123,7 +135,7 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
-        const { id } = data;
+        const { invoiceable_id } = data;
         return (
           <div style={{ textAlign: 'center' }}>
             <Tooltip title='Download invoice'>
@@ -131,7 +143,7 @@ class Grid extends React.Component {
                 style={{ width: 35, marginRight: 5 }}
                 size='small'
                 onClick={() => {
-                  this.handleDownloadInvoice(id);
+                  this.handleDownloadInvoice(invoiceable_id);
                 }}
               >
                 <Icon type='download' />
@@ -212,9 +224,11 @@ class Grid extends React.Component {
         total,
         pageNo,
         pageSize
-      }
-    } = this.props;
+      },
+      affiliateAccountSettings
+    } = this.props || {};
 
+    const { convertingImageToBase64 } = affiliateAccountSettings || {};
     const { Subscription, Shipment, Removal } = invoiceTypes;
 
     return (
@@ -253,7 +267,7 @@ class Grid extends React.Component {
             </Select>
           ]}
         />
-        <Spin tip='Loading...' spinning={loading}>
+        <Spin tip='Loading...' spinning={loading || convertingImageToBase64}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}

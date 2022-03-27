@@ -21,7 +21,7 @@ export const getCredentials = () => (dispatch, getState) => {
       description: error.message || 'Fetching Buying Credentials Failed',
       top: 65
     })
-    dispatch({ type: 'FETCHING_BUYING_CREDENTIALS_FALSE' })
+    dispatch({ type: 'FETCHING_BUYING_CREDENTIALS_FAILED' })
     return { error }
   })
 }

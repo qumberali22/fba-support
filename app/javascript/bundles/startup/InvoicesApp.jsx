@@ -9,7 +9,7 @@ import InvoicesContainer from '../containers/InvoicesContainer';
 // This code here binds your smart component to the redux store.
 const InvoicesApp = (props) => (
   <Provider store={configureStore(props)}>
-    <InvoicesContainer />
+    <InvoicesContainer {...props} />
   </Provider>
 );
 

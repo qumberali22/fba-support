@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, uniq } from 'lodash';
+import _, { round, uniq } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -199,7 +199,7 @@ class Grid extends React.Component {
     const data = {
       field: "statusTab",
       operator: "equal",
-      value: invoiceStatus === 'paid' ? true : false
+      value: invoiceStatus == 'all' ? null : invoiceStatus
     }
     addToFilters(data);
     getTwoStepInvoices(true);
@@ -352,7 +352,9 @@ class Grid extends React.Component {
               style={{ width: '125px' }}
               getPopupContainer={trigger => trigger.parentNode}
               placeholder='Select Status'
+              defaultValue={paymentStatus || "All"}
               onChange={this.changeInvoiceStatus}>
+              <Option value='all'>All</Option>
               <Option value='paid'>Paid</Option>
               <Option value='notPaid'>Not Paid</Option>
             </Select>,

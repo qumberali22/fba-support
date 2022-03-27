@@ -45,7 +45,7 @@ class FetchFeeEstimateService
           fees_estimates.each do |fee_estimate|
             if fee_estimate['Status'] == 'Success'
               if fee_estimate['FeesEstimateIdentifier']['IdValue']
-                vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s)
+                vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s, marketplace_id: 'ATVPDKIKX0DER')
                 fee_details = [fee_estimate["FeesEstimate"]["FeeDetailList"]["FeeDetail"]].flatten
                 fee_details.each do |fee_detail|
                   if fee_detail["FeeType"] == "ReferralFee"
@@ -65,7 +65,7 @@ class FetchFeeEstimateService
                 end
               end
             elsif fee_estimate['Status'] == 'ClientError'
-              vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s)
+              vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s, marketplace_id: 'ATVPDKIKX0DER')
               if fee_estimate["Error"]["Message"].include?("client-side error")
                 vendor_asin.update(fbafee: vendor_asin.fba_fee_by_item)
               end

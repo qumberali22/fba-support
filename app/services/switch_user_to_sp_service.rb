@@ -1,7 +1,8 @@
 class SwitchUserToSpService < SpApiService
 
-  def initialize(user)
-    @user = user
+  def initialize(store)
+    @store = store
+    @base_url = url_and_region_maping[@store.aws_region.to_sym]
   end
 
   def grantless_access_token
@@ -18,13 +19,13 @@ class SwitchUserToSpService < SpApiService
   def authorization_code
     begin
       access_token = grantless_access_token
-      credentials = get_assume_role
+      credentials = get_assume_role(@store.aws_region)
       request_parameters = get_query_parameters({
-        "sellingPartnerId": @user.seller_id.to_s.upcase,
+        "sellingPartnerId": @store.user.seller_id.to_s.upcase,
         "developerId": ENV["DEVELOPER_ID"],
-        "mwsAuthToken": @user.mws_access_token
+        "mwsAuthToken": @store.user.mws_access_token
       })
-      url  = "#{ENV["SP_API_BASE_URL"]}/authorization/v1/authorizationCode"
+      url  = "#{@base_url}/authorization/v1/authorizationCode"
       response = signed_request(url, request_parameters, "GET", credentials, access_token)
       response["payload"].try(:[], "authorizationCode").nil? ? response : response["payload"].try(:[], "authorizationCode")
     rescue => e
@@ -39,9 +40,9 @@ class SwitchUserToSpService < SpApiService
       headers =  { 'Content-Type' => 'application/json' }
       response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
       response = JSON.parse(response.body)
-      @user.update(refresh_token: response["refresh_token"])
+      @store.update(refresh_token: response["refresh_token"])
+      @user.update_refresh_token_over_lister
       puts "Refresh Token----------------------"
-      puts @user.
       puts "Refresh Token has been generated--------"
     rescue => e
       puts e.message

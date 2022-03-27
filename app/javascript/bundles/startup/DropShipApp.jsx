@@ -1,7 +1,9 @@
 import React, { Component } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
-import { Tabs, PageHeader, Button } from 'antd';
+import { Tabs, PageHeader, Button, Modal, Typography, Switch as AntdSwitch, notification } from 'antd';
+const { Text } = Typography;
+import axios from 'axios';
 
 import configureStore from '../store/dropShipStore';
 import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
@@ -33,7 +35,7 @@ class DropShipApp extends Component {
   }
 
   render() {
-    const { activeTab } = this.state;
+    const { activeTab, isAuthorizationModalEnable, reason } = this.state;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
     return (
       <Provider store={configureStore(this.props)}>

@@ -26,6 +26,7 @@
 #  relist_message      :text(65535)
 #  relist_asin         :string(255)
 #  relist_sku          :string(255)
+#  marketplace_id      :string(255)
 #
 # Indexes
 #
@@ -34,6 +35,7 @@
 #
 
 class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
   belongs_to :user
 
   INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']

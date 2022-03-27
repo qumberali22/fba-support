@@ -39,7 +39,18 @@ class UserMailer < ApplicationMailer
 		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
+  def rollout_email_for_drop_ship_mapping(name, email)
+    @name = name
+    @email = email
+    mail(to: get_to_address(@email), from: "info@sales.support", subject: "Authorization email")
+  end
 
+  def new_visitor_email(name, email, created_at)
+    @name = name
+    @email = email
+    @created_at = created_at
+    mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
+  end
 
 	def send_skynetnotification(user, skynet)
 		@url = skynet.outputfileurl
@@ -163,6 +174,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
+  def distro_charge_link(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email), from: "info@sales.support", subject: "Distro Payment for #{pending_po_index.formatted_po_name} Requested!")
+  end
+
   def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv, gated_items_csv, warehouse_wise_work_orders_csv, stats_by_managers)
     @success_charged = success_charged
     @failed_charged = failed_charged
@@ -184,7 +201,7 @@ class UserMailer < ApplicationMailer
   end
 
   def get_to_address(emails)
-    Rails.env == 'staging' ? ['zain.asif@qbatch.com', 'm.adeel@qbatch.com'] : emails
+    Rails.env == 'production' ? emails : ['zain.asif@qbatch.com', 'm.adeel@qbatch.com']
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -325,6 +342,12 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(manager_email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Affiliates Performance Report")
   end
 
+  def vendors_sales_report(email, file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["vendors_sales_report_#{Date.current.to_s}.xlsx"] = File.read(file_path)
+    mail(to: get_to_address(email), cc: get_to_address("steven@sales.support"), bcc: ["zain.asif@qbatch.com", "m.adeel@qbatch.com"], from: "info@sales.support", subject: "Vendors Sales Report")
+  end
+
   def notify_recieving_blocked(user)
     @user = user
     affiliate_manager_email = user.affiliate_manager&.email
@@ -361,57 +384,62 @@ class UserMailer < ApplicationMailer
 
   def feed_completion(feed)
     @feed = feed
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "We finished processing your Purchase order. Its SAFE to order it now!")
+    mail(to: @feed.mail_to, from: 'info@sales.support', subject: 'We finished processing your Purchase order. Its SAFE to order it now!')
+  end
+
+  def refresh_all_pos_completion(vendor, emails)
+    @vendor = vendor
+    mail(to: get_to_address(emails), from: 'info@sales.support', subject: 'Refresh Pos Completion')
   end
 
   def feed_processing_error(feed)
     @feed = feed
     @error_message = @feed.error_message
-    mail(to: @feed.mail_to, from: "info@sales.support", subject: "Error in Feed Processing")
+    mail(to: @feed.mail_to, from: 'info@sales.support', subject: 'Error in Feed Processing')
   end
 
   def feed_error_to_developers(feed, error_sku_create, result)
     @feed = feed
     @error_sku_create = error_sku_create
     @errored_skus = result[:error_skus] unless result.nil?
-    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com", "qumber.ali@qbatch.com"], from: "info@sales.support", subject: "Error in Feed Processing (Developer Only)")
+    mail(to: ['zain.asif@qbatch.com', 'waqas.awan@qbatch.com', 'qumber.ali@qbatch.com'], from: 'info@sales.support', subject: 'Error in Feed Processing (Developer Only)')
   end
 
   def enqueued_feeds(feeds)
     @feeds = feeds
-    mail(to: ["zain.asif@qbatch.com"], from: "info@sales.support", subject: "Too many feeds still unprocessed")
+    mail(to: ['zain.asif@qbatch.com'], from: 'info@sales.support', subject: 'Too many feeds still unprocessed')
   end
 
   def notify_for_lms_lifter(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+    mail(to: get_to_address(@user.email), from: 'info@sales.support', subject: 'Login Credentials for Free FBA Course')
   end
 
   def stripe_acive_users(user)
     @user = user
-    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Notfication about Payments Sources!")
+    mail(to: get_to_address(@user.email), from: 'info@sales.support', subject: 'Notfication about Payments Sources!')
   end
 
   def notify_missing_lms_accounts(users)
     @users = users
-    mail(to: ["zain.asif@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Login Credentials for Free FBA Course")
+    mail(to: ['zain.asif@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Login Credentials for Free FBA Course')
   end
 
   def drop_ship_stuck_items(user, total_stuck)
     @user = user
     @total_stuck = total_stuck
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship stuck items count")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Drop Ship stuck items count')
   end
 
   def walmart_specific_error_notifier(user, total_stuck)
     @user = user
     @total_error_items = total_stuck
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Drop Ship error items count")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Drop Ship error items count')
   end
 
   def qb_exception_notifier(error_message)
     @error_message = error_message
-    mail(to: ["qumber.ali@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Quickbook Exception Notifier")
+    mail(to: ['qumber.ali@qbatch.com', 'waqas.awan@qbatch.com'], from: 'info@sales.support', subject: 'Quickbook Exception Notifier')
   end
 
   def qb_daily_charge_stats(subscriptions, shipment_invoices, ppois)

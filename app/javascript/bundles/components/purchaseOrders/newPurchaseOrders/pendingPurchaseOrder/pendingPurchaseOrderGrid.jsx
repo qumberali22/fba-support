@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import moment from 'moment';
-import { round } from 'lodash';
+import _, { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
 import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip, Modal } from 'antd';
 import pendingPoStatus from '../../../../constants/poStatuses';

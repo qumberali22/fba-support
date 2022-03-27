@@ -85,18 +85,19 @@
 #  storage_fee_from_jan_to_sep      :float(24)
 #  storage_fee_from_oct_to_dec      :float(24)
 #  size_tier                        :string(255)
+#  marketplace_id                   :string(255)
 #
 # Indexes
 #
-#  index_vendorasins_on_asin                (asin) UNIQUE
-#  index_vendorasins_on_brand_id            (brand_id)
-#  index_vendorasins_on_ean                 (ean)
-#  index_vendorasins_on_isbn                (isbn)
-#  index_vendorasins_on_mpn                 (mpn)
-#  index_vendorasins_on_product_groups_id   (product_groups_id)
-#  index_vendorasins_on_product_type_id     (product_type_id)
-#  index_vendorasins_on_ranked_category_id  (ranked_category_id)
-#  index_vendorasins_on_upc                 (upc)
+#  index_vendorasins_on_asin_and_marketplace_id  (asin,marketplace_id) UNIQUE
+#  index_vendorasins_on_brand_id                 (brand_id)
+#  index_vendorasins_on_ean                      (ean)
+#  index_vendorasins_on_isbn                     (isbn)
+#  index_vendorasins_on_mpn                      (mpn)
+#  index_vendorasins_on_product_groups_id        (product_groups_id)
+#  index_vendorasins_on_product_type_id          (product_type_id)
+#  index_vendorasins_on_ranked_category_id       (ranked_category_id)
+#  index_vendorasins_on_upc                      (upc)
 #
 
 class Vendorasin < ApplicationRecord
@@ -112,6 +113,8 @@ class Vendorasin < ApplicationRecord
   has_many :seller_skus
   has_many :asin_sellers, foreign_key: :asin_str, primary_key: :asin
   has_many :asin_with_costs
+
+  # default_scope { where(marketplace_id: "ATVPDKIKX0DER") }
 
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee
@@ -293,7 +296,7 @@ class Vendorasin < ApplicationRecord
     skus_ids = skus.ids
     fulfillable_quantity = 0
     skus.each do |sku|
-      fulfillable_quantity += sku.inventory_histories.last.try(:fulfillable_quantity).to_i
+      fulfillable_quantity += sku.final_fullfillable_quantity.to_i
     end
     sales = FinancialEvent.where(seller_sku_id: skus_ids).principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).sum(:quantity)
 

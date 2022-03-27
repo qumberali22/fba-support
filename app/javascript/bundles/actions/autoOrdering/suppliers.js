@@ -22,7 +22,7 @@ export const getSuppliers = () => (dispatch, getState) => {
       description: error.message || 'Fetching Suppliers Failed',
       top: 65
     });
-    dispatch({ type: 'FETCHING_SUPPLIER_FALSE' });
+    dispatch({ type: 'FETCHING_SUPPLIER_FAILED' });
     return { error };
   })
 }
@@ -87,7 +87,7 @@ export const updateSupplier = (values) => (dispatch, getState) => {
 export const getSupplierSetting = () => (dispatch, getState) => {
   const { authToken } = getState().currentUser;
 
-  dispatch({ type: 'FETCHING_SUPPLIER_SETTING_REQUEST' })
+  dispatch({ type: 'FETCHING_SUPPLIERS_SETTING_REQUEST' })
   return axios({
     method: 'GET',
     url: `${process.env.AO_API_URL}/supplier_setting/all`,
@@ -97,7 +97,7 @@ export const getSupplierSetting = () => (dispatch, getState) => {
   }).then(({ data }) => {
     if (data) {
       const { getRes: setting } = data || {};
-      return dispatch({ type: 'FETCHING_SUPPLIER_SETTING_SUCCESS', payload: { setting: setting[0] } });
+      return dispatch({ type: 'FETCHING_SUPPLIERS_SETTING_SUCCESS', payload: { setting: setting[0] } });
     }
   }).catch((error) => {
     notification.error({
@@ -105,7 +105,7 @@ export const getSupplierSetting = () => (dispatch, getState) => {
       description: error.message || 'Fetching Supplier Settings Failed',
       top: 65
     });
-    dispatch({ type: 'FETCHING_SUPPLIER_SETTING_FALSE' });
+    dispatch({ type: 'FETCHING_SUPPLIERS_SETTING_FAILED' });
     return { error };
   })
 }

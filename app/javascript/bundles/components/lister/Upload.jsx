@@ -5,10 +5,10 @@ import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, 
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
-import RemoveItemModal from './RemoveItemModal';
-import DimensionsModal from './DimensionsModal';
-import MissingProductsModal from './MissingProductsModal'
-import SourceModal from './SourceModal'
+import RemoveItemModal from './RemoveItemModal.jsx';
+import DimensionsModal from './DimensionsModal.jsx';
+import MissingProductsModal from './MissingProductsModal.jsx'
+import SourceModal from './SourceModal.jsx'
 
 import upload from '../../actions/utils/uploadJsonToS3';
 
@@ -186,10 +186,10 @@ class UploadForm extends React.Component {
     let sampleList, headers;
     if (is_listing) {
       sampleList = [
-        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492' },
+        { sourceUrl: 'https://www.amazon.com/dp/b07fz8s74r', destinationUrl: 'https://www.walmart.com/ip/REST-APIs-with-Django-eBook/895131492', bundleQuantity: 1 },
       ];
 
-      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL' };
+      headers = { sourceUrl: 'Source URL', destinationUrl: 'Destination URL', bundleQuantity: 'Bundle Quantity' };
     } else {
       sampleList = [
         {
@@ -213,9 +213,9 @@ class UploadForm extends React.Component {
   };
 
   checkChange = (value) => {
-    const { updateWalMartStatus, currentUser } = this.props || {};
+    const { updateUser, currentUser } = this.props || {};
     const { id } = currentUser || {}
-    updateWalMartStatus(value, id);
+    updateUser('is_walmart_plus_account', value, id);
   }
   gridReady = (params) => {
     window.grid = params;
@@ -330,6 +330,12 @@ class UploadForm extends React.Component {
       headerName: 'Listing Status',
       field: 'listing_status',
       width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Listing Error Message',
+      field: 'error_message',
+      width: 170,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
@@ -603,7 +609,7 @@ class UploadForm extends React.Component {
   getVacationMode = (vacationModeValue) => {
     const { currentUser, updateVacationMode } = this.props
     const { cunsumer_key } = currentUser || {};
-    updateVacationMode(cunsumer_key, vacationModeValue);
+    updateVacationMode(cunsumer_key, vacationModeValue, "Enabled By User");
   }
 
   render() {
@@ -673,7 +679,7 @@ class UploadForm extends React.Component {
                     <Form layout='inline'>
                       {is_listing ?
                         <Row>
-                          <Col span={12}>
+                          <Col span={8}>
                             <h5>Source URL <span style={{ color: 'red' }}>*</span></h5>
                             <Form.Item style={{ width: '95%' }}>
                               {getFieldDecorator('sourceUrl', {
@@ -697,7 +703,7 @@ class UploadForm extends React.Component {
                             </Form.Item>
                           </Col>
 
-                          <Col span={12}>
+                          <Col span={8}>
                             <h5>Destination URL <span style={{ color: 'red' }}>*</span></h5>
                             <Form.Item style={{ width: '95%' }}>
                               {getFieldDecorator('destinationUrl', {
@@ -714,6 +720,29 @@ class UploadForm extends React.Component {
                                   showSearch
                                   optionFilterProp='children'
                                   onChange={(columnName) => this.selectIdentifier(columnName, 'destinationUrl')}>
+                                  {columnOptions}
+                                </Select>
+                              )}
+                            </Form.Item>
+                          </Col>
+
+                          <Col span={8}>
+                            <h5>Bundle Quantity <span style={{ color: 'red' }}>*</span></h5>
+                            <Form.Item style={{ width: '95%' }}>
+                              {getFieldDecorator('bundleQuantity', {
+                                rules: [
+                                  {
+                                    required: true,
+                                    message: 'Please select bundle quantity',
+                                  },
+                                ]
+                              })(
+                                <Select
+                                  allowClear
+                                  getPopupContainer={trigger => trigger.parentNode}
+                                  showSearch
+                                  optionFilterProp='children'
+                                  onChange={(columnName) => this.selectIdentifier(columnName, 'bundleQuantity')}>
                                   {columnOptions}
                                 </Select>
                               )}
@@ -842,7 +871,7 @@ class UploadForm extends React.Component {
 
           </Tooltip>
         </div>
-        <div style={{ height: 'calc(100% - 54px - 32px - 196px )', margin: '10px' }}>
+        <div style={{ height: `calc(100% - 54px - 32px - 196px - ${fileList?.length ? '30px' : '0px'})`, margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>
             <div className="ag-theme-balham" style={{ height: '100%', pading: '10px' }}>
               <AgGridReact

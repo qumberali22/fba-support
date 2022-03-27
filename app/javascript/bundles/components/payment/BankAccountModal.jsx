@@ -7,22 +7,24 @@ const formItemStyle = {
   marginBottom: '0px'
 }
 
-const stripe = Stripe(process.env.STRIPE_PUBLISHABLE_KEY);
+const BankAccountModal = (props) => {
+  const {
+    form,
+    isAddBankModalOpen,
+    onClose,
+    addBankAccountWithIntuit,
+    getCardsForUser,
+    current_user,
+    getBankAccountToken,
+    getUserCardsAndBanks,
+    isClientCharge,
 
-const BankAccountModal = ({
-  form,
-  isAddBankModalOpen,
-  onClose,
-  addBankAccountWithIntuit,
-  getCardsForUser,
-  current_user,
-  onSuccess,
-  getBankAccountToken,
-  allowOnSuccessFlag
-}) => {
+    onSuccess,
+    allowOnSuccessFlag
+  } = props || {};
   const [loading, setLoading] = useState(false);
-  const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form;
-  const { id: userId } = current_user;
+  const { getFieldDecorator, validateFieldsAndScroll, resetFields } = form || {};
+  const { id: userId } = current_user || {};
 
   const handleSubmitAccount = () => {
     validateFieldsAndScroll((err, values) => {
@@ -31,27 +33,29 @@ const BankAccountModal = ({
       getBankAccountToken(values).then(({ payload }) => {
         const { token } = payload || {};
         if (token) {
-          addBankAccountWithIntuit(token).then(({ payload: { isAdded } }) => {
+          addBankAccountWithIntuit({ token, userId }).then(({ payload: { isAdded } = {} }) => {
             if (!isAdded) {
               setLoading(false);
               return;
             };
             if (allowOnSuccessFlag) {
               onSuccess();
-              setLoading(false);
-              resetFields();
-              onClose();
             } else {
-              setLoading(false);
-              resetFields();
-              onClose();
-              getCardsForUser(userId);
+              isClientCharge ? getUserCardsAndBanks({ userId }) : getCardsForUser(userId);
             }
+            setLoading(false);
+            resetFields();
+            onClose();
           })
         } else {
           setLoading(false)
+          onClose();
         }
-      })
+      }).catch((err) => {
+        setLoading(false);
+        onClose();
+        console.log({ err })
+      });
     });
   }
 
@@ -159,7 +163,7 @@ const BankAccountModal = ({
                 <Input
                   addonBefore='Phone Number'
                   style={{ width: '100%' }}
-                  placeholder='e.g 000123456789'
+                  placeholder='e.g 0123456789'
                 />
               )}
             </Form.Item>
