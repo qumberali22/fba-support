@@ -73,12 +73,9 @@ class ApplicationController < ActionController::Base
   # def after_sign_in_path_for(resource)
   #   super
   #   sign_in(resource)
-  #   if current_user.first_name.empty? || current_user.last_name.empty?
-  #     flash[:alert] = "Please input name!"
-  #   else
-  #     flash[:alert] = "Signed in successfully!"
-  #   end
-  #   # render json: { user: current_user, success: true}
+  #   response = { success: true, jwt: current_token, response: 'Authentication successful' } if current_user
+  #   response = { success: false, response: 'Authentication failed' } if response.blank?
+  #   render json: response
   # end
 
   def self.skip_params_parsing(*paths)

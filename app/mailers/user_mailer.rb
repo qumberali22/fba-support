@@ -1,38 +1,36 @@
 class UserMailer < ApplicationMailer
-	default from: 'info@sales.support'
-	ADMIN_EMAIL = "steven@sales.support"
+  default from: 'info@sales.support'
+  ADMIN_EMAIL = "steven@sales.support"
 
-	def welcome_email(email, message)
-		@email = email
-		@message = message
-		# @url = 'www.fba.support/skynets/new'
-		@url = 'fba.support/skynets/new'
-		mail(to: @email, subject: @message)
-	end
+  def welcome_email(email, message)
+    @email = email
+    @message = message
+    # @url = 'www.fba.support/skynets/new'
+    @url = 'fba.support/skynets/new'
+    mail(to: @email, subject: @message)
+  end
 
-	def receive(email)
-	    page = Page.find_by(address: email.to.first)
-	    page.emails.create(
-	      subject: email.subject,
-	      body: email.body
-	    )
+  def receive(email)
+    page = Page.find_by(address: email.to.first)
+    page.emails.create(
+      subject: email.subject,
+      body: email.body
+    )
 
-	    if email.has_attachments?
-	      email.attachments.each do |attachment|
-	        page.attachments.create({
-	          file: attachment,
-	          description: email.subject
-	        })
-	      end
-	    end
-	end
+    if email.has_attachments?
+      email.attachments.each do |attachment|
+        page.attachments.create({
+          file: attachment,
+          description: email.subject
+        })
+      end
+    end
+  end
 
-	def registration_confirmation(user)
-	  recipients  user.email
-	  from        "webmaster@example.com"
-	  subject     "Thank you for Registering"
-	  body        :user => user
-	end
+  def registration_confirmation(user)
+    @user = user
+    mail(to: "#{user.name} <#{user.email}>", subject: 'Registration Confirmation')
+  end
 
 	def contact_me(message)
 		@body = message.body

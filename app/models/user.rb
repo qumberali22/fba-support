@@ -108,15 +108,15 @@
 #
 
 class User < ApplicationRecord
+  extend Devise::Models
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable and :omniauthable
+  # :lockable, :timeoutable and :omniauthable
   include Devise::JWT::RevocationStrategies::JTIMatcher
-  devise :database_authenticatable, :registerable,
+  devise :database_authenticatable, :registerable, :confirmable,
          :recoverable, :rememberable, :trackable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: self
 
-  before_create :add_jti
-  validates :jti, presence: true
+  before_create :add_jti, :set_role
 
   belongs_to :role
   belongs_to :company
@@ -1048,5 +1048,10 @@ class User < ApplicationRecord
   def password_complexity
     return if password.blank? || password =~ /(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,70}$/
     errors.add :password, 'must contain atleast one uppercase letter, one number, one special character and must be of 12 characters minimum'
+  end
+
+  def set_role
+    self.role_id = Role.find_by(name: Role::PUBLIC_USER).try(:id)
+    self.role_id = Role.find_by(name: "Buyer").try(:id) if self.role_id.nil?
   end
 end
