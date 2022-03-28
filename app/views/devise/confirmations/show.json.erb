@@ -1,5 +1,5 @@
 <% if resource.errors.messages.presence %>
-  { "success": <%= false %>, "message": <%= resource.errors.messages.to_s %> }
+  { "success": "<%= false %>", "message": "<%= resource.errors.messages.to_s %>" }
 <% else %>
-  { "jwt": <%= JWT.encode({ jti: resource.jti }, ENV['jwt_secret_key']) %>, "success": <%= true %> }
+  { "jwt": "<%= JWT.encode({ jti: resource.jti }, ENV['jwt_secret_key']) %>", "success": "<%= true %>" }
 <% end %>
