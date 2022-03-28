@@ -214,6 +214,7 @@ class DashboardCalculationsForUnitsService
     user_ids.each do |user_id|
       dashboard = Dashboard.find_by(dashboard_date: Date.today, user_id: user_id)
       next if dashboard.nil?
+      next if user.id == user_id
       arriving_shipments += dashboard.arriving_shipment
       arriving_units += dashboard.arriving_unit
       recieved_shipments += dashboard.recieved_shipment
