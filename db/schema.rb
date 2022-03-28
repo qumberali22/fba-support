@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20220221144421) do
+ActiveRecord::Schema.define(version: 20220328100431) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -1140,6 +1140,17 @@ ActiveRecord::Schema.define(version: 20220221144421) do
     t.datetime "start_time"
     t.datetime "end_time"
     t.index ["reportable_type", "reportable_id"], name: "index_report_logs_on_reportable_type_and_reportable_id", using: :btree
+  end
+
+  create_table "reports_data", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+    t.string   "report_id"
+    t.integer  "user_id"
+    t.string   "asset_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_key"], name: "index_reports_data_on_asset_key", using: :btree
+    t.index ["report_id"], name: "index_reports_data_on_report_id", using: :btree
+    t.index ["user_id"], name: "index_reports_data_on_user_id", using: :btree
   end
 
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
