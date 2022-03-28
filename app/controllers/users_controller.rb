@@ -9,12 +9,11 @@ class UsersController < ApplicationController
   end
 
   def profile
-      # @current_user = jwt_authentication_using_jwd_token
-      @user = @current_user
-      @display_mws_instructions = session.delete(:display_mws_instructions)
-      @without_cost_skus = @current_user.seller_skus.valid.where(cost: nil, cost: 0).count
-      respond_to do |format|
-        format.html
+    @user = @current_user
+    @display_mws_instructions = session.delete(:display_mws_instructions)
+    @without_cost_skus = @current_user.seller_skus.valid.where(cost: [nil, 0]).count
+    respond_to do |format|
+      format.html
     end
   end
 
@@ -27,7 +26,7 @@ class UsersController < ApplicationController
   end
 
   def update
-    @user = @current_user
+    @user = User.find(params[:id])
     updated = @user.key_changed(params[:user])
     if params[:user][:password].blank?
       if @user.update(user_params_without_password)
@@ -73,14 +72,14 @@ class UsersController < ApplicationController
 
   def sendnotification
     User.all.each do |user|
-      weeks = user.get_weeks_last_sign()
-      if weeks > 0
+      weeks = user.get_weeks_last_sign
+      if weeks.positive?
         @email = user.email
         UserMailer.send_signin_notification(@email).deliver_later
       end
     end
-    UserMailer.send_signin_notification(ENV["ADMIN_EMAIL"]).deliver_later
-    render :nothing => true
+    UserMailer.send_signin_notification(ENV['ADMIN_EMAIL']).deliver_later
+    render nothing: true
   end
 
   def update_warehouse
@@ -93,12 +92,13 @@ class UsersController < ApplicationController
     user.warehouse_postal_code = params[:warehouse_postal_code]
     user.warehouse_country_code = params[:warehouse_country_code]
     user.save
-    render json: {'status'=>true}
+    render json: { status: true }
   end
 
   def generate_link
     current_user.generate_csv_for_repricing
-    redirect_to profile_path, flash: {success: "Link created successfully"}
+    flash[:success] = 'Link created successfully'
+    redirect_to :back
   end
 
   def generate_link_for_bqool
@@ -107,42 +107,24 @@ class UsersController < ApplicationController
     redirect_to file
   end
 
-  def impersonate
-    user = User.find(params[:id])
-    if true_user.is_owner? || (true_user.is_affiliate_manager && true_user.has_affiliate?(user))
-      impersonate_user(user)
-      redirect_to params[:auto_ordering] ? react_auto_ordering_path(tab: params[:tab], prev: params[:prev]) : react_catalog_jobs_path
-    else
-      redirect_to react_catalog_jobs_path, flash: {notice: "You are not allowed to do this action!"}
-    end
-  end
-
-  def stop_impersonating
-    stop_impersonating_user
-    return redirect_to react_affiliate_index_path if params[:previous_route]
-
-    if true_user.is_owner?
-      redirect_to admin_users_path
-    else
-      redirect_to react_affiliate_index_path
-    end
-  end
+  # def stop_impersonating
+  #   stop_impersonating_user
+  #   return redirect_to react_affiliate_index_path if params[:previous_route]
+  #   if true_user.is_owner?
+  #     redirect_to admin_users_path
+  #   else
+  #     redirect_to react_affiliate_index_path
+  #   end
+  # end
 
   def file_for_repricer
     user = User.find_by(id: params[:id])
     if user.nil?
-      render json: {
-        success: false,
-        message: "User not found"
-      }
+      render json: { success: false, message: 'User not found' }
       return
     end
     s3_object = user.generatre_csv_for_repricing
-
-    render json: {
-      success: true,
-      file_url: s3_object.public_url
-    }
+    render json: { success: true, file_url: s3_object.public_url }
   end
 
   private
@@ -151,15 +133,13 @@ class UsersController < ApplicationController
     page = params[:page]
     if page.nil? && page != 'profile'
       params.require(:user).permit(:email, :password, :password_confirmation,
-                                   :role_id, :walmart_consumer_key,
-                                   :walmart_secret_key)
+                                   :role_id, :walmart_consumer_key, :walmart_secret_key)
     else
       params.require(:user).permit(:email, :password, :password_confirmation,
                                    :seller_id, :mws_access_token,
                                    :first_name, :last_name,
                                    :walmart_consumer_key, :walmart_secret_key)
     end
-
   end
 
   def user_params_without_password
@@ -172,7 +152,6 @@ class UsersController < ApplicationController
                                    :first_name, :last_name,
                                    :walmart_consumer_key, :walmart_secret_key, :informed_marketplace_id, :informed_api_key_flag, :informed_marketplace_key)
     end
-
   end
 
   def user_updateparams
@@ -182,22 +161,22 @@ class UsersController < ApplicationController
   def set_flash_for_user(data_updated)
     if params[:user][:walmart_consumer_key] || params[:user][:walmart_secret_key]
       if @user.walmart_consumer_key.nil? || @user.walmart_secret_key.nil?
-        flash[:error] = @user.errors.full_messages.join(", ")
+        flash[:error] = @user.errors.full_messages.join(', ')
       else
-        flash[:notice] = "Walmart Credentials Update Successful."
+        flash[:notice] = 'Walmart Credentials Update Successful.'
       end
     else
       mws_token_updated = @user.mws_token_updated
       @user.reload
       if @user.mws_key_valid
-        flash[:notice] = "Edit Successful."
+        flash[:notice] = 'Edit Successful.'
         session[:display_mws_instructions] = mws_token_updated
         @user.update_crendetial_over_repricer
       elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
-        flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
+        flash[:error] = 'It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields.'
       else
-        #message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with the correct credentials. If you created your amazon account less than 24 hours ago, please come back after a full 24 hours has past." : "Please provide valid MWS credentials before proceeding to next steps."
-        flash[:error] = @user.errors.messages[:base]&.join(", ")
+        # message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with the correct credentials. If you created your amazon account less than 24 hours ago, please come back after a full 24 hours has past." : "Please provide valid MWS credentials before proceeding to next steps."
+        flash[:error] = @user.errors.messages[:base]&.join(', ')
       end
     end
   end

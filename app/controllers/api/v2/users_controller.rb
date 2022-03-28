@@ -3,7 +3,6 @@ class Api::V2::UsersController < ActionController::API
   include DeviseAuthHelper
   before_action :authenticate_user!, except: [:walmart_active_accounts]
   before_action :set_user, only: [:update, :cc_info]
-  impersonates :user
   before_action :jwt_authentication_using_jwd_token!, only: [:walmart_active_accounts]
 
   def index
@@ -27,6 +26,15 @@ class Api::V2::UsersController < ActionController::API
 
   def logged_in_user
     render json: { current_user: current_user }, status: 200 if current_user
+  end
+
+  def impersonate
+    user = User.find(params[:id])
+    if current_user.is_owner? || (current_user.is_affiliate_manager && current_user.has_affiliate?(user))
+      render json: { impersonated_jwt: JWT.encode({ jti: user.jti }, ENV['jwt_secret_key']), success: true }, status: 200
+    else
+      render json: { message: 'You are not allowed to do this action!', success: false }, status: 401
+    end
   end
 
   def walmart_active_accounts

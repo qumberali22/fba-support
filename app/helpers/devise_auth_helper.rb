@@ -1,12 +1,12 @@
+# frozen_string_literal: true
+
+# Authentication Helper to check whom does the JWT belongs to.
 module DeviseAuthHelper
-  def jwt_authentication_using_jwd_token!    
-      data = JWT::JSON.parse(Base64.urlsafe_decode64(params['token'].split('.')[1]))
-      @for_hidding_side_and_top_bar = true
-      @token = params['token'] if @token.blank?
-      if data["jti"].present?
-        @current_user = User.find_by(jti: data["jti"])
-      else
-        return nil
-      end
+  def jwt_authentication_using_jwd_token!
+    @token = params['token'] if @token.blank?
+    data = JWT::JSON.parse(Base64.urlsafe_decode64(@token.split('.')[1]))
+    return @current_user = User.find_by(jti: data['jti']) if data['jti'].present?
+
+    nil
   end
 end

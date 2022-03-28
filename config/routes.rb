@@ -345,8 +345,8 @@ Rails.application.routes.draw do
           get :referral_users
           post :walmart_active_accounts
         end
-
         member do
+          post :impersonate
           put :add_credit
           get :credit_summary
           put :cc_info
@@ -996,10 +996,5 @@ Rails.application.routes.draw do
       get :check_valid_coupon
       post :check_valid_coupon_for_user
     end
-  end
-
-  resources :users, only: [:index] do
-    post :impersonate, on: :member
-    post :stop_impersonating, on: :collection
   end
 end

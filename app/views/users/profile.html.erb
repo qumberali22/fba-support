@@ -1,37 +1,66 @@
 <div class="row">
-  <div class="col-lg-6">
+<div class="col-lg-6">
+  <%= form_for @user do |f| %>
+    <!-- START panel-->
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <div class="panel-title">Edit Profile</div>
+      </div>
+      <div class="panel-body">
+        <div class="form-group has-feedback">
+          <%= f.label :first_name %><br />
+          <%= f.text_field :first_name, :class => 'form-control', autofocus: true %>
+        </div>
+        <div class="form-group has-feedback">
+          <%= f.label :last_name %><br />
+          <%= f.text_field :last_name, :class => 'form-control', autofocus: true %>
+        </div>
+        <div class="form-group has-feedback">
+          <%= f.label :email %><br />
+          <%= f.email_field :email, :class => 'form-control' %>
+        </div>
+
+        <div class="form-group has-feedback">
+          <%= f.label :password %> <i>(leave blank if you don't want to change it)</i><br />
+          <%= f.password_field :password, :class => 'form-control', autocomplete: "off"  %>
+          <% if @minimum_password_length %>
+          <br />
+          <em><%= @minimum_password_length %> characters minimum</em>
+          <% end %>
+        </div>
+        <div class="form-group has-feedback">
+          <%= f.label :password_confirmation %><br />
+          <%= f.password_field :password_confirmation, :class => 'form-control', autocomplete: "off" %>
+        </div>
+        <div class="form-group has-feedback" style="display:none">
+          <%= f.label :"MARKETPLACE" %><br />
+          <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
+        </div>
+        <%= hidden_field_tag(:page, "profile") %>
+        <%= hidden_field_tag(:token, @token) %>
+        <div class="actions">
+          <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
+        </div>
+      </div>
+    </div>
+    <!-- END panel-->
+    <% end %>
     <%= form_for @user do |f| %>
-      <!-- START panel-->
       <div class="panel panel-default">
         <div class="panel-heading">
-          <div class="panel-title">Edit Profile</div>
+          <div class="panel-title">EDIT MWS CREDENTIALS</div>
         </div>
         <div class="panel-body">
-
           <div class="form-group has-feedback">
-            <%= f.label :first_name %><br />
-            <%= f.text_field :first_name, :class => 'form-control', autofocus: true %>
+            <%= link_to "Allow MWS Access", "https://sellercentral.amazon.com/gp/mws/registration/register.html?signInPageDisplayed=1&developerName=FBA.support&devMWSAccountId=6167-1020-0908", :target => "_blank"  %>
           </div>
           <div class="form-group has-feedback">
-            <%= f.label :last_name %><br />
-            <%= f.text_field :last_name, :class => 'form-control', autofocus: true %>
+            <%= f.label :seller_id %><br />
+            <%= f.text_field :seller_id, :class => 'form-control', autocomplete: "off", value: (current_user.mws_key_valid? ? current_user.seller_id : nil) %>
           </div>
           <div class="form-group has-feedback">
-            <%= f.label :email %><br />
-            <%= f.email_field :email, :class => 'form-control' %>
-          </div>
-
-          <div class="form-group has-feedback">
-            <%= f.label :password %> <i>(leave blank if you don't want to change it)</i><br />
-            <%= f.password_field :password, :class => 'form-control', autocomplete: "off"  %>
-            <% if @minimum_password_length %>
-            <br />
-            <em><%= @minimum_password_length %> characters minimum</em>
-            <% end %>
-          </div>
-          <div class="form-group has-feedback">
-            <%= f.label :password_confirmation %><br />
-            <%= f.password_field :password_confirmation, :class => 'form-control', autocomplete: "off" %>
+            <%= f.label :"MWS_TOKEN" %><br />
+            <%= f.text_field :mws_access_token, :class => 'form-control', autocomplete: "off", value: (current_user.mws_key_valid? ? current_user.mws_access_token : nil)  %>
           </div>
           <div class="form-group has-feedback" style="display:none">
             <%= f.label :"MARKETPLACE" %><br />
@@ -44,148 +73,116 @@
           </div>
         </div>
       </div>
-      <!-- END panel-->
-      <% end %>
-      <%= form_for @user do |f| %>
-        <div class="panel panel-default">
-          <div class="panel-heading">
-            <div class="panel-title">EDIT MWS CREDENTIALS</div>
-          </div>
-          <div class="panel-body">
+    <% end %>
+    <div class="panel panel-default" id="edit-walmart-credentials">
+      <div class="panel-heading">
+        <div class="panel-title">WALMART SETTINGS</div>
+      </div>
+      <div class="panel-body">
+        <%= form_for @user do |f| %>
+          <div class="panel-heading row">EDIT WALMART CREDENTIALS</div>
+          
             <div class="form-group has-feedback">
-              <%= link_to "Allow MWS Access", "https://sellercentral.amazon.com/gp/mws/registration/register.html?signInPageDisplayed=1&developerName=FBA.support&devMWSAccountId=6167-1020-0908", :target => "_blank"  %>
-            </div>
-            <div class="form-group has-feedback">
-              <%= f.label :seller_id %><br />
-              <%= f.text_field :seller_id, :class => 'form-control', autocomplete: "off", value: (current_user.mws_key_valid? ? current_user.seller_id : nil) %>
+              <%= f.label :walmart_consumer_key %><br />
+              <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_consumer_key %>
             </div>
             <div class="form-group has-feedback">
-              <%= f.label :"MWS_TOKEN" %><br />
-              <%= f.text_field :mws_access_token, :class => 'form-control', autocomplete: "off", value: (current_user.mws_key_valid? ? current_user.mws_access_token : nil)  %>
+              <%= f.label :walmart_secret_key %><br />
+              <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
             </div>
-            <div class="form-group has-feedback" style="display:none">
-              <%= f.label :"MARKETPLACE" %><br />
-              <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
-            </div>
-            <%= hidden_field_tag(:page, "profile") %>
             <%= hidden_field_tag(:token, @token) %>
             <div class="actions">
               <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
             </div>
-          </div>
-        </div>
-      <% end %>
-      <div class="panel panel-default" id="edit-walmart-credentials">
-        <div class="panel-heading">
-          <div class="panel-title">WALMART SETTINGS</div>
-        </div>
-        <div class="panel-body">
-          <%= form_for @user do |f| %>
-            <div class="panel-heading row">EDIT WALMART CREDENTIALS</div>
-            
+          
+        <% end %>
+        <br />
+        <%= form_for @user do |f| %>
+          <div class="panel-heading row">INFORMED CREDENTIALS</div>
+          
+            <div class="custom-control custom-switch">
+              <label class="switch switch-primary">
+                <%= f.check_box :informed_api_key_flag, class: "custom-control-input", id: "customSwitch1", checked: current_user.informed_api_key_flag   %>
+                <span></span>
+              </label>
+            </div>
+            <div id="walmart_informed_service">
               <div class="form-group has-feedback">
-                <%= f.label :walmart_consumer_key %><br />
-                <%= f.text_field :walmart_consumer_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_consumer_key %>
+                <%= f.label "Informed Marketplace Id" %><br />
+                <%= f.text_field :informed_marketplace_id, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_id, disabled: !(current_user.informed_api_key_flag), required: true %>
               </div>
               <div class="form-group has-feedback">
-                <%= f.label :walmart_secret_key %><br />
-                <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
+                <%= f.label "Informed Marketplace Key" %><br />
+                <%= f.text_field :informed_marketplace_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_key, disabled: !(current_user.informed_api_key_flag), required: true %>
               </div>
               <%= hidden_field_tag(:token, @token) %>
               <div class="actions">
-                <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
+                <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
               </div>
-            
-          <% end %>
-          <br />
-          <%= form_for @user do |f| %>
-            <div class="panel-heading row">INFORMED CREDENTIALS</div>
-            
-              <div class="custom-control custom-switch">
-                <label class="switch switch-primary">
-                  <%= f.check_box :informed_api_key_flag, class: "custom-control-input", id: "customSwitch1", checked: current_user.informed_api_key_flag   %>
-                  <span></span>
-                </label>
-              </div>
-              <div id="walmart_informed_service">
-                <div class="form-group has-feedback">
-                  <%= f.label "Informed Marketplace Id" %><br />
-                  <%= f.text_field :informed_marketplace_id, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_id, disabled: !(current_user.informed_api_key_flag), required: true %>
-                </div>
-                <div class="form-group has-feedback">
-                  <%= f.label "Informed Marketplace Key" %><br />
-                  <%= f.text_field :informed_marketplace_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_key, disabled: !(current_user.informed_api_key_flag), required: true %>
-                </div>
-                <%= hidden_field_tag(:token, @token) %>
-                <div class="actions">
-                  <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
-                </div>
-              </div>
-            
-          <% end %>
-          <br />
-          <% if current_user.is_owner? %>
-          <div class="panel-heading row">VACATION MODE</div>
-            
-              <div class="actions row">
-                <div class="col-sm-1">
-                  <%= link_to "Enable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'true', token: @token), class: 'btn btn-lg btn-primary', method: :post %>
-                </div>
-                <div class="col-sm-1 col-sm-push-5">
-                <%= link_to "Disable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'false', token: @token), class: 'btn btn-lg btn-danger', method: :post %>
-                </div>
-              </div>
-          <% end %>
-        </div>
-      </div>
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <div class="panel-title">Link For informed.co. </div>
-        </div>
-        <div class="panel-body">
-          <div class="form-group has-feedback">
-            <% if current_user.repricing_file_path.present? %>
-              <%= text_field_tag :repricing_file_path, current_user.repricing_file_path, class: "form-control repricing-file-path" %>
-              <br>
-              <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
-            <% else %>
-              <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path(token: @token), class: "btn btn-success btn-sm" %></span>
-            <% end %>
-          </div>
-        </div>
-        <div class="panel-heading">
-          <div class="panel-title"><strong>Affiliate Link </strong>: <u><a href="https://mbsy.co/app_eagle/51460452" target="_blank" class="text-primary">Click Here</a></u> Discount Code: <strong><u>Steven20</u></strong> </div>
-        </div>
-        <div class="clear40">
-
-        </div>
-      </div>
-
-      <div class="panel panel-default">
-        <div class="panel-heading">
-          <div class="panel-title">Link For BQool Repricer </div>
-        </div>
-        <div class="panel-body">
-          <%= form_tag generate_link_for_bqool_users_url, method: :get do %>
-            <div class="col-md-3">
-              <%= label_tag :additional_cost, "Additional Cost", style: "margin-top: 7px;" %>
             </div>
-            <%= label_tag :token, @token, style: "hidden: true" %>
-            <div class="col-md-3">
-              <%= text_field_tag :additional_cost, current_user.additional_cost, class: "form-control" %>
+          
+        <% end %>
+        <br />
+        <% if current_user.is_owner? %>
+        <div class="panel-heading row">VACATION MODE</div>
+          
+            <div class="actions row">
+              <div class="col-sm-1">
+                <%= link_to "Enable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'true', token: @token), class: 'btn btn-lg btn-primary', method: :post %>
+              </div>
+              <div class="col-sm-1 col-sm-push-5">
+              <%= link_to "Disable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'false', token: @token), class: 'btn btn-lg btn-danger', method: :post %>
+              </div>
             </div>
-            <%= hidden_field_tag(:token, @token) %>
-            <%= submit_tag "Get BQool File", class: "btn btn-sm btn-success" %>
-          <% end %>
-        </div>
-        <% if @without_cost_skus != 0 %>
-          <div class="panel-heading">
-            <div class="panel-title text-warning"><span class="text-warning">You currently have <strong><%= @without_cost_skus %></strong> SKUs with missing Cost! Please add their costs in order to be able to download BQool file for your catalog </span></div>
-          </div>
-          <div class="clear40"></div>
         <% end %>
       </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <div class="panel-title">Link For informed.co. </div>
+      </div>
+      <div class="panel-body">
+        <div class="form-group has-feedback">
+          <% if current_user.repricing_file_path.present? %>
+            <%= text_field_tag :repricing_file_path, current_user.repricing_file_path, class: "form-control repricing-file-path" %>
+            <br>
+            <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
+          <% else %>
+            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path(token: @token), class: "btn btn-success btn-sm" %></span>
+          <% end %>
+        </div>
+      </div>
+      <div class="panel-heading">
+        <div class="panel-title"><strong>Affiliate Link </strong>: <u><a href="https://mbsy.co/app_eagle/51460452" target="_blank" class="text-primary">Click Here</a></u> Discount Code: <strong><u>Steven20</u></strong> </div>
+      </div>
+      <div class="clear40">
 
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <div class="panel-title">Link For BQool Repricer </div>
+      </div>
+      <div class="panel-body">
+        <%= form_tag generate_link_for_bqool_users_url, method: :get do %>
+          <div class="col-md-3">
+            <%= label_tag :additional_cost, "Additional Cost", style: "margin-top: 7px;" %>
+          </div>
+          <div class="col-md-3">
+            <%= text_field_tag :additional_cost, current_user.additional_cost, class: "form-control" %>
+          </div>
+          <%= hidden_field_tag(:token, @token) %>
+          <%= submit_tag "Get BQool File", class: "btn btn-sm btn-success" %>
+        <% end %>
+      </div>
+      <% if @without_cost_skus != 0 %>
+        <div class="panel-heading">
+          <div class="panel-title text-warning"><span class="text-warning">You currently have <strong><%= @without_cost_skus %></strong> SKUs with missing Cost! Please add their costs in order to be able to download BQool file for your catalog </span></div>
+        </div>
+        <div class="clear40"></div>
+      <% end %>
+    </div>
   </div>
   <div class="fixed-height">
     <div class="overflow-content">
