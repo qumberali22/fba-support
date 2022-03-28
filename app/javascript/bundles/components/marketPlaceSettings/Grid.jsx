@@ -167,186 +167,188 @@ function Grid(props) {
         title={<div style={{ paddingLeft: 10 }}>Market Place Settings</div>}
       />
 
-      <Row gutter={16}>
-        <Col span={12}>
-          <Spin tip={updatingAmazonSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingAmazonSettingDetails || updatingMarketPlaceStatus || fetchingAmazonSupplierStatusFromAO || updatingAmazonSupplierStatusOnAO || updatingUserAuthToken}>
-            <Card
-              size='small'
-              style={{ height: 480 }}
-              title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
-              extra={
-                <div>
-                  {!refresh_token && <a href={`${window.location.origin}/profile`}>Enter Amazon Credentials</a>}
-                  <Switch style={{ marginLeft: 15 }} checked={amazonToggled} onClick={() => {
-                    if (refresh_token) {
-                      marketplace_status_hash.enable_marketplace = !amazonToggled;
-                      marketplace_status_hash.marketplace = 'Amazon';
-                      updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
-                        payload && updateAmazonSupplierOnAO(refresh_token, email).then(({ payload: { success, authToken } = {} } = {}) => {
-                          success && setAmazonToggled(!amazonToggled);
-                          authToken && updateUserAuthToken(authToken, sale_support_user_id);
-                        })
-                      });
+      <Spin tip={(updatingMarketPlaceStatus || updatingUserAuthToken) ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingMarketPlaceStatus || updatingUserAuthToken}>
+        <Row gutter={16}>
+          <Col span={12}>
+            <Spin tip={(updatingAmazonSettingDetails || updatingAmazonSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingAmazonSettingDetails || fetchingAmazonSupplierStatusFromAO || updatingAmazonSupplierStatusOnAO}>
+              <Card
+                size='small'
+                style={{ height: 480 }}
+                title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
+                extra={
+                  <div>
+                    {!refresh_token && <a href={`${window.location.origin}/profile`}>Enter Amazon Credentials</a>}
+                    <Switch style={{ marginLeft: 15 }} checked={amazonToggled} onClick={() => {
+                      if (refresh_token) {
+                        marketplace_status_hash.enable_marketplace = !amazonToggled;
+                        marketplace_status_hash.marketplace = 'Amazon';
+                        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
+                          payload && updateAmazonSupplierOnAO(refresh_token, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                            success && setAmazonToggled(!amazonToggled);
+                            authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                          })
+                        });
+                      }
+                      else {
+                        notification.info({
+                          message: 'Please Enter Amazon Credentials',
+                          top: 65
+                        });
+                      }
+                    }} />
+                  </div>
+                }>
+                <div style={{ padding: '10px 30px' }}>
+                  <div onClick={() => amazonToggled && setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    Vacation Mode
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={amazonListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!amazonListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
                     }
-                    else {
-                      notification.info({
-                        message: 'Please Enter Amazon Credentials',
-                        top: 65
-                      });
+                  </div>
+                  <div onClick={() => amazonToggled && setAmazonListerManualRefresher({ ...amazonListerManualRefresher, current_value: !amazonListerManualRefresher.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    Manual Refresher
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={amazonListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!amazonListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
                     }
-                  }} />
+                  </div>
+                  <div onClick={() => amazonToggled && setAmazonListerTwoStep({ ...amazonListerTwoStep, current_value: !amazonListerTwoStep.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    2-Step DropShipping
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={amazonListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!amazonListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
+                    }
+                  </div>
+                  <div onClick={() => amazonToggled && setWalmartPlus({ ...walmartPlus, current_value: !walmartPlus.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    Walmart Plus
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={walmartPlus.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!walmartPlus.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
+                    }
+                  </div>
+                  <Button style={{ position: 'absolute', bottom: 20, right: 20 }}
+                    disabled={!amazonToggled ||
+                      (amazonListerVacationMode.original_value === amazonListerVacationMode.current_value &&
+                        amazonListerManualRefresher.original_value === amazonListerManualRefresher.current_value &&
+                        amazonListerTwoStep.original_value === amazonListerTwoStep.current_value &&
+                        walmartPlus.original_value === walmartPlus.current_value)}
+                    onClick={handleAmazonMarketPlaceDetails}>Update</Button>
                 </div>
-              }>
-              <div style={{ padding: '10px 30px' }}>
-                <div onClick={() => amazonToggled && setAmazonListerVacationMode({ ...amazonListerVacationMode, current_value: !amazonListerVacationMode.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                  Vacation Mode
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={amazonListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!amazonListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <div onClick={() => amazonToggled && setAmazonListerManualRefresher({ ...amazonListerManualRefresher, current_value: !amazonListerManualRefresher.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                  Manual Refresher
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={amazonListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!amazonListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <div onClick={() => amazonToggled && setAmazonListerTwoStep({ ...amazonListerTwoStep, current_value: !amazonListerTwoStep.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                  2-Step DropShipping
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={amazonListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!amazonListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <div onClick={() => amazonToggled && setWalmartPlus({ ...walmartPlus, current_value: !walmartPlus.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                  Walmart Plus
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={walmartPlus.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!walmartPlus.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <Button style={{ position: 'absolute', bottom: 20, right: 20 }}
-                  disabled={!amazonToggled ||
-                    (amazonListerVacationMode.original_value === amazonListerVacationMode.current_value &&
-                      amazonListerManualRefresher.original_value === amazonListerManualRefresher.current_value &&
-                      amazonListerTwoStep.original_value === amazonListerTwoStep.current_value &&
-                      walmartPlus.original_value === walmartPlus.current_value)}
-                  onClick={handleAmazonMarketPlaceDetails}>Update</Button>
-              </div>
-            </Card>
-          </Spin>
-        </Col>
+              </Card>
+            </Spin>
+          </Col>
 
-        <Col span={12}>
-          <Spin tip={updatingWalmartSettingDetails ? 'Updating...' : 'Loading...'} spinning={fetchingMarketPlacesSettingDetails || updatingWalmartSettingDetails || updatingMarketPlaceStatus || fetchingWalmartSupplierStatusFromAO || updatingWalmartSupplierStatusOnAO || updatingUserAuthToken}>
-            <Card
-              size='small'
-              style={{ height: 480 }}
-              title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
-              extra={
-                <div>
-                  {!(walmart_consumer_key && walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
-                  <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => {
-                    if (walmart_consumer_key && walmart_secret_key) {
-                      marketplace_status_hash.enable_marketplace = !walmartToggled;
-                      marketplace_status_hash.marketplace = 'Walmart';
-                      updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
-                        payload && updateWalmartSupplierOnAO(walmart_consumer_key, walmart_secret_key, email).then(({ payload: { success, authToken } = {} } = {}) => {
-                          success && setWalmartToggled(!walmartToggled);
-                          authToken && updateUserAuthToken(authToken, sale_support_user_id);
-                        })
-                      });
+          <Col span={12}>
+            <Spin tip={(updatingWalmartSettingDetails || updatingWalmartSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingWalmartSettingDetails || fetchingWalmartSupplierStatusFromAO || updatingWalmartSupplierStatusOnAO}>
+              <Card
+                size='small'
+                style={{ height: 480 }}
+                title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
+                extra={
+                  <div>
+                    {!(walmart_consumer_key && walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
+                    <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => {
+                      if (walmart_consumer_key && walmart_secret_key) {
+                        marketplace_status_hash.enable_marketplace = !walmartToggled;
+                        marketplace_status_hash.marketplace = 'Walmart';
+                        updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
+                          payload && updateWalmartSupplierOnAO(walmart_consumer_key, walmart_secret_key, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                            success && setWalmartToggled(!walmartToggled);
+                            authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                          })
+                        });
+                      }
+                      else {
+                        notification.info({
+                          message: 'Please Enter Walmart Credentials',
+                          top: 65
+                        });
+                      }
+                    }} />
+                  </div>
+                }>
+                <div style={{ padding: '10px 30px' }}>
+                  <div onClick={() => walmartToggled && setWalmartListerVacationMode({ ...walmartListerVacationMode, current_value: !walmartListerVacationMode.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
+                    Vacation Mode
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={walmartListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!walmartListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
                     }
-                    else {
-                      notification.info({
-                        message: 'Please Enter Walmart Credentials',
-                        top: 65
-                      });
+                  </div>
+                  <div onClick={() => walmartToggled && setWalmartListerManualRefresher({ ...walmartListerManualRefresher, current_value: !walmartListerManualRefresher.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
+                    Manual Refresher
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={walmartListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!walmartListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
                     }
-                  }} />
-                </div>
-              }>
-              <div style={{ padding: '10px 30px' }}>
-                <div onClick={() => walmartToggled && setWalmartListerVacationMode({ ...walmartListerVacationMode, current_value: !walmartListerVacationMode.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
-                  Vacation Mode
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={walmartListerVacationMode.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!walmartListerVacationMode.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <div onClick={() => walmartToggled && setWalmartListerManualRefresher({ ...walmartListerManualRefresher, current_value: !walmartListerManualRefresher.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
-                  Manual Refresher
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={walmartListerManualRefresher.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!walmartListerManualRefresher.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
-                <div onClick={() => walmartToggled && setWalmartListerTwoStep({ ...walmartListerTwoStep, current_value: !walmartListerTwoStep.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
-                  2-Step DropShipping
-                  {
-                    <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
-                      <p style={walmartListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
-                      <p style={!walmartListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
-                    </p>
-                  }
-                </div>
+                  </div>
+                  <div onClick={() => walmartToggled && setWalmartListerTwoStep({ ...walmartListerTwoStep, current_value: !walmartListerTwoStep.current_value })} style={{ cursor: walmartToggled && 'pointer', ...commonDivStyle }}>
+                    2-Step DropShipping
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={walmartListerTwoStep.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!walmartListerTwoStep.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
+                    }
+                  </div>
 
-                <h5 style={{ margin: '40px 0px 15px' }}>INFORMED CREDENTIALS</h5>
-                <Form>
-                  <Form.Item style={{ width: '100%', marginBottom: 18 }}>
-                    {getFieldDecorator('informed_marketplace_id', {
-                      rules: [{ required: true, message: 'Enter Informed Marketplace Id' }],
-                      initialValue: informedMarketPlaceId.value
-                    })(
-                      <Input
-                        style={{ width: '100%' }}
-                        disabled={!walmartToggled}
-                        placeholder='Please Enter Informed Marketplace Id'
-                        addonBefore={<div style={{ width: 165 }}>Informed Marketplace Id:</div>}
-                        onChange={({ target }) => target.value != (informedMarketPlaceId.value || '') ? setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: true }) : setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: false })}
-                      />
-                    )}
-                  </Form.Item>
-                  <Form.Item style={{ width: '100%', marginBottom: 18 }}>
-                    {getFieldDecorator('informed_marketplace_key', {
-                      rules: [{ required: true, message: 'Enter Informed Marketplace Key' }],
-                      initialValue: informedMarketPlaceKey.value
-                    })(
-                      <Input
-                        style={{ width: '100%' }}
-                        disabled={!walmartToggled}
-                        placeholder='Please Enter Informed Marketplace Key'
-                        addonBefore={<div style={{ width: 165 }}>Informed Marketplace Key:</div>}
-                        onChange={({ target }) => target.value != (informedMarketPlaceKey.value || '') ? setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: true }) : setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: false })}
-                      />
-                    )}
-                  </Form.Item>
-                </Form>
-                <Button style={{ position: 'absolute', bottom: 20, right: 20 }}
-                  disabled={!walmartToggled ||
-                    (!informedMarketPlaceId.updated && !informedMarketPlaceKey.updated &&
-                      walmartListerVacationMode.original_value === walmartListerVacationMode.current_value &&
-                      walmartListerManualRefresher.original_value === walmartListerManualRefresher.current_value &&
-                      walmartListerTwoStep.original_value === walmartListerTwoStep.current_value)}
-                  onClick={handleWalmartMarketPlaceDetails}>Update</Button>
-              </div>
-            </Card>
-          </Spin>
-        </Col>
-      </Row>
+                  <h5 style={{ margin: '40px 0px 15px' }}>INFORMED CREDENTIALS</h5>
+                  <Form>
+                    <Form.Item style={{ width: '100%', marginBottom: 18 }}>
+                      {getFieldDecorator('informed_marketplace_id', {
+                        rules: [{ required: true, message: 'Enter Informed Marketplace Id' }],
+                        initialValue: informedMarketPlaceId.value
+                      })(
+                        <Input
+                          style={{ width: '100%' }}
+                          disabled={!walmartToggled}
+                          placeholder='Please Enter Informed Marketplace Id'
+                          addonBefore={<div style={{ width: 165 }}>Informed Marketplace Id:</div>}
+                          onChange={({ target }) => target.value != (informedMarketPlaceId.value || '') ? setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: true }) : setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: false })}
+                        />
+                      )}
+                    </Form.Item>
+                    <Form.Item style={{ width: '100%', marginBottom: 18 }}>
+                      {getFieldDecorator('informed_marketplace_key', {
+                        rules: [{ required: true, message: 'Enter Informed Marketplace Key' }],
+                        initialValue: informedMarketPlaceKey.value
+                      })(
+                        <Input
+                          style={{ width: '100%' }}
+                          disabled={!walmartToggled}
+                          placeholder='Please Enter Informed Marketplace Key'
+                          addonBefore={<div style={{ width: 165 }}>Informed Marketplace Key:</div>}
+                          onChange={({ target }) => target.value != (informedMarketPlaceKey.value || '') ? setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: true }) : setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: false })}
+                        />
+                      )}
+                    </Form.Item>
+                  </Form>
+                  <Button style={{ position: 'absolute', bottom: 20, right: 20 }}
+                    disabled={!walmartToggled ||
+                      (!informedMarketPlaceId.updated && !informedMarketPlaceKey.updated &&
+                        walmartListerVacationMode.original_value === walmartListerVacationMode.current_value &&
+                        walmartListerManualRefresher.original_value === walmartListerManualRefresher.current_value &&
+                        walmartListerTwoStep.original_value === walmartListerTwoStep.current_value)}
+                    onClick={handleWalmartMarketPlaceDetails}>Update</Button>
+                </div>
+              </Card>
+            </Spin>
+          </Col>
+        </Row>
+      </Spin>
     </div >
   );
 }
