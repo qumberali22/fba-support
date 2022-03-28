@@ -1,7 +1,8 @@
 class Api::V2::StoresController < ActionController::API
-
+  before_action :authenticate_user!
+  
   def create
-    store = Store.new(store_params)
+    store = Store.new(user_id: current_user.id, aws_region: params['aws_region'])
     if store.save
       render json: {store: store, success: true}, status: 200
     else
@@ -47,8 +48,9 @@ class Api::V2::StoresController < ActionController::API
     params.require(:store).permit(
       :aws_region,
       :refresh_token,
-      :user_id,
-      :name
+      :name,
+      :seller_id,
+      :auth_token
       )
   end
 end
