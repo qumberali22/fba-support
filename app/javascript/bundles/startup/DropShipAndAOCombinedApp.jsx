@@ -76,15 +76,15 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   tabChanges = (tab) => {
-    const { authToken } = this.props?.currentUser || {};
-    if (tab === 'Lister' && !authToken) {
+    const { walmart_consumer_key, walmart_secret_key } = this.props?.currentUser || {};
+    if (tab === 'Lister' && (!walmart_consumer_key || !walmart_secret_key)) {
       notification.info({
         message: 'Please Enter Walmart Credentials',
         top: 65
       });
     }
 
-    this.setState({ currentComponent: (tab === 'Lister' && !authToken) ? 'Settings' : tab });
+    this.setState({ currentComponent: (tab === 'Lister' && (!walmart_consumer_key || !walmart_secret_key)) ? 'Settings' : tab });
   }
 
   render() {
