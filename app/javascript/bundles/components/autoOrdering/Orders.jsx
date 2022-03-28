@@ -1519,7 +1519,7 @@ class OrdersGrid extends React.Component {
                   <Form.Item 
                     label="Delivery Date"
                   >
-                    <DatePicker format='YYYY/MM/DD' allowClear={false} defaultValue={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                    <DatePicker format='MM/MM/YYYY' allowClear={false} defaultValue={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
                   </Form.Item>
                 </Col>
               </Row>
