@@ -152,7 +152,7 @@ export const updateAmazonSupplierOnAO = (refreshToken, email) => (dispatch) => {
     data: { refreshToken, email }
   }).then(({ data }) => {
     const { success, message, createRes: { authToken } = {} } = data || {};
-    if (success || message === 'email already exists') {
+    if (success || message === 'Email already exists') {
       return dispatch({ type: 'UPDATING_AMAZON_SUPPLIER_ON_AO_SUCCESS', payload: { success: true, authToken } });
     }
 
