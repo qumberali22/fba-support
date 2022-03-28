@@ -408,10 +408,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       dashboard.update(arriving_shipment: dashboard.arriving_shipment + 1, arriving_unit: dashboard.arriving_unit + arrrived_units) 
     
       if current_user.affiliate_manager_id.present?
-        update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.affiliate_manager_id)
-      elsif current_user.is_owner_warehouse
-        if pending_po_index.vendor.user != current_user
-          update_dashboard_for_arrving_units_and_shipment(arrrived_units, pending_po_index.vendor.user.id)
+        if current_user.id != current_user.affiliate_manager_id
+          update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.affiliate_manager_id)
+        end
+      end
+      if current_user.is_owner_warehouse
+        if pending_po_index.present?
+          if pending_po_index.vendor.user != current_user
+            update_dashboard_for_arrving_units_and_shipment(arrrived_units, pending_po_index.vendor.user.id)
+          end
         end
       end
     render json: { status: 200, message: "Add to Arrived" }

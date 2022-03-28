@@ -225,11 +225,16 @@ class Api::V2::PendingPosController < ActionController::API
 
       calculate_and_add_units_for_received(current_user.id, units)
       if current_user.affiliate_manager_id.present?
-        calculate_and_add_units_for_received(current_user.affiliate_manager_id, units)
-      elsif current_user.is_owner_warehouse && pending_po.pending_po_index_id.present?
+        if current_user.id != current_user.affiliate_manager_id
+          calculate_and_add_units_for_received(current_user.affiliate_manager_id, units)
+        end
+      end
+      if current_user.is_owner_warehouse && pending_po.pending_po_index_id.present?
         pending_po_index = PendingPoIndex.find_by_id(pending_po.pending_po_index_id)
-        if pending_po_index.vendor.user != current_user
-          calculate_and_add_units_for_received(pending_po_index.vendor.user.id, units)
+        if pending_po_index.present?
+          if pending_po_index.vendor.user != current_user
+            calculate_and_add_units_for_received(pending_po_index.vendor.user.id, units)
+          end
         end
       end
       ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
