@@ -108,7 +108,7 @@ export const deleteItem = (listing_sku, userId, reason) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination, search_term, source_type } = getState().upload;
+  const { pagination, search_term, source_type, listing_type } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -121,7 +121,8 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       per_page: per_page || 25,
       page: page_num || 1,
       search_term: search_term || '',
-      source_type: source_type || ''
+      source_type: source_type || '',
+      listing_type: listing_type || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -296,6 +297,10 @@ export const keywordFilter = (value) => (dispatch) => {
 
 export const supplierFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_SUPPLIER_FILTER', payload: { source_type: value } })
+}
+
+export const listingTypeFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_LISTING_TYPE_FILTER', payload: { listing_type: value } })
 }
 
 export const setListingToggleValue = ({ val, type }) => (dispatch) => {
