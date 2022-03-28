@@ -44,6 +44,8 @@ class Api::V2::StoresController < ActionController::API
     end
   end
 
+  private
+  
   def store_params
     params.require(:store).permit(
       :aws_region,
