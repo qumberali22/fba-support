@@ -31,7 +31,9 @@ class UploadForm extends React.Component {
     openDimensionModal: false,
     selectedNode: {},
     openMissingProductsModal: false,
-    isAddSourceModalVisible: false
+    isAddSourceModalVisible: false,
+    currentSupplier: 'Amazon',
+    currentListingType: 'Walmart'
   }
 
   componentDidMount() {
@@ -552,6 +554,7 @@ class UploadForm extends React.Component {
   }
 
   supplierChangeHandler = (value) => {
+    this.setState({ currentSupplier: value });
     const { supplierFilter, setPageNum, getDataForGrid, currentUser } = this.props || {}
     const { id } = currentUser || {}
     supplierFilter(value)
@@ -613,6 +616,7 @@ class UploadForm extends React.Component {
   }
 
   handleListingType = (value) => {
+    this.setState({ currentListingType: value });
     const { listingTypeFilter, setPageNum, getDataForGrid, currentUser } = this.props || {};
     const { id } = currentUser || {};
     listingTypeFilter(value);
@@ -624,7 +628,7 @@ class UploadForm extends React.Component {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentSupplier, currentListingType } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -805,34 +809,32 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
-          <Tooltip title='Select Supplier'>
-            <Select
-              key="supplier"
-              getPopupContainer={trigger => trigger.parentNode}
-              placeholder="Select Supplier"
-              style={{ width: '20rem', paddingRight: '5px' }}
-              showSearch
-              defaultValue="Amazon"
-              onChange={this.supplierChangeHandler}
-            >
-              {suppliers_data}
-            </Select>
-          </Tooltip>
+          <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 2px', padding: 0 }}>Supplier: </p>
+          <Select
+            key="supplier"
+            getPopupContainer={trigger => trigger.parentNode}
+            placeholder="Select Supplier"
+            style={{ width: '15rem', paddingRight: '5px' }}
+            showSearch
+            defaultValue="Amazon"
+            onChange={this.supplierChangeHandler}
+          >
+            {suppliers_data.filter((item) => item.props.value !== currentListingType)}
+          </Select>
 
-          <Tooltip title='Select Listing Type'>
-            <Select
-              key="listingType"
-              getPopupContainer={trigger => trigger.parentNode}
-              placeholder="Select Listing Type"
-              style={{ width: '20rem', paddingRight: '5px' }}
-              showSearch
-              defaultValue="Walmart"
-              onChange={this.handleListingType}
-            >
-              <Option value='Amazon' key='amazon'>Amazon</Option>
-              <Option value='Walmart' key='walmart'>Walmart</Option>
-            </Select>
-          </Tooltip>
+          <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 12px', padding: 0 }}>Listing Type: </p>
+          <Select
+            key="listingType"
+            getPopupContainer={trigger => trigger.parentNode}
+            placeholder="Select Listing Type"
+            style={{ width: '15rem', paddingRight: '5px' }}
+            showSearch
+            defaultValue="Walmart"
+            onChange={this.handleListingType}
+          >
+            {currentSupplier !== 'Amazon' && <Option value='Amazon' key='amazon'>Amazon</Option>}
+            {currentSupplier !== 'Walmart' && <Option value='Walmart' key='walmart'>Walmart</Option>}
+          </Select>
 
           <Popconfirm
             disabled={!twoLevelDropshippingRows.length || fetching}
