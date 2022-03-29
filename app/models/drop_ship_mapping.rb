@@ -34,7 +34,7 @@ class DropShipMapping < ApplicationRecord
     return super.except('created_at', 'updated_at') if options[:nothing].presence
 
     if options[:email]
-      seller_sku = user.seller_skus.find_by(sku: "amazon_identifier")
+      seller_sku = user.seller_skus.find_by(sku: amazon_identifier)
       {
         is_two_step_shipping: is_two_step_shipping,
         sku: amazon_identifier,
