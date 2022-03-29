@@ -1,5 +1,5 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   include ::Api::V2::PendingPoIndicesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
@@ -400,23 +400,21 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def marked_as_arrived
     pending_po_index = PendingPoIndex.find_by_id(params[:pending_po_index_id])
+    pending_po_index_user = pending_po_index&.vendor&.user
     pending_po_index.update(received_at: DateTime.current) unless pending_po_index.nil?
     @arrived_pending_po_index = PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index_id: pending_po_index&.id, received_at: DateTime.current)
     if @arrived_pending_po_index.save!
-      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create! if pending_po_index_user.present?
       arrrived_units = pending_po_index.checked_in_units
       dashboard.update(arriving_shipment: dashboard.arriving_shipment + 1, arriving_unit: dashboard.arriving_unit + arrrived_units) 
-    
-      if current_user.affiliate_manager_id.present?
-        if current_user.id != current_user.affiliate_manager_id
-          update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.affiliate_manager_id)
+      if pending_po_index_user.affiliate_manager_id.present?
+        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+          update_dashboard_for_arrving_units_and_shipment(arrrived_units, pending_po_index_user.affiliate_manager_id)
         end
       end
-      if current_user.is_owner_warehouse
-        if pending_po_index.present?
-          if pending_po_index.vendor.user != current_user
-            update_dashboard_for_arrving_units_and_shipment(arrrived_units, pending_po_index.vendor.user.id)
-          end
+       if current_user.is_owner_warehouse
+        if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+          update_dashboard_for_arrving_units_and_shipment(arrrived_units, current_user.id)
         end
       end
     render json: { status: 200, message: "Add to Arrived" }

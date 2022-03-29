@@ -572,7 +572,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def destroy 
-    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first
     units = @work_order.loose_box ? @work_order.working_quantity : (@work_order.box_qty * @work_order.case_qty) * @work_order.ppo_bundle_quantity
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
@@ -581,7 +580,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
-      dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1) if @work_order.created_at.to_date == Date.current
       remove_units_and_shipment_for_received(units)
       unless ['DELETED', 'CANCELLED'].include? shipment.shipment_status
         result = updateshipment(shipment.id, @work_order.id, 0)
@@ -601,7 +599,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         end
       end
     else
-      dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
       remove_units_and_shipment_for_received(units)
     end
     @work_order.sync_back_workable_quantity
@@ -610,18 +607,20 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def remove_units_and_shipment_for_received(units)
-    if current_user.affiliate_manager_id.present?
-      if current_user.id != current_user.affiliate_manager_id
-        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
+    pending_po_index = @work_order.workable.pending_po_index
+    pending_po_index_user = pending_po_index.vendor.user
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
+    dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
+    if pending_po_index_user.affiliate_manager_id.present?
+      if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
         dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
       end
     end
-    if current_user.is_owner_warehouse && @work_order.pending_po_id.present?
-      pending_po_index_id = PendingPo.find_by_id(id: @work_order.id).pending_po_index_id
-      pending_po_index = PendingPoIndex.find_by_id(pending_po_index_id)
+    if current_user.is_owner_warehouse
       if pending_po_index.present?
-        if pending_po_index.vendor.user != current_user
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
+        if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
           dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
         end
       end

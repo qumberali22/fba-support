@@ -167,23 +167,22 @@ class Api::V2::InboundShipmentsController < ActionController::API
         work_order.location_item.destroy if work_order.location_item
         # render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
 
+
+        pending_po_index = work_order&.workable&.pending_po_index
+        pending_po_index_user = pending_po_index.vendor.user
         units = (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
-        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
         dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-        if current_user.affiliate_manager_id.present?
-          if current_user.id != current_user.affiliate_manager_id
-            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
+        if pending_po_index_user.affiliate_manager_id.present?
+          if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
             dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
           end
         end
-        if current_user.is_owner_warehouse && work_order.pending_po_id.present?
-          pending_po_index_id = PendingPo.find_by_id(id: work_order.id).pending_po_index_id
-          pending_po_index = PendingPoIndex.find_by_id(pending_po_index_id)
-          if pending_po_index.present?
-            if pending_po_index.vendor.user != current_user
-              dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
-              dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-            end
+        if current_user.is_owner_warehouse
+          if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
+            dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
           end
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order.as_json(current_user: current_user)}, status: 200
@@ -365,22 +364,21 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_orders.each do |work_order|
       units += (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity
     end
-    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
-    dashboard.update(in_progress_unit: (dashboard.in_progress_unit - units), in_progress_shipment: dashboard.in_progress_shipment - 1) 
-    if current_user.affiliate_manager_id.present?
-      if current_user.id != current_user.affiliate_manager_id
-        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
+    pending_po_index = inbound_shipment_item&.outbound_shipment&.workable&.pending_po_index
+    pending_po_index_user = pending_po_index&.vendor&.user
+
+    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
+    dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
+    if pending_po_index_user.affiliate_manager_id.present?
+      if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
         dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
       end
     end
-    if current_user.is_owner_warehouse && inbound_shipment_item.pending_po_id.present?
-      pending_po_index_id = PendingPo.find_by_id(id: inbound_shipment_item.id).pending_po_index_id
-      pending_po_index = PendingPoIndex.find_by_id(pending_po_index_id)
-      if pending_po_index.present?
-        if pending_po_index.vendor.user != current_user
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
-          dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
-        end
+    if current_user.is_owner_warehouse
+      if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
+        dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
       end
     end
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
@@ -549,24 +547,26 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
-      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
       units = 0
       shipment.inbound_shipment_items.each do |shipped|
         units += shipped.quantity_shipped  * shipment.outbound_shipments.last.ppo_bundle_quantity
       end
-      dashboard.update(shipped_shipment: dashboard.shipped_shipment + 1, shipped_unit: dashboard.shipped_unit + units)
-      if current_user.affiliate_manager_id.present?
-        if current_user.id != current_user.affiliate_manager_id
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
-          dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
+      pending_po_index = shipment&.outbound_shipments&.last&.workable&.pending_po_index
+      pending_po_index_user = shipment.user
+
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
+      dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
+      if pending_po_index_user.affiliate_manager_id.present?
+        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
+          dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
         end
       end
-      if current_user.is_owner_warehouse && shipment.pending_po_index_id.present?
-        pending_po_index = PendingPoIndex.find_by_id(shipment.pending_po_index_id)
+      if current_user.is_owner_warehouse
         if pending_po_index.present?
-          if pending_po_index.vendor.user != current_user
-            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
-            dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
+          if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
+            dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
           end
         end
       end
@@ -809,24 +809,26 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def un_assign_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
-    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first_or_create!
       units = 0
       shipment.inbound_shipment_items.each do |shipped|
         units += shipped.quantity_shipped  * shipped.outbound_shipments.last.ppo_bundle_quantity
       end
-      dashboard.update(in_progress_shipment: dashboard.in_progress_shipment - 1, in_progress_unit: dashboard.in_progress_unit - units)
-      if current_user.affiliate_manager_id.present?
-        if current_user.id != current_user.affiliate_manager_id
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.affiliate_manager_id).first
+      pending_po_index = shipment&.outbound_shipments&.last&.workable&.pending_po_index
+      pending_po_index_user = shipment.user
+
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
+      dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
+      if pending_po_index_user.affiliate_manager_id.present?
+        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
           dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
         end
       end
-      if current_user.is_owner_warehouse && shipment.pending_po_index_id.present?
-        pending_po_index = PendingPoIndex.find_by_id(shipment.pending_po_index_id)
+      if current_user.is_owner_warehouse
         if pending_po_index.present?
-          if pending_po_index.vendor.user != current_user
-            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index.vendor.user.id).first
-            dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, shipped_shipment: dashboard.in_progress_shipment - 1)
+          if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
+            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
+            dashboard.update(in_progress_unit: dashboard.in_progress_unit - units, in_progress_shipment: dashboard.in_progress_shipment - 1)
           end
         end
       end
