@@ -9,8 +9,8 @@ class Api::V2::StoresController < ActionController::API
       render json: {message: store.erros, success: false}, status: 422
     end
   end
-  #updating for a store /stores/1
-  def update
+  #updating for a store /stores
+  def update_store
     store = Store.find_by(user_id: current_user.id, aws_region: params[:aws_region])
     ((render json: {success: false, message: 'Store does not exsist'}, status: 422);return) unless store
     if store.update(store_params)
