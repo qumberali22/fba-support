@@ -18,7 +18,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
     },
     ifYouAreOnlySeller: {
       dontReprice: 70,
-      setMaximum: 71
+      setMaximum: 71,
     }
   },
   onlyBuyBox: {
@@ -40,7 +40,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
     },
     ifYouAreOnlySeller: {
       dontReprice: 72,
-      setMaximum: 73
+      setMaximum: 73,
     }
   },
   buyBoxThenLowest: {
@@ -63,7 +63,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
       },
       ifYouAreOnlySeller: {
         dontReprice: 74,
-        setMaximum: 75
+        setMaximum: 75,
       }
     },
     onlyLowest: {
@@ -85,7 +85,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
       },
       ifYouAreOnlySeller: {
         dontReprice: 76,
-        setMaximum: 77
+        setMaximum: 77,
       }
     }
   },
@@ -109,7 +109,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
       },
       ifYouAreOnlySeller: {
         dontReprice: 78,
-        setMaximum: 79
+        setMaximum: 79,
       }
     },
     onlyLowest: {
@@ -131,7 +131,7 @@ export const REPRICE_CHANGE_TREE_CODES = {
       },
       ifYouAreOnlySeller: {
         dontReprice: 80,
-        setMaximum: 81
+        setMaximum: 81,
       }
     }
   },
@@ -143,23 +143,9 @@ export const REPRICE_CHANGE_TREE_CODES = {
     },
     ifYouAreOnlySeller: {
       dontReprice: 82,
-      setMaximum: 83
+      setMaximum: 83,
     }
   },
-  productOutOfStockSetMaximum: 64,
-  setToMinimum: 65,
-  setToMaximum: 66,
-  setToMaximumForSleepMode: 67,
-  manualPriceChange: 68,
-  manualPriceChangeToMinimum: 69,
-  manualPriceInrement: 84,
-  manualPriceDecrement: 85,
-  matchBuyboxIfNotFound: 86,
-  decreasePriceIfSuppressed: 87,
-  priceIncreasedByBinarySearch: 88,
-  priceDecreasedByBinarySearch: 89,
-
-
 
   binarySearch: {
     productOutOfStockSetMaximum: 200,
@@ -168,20 +154,22 @@ export const REPRICE_CHANGE_TREE_CODES = {
     buyBoxWinner: {
       priceInRange: {
         lowerLimitLessThanUpperLimit: 203,
-        isPreviousBuyBoxWinner: 204,
+        isPreviousBuyBoxWinnerIncrement: 204,
         firstTimeRepricing: 205,
         decreasePriceIfSuppressedBuyBox: 210,
         simplyStopProcessing: 211
       },
-      priceNotInRange: 206
+      priceNotInRange: {
+        simplyStopProcessing: 206
+      }
     },
     notBuyBoxWinner: {
       priceInRange: {
-        repricingWhenCounterisNot0: 207
+        repricingWhenCounterisNot0Decrement: 207
       },
       priceNotInRange: {
-        isPreviousBuyBoxWinner: 208,
-        repricingWhenCounterisNot0: 209,
+        isPreviousBuyBoxWinnerDecrement: 208,
+        repricingWhenCounterisNot0SetToMin: 209,
         matchBuyboxIfNotFound: 212
       },
     },
@@ -195,19 +183,17 @@ export const REPRICE_CHANGE_TREE_CODES = {
     buyBoxWinner: {
       myOfferPriceEqualToMaximumSellPrice: 224,
       manualPriceIncrement: 225,
-
       newPriceValid: {
-        decreasePriceBuyBoxIsSuppressed: 229,
-        priceMatchingOldPrice: 230,
-      }
+        decreasePriceBuyBoxIsSuppressed: 233,
+        priceMatchingOldPrice: 234,
+
+      },
     },
     notBuyBoxWinner: {
       myOfferPriceToEqualMinimumSellPrice: {
         matchNextBestOfferPrice: 226,
         noNextBestOfferPrice: 231
       },
-
-
       manualPriceDecrement: 227,
       newPriceValid: {
         decreasePriceBuyBoxIsSuppressed: 229,
@@ -215,6 +201,20 @@ export const REPRICE_CHANGE_TREE_CODES = {
       }
     },
   },
+
+  productOutOfStockSetMaximum: 64,
+  setToMinimum: 65,
+  setToMaximum: 66,
+  setToMaximumForSleepMode: 67,
+  manualPriceChange: 68,
+  manualPriceChangeToMinimum: 69,
+  manualPriceIncrement: 84,
+  manualPriceDecrement: 85,
+  matchBuyboxIfNotFound: 86,
+  decreasePriceIfSuppressed: 87,
+  priceIncreasedByBinarySearch: 88,
+  priceDecreasedByBinarySearch: 89,
+  matchNextBestIfNoBuyBoxAtMin: 90,
 };
 
 const REPRICE_MAPPING = {
@@ -239,7 +239,7 @@ const REPRICE_MAPPING = {
   setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer',
   manualPriceChange: 'Manual price change on minimum and maximum price change',
   manualPriceChangeToMinimum: 'Change price to minimum to get buybox',
-  manualPriceInrement: 'Increase price to increase profit',
+  manualPriceIncrement: 'Increase price to increase profit',
   manualPriceDecrement: 'Decrease price to reachieve buybox',
   matchBuyboxIfNotFound: 'Match best price if buybox not found',
   decreasePriceIfSuppressed: 'Buybox suppressed, Decreasing price',
@@ -253,15 +253,18 @@ const REPRICE_MAPPING = {
   priceInRange: 'Your Offer Price is in range',
   priceNotInRange: 'Your Offer Price is not in range',
 
-  pendingPriceHistory: 'Price History is Pending',
+  pendingPriceHistory: 'Previous Price Change is in progress',
   buyBoxSuppressed: 'BuyBox is Suppressed',
   lowerLimitLessThanUpperLimit: 'Lower Limit is Less Than Upper Limit, Increase amount by binary search',
-  isPreviousBuyBoxWinner: 'You are a Previous BuyBox Winner, Increase by percentage',
+  isPreviousBuyBoxWinnerIncrement: 'You are a Previous BuyBox Winner, Increase by percentage',
+  isPreviousBuyBoxWinnerDecrement: 'You are a Previous BuyBox Winner, Decrease by percentage',
   firstTimeRepricing: 'First Time Product Repricing, Increase by percentage',
   decreasePriceIfSuppressedBuyBox: 'BuyBox is Suppressed, So decrease price by percentage',
 
   notBuyBoxWinner: 'You are not a buybox winner',
-  repricingWhenCounterisNot0: 'Repricing when counter is not 0',
+  repricingWhenCounterisNot0Decrement: 'If counter is not zero, decrement by binary search',
+  repricingWhenCounterisNot0SetToMin: 'If counter is not zero, set to minimum',
+  simplyStopProcessing: 'Stop Processing',
 
   // ******************************       UP-DOWN STRATEGY CODES        ******************************
 
@@ -271,10 +274,9 @@ const REPRICE_MAPPING = {
 
   strategyIsNotUpDown: 'Strategy is not Up-Down',
   myOfferPriceEqualToMaximumSellPrice: 'Your offer price is equals to maximum sell price',
-  manualPriceIncrement: "Increase price by percentage to increase profit",
   myOfferPriceToEqualMinimumSellPrice: 'Your Offer Price is equal to minimum sell price, Increase price by percentage',
   matchNextBestOfferPrice: 'Match Next Best Offer Price',
-  noNextBestOfferPrice: 'There is no best offer left',
+  noNextBestOfferPrice: 'There is no next best offer in range, stop processing',
   decreasePriceBuyBoxIsSuppressed: "Decrease Price To Achieve buybox",
   newPriceEqualToMyOfferPrice: "New Price of Product is equal to your offer price",
   priceMatchingOldPrice: "Current Price equals New Price, Stop Processing"
@@ -293,6 +295,7 @@ export const getChangeType = (obj, endValue) => {
         if (REPRICE_MAPPING[key] !== '') {
           return (`${REPRICE_MAPPING[key]} , ${childKey}`);
         }
+
         return childKey;
       }
     } else if (v === endValue) {
