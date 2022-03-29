@@ -225,7 +225,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
             package_type: 'parcel'
           }
         ],
-        service_id: serviceType === 'usps_priority' ? 684 : 683,
+        service_id: serviceType === 'usps_priority' ? 158 : 157,
         ship_date: selectedDate,
         label_size: '4x6',
         label_format: 'pdf'

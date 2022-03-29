@@ -434,7 +434,8 @@ class OrdersGrid extends React.Component {
       cellRendererFramework: (params) => {
         const data = params.data;
         const { labelUrl, returnLabelUrl, orderItems, id, isMissing, estimatedShipDate } = data;
-        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
+        const { supplierOrder } = data?.orderItems[0]
+        const days = moment(moment(supplierOrder.userDeliveryDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
           if(item.status === 'Cancelled') return false;
           else return true;
