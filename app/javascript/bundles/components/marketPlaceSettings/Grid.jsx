@@ -59,7 +59,7 @@ function Grid(props) {
 
       if (refresh_token) {
         fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
-          if (payload.success && amazon_enable_marketplace) {
+          if (payload?.success && amazon_enable_marketplace) {
             setAmazonToggled(true);
           }
           else {
