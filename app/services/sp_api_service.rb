@@ -20,7 +20,7 @@ class SpApiService
     end
   end
 
-  def get_assume_role(region)
+  def get_assume_role(region = 'us-east-1')
     result = Aws::STS::Client.new(
       region: region,
       credentials: Aws::Credentials.new(
