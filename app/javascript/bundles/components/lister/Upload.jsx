@@ -554,9 +554,20 @@ class UploadForm extends React.Component {
   }
 
   supplierChangeHandler = (value) => {
-    this.setState({ currentSupplier: value });
-    const { supplierFilter, setPageNum, getDataForGrid, currentUser } = this.props || {}
+    const { supplierFilter, setPageNum, getDataForGrid, currentUser, listingTypeFilter } = this.props || {}
     const { id } = currentUser || {}
+    const { currentListingType } = this.state;
+
+    if (value === 'Amazon' && currentListingType === 'Amazon') {
+      this.setState({ currentListingType: 'Walmart' });
+      listingTypeFilter('Walmart');
+    }
+    else if (value === 'Walmart' && currentListingType === 'Walmart') {
+      this.setState({ currentListingType: 'Amazon' });
+      listingTypeFilter('Amazon');
+    }
+
+    this.setState({ currentSupplier: value });
     supplierFilter(value)
     setPageNum(1)
     getDataForGrid(id)
@@ -616,9 +627,20 @@ class UploadForm extends React.Component {
   }
 
   handleListingType = (value) => {
-    this.setState({ currentListingType: value });
-    const { listingTypeFilter, setPageNum, getDataForGrid, currentUser } = this.props || {};
+    const { listingTypeFilter, setPageNum, getDataForGrid, currentUser, supplierFilter } = this.props || {};
     const { id } = currentUser || {};
+    const { currentSupplier } = this.state;
+
+    if (value === 'Amazon' && currentSupplier === 'Amazon') {
+      this.setState({ currentSupplier: 'Walmart' });
+      supplierFilter('Walmart');
+    }
+    else if (value === 'Walmart' && currentSupplier === 'Walmart') {
+      this.setState({ currentSupplier: 'Amazon' });
+      supplierFilter('Amazon');
+    }
+
+    this.setState({ currentListingType: value });
     listingTypeFilter(value);
     setPageNum(1);
     getDataForGrid(id);
@@ -628,7 +650,7 @@ class UploadForm extends React.Component {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentSupplier, currentListingType } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier } = this.state;
     const { getFieldDecorator } = form;
 
     const columnOptions = fileColumns?.map((column, index) => {
@@ -816,10 +838,10 @@ class UploadForm extends React.Component {
             placeholder="Select Supplier"
             style={{ width: '15rem', paddingRight: '5px' }}
             showSearch
-            defaultValue="Amazon"
+            value={currentSupplier}
             onChange={this.supplierChangeHandler}
           >
-            {suppliers_data.filter((item) => item.props.value !== currentListingType)}
+            {suppliers_data}
           </Select>
 
           <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 12px', padding: 0 }}>Listing Type: </p>
@@ -829,11 +851,11 @@ class UploadForm extends React.Component {
             placeholder="Select Listing Type"
             style={{ width: '15rem', paddingRight: '5px' }}
             showSearch
-            defaultValue="Walmart"
+            value={currentListingType}
             onChange={this.handleListingType}
           >
-            {currentSupplier !== 'Amazon' && <Option value='Amazon' key='amazon'>Amazon</Option>}
-            {currentSupplier !== 'Walmart' && <Option value='Walmart' key='walmart'>Walmart</Option>}
+            <Option value='Amazon' key='amazon'>Amazon</Option>
+            <Option value='Walmart' key='walmart'>Walmart</Option>
           </Select>
 
           <Popconfirm
