@@ -612,6 +612,14 @@ class UploadForm extends React.Component {
     updateVacationMode(cunsumer_key, vacationModeValue, "Enabled By User");
   }
 
+  handleListingType = (value) => {
+    const { listingTypeFilter, setPageNum, getDataForGrid, currentUser } = this.props || {};
+    const { id } = currentUser || {};
+    listingTypeFilter(value);
+    setPageNum(1);
+    getDataForGrid(id);
+  }
+
   render() {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
@@ -797,6 +805,35 @@ class UploadForm extends React.Component {
           </div>
         </div>
         <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
+          <Tooltip title='Select Supplier'>
+            <Select
+              key="supplier"
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder="Select Supplier"
+              style={{ width: '20rem', paddingRight: '5px' }}
+              showSearch
+              defaultValue="Amazon"
+              onChange={this.supplierChangeHandler}
+            >
+              {suppliers_data}
+            </Select>
+          </Tooltip>
+
+          <Tooltip title='Select Listing Type'>
+            <Select
+              key="listingType"
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder="Select Listing Type"
+              style={{ width: '20rem', paddingRight: '5px' }}
+              showSearch
+              defaultValue="Walmart"
+              onChange={this.handleListingType}
+            >
+              <Option value='Amazon' key='amazon'>Amazon</Option>
+              <Option value='Walmart' key='walmart'>Walmart</Option>
+            </Select>
+          </Tooltip>
+
           <Popconfirm
             disabled={!twoLevelDropshippingRows.length || fetching}
             placement="bottomLeft"
@@ -835,17 +872,6 @@ class UploadForm extends React.Component {
             </Tooltip>
           </Popconfirm>
 
-          <Select
-            key="supplier"
-            getPopupContainer={trigger => trigger.parentNode}
-            placeholder="Select Supplier"
-            style={{ width: '20rem', paddingRight: '5px' }}
-            showSearch
-            defaultValue="Amazon"
-            onChange={this.supplierChangeHandler}
-          >
-            {suppliers_data}
-          </Select>
           <Input
             suffix={
               <Tooltip title="Sku/Source Identifier/Destination Identifier">

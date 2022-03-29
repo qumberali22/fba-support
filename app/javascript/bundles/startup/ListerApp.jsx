@@ -74,7 +74,7 @@ class InvoicesApp extends React.Component {
               <div id='lister-tabs' style={{ height: '100%' }}>
                 <PageHeader
                   style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
-                  title={<div style={{ paddingLeft: 10 }}>Walmart</div>}
+                  title={<div style={{ paddingLeft: 10 }}>FBM</div>}
                   extra={
                     <div>
                       <Button.Group value='feed' onClick={(e) => this.setState({ activeTab: e.target.value })}>
