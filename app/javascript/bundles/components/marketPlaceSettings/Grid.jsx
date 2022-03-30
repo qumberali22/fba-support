@@ -7,6 +7,7 @@ function Grid(props) {
 
   const [informedMarketPlaceId, setInformedMarketPlaceId] = useState({ value: '', updated: false });
   const [informedMarketPlaceKey, setInformedMarketPlaceKey] = useState({ value: '', updated: false });
+  const [informedMarketPlaceStatus, setInformedMarketPlaceStatus] = useState(true);
 
   const [amazonListerVacationMode, setAmazonListerVacationMode] = useState({ original_value: true, current_value: true });
   const [amazonListerManualRefresher, setAmazonListerManualRefresher] = useState({ original_value: true, current_value: true });
@@ -44,7 +45,7 @@ function Grid(props) {
       const { marketPlacesData } = payload || {};
       const { amazon_settings, walmart_settings } = marketPlacesData || {};
       const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus } = amazon_settings || {};
-      const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key } = walmart_settings || {};
+      const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key, informed_status } = walmart_settings || {};
 
       setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
       setAmazonListerManualRefresher({ current_value: amazon_manual_refresher, original_value: amazon_manual_refresher });
@@ -56,6 +57,7 @@ function Grid(props) {
       setWalmartListerTwoStep({ current_value: walmart_two_level, original_value: walmart_two_level });
       setInformedMarketPlaceId({ value: marketplace_id, updated: false });
       setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
+      setInformedMarketPlaceStatus(informed_status);
 
       if (refresh_token) {
         fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
@@ -118,7 +120,7 @@ function Grid(props) {
     const { updateWalmartSettingDetails } = props || {};
 
     validateFieldsAndScroll((err, values) => {
-      if (!err) {
+      if (!informedMarketPlaceStatus || (!err && informedMarketPlaceStatus)) {
         const { informed_marketplace_id, informed_marketplace_key } = values;
         const walmart_data_hash = {
           user: { client_id: walmart_consumer_key, sale_support_user_id },
@@ -126,16 +128,17 @@ function Grid(props) {
           vacation_mode: { vacation_mode_status: walmartListerVacationMode.current_value, vacation_mode_reason: `Manual ${walmartListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
           manual_refresher: walmartListerManualRefresher.current_value,
           two_level: walmartListerTwoStep.current_value,
-          marketplace_id: informed_marketplace_id,
-          marketplace_key: informed_marketplace_key
+          marketplace_id: informed_marketplace_id || '',
+          marketplace_key: informed_marketplace_key || '',
+          informed_status: informedMarketPlaceStatus
         };
         updateWalmartSettingDetails(walmart_data_hash).then(({ payload } = {}) => {
           if (payload) {
             setWalmartListerVacationMode({ ...walmartListerVacationMode, original_value: walmartListerVacationMode.current_value });
             setWalmartListerManualRefresher({ ...walmartListerManualRefresher, original_value: walmartListerManualRefresher.current_value });
             setWalmartListerTwoStep({ ...walmartListerTwoStep, original_value: walmartListerTwoStep.current_value });
-            setInformedMarketPlaceId({ value: informed_marketplace_id, updated: false });
-            setInformedMarketPlaceKey({ value: informed_marketplace_key, updated: false });
+            informedMarketPlaceStatus && setInformedMarketPlaceId({ value: informed_marketplace_id, updated: false });
+            informedMarketPlaceStatus && setInformedMarketPlaceKey({ value: informed_marketplace_key, updated: false });
           }
         })
       }
@@ -305,7 +308,10 @@ function Grid(props) {
                     }
                   </div>
 
-                  <h5 style={{ margin: '40px 0px 15px' }}>INFORMED CREDENTIALS</h5>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', margin: '40px 0px 15px' }}>
+                    <h5>INFORMED CREDENTIALS</h5>
+                    <Switch style={{ marginLeft: 15 }} checked={informedMarketPlaceStatus} onClick={() => setInformedMarketPlaceStatus(!informedMarketPlaceStatus)} />
+                  </div>
                   <Form>
                     <Form.Item style={{ width: '100%', marginBottom: 18 }}>
                       {getFieldDecorator('informed_marketplace_id', {
@@ -314,7 +320,7 @@ function Grid(props) {
                       })(
                         <Input
                           style={{ width: '100%' }}
-                          disabled={!walmartToggled}
+                          disabled={!walmartToggled || !informedMarketPlaceStatus}
                           placeholder='Please Enter Informed Marketplace Id'
                           addonBefore={<div style={{ width: 165 }}>Informed Marketplace Id:</div>}
                           onChange={({ target }) => target.value != (informedMarketPlaceId.value || '') ? setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: true }) : setInformedMarketPlaceId({ ...informedMarketPlaceId, updated: false })}
@@ -328,7 +334,7 @@ function Grid(props) {
                       })(
                         <Input
                           style={{ width: '100%' }}
-                          disabled={!walmartToggled}
+                          disabled={!walmartToggled || !informedMarketPlaceStatus}
                           placeholder='Please Enter Informed Marketplace Key'
                           addonBefore={<div style={{ width: 165 }}>Informed Marketplace Key:</div>}
                           onChange={({ target }) => target.value != (informedMarketPlaceKey.value || '') ? setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: true }) : setInformedMarketPlaceKey({ ...informedMarketPlaceKey, updated: false })}
