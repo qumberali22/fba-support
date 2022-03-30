@@ -144,6 +144,11 @@ class CreditCardsGrid extends React.Component {
         field: 'blocked',
         width: 80,
         cellRenderer: ({ value }) => value ? 'Blocked' : 'Active'
+      }, {
+        headerName: 'Blocked Reason',
+        field: 'blockedReason',
+        width: 150,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
       },
       ]
     },
