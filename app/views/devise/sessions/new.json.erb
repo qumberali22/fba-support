@@ -1,3 +1,5 @@
-{
-  user: <%= @current_user.as_json %>
-}
+<% if current_user %>
+  { "success": <%= true %>, current_user: "<%= current_user %>" }
+<% else %>
+  { "success": <%= false %>, errors: "Sign in required" }
+<% end %>

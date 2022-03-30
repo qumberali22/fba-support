@@ -212,10 +212,7 @@ Rails.application.routes.draw do
 
       resources :stores do
         member do
-          post  :add_market_places_for_store
-        end
-        collection do
-          post :update_store
+          post :add_market_places_for_store
         end
       end
       resources :seller_skus do

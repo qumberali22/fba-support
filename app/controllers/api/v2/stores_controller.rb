@@ -14,7 +14,7 @@ class Api::V2::StoresController < ActionController::API
   end
 
   def update
-    store = Store.find_by(user_id: current_user.id, aws_region: params[:aws_region])
+    store = Store.find_by(id: params[:id])
     ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store
     if store.update(store_params)
       render json: { store: store, message: 'Updated Sccessful', success: true }, status: 200
@@ -23,7 +23,6 @@ class Api::V2::StoresController < ActionController::API
     end
   end
 
-  #now creating the marketplaces for a store /stores/1
   def add_market_places_for_store
     store = Store.find_by(id: params[:id])
     ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store

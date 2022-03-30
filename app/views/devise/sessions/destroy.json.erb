@@ -1,5 +1,0 @@
-<% if resource.errors.messages.presence %>
-  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
-<% else %>
- { "message": "Signed Out Successfully!", "success": <%= true %> }
-<% end %>

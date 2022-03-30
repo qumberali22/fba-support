@@ -1,5 +1,5 @@
 <% if resource.errors.messages.presence %>
   { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
 <% else %>
- { "message": "Confirmation Email Sent Successfully!", "success": <%= true %> }
+  { "message": "Confirmation Email Sent Successfully!", "success": <%= true %> }
 <% end %>
