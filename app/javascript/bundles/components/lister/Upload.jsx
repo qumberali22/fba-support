@@ -652,6 +652,7 @@ class UploadForm extends React.Component {
     const { id, walmart_consumer_key: client_id } = currentUser || {};
     const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier } = this.state;
     const { getFieldDecorator } = form;
+    const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
 
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
@@ -830,96 +831,89 @@ class UploadForm extends React.Component {
             </div>
           </div>
         </div>
-        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
-          <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 2px', padding: 0 }}>Supplier: </p>
-          <Select
-            key="supplier"
-            getPopupContainer={trigger => trigger.parentNode}
-            placeholder="Select Supplier"
-            style={{ width: '15rem', paddingRight: '5px' }}
-            showSearch
-            value={currentSupplier}
-            onChange={this.supplierChangeHandler}
-          >
-            {suppliers_data}
-          </Select>
-
-          <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 12px', padding: 0 }}>Listing Type: </p>
-          <Select
-            key="listingType"
-            getPopupContainer={trigger => trigger.parentNode}
-            placeholder="Select Listing Type"
-            style={{ width: '15rem', paddingRight: '5px' }}
-            showSearch
-            value={currentListingType}
-            onChange={this.handleListingType}
-          >
-            <Option value='Amazon' key='amazon'>Amazon</Option>
-            <Option value='Walmart' key='walmart'>Walmart</Option>
-          </Select>
-
-          <Popconfirm
-            disabled={!twoLevelDropshippingRows.length || fetching}
-            placement="bottomLeft"
-            title="Are You Sure you want to enable warehouse Shipping"
-            okText='Yes'
-            cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
-          >
-            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
-              <Button
-                type="primary"
-                style={{ marginRight: '0.4rem' }}
-                disabled={!twoLevelDropshippingRows.length || fetching}
-              >
-                Enable 2-STEP Shipping
-              </Button>
-            </Tooltip>
-          </Popconfirm>
-
-          <Popconfirm
-            disabled={!twoLevelDropshippingRows.length || fetching}
-            placement="bottomLeft"
-            title="Are You Sure you want to disable warehouse Shipping"
-            okText='Yes'
-            cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
-          >
-            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
-              <Button
-                type="primary"
-                style={{ marginRight: '0.4rem' }}
-                disabled={!twoLevelDropshippingRows.length || fetching}
-              >
-                Disable 2-STEP Shipping
-              </Button>
-            </Tooltip>
-          </Popconfirm>
-
-          <Input
-            suffix={
-              <Tooltip title="Sku/Source Identifier/Destination Identifier">
-                <Icon type="question-circle" />
-              </Tooltip>
-            }
-            placeholder="Search Keyword"
-            style={{ width: '20rem', marginRight: '5px' }}
-            onChange={(e) => {
-              e.persist();
-              this.setKeywordFilter(e)
-            }}
-          />
-          <Tooltip title="Export as xlsx">
-            <Button
-              type="primary"
-              style={{ marginRight: '11px' }}
-              loading={loadingExportButton}
-              onClick={() => this.exportRecordsHandler()}
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ marginLeft: '10px'}}>
+            <Button.Group style={{marginRight: '10px'}} value='Amazon' onClick={(e) => this.handleListingType(e.target.value)}>
+              <Button style={currentListingType === 'Amazon' ? activeStyle : {}} value='Amazon'>Amazon</Button>
+              <Button style={currentListingType === 'Walmart' ? activeStyle : {}} value='Walmart'>Walmart</Button>
+            </Button.Group>
+          </div>
+          <div style={{marginTop: '5px', display: 'flex'}}>
+            <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 2px', padding: 0 }}>Supplier: </p>
+            <Select
+              key="supplier"
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder="Select Supplier"
+              style={{ width: '15rem', paddingRight: '5px' }}
+              showSearch
+              value={currentSupplier}
+              onChange={this.supplierChangeHandler}
             >
-              Export Listing
-            </Button>
+              {suppliers_data}
+            </Select>
+            <Popconfirm
+              disabled={!twoLevelDropshippingRows.length || fetching}
+              placement="bottomLeft"
+              title="Are You Sure you want to enable warehouse Shipping"
+              okText='Yes'
+              cancelText='No'
+              onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
+            >
+              <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+                <Button
+                  type="primary"
+                  style={{ marginRight: '0.4rem' }}
+                  disabled={!twoLevelDropshippingRows.length || fetching}
+                >
+                  Enable 2-STEP Shipping
+                </Button>
+              </Tooltip>
+            </Popconfirm>
 
-          </Tooltip>
+            <Popconfirm
+              disabled={!twoLevelDropshippingRows.length || fetching}
+              placement="bottomLeft"
+              title="Are You Sure you want to disable warehouse Shipping"
+              okText='Yes'
+              cancelText='No'
+              onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
+            >
+              <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+                <Button
+                  type="primary"
+                  style={{ marginRight: '0.4rem' }}
+                  disabled={!twoLevelDropshippingRows.length || fetching}
+                >
+                  Disable 2-STEP Shipping
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+
+            <Input
+              suffix={
+                <Tooltip title="Sku/Source Identifier/Destination Identifier">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              placeholder="Search Keyword"
+              style={{ width: '20rem', marginRight: '5px' }}
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e)
+              }}
+            />
+            <Tooltip title="Export as xlsx">
+              <Button
+                type="primary"
+                style={{ marginRight: '11px' }}
+                loading={loadingExportButton}
+                onClick={() => this.exportRecordsHandler()}
+              >
+                Export Listing
+              </Button>
+
+            </Tooltip>
+          </div>
         </div>
         <div style={{ height: `calc(100% - 54px - 32px - 196px - ${fileList?.length ? '30px' : '0px'})`, margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>
