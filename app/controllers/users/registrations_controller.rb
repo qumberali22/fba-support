@@ -32,11 +32,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
     else
       clean_up_passwords resource
       set_minimum_password_length
-      respond_with resource
       return
     end
-    response = { success: true, message: 'Signed Up Successfully!'}
-    (render json: response)
   end
 
   # GET /resource/edit
