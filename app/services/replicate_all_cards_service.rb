@@ -28,7 +28,6 @@ class ReplicateAllCardsService
           }
           url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
           result = send_request(url, 'post', payloads, {}, 'affiliates', affiliate)
-          affiliate.update(with_new_qb_account: true) if result[:code] == 200
           qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
         end
       rescue => e

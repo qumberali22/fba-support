@@ -7,7 +7,7 @@ namespace :pay_invoices do
     invoices_hash = []
     users.each do |user|
       invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
-      qb_creds, c_name = user.with_new_qb_account ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
+      qb_creds, c_name = user.affiliate_manager.master_shipment_enabled ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
