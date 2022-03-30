@@ -19,6 +19,7 @@ class Api::V2::VendorAsinsController < ActionController::API
       user = User.find_by(email: email) if email.present?
       ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
       vendorasin = Vendorasin.find_by(asin: params['asin'])
+      ((render json: { success: false, message: 'ASIN not found in database!' }, status: 422);return) if vendorasin.nil?
 
       (render json: { success: true, email: email, asin: params['asin'], dimensions: {
         item_length: vendorasin.packagelength.to_f,
