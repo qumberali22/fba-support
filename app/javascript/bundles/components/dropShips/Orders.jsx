@@ -170,6 +170,18 @@ class Orders extends Component {
       }
     },
     {
+      headerName: 'Packaging Fee',
+      field: 'packagingFee',
+      width: 150,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Two Step Shipping Fee',
+      field: 'shippingFee',
+      width: 150,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
       headerName: 'Source Order',
       children: [
         {
