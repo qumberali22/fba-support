@@ -144,6 +144,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       new_qty = work_order.workable_quantity
       shipping_quantity = work_order.workable_quantity
     end
+
     if result[:status]
       result = updateshipment(inbound_shipment.id, params[:stage_id], shipping_quantity)
       if result[:status]
@@ -181,7 +182,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
 
     ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == true
-    
+
     shipments = []
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
@@ -491,9 +492,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
       ((render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200);return)
     end
+
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
-    
     if shipment.user.declined_invoices_present? and !(shipment.user.is_owner_repricer?) and !(shipment.user.email == 'andrtlinn@gmail.com')
       UserMailer.notify_recieving_blocked(shipment.user).deliver_now
       ((render json: {success: false, message: "Shipment cannot be marked as shipped because of declined payments for Shipment Invoices!"}, status: 422);return)
@@ -727,7 +728,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def un_assign_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
-    
+
     shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
     render json: {success: true, message: "Locations have been released!"}, status: 200
   end

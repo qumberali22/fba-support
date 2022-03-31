@@ -192,7 +192,6 @@ class Api::V2::PendingPosController < ActionController::API
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
-
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
@@ -207,6 +206,7 @@ class Api::V2::PendingPosController < ActionController::API
       else
         units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
+        
         if pending_po.save
           if box_qty > 0 && case_qty > 0
             begin
