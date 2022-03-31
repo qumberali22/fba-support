@@ -585,8 +585,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         if result[:status]
           result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
           if result[:status]
-            # dashboard.recieved_shipment -= in_shipment_quantity.to_i
-            # dashboard.in_progress_unit -= in_shipment_quantity.to_i
             shipment_item.quantity_shipped = new_qty
             shipment_item.save
             shipment_item.destroy if new_qty <= 0
