@@ -37,6 +37,13 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def archive_all
+    shipment_invoices = ShipmentInvoice.where(id: params[:ids])
+    count = shipment_invoices.update_all(archived: true)
+    response = { status: 200, message: "#{count} Invoice(s) archived successfully!", success: true }
+    render json: response
+  end
+
   def update
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     @shipment_invoice.update(shipment_invoice_params)
