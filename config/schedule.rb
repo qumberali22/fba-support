@@ -210,9 +210,9 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :production
-  end
+  # every 1.hour do
+  #   rake "drop_ship:fill_sqs_queue", :environment => :production
+  # end
 
   every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", environment: :production
