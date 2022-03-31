@@ -77,14 +77,14 @@ class DropShipAndAOCombinedApp extends Component {
 
   tabChanges = (tab) => {
     const { walmart_consumer_key, walmart_secret_key } = this.props?.currentUser || {};
-    if (tab === 'Lister' && (!walmart_consumer_key || !walmart_secret_key)) {
-      notification.info({
-        message: 'Please Enter Walmart Credentials',
-        top: 65
-      });
-    }
+    // if (tab === 'Lister') {
+    //   notification.info({
+    //     message: 'Please Enter Walmart Credentials',
+    //     top: 65
+    //   });
+    // }
 
-    this.setState({ currentComponent: (tab === 'Lister' && (!walmart_consumer_key || !walmart_secret_key)) ? 'Settings' : tab });
+    this.setState({ currentComponent: tab });
   }
 
   render() {
@@ -107,7 +107,7 @@ class DropShipAndAOCombinedApp extends Component {
           } key="Walmart" id='walmart' style={{ height: (currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
             {currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
           </TabPane>
-          <TabPane tab="Lister" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
+          <TabPane tab="Create Listings HERE!" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
             {currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
           </TabPane>
           <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px' }}>

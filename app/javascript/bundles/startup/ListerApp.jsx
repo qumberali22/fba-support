@@ -74,7 +74,7 @@ class InvoicesApp extends React.Component {
               <div id='lister-tabs' style={{ height: '100%' }}>
                 <PageHeader
                   style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
-                  title={<div style={{ paddingLeft: 10 }}>FBM</div>}
+                  title={<div style={{ paddingLeft: 5 }}>PLEASE USE THIS PAGE TO CREATE LISTINGS FOR AMAZON OR/AND WALMART!</div>}
                   extra={
                     <div>
                       <Button.Group value='feed' onClick={(e) => this.setState({ activeTab: e.target.value })}>
@@ -88,7 +88,8 @@ class InvoicesApp extends React.Component {
                     </div>
                   }
                 />
-                <div style={{ height: "calc(100% - 43px)" }}>
+                <div>(To create listings, you need to add the URL for the listing you want to create on Amazon or Walmart. Download sample file)</div>
+                <div style={{ height: "calc(100% - 70px)" }}>
                   {this.getContainer()}
                 </div>
               </div>

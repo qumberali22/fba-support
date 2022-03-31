@@ -798,7 +798,7 @@ class UploadForm extends React.Component {
                             icon='upload'
                             onClick={this.handleSubmit}
                             type="primary">
-                            Upload Walmart File
+                            Upload File
                           </Button>
                         </Form.Item>
                       </div>
