@@ -1,5 +1,6 @@
 <% if resource.errors.messages.presence %>
-  { "success": <%= false %>, "message": "<%= resource.errors.messages.to_s %>" }, <% response.status = 422 %>
+  <% response.status = 422 %>
+  { "success": <%= false %>, "message": "<%= resource.errors.messages.to_s %>" }
 <% else %>
   { "message": "Password Changed Successfully.", "success": <%= true %> }
 <% end %>

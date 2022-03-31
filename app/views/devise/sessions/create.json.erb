@@ -1,5 +1,6 @@
 <% if resource.errors.messages.presence %>
-  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }, <% response.status = 422 %>
+  <% response.status = 422 %>
+  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
 <% else %>
   { "jwt": "<%= request.env['warden-jwt_auth.token'] %>", "message": "Signed In Successfully!", "success": <%= true %> }
 <% end %>

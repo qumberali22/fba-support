@@ -1,5 +1,6 @@
 <% if resource.errors.messages.presence %>
-  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }, <% response.status = 422 %>
+  <% response.status = 422 %>
+  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
 <% else %>
   { "jwt": "<%= JWT.encode({ jti: resource.jti }, ENV['jwt_secret_key']) %>", "success": <%= true %> }
 <% end %>
