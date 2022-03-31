@@ -6,8 +6,8 @@ const { Text } = Typography;
 import axios from 'axios';
 
 import configureStore from '../store/dropShipStore';
-import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
-import DropShipsGridContainer from '../containers/dropShip/dropShipsGridContainer';
+// import UploadDropShipContainer from '../containers/dropShip/uploadDropShipContainer';
+// import DropShipsGridContainer from '../containers/dropShip/dropShipsGridContainer';
 import OrdersDropShip from '../containers/dropShip/ordersDropShipContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
@@ -24,18 +24,18 @@ const { TabPane } = Tabs;
 class DropShipApp extends Component {
 
   state = {
-    activeTab: 'Upload'
+    activeTab: 'Orders'
   }
 
   getContainer = () => {
     const { activeTab } = this.state;
-    if (activeTab === 'Products') return <DropShipsGridContainer {...this.props} key='1' />;
-    if (activeTab === 'Orders') return <OrdersDropShip {...this.props} key='2' />;
-    if (activeTab === 'Upload') return <UploadDropShipContainer {...this.props} key='3' />;
+    // if (activeTab === 'Products') return <DropShipsGridContainer {...this.props} key='1' />;
+    // if (activeTab === 'Orders') return <OrdersDropShip {...this.props} key='2' />;
+    // if (activeTab === 'Upload') return <UploadDropShipContainer {...this.props} key='3' />;
   }
 
   render() {
-    const { activeTab, isAuthorizationModalEnable, reason } = this.state;
+    const { activeTab } = this.state;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
     return (
       <Provider store={configureStore(this.props)}>
@@ -44,19 +44,20 @@ class DropShipApp extends Component {
             <div id='dropShip-tabs' style={{ height: '100%' }}>
               <PageHeader
                 style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
-                title={<div style={{ paddingLeft: 10 }}>FBM</div>}
+                title={<div style={{ paddingLeft: 10 }}>FBM Orders</div>}
                 extra={
                   <div> 
                     <Button.Group onClick={(e) => this.setState({ activeTab: e.target.value })}>
-                      <Button style={activeTab === 'Products' ? activeStyle : {}} value="Products">Listings</Button>
-                      <Button style={activeTab === 'Orders' ? activeStyle : {}} value="Orders">Orders</Button>
-                      <Button style={activeTab === 'Upload' ? activeStyle : {}} value="Upload">Product Research</Button>
+                      {/* <Button style={activeTab === 'Products' ? activeStyle : {}} value="Products">Listings</Button> */}
+                      {/* <Button style={activeTab === 'Orders' ? activeStyle : {}} value="Orders">Orders</Button> */}
+                      {/* <Button style={activeTab === 'Upload' ? activeStyle : {}} value="Upload">Product Research</Button> */}
                     </Button.Group>
                   </div>
                 }
               />
               <div style={{ height: "calc(100% - 56px)" }}>
-                {this.getContainer()}
+                {/* {this.getContainer()} */}
+                <OrdersDropShip {...this.props} />
               </div>
             </div>
           </Switch>
