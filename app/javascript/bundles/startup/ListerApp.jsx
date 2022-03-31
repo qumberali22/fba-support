@@ -52,15 +52,15 @@ class InvoicesApp extends React.Component {
         window.location = "https://www.sales.support/react/catalog_jobs"
       }
     }
-    else if (walmart_consumer_key && walmart_secret_key) {
+    else {
       if (activeTab === 'feed') return <InvoicesContainer key='1' />;
       if (activeTab === 'profitable_matches') return <ProfitableMatches key='2' />;
       if (activeTab === 'restricted_brands') return <RestrictedBrands key='4' />;
     }
-    else {
-      window.location = "https://sales.support/profile#edit-walmart-credentials"
-      // window.location = "http://localhost:3000/profile#edit-walmart-credentials"
-    }
+    // else {
+    //   window.location = "https://sales.support/profile#edit-walmart-credentials"
+    //   // window.location = "http://localhost:3000/profile#edit-walmart-credentials"
+    // }
   }
 
   render() {
