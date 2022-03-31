@@ -12,7 +12,7 @@ class ManageRequestedInvoicesService
       begin
         url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{invoice.qb_charge_id}")
         c_name = if invoice.instance_of('ShipmentInvoice')
-                   user.affiliate_manager.master_shipment_enabled ? 'affiliates' : 'dd_llc'
+                   user&.affiliate_manager&.master_shipment_enabled ? 'affiliates' : 'dd_llc'
                  else
                    'dd_llc'
                  end
@@ -37,7 +37,7 @@ class ManageRequestedInvoicesService
     invoice_successful = false
     # payment_sources = invoice.user.all_sources.select{|source| source.id != current_charge.source.id && source.object != "bank_account"}
     qb_creds, c_name = if invoice.instance_of('ShipmentInvoice')
-                         user.affiliate_manager.master_shipment_enabled ? [invoice.user.affiliate_qb, 'affiliates'] : [invoice.user.dd_llc, 'dd_llc']
+                         user&.affiliate_manager&.master_shipment_enabled ? [invoice.user.affiliate_qb, 'affiliates'] : [invoice.user.dd_llc, 'dd_llc']
                        else
                          [invoice.user.dd_llc, 'dd_llc']
                        end
