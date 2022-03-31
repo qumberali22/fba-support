@@ -50,6 +50,8 @@
 
 class OutboundShipment < ApplicationRecord
     belongs_to :workable, polymorphic: true
+    has_one :self_reference, class_name: 'OutboundShipment', foreign_key: :id
+    has_one :workable_pending_po, through: :self_reference, source: :workable, source_type: 'PendingPo'
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all

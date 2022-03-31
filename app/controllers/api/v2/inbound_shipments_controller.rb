@@ -547,29 +547,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
-      units = 0
-      shipment.inbound_shipment_items.each do |shipped|
-        units += shipped.quantity_shipped  * shipment.outbound_shipments.last.ppo_bundle_quantity
-      end
-      pending_po_index = shipment&.outbound_shipments&.last&.workable&.pending_po_index
-      pending_po_index_user = shipment.user
-
-      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
-      dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-      if pending_po_index_user.affiliate_manager_id.present?
-        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
-          dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-        end
-      end
-      if current_user.is_owner_warehouse
-        if pending_po_index.present?
-          if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
-            dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
-            dashboard.update(in_progress_unit: dashboard.in_progress_unit + units, in_progress_shipment: dashboard.in_progress_shipment + 1)
-          end
-        end
-      end
+      shipped_units_and_shipments_for_release_location(shipment)
       shipment.shipment_locations.update(inbound_shipment_id: nil, assigned_by: nil)
       ((render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200);return)
     end
@@ -583,6 +561,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
       user = shipment.user
+      shipped_units_and_shipments_for_release_location(shipment)
       sku_count = shipment.inbound_shipment_items.count
       total_units = shipment.inbound_shipment_items.sum(:quantity_shipped)
       shipment.generate_invoice
@@ -595,6 +574,35 @@ class Api::V2::InboundShipmentsController < ActionController::API
       render json: {success: false, message: response[:error].to_s}, status: 422
     end
   end
+
+
+  def shipped_units_and_shipments_for_release_location(shipment)
+    units = 0
+    shipment.inbound_shipment_items.each do |shipped|
+      units += shipped.quantity_shipped  * shipment.outbound_shipments.last.ppo_bundle_quantity
+    end
+    pending_po_index = shipment&.outbound_shipments&.last&.workable&.pending_po_index
+    pending_po_index_user = shipment.user
+    if pending_po_index_user.present?
+      dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
+      dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
+      if pending_po_index_user.affiliate_manager_id.present?
+        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
+          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
+          dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
+        end
+      end
+    end
+    if current_user.is_owner_warehouse
+      if current_user.role_id == 3 && shipment.generated_by_id == current_user.id && shipment.generated_by_id != shipment.user_id
+        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: current_user.id).first
+        dashboard.update(shipped_unit: dashboard.shipped_unit + units, shipped_shipment: dashboard.shipped_shipment + 1)
+      end
+    end
+  end
+
+
+
 
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
