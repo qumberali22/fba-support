@@ -357,7 +357,7 @@ export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue,
 }
 
 
-export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) => {
+export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
   const { height, dimenstion_unit, length, weight, weight_unit, width } = dimensions || {};
 
   dispatch({ type: 'EDIT_DIMENSIONS_REQUEST' })
@@ -367,9 +367,9 @@ export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) 
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/shipping_analyzer/update_dimensions`,
     data: {
-
       sku,
-      client_id,
+      email,
+      marketplace: "Walmart",
       dimensions: {
         item_length: length,
         length_unit: dimenstion_unit,
