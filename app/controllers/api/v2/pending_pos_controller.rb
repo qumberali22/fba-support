@@ -222,27 +222,9 @@ class Api::V2::PendingPosController < ActionController::API
           end
         end
       end
-      pending_po_index_user = pending_po&.pending_po_index.vendor.user
-      calculate_and_add_units_for_received(pending_po_index_user.id, units)
-      if pending_po_index_user.affiliate_manager_id.present?
-        if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
-          calculate_and_add_units_for_received(pending_po_index_user.affiliate_manager_id, units)
-        end
-      end
-      if current_user.is_owner_warehouse
-        pending_po_index = pending_po.pending_po_index
-        if pending_po&.pending_po_index&.company_address_id == current_user.is_owner_warehouse.id
-          calculate_and_add_units_for_received(current_user.id, units)
-        end
-      end
       ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
-  end
-
-  def calculate_and_add_units_for_received(user_id, units)
-    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: user_id).first_or_create!
-    dashboard.update(recieved_unit: dashboard.recieved_unit + units, recieved_shipment: dashboard.recieved_shipment + 1)
   end
 
   def map_filters(filters_hash)

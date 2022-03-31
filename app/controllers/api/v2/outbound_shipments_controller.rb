@@ -572,7 +572,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def destroy 
-    units = @work_order.loose_box ? @work_order.working_quantity : (@work_order.box_qty * @work_order.case_qty) * @work_order.ppo_bundle_quantity
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless ['WORKING', 'DELETED', 'CANCELLED'].include? shipment.shipment_status
@@ -580,7 +579,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
-      remove_units_and_shipment_for_received(units)
       unless ['DELETED', 'CANCELLED'].include? shipment.shipment_status
         result = updateshipment(shipment.id, @work_order.id, 0)
         if result[:status]
@@ -598,33 +596,10 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           ((render json: {success: false, message: "Failed to update the quantity of shipment item. Reason: #{result[:msg]}"}, status: 422);return)
         end
       end
-    else
-      remove_units_and_shipment_for_received(units)
     end
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
-  end
-
-  def remove_units_and_shipment_for_received(units)
-    pending_po_index = @work_order.workable.pending_po_index
-    pending_po_index_user = pending_po_index.vendor.user
-    dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.id).first_or_create!
-    dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
-    if pending_po_index_user.affiliate_manager_id.present?
-      if pending_po_index_user.id != pending_po_index_user.affiliate_manager_id
-        dashboard = Dashboard.where(dashboard_date: Date.current, user_id: pending_po_index_user.affiliate_manager_id).first
-        dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
-      end
-    end
-    if current_user.is_owner_warehouse
-      if pending_po_index.present?
-        if pending_po_index.company_address_id == current_user.is_owner_warehouse.id
-          dashboard = Dashboard.where(dashboard_date: Date.current, user_id: curren_user.id).first
-          dashboard.update(recieved_unit: dashboard.recieved_unit - units, recieved_shipment: dashboard.recieved_shipment - 1)
-        end
-      end
-    end
   end
 
   def remove_from_belt
