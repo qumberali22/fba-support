@@ -192,6 +192,7 @@ class Api::V2::PendingPosController < ActionController::API
       if loose_box && (working_qty > 0)
         units = (working_qty * pending_po.bundle_quantity.to_i)
         pending_po.received_quantity = pending_po.received_quantity + units
+
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%Y-%m-%d").to_s if exp_date
@@ -200,6 +201,8 @@ class Api::V2::PendingPosController < ActionController::API
             work_order = pending_po.work_orders.create({working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: po_name, order_id: order_id})
           end
           location.add_items_by_work_order(work_order, units) if (seller_sku.sku_status != "OK") && location
+          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
+          return
         end
       else
         units = ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
@@ -220,9 +223,10 @@ class Api::V2::PendingPosController < ActionController::API
               last_out_bound.save
             end
           end
+          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
+          return
         end
       end
-      ((render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200); return)
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
   end

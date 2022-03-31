@@ -571,7 +571,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Reset Completed Successfully!"}, status: 200
   end
 
-  def destroy 
+  def destroy
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless ['WORKING', 'DELETED', 'CANCELLED'].include? shipment.shipment_status
@@ -579,6 +579,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
+      
       unless ['DELETED', 'CANCELLED'].include? shipment.shipment_status
         result = updateshipment(shipment.id, @work_order.id, 0)
         if result[:status]

@@ -401,7 +401,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def marked_as_arrived
     pending_po_index = PendingPoIndex.find_by_id(params[:pending_po_index_id])
     pending_po_index.update(received_at: DateTime.current) unless pending_po_index.nil?
-    @arrived_pending_po_index = PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index_id: pending_po_index&.id, received_at: DateTime.current)
+
+    PendingPoIndexArrived.create(tracking_number: params[:tracking_number], user_id: params[:user_id], pending_po_index_id: pending_po_index&.id, received_at: DateTime.current)
     render json: { status: 200, message: "Add to Arrived" }
   end
 
