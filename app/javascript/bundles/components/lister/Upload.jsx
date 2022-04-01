@@ -307,6 +307,12 @@ class UploadForm extends React.Component {
       }
     },
     {
+      headerName: 'Bundle Quantity',
+      field: 'custom_bundle_quantity',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Source Price',
       field: 'source_price',
       width: 120,
