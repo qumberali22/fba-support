@@ -7,6 +7,7 @@ class Api::V2::StoresController < ActionController::API
   def create
     store = Store.create(store_params)
     if store.update(user_id: current_user.id)
+      SwitchUserToSpService.new(store).refresh_token
       render json: { store: store, success: true }, status: 200
     else
       render json: { message: store.erros, success: false }, status: 422
@@ -42,7 +43,6 @@ class Api::V2::StoresController < ActionController::API
   def store_params
     params.require(:store).permit(
       :aws_region,
-      :refresh_token,
       :name,
       :seller_id,
       :auth_token

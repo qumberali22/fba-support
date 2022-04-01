@@ -25,7 +25,7 @@ class SwitchUserToSpService < SpApiService
         "developerId": ENV["DEVELOPER_ID"],
         "mwsAuthToken": @store.user.mws_access_token
       })
-      url  = "#{@base_url}/authorization/v1/authorizationCode"
+      url = "#{@base_url}/authorization/v1/authorizationCode"
       response = signed_request(url, request_parameters, "GET", credentials, access_token)
       response["payload"].try(:[], "authorizationCode").nil? ? response : response["payload"].try(:[], "authorizationCode")
     rescue => e
@@ -41,7 +41,7 @@ class SwitchUserToSpService < SpApiService
       response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
       response = JSON.parse(response.body)
       @store.update(refresh_token: response["refresh_token"])
-      @user.update_refresh_token_over_lister
+      @store.user.update_refresh_token_over_lister
       puts "Refresh Token----------------------"
       puts "Refresh Token has been generated--------"
     rescue => e
