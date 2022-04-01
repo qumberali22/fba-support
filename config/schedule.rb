@@ -186,7 +186,7 @@ when 'production'
     runner "UserStatWorker.perform_async()", :environment => :production
   end
 
-  every 2.hour do
+  every 1.hour do
     runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
   end
 

@@ -1,12 +1,11 @@
 class DashboardCalculationsForUnitsService
 
   def initialize(user_id = nil, date = nil)
-    @users = user_id.nil? ? User.all.uniq : User.where(id: user_id)
+    @users = user_id.nil? ? User.where.not(role_id: 5).uniq : User.where(id: user_id)
     @date = date.nil? ? Date.current : date
   end
 
   def stats_for_dashboard
-      Dashboard.all.delete_all
       @users.each do |user|
       arriving_units_and_shipment(user)
       received_units_and_shipment(user)
