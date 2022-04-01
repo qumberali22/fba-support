@@ -313,6 +313,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
+      headerName: 'Refreshed At',
+      field: 'refreshed_at',
+      width: 120,
+      cellRenderer: ({ value }) => value ? moment(value).utc().format('DD, MMM YYYY, h A') : 'N/A'
+    },
+    {
       headerName: 'Source Price',
       field: 'source_price',
       width: 120,
