@@ -437,7 +437,7 @@ class OrdersGrid extends React.Component {
         const { supplierOrder } = data?.orderItems[0]
         const days = moment(moment(supplierOrder.userDeliveryDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
-          if(item.status === 'Cancelled') return false;
+          if(['Cancelled', 'Canceled'].includes(item.status)) return false;
           else return true;
         })
         return (
@@ -523,7 +523,7 @@ class OrdersGrid extends React.Component {
     const { orderItems, isReturned, isMissing, warehouse } = params.data;
     const { status } = orderItems[0];
     let data;
-    if (status === 'Cancelled' && !isReturned) {
+    if ( ['Cancelled', 'Canceled'].includes(status) && !isReturned) {
       data = { background: '#ffa39e' };
     }
     if (isMissing) {

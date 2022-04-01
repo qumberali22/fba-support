@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
@@ -25,7 +25,17 @@ class Orders extends Component {
 
   componentDidMount() {
     const { getOrders, getSupplierSetting } = this.props
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returns } = payload.combined_stats;
+      if (returns > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+    })
     getSupplierSetting();
   }
 
@@ -83,6 +93,80 @@ class Orders extends Component {
     })
   }
 
+  getRowStyle = (params) => {
+    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    if ( status === 'Canceled' && !returnLabelUrl && warehouseId ) { // Upgrade
+      return { background: '#ffa39e' };
+    }
+    return { background: 'white' };
+  };
+
+  uploadFileProps = {
+    name: "file",
+    accept: "image/*,.pdf",
+    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+    headers: {
+      authorization: "authorization-text",
+    },
+  };
+
+  getBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
+  uploadFile = (event, id) => {
+    const { updateOrder, getOrders } = this.props;
+    const file = event.file;
+    Promise.all([
+      this.getBase64(file)
+    ]).then(([buffer]) => {
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const s3Bucket = new AWS.S3({
+        region: "us-west-2",
+        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
+        secretAccessKey: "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"
+      });
+      const params = {
+        Key: file.name,
+        Body: bufferToUploadonS3,
+        Bucket: 'shipping-calculator-labels',
+        ContentType: file.type,
+        ACL: "public-read",
+      };
+      s3Bucket.putObject(params)
+        .send((err) => {
+          if (err) {
+            notification.error({
+              message: 'Uploading Label FAILED',
+              description: 'Uploading Label Failed',
+              top: 65
+            });
+          } else {
+            notification.success({
+              message: 'Label Upload Successfully',
+              description: 'Label Upload Successfully',
+              top: 65
+            });
+            const fileUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
+            updateOrder({id, returnLabelUrl: fileUrl}).then(() => {
+              getOrders();
+            });
+          }
+        });
+    })
+  };
+  
   columnDefinition = [
     {
       headerName: 'Amazon',
@@ -435,7 +519,9 @@ class Orders extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { order: { returnLabelUrl, warehouseId, id }, status } = data;
         const { userDeliveryDate } = data?.supplierOrder || {};
+        const isUploadEnable = status === 'Canceled' && warehouseId ? true : false;
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
             <Tooltip title={ data.supplierOrderId ? 'Edit Source Order Details' : 'Mark Fulfilled By VA'}>
@@ -459,6 +545,38 @@ class Orders extends Component {
             </Tooltip>
             :
             <></>
+          }
+          {returnLabelUrl ?
+            <Tooltip title='Download Amazon Return Label'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => window.open(returnLabelUrl)}
+              >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> 
+              </Button>
+            </Tooltip>
+            : ""
+          }
+          {isUploadEnable ?
+            <Upload
+              fileList={[]}
+              onChange={(e) => this.uploadFile(e, id)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title='Upload Amazon Return Label'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                >
+                  <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip>
+            </Upload>
+            : ""
           }
           </div>
         )
@@ -629,6 +747,7 @@ class Orders extends Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle} 
                 />
               </div>
             </Spin>
