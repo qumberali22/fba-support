@@ -112,7 +112,7 @@ class DashboardCalculationsForUnitsService
       in_progress_units = 0
       in_progress_shipments = 0
       if user.is_owner_warehouse
-        inbound_shipments = InboundShipment.where("Date(updated_at) = ?", Date.today).where(generated_by_id: user.workers.ids << user.id, shipment_status: "WORKING").where.not(user_id: user.id)
+        inbound_shipments = InboundShipment.where(generated_by_id: user.workers.ids << user.id, shipment_status: "WORKING").where.not(user_id: user.id)
         units = 0
         inbound_shipments.each do |shipment|
           shipment.inbound_shipment_items.each do |shipment_item|
