@@ -37,6 +37,21 @@ class Api::V2::StoresController < ActionController::API
     end
   end
 
+  def authorization_for_marketplaces_using_sp_api
+    store = Store.find_by(id: params[:id])
+    ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store
+    service = SpApiService.new
+    access_token = service.get_access_token(store.refresh_token)
+    credentials = service.get_assume_role
+    url = "#{ENV["SP_API_BASE_URL"]}/sellers/v1/marketplaceParticipations"
+    response = service.signed_request(url, nil, "GET", credentials, access_token)
+    if response.present?
+      render json: { authorized_market_places: response, success: true }, status: 200
+    else
+      render json: { errors: response["errors"].map{|e| e["message"]}.join(", "), success: false }, status: 422
+    end
+  end
+
   private
 
   def store_params
