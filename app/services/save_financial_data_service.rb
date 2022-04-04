@@ -415,6 +415,8 @@ class SaveFinancialDataService < BaseService
       charge_components = charge_components.is_a?(Array) ? charge_components : [charge_components]
 
       charge_components.each do |charge_component|
+        next if charge_component.nil?
+
         item_tax_withheld[:amount] = item_tax_withheld[:amount].to_f + charge_component.dig('ChargeAmount', 'CurrencyAmount').to_f
         item_tax_withheld['currency_code'] = charge_component.dig('ChargeAmount', 'CurrencyCode')
       end
