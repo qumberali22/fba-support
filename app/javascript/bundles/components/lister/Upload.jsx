@@ -37,12 +37,10 @@ class UploadForm extends React.Component {
   }
 
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus, fetchAndUpdateAccountManualRefreshingStatus } = this.props || {};
+    const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
     const { id, cunsumer_key, walmart_consumer_key: client_id } = currentUser || {};
     getDataForGrid(id);
     getSuppliers();
-    getVacationStatus(cunsumer_key)
-    fetchAndUpdateAccountManualRefreshingStatus({ client_id, is_updated: false });
   }
 
   checkMultipleFileSelection = (file) => {
@@ -311,6 +309,12 @@ class UploadForm extends React.Component {
       field: 'custom_bundle_quantity',
       width: 120,
       cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Refreshed At',
+      field: 'supplier_refresh_time',
+      width: 150,
+      cellRenderer: ({ value }) => value ? moment(value).format('DD, MMM YYYY, h A') : 'N/A'
     },
     {
       headerName: 'Source Price',
