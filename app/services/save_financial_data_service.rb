@@ -411,7 +411,7 @@ class SaveFinancialDataService < BaseService
       item_tax_withheld = {}
       item_tax_withheld[:amount_type] = tax_withheld_component['TaxCollectionModel']
       taxes_withheld = tax_withheld_component['TaxesWithheld']
-      charge_components = taxes_withheld["ChargeComponent"]
+      charge_components = taxes_withheld.try('ChargeComponent')
       charge_components = charge_components.is_a?(Array) ? charge_components : [charge_components]
 
       charge_components.each do |charge_component|
