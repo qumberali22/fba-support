@@ -79,7 +79,7 @@ class Api::V2::PosController < ActionController::API
       po.save
     end
     SyncPoInformationInVendor.new.perform(vendor_id)
-    PoRefreshWorker.perform_async(vendor_id)
+    PoRefreshWorker.new.perform_async(vendor_id)
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
   end
 
