@@ -1,7 +1,7 @@
 class PoRefreshService
   def initialize(vendor_id, emails)
     @vendor = Vendor.find_by(id: vendor_id)
-    @emails = emails
+    @emails = emails.nil? ? @vendor.user.email : emails
   end
 
   def refresh_current_po
