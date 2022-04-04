@@ -1,15 +1,16 @@
 import React from "react";
 import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification, Switch, Form, Statistic } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { isEmpty, round, find } from 'lodash';
+import _, { isEmpty, round, find } from 'lodash';
 
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
-import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
-import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm.jsx';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm.jsx';
 import ScheduledFeedJob from './ScheduledFeedJob.jsx';
 import FeedJobModal from './FeedJobModal.jsx';
 import IpiStorageInfoModal from './IpiStorageInfoModal.jsx';
 import ShippedQuantityErrorModal from './ShippedQuantityErrorModal.jsx';
+import EmailPromptModal from './EmailPromptModal';
 
 import { exportAsXlsx } from '../../../../actions/utils/export';
 import PurchaseOrdersSummaryGrid from '../../customComponents/PurchaseOrdersSummaryGrid.jsx';
@@ -80,11 +81,12 @@ class Grid extends React.Component {
     isIpiStorageModalVisible: false,
     isShippedQuantityErrorModalVisible: false,
     shippedQuantityErrors: [],
-    lastRefreshedAt: null
+    lastRefreshedAt: null,
+    isEmailPromptModalVisible: false
   }
 
   componentDidMount() {
-    const queryString = location.pathname;
+    const queryString = window.location.pathname;
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
@@ -1597,13 +1599,6 @@ class Grid extends React.Component {
     }
   }
 
-  handleRefreshAllPoItems = () => {
-    const { refreshAllPoItems, vendorId } = this.props;
-    refreshAllPoItems({ vendorId }).then((last_refreshed_at) => {
-      last_refreshed_at && this.setState({ lastRefreshedAt: last_refreshed_at });
-    });
-  }
-
   handleDelete = () => {
     const { selectedItems, clearSelectedItems } = this.props;
     const purchaseOrderItemIds = selectedItems.map(({ poItem }) => poItem.id);
@@ -1819,8 +1814,8 @@ class Grid extends React.Component {
         last_updated_at
       } = {}
     } = this.props || {};
-    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation } = this.props || {};
-    const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors, lastRefreshedAt } = this.state;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName, reOrderSuggestionDays, fetchingIpiStorageInformation, refreshAllPoItems, vendorId } = this.props || {};
+    const { isIpiStorageModalVisible, isShippedQuantityErrorModalVisible, shippedQuantityErrors, lastRefreshedAt, isEmailPromptModalVisible } = this.state;
 
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -1920,7 +1915,7 @@ class Grid extends React.Component {
                 <Button
                   key='9'
                   type='primary'
-                  onClick={this.handleRefreshAllPoItems}
+                  onClick={() => this.setState({ isEmailPromptModalVisible: true })}
                   disabled={!(purchaseOrders.length) || moment().diff(moment(lastRefreshedAt), 'hours') < 2}
                   icon='reload'>
                   Refresh All
@@ -2052,6 +2047,18 @@ class Grid extends React.Component {
               {...this.props}
               continuePOConfirmation={() => this.setState({ isShippedQuantityErrorModalVisible: false, isFeedModalVisible: true })}
             />
+
+            <EmailPromptModal
+              isModalVisible={isEmailPromptModalVisible}
+              closeModal={() => this.setState({ isEmailPromptModalVisible: false })}
+              attachEmails={(emails) => {
+                refreshAllPoItems({ vendorId, emails }).then((last_refreshed_at) => {
+                  last_refreshed_at && this.setState({ lastRefreshedAt: last_refreshed_at, isEmailPromptModalVisible: false });
+                });
+              }}
+              {...this.props}
+            />
+
           </div>
         </div>
       </div>

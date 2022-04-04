@@ -15,7 +15,7 @@ import {
 } from "antd";
 import { AgGridReact } from "ag-grid-react";
 import { find, findIndex } from "lodash";
-import AddressForm from "./AddressForm";
+import AddressForm from "./AddressForm.jsx";
 import axios from 'axios';
 
 import Resizer from "react-image-file-resizer";

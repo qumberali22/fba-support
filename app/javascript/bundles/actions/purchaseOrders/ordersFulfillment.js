@@ -14,8 +14,8 @@ export const getOrders = () => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     if (data) {
-      const { fulfillments, count: total, returnCounts } = data || {};
-      return dispatch({ type: 'FETCHING_ORDERS_FULFILLMENT_SUCCESS', payload: { fulfillments, total, returnCounts } });
+      const { fulfillments, count: total, returnCounts, dueTodayCount } = data || {};
+      return dispatch({ type: 'FETCHING_ORDERS_FULFILLMENT_SUCCESS', payload: { fulfillments, total, returnCounts, dueTodayCount } });
     }
   }).catch((error) => {
     notification.error({
@@ -79,6 +79,30 @@ export const updateOrder = (reqData) => (dispatch, getState) => {
   });
 };
 
+export const markMissing = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARKING_ORDERS_MISSIN_REQUEST' });
+  return axios({
+    method: 'PATCH',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-as-missing`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      return dispatch({ type: 'MARKING_ORDERS_MISSIN_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    dispatch({ type: 'MARKING_ORDERS_MISSIN_FAILED' });
+    return { payload: { message, success } };
+  });
+};
+
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
@@ -97,6 +121,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     country: warehouseCountry,
     phoneNo: warehousePhoneNo
   } = reqData.warehouse;
+  let nameData = warehouseName.split(" ");
+  let warehouseLastName = nameData[nameData.length - 1];
+  let warehouseFirstName = warehouseName.replace(` ${warehouseLastName}`, "");
   let {
     name: sourceName,
     address1: sourceAddress1,
@@ -184,13 +211,15 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         },
         from_location: {
           company: null,
-          first_name: warehouseName,
+          first_name: warehouseFirstName,
+          last_name: warehouseLastName,
           address1: warehouseAddress1,
           address2: warehouseAddress2,
           city: warehouseCity,
           state: warehouseState,
           country: 'US',
-          postal_code: warehousePostalCode
+          postal_code: warehousePostalCode,
+          phone: warehousePhoneNo
         },
         parcels: [
           {
@@ -201,7 +230,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
             package_type: 'parcel'
           }
         ],
-        service_id: serviceType === 'usps_priority' ? 684 : 683,
+        service_id: serviceType === 'usps_priority' ? 158 : 157,
         ship_date: selectedDate,
         label_size: '4x6',
         label_format: 'pdf'

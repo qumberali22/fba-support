@@ -89,15 +89,15 @@
 #
 # Indexes
 #
-#  index_vendorasins_on_asin                (asin) UNIQUE
-#  index_vendorasins_on_brand_id            (brand_id)
-#  index_vendorasins_on_ean                 (ean)
-#  index_vendorasins_on_isbn                (isbn)
-#  index_vendorasins_on_mpn                 (mpn)
-#  index_vendorasins_on_product_groups_id   (product_groups_id)
-#  index_vendorasins_on_product_type_id     (product_type_id)
-#  index_vendorasins_on_ranked_category_id  (ranked_category_id)
-#  index_vendorasins_on_upc                 (upc)
+#  index_vendorasins_on_asin_and_marketplace_id  (asin,marketplace_id) UNIQUE
+#  index_vendorasins_on_brand_id                 (brand_id)
+#  index_vendorasins_on_ean                      (ean)
+#  index_vendorasins_on_isbn                     (isbn)
+#  index_vendorasins_on_mpn                      (mpn)
+#  index_vendorasins_on_product_groups_id        (product_groups_id)
+#  index_vendorasins_on_product_type_id          (product_type_id)
+#  index_vendorasins_on_ranked_category_id       (ranked_category_id)
+#  index_vendorasins_on_upc                      (upc)
 #
 
 require 'test_helper'

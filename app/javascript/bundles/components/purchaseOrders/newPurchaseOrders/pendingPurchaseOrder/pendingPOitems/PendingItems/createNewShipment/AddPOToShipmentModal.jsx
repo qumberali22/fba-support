@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
 import { Modal, PageHeader, Spin, Tag, Tooltip, Button, Icon, Input, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import _ from 'lodash';
 
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [

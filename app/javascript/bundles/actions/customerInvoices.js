@@ -9,7 +9,7 @@ export const clearUpdatedRow = () => (dispatch) => {
 }
 
 export const updateInvoice = (id, field, value) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
+  dispatch({ type: 'CUSTOMER_INVOICES_UPDATE_INVOICE_REQUEST' });
   const shipment_invoice = {
     [field]: value
   };
@@ -22,14 +22,14 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { status, shipment_invoice } = data;
     if (status === 200) {
-      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
+      return dispatch({ type: 'CUSTOMER_INVOICES_UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     notification.error({
       message: 'UPDATE_INVOICE',
       description: 'Invoice not updated successfully',
       top: 65
     });
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_UPDATE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE_INVOICE',
@@ -37,7 +37,7 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_UPDATE_INVOICE_FAILED' });
   });
 }
 
@@ -213,8 +213,8 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
 }
 
-export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
-  dispatch({ type: 'DOWNLOAD_INVOICE_REQUEST' });
+export const downloadInvoice = (invoiceId, { companyAddressObj, companyName, companyLogo }) => (dispatch, getState) => {
+  dispatch({ type: 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_REQUEST' });
 
   return axios({
     method: 'get',
@@ -225,10 +225,13 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
     downloadCustomerInvoice({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
+      chargeList: shipment_invoice.preparation_charges || [],
+      companyAddressObj,
+      companyName,
+      companyLogo
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
@@ -237,12 +240,12 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_FAILED' });
   });
 };
 
-export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState) => {
-  dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
+export const approveInvoice = (invoiceId, approval_date, { companyAddressObj, companyName, companyLogo }) => (dispatch, getState) => {
+  dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_REQUEST' });
   return axios({
     method: 'get',
     url: `/api/v2/invoices/${invoiceId}`
@@ -252,7 +255,10 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
     let [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
+      chargeList: shipment_invoice.preparation_charges || [],
+      companyAddressObj,
+      companyName,
+      companyLogo
     });
 
     if (shipment_invoice.current_default_source_bank === false) {
@@ -292,10 +298,10 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
           top: 65
         });
 
-        return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+        return dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_FAILED' });
       }
 
-      return dispatch({ type: 'APPROVE_INVOICE_SUCCESS' });
+      return dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_SUCCESS' });
     }).catch((error) => {
       notification['error']({
         placement: 'bottomRight',
@@ -304,7 +310,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
         top: 65
       });
 
-      return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+      return dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_FAILED' });
     });
 
   }).catch((error) => {
@@ -315,12 +321,12 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
       top: 65
     });
 
-    return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_APPROVE_INVOICE_FAILED' });
   });
 };
 
 export const unapproveInvoice = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'UNAPPROVE_INVOICE_REQUEST' });
+  dispatch({ type: 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_REQUEST' });
 
   return axios({
     method: 'post',
@@ -334,10 +340,10 @@ export const unapproveInvoice = (invoiceId) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+      return dispatch({ type: 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_FAILED' });
     }
 
-    return dispatch({ type: 'UNAPPROVE_INVOICE_SUCCESS' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
@@ -346,7 +352,7 @@ export const unapproveInvoice = (invoiceId) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+    return dispatch({ type: 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_FAILED' });
   });
 }
 

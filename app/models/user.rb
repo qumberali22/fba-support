@@ -95,6 +95,7 @@
 #  pdf_image_url                         :text(65535)
 #  return_order_items                    :integer          default(0)
 #  labels_generated_count                :integer
+#  two_step_shipping_status              :boolean
 #
 # Indexes
 #
@@ -116,7 +117,7 @@ class User < ApplicationRecord
   belongs_to :subscription
 
   has_one :own_information
-
+  has_many :dashboards
   has_many :qb_subscriptions
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
@@ -183,6 +184,8 @@ class User < ApplicationRecord
   has_many :file_uploads
   has_many :generated_shipments, class_name: "InboundShipment", foreign_key: "generated_by_id"
   has_many :qb_accounts
+  has_many :stores
+  has_many :amz_marketplaces, through: :stores
 
   scope :affiliate_managers, -> { where(is_affiliate_manager: true) }
   scope :active_users, -> { where(active: true) }
@@ -205,11 +208,7 @@ class User < ApplicationRecord
   before_update :update_email_over_auto_ordering
 
   def qb_credentials
-    if with_new_qb_account
-      [qb_accounts.find_or_create_by(name: 'ss_new_jersey_inc'), "ss_new_jersey_inc"]
-    else
-      [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
-    end
+    [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
   end
 
   def distro
@@ -222,6 +221,10 @@ class User < ApplicationRecord
 
   def dd_llc
     qb_accounts.find_by(name: "dd_llc")
+  end
+
+  def affiliate_qb
+    qb_accounts.find_by(name: 'affiliates')
   end
 
   def ss_new_jersey_inc
@@ -389,6 +392,7 @@ class User < ApplicationRecord
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
         hash[:owner_worker] = owner_worker?
+        hash[:two_step_shipping_status] = two_step_shipping_status
       end
       if options[:set_stats]
         hash[:qb_plan] = qb_subscription&.qb_plan
@@ -859,6 +863,21 @@ class User < ApplicationRecord
       end
     else
       return true
+    end
+  end
+
+  def update_refresh_token_over_lister
+    if (refresh_token_changed?) and Rails.env.production?
+      payload = {
+        sales_support_user_id: id,
+        refresh_token: refresh_token
+      }
+      response = HTTParty.post(ENV["LISTER_APP_URL"] + "/api/sp_api_refresh_token", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+      if response.parsed_response["success"]
+        return true
+      else
+        errors.add(:base, response.parsed_response["message"])
+      end
     end
   end
 

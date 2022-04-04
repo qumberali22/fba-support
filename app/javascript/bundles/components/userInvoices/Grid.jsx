@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -50,9 +50,17 @@ class Grid extends React.Component {
   }
 
   handleDownloadInvoice = (invoiceId) => {
-    const { downloadInvoice } = this.props;
+    const { downloadInvoice, getShipmentInvoiceSettingDetails, current_user: { pdf_image_url } = {}, convertImgToBase64 } = this.props || {};
+    getShipmentInvoiceSettingDetails().then(({ affiliate_address }) => {
+      const { title, address_line_1, address_line_2, city, state_or_province, zipcode, country } = affiliate_address || {};
+      let companyAddressObj = { address_line_1, address_line_2, city, state_or_province, zipcode, country };
+      !affiliate_address && (companyAddressObj = null);
 
-    downloadInvoice(invoiceId);
+      let img64;
+      convertImgToBase64(pdf_image_url, (base_url) => { img64 = base_url }).then(() => {
+        downloadInvoice(invoiceId, { companyAddressObj, companyName: title, companyLogo: img64 });
+      })
+    });
   }
 
   columnDefinitions = [
@@ -120,13 +128,13 @@ class Grid extends React.Component {
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Approval Date',
       field: 'approval_date',
       width: 200,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
+    }, {
       headerName: 'Actions',
       width: 70,
       sortable: false,
@@ -134,15 +142,15 @@ class Grid extends React.Component {
       cellRendererFramework: ({ data }) => {
         const { id } = data;
         return (
-          <div style={{textAlign:'center'}}>
+          <div style={{ textAlign: 'center' }}>
             <Tooltip title='Download invoice'>
               <Button
-                style={{width:35,marginRight:5}}
+                style={{ width: 35, marginRight: 5 }}
                 size='small'
                 onClick={() => {
                   this.handleDownloadInvoice(id);
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
@@ -161,7 +169,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getUserInvoices,setPageNumber } = this.props;
+    const { getUserInvoices, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getUserInvoices();
   }
@@ -207,7 +215,10 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { pagination, total_records, invoices,fetching } = this.props;
+    const { affiliateAccountSettings, userInvoices } = this.props || {};
+    const { pagination, total_records, invoices, fetching } = userInvoices || {};
+    const { convertingImageToBase64 } = affiliateAccountSettings || {};
+
     return (
       <div id='mainDivForUserInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -217,7 +228,7 @@ class Grid extends React.Component {
             <Input key='1' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        <Spin tip='Loading...' spinning={fetching || convertingImageToBase64}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}

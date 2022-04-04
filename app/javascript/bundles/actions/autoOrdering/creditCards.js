@@ -22,7 +22,7 @@ export const getCreditCards = () => (dispatch, getState) => {
       description: error.message || 'Fetching Data Failed',
       top: 65
     })
-    dispatch({ type: 'FETCHING_CREDIT_CARD_FALSE' })
+    dispatch({ type: 'FETCHING_CREDIT_CARD_FAILED' })
     return { error }
   })
 }
@@ -49,7 +49,7 @@ export const getAssociatedCreditCards = () => (dispatch, getState) => {
       description: error.message || 'Fetching Data Failed',
       top: 65
     })
-    dispatch({ type: 'FETCHING_CREDIT_CARD_FALSE' })
+    dispatch({ type: 'FETCHING_CREDIT_CARD_FAILED' })
     return { error }
   })
 }
@@ -192,7 +192,7 @@ export const getAddresses = () => (dispatch, getState) => {
       description: error.message || 'Fetching Data Failed',
       top: 65
     })
-    dispatch({ type: 'FETCHING_ADDRESS_FALSE' })
+    dispatch({ type: 'FETCHING_ADDRESS_FAILED' })
     return { error }
   })
 }

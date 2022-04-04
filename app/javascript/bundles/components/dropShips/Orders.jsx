@@ -1,10 +1,10 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
 import { round, extend } from 'lodash';
-import VAProcessingForm from './VAProcessingForm';
+import VAProcessingForm from './VAProcessingForm.jsx';
 import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/aoStatus'
 
 const { RangePicker } = DatePicker;
@@ -16,11 +16,26 @@ class Orders extends Component {
     status: {},
     isVAModalVisible: false,
     activeOrder: null,
+    isUserDeliveryDateModalVisible: false,
+    userDeliveryDateFormData: {
+      userDeliveryDate: moment().utc(),
+      trackingId: ''
+    }
   }
 
   componentDidMount() {
     const { getOrders, getSupplierSetting } = this.props
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returns } = payload.combined_stats;
+      if (returns > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0
+        });
+      }
+    })
     getSupplierSetting();
   }
 
@@ -45,7 +60,7 @@ class Orders extends Component {
 
   handleDropDownChange = (value, id) => {
     const { updateOrderItem, getOrders } = this.props;
-    updateOrderItem({ id, status: value }).then(({ payload }) => {
+    updateOrderItem({ id, orderStatus: value }).then(({ payload }) => {
       const { success } = payload || {};
       if (success) {
         getOrders()
@@ -78,6 +93,80 @@ class Orders extends Component {
     })
   }
 
+  getRowStyle = (params) => {
+    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    if ( status === 'Canceled' && !returnLabelUrl && warehouseId ) { // Upgrade
+      return { background: '#ffa39e' };
+    }
+    return { background: 'white' };
+  };
+
+  uploadFileProps = {
+    name: "file",
+    accept: "image/*,.pdf",
+    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+    headers: {
+      authorization: "authorization-text",
+    },
+  };
+
+  getBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
+  uploadFile = (event, id) => {
+    const { updateOrder, getOrders } = this.props;
+    const file = event.file;
+    Promise.all([
+      this.getBase64(file)
+    ]).then(([buffer]) => {
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const s3Bucket = new AWS.S3({
+        region: "us-west-2",
+        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
+        secretAccessKey: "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"
+      });
+      const params = {
+        Key: file.name,
+        Body: bufferToUploadonS3,
+        Bucket: 'shipping-calculator-labels',
+        ContentType: file.type,
+        ACL: "public-read",
+      };
+      s3Bucket.putObject(params)
+        .send((err) => {
+          if (err) {
+            notification.error({
+              message: 'Uploading Label FAILED',
+              description: 'Uploading Label Failed',
+              top: 65
+            });
+          } else {
+            notification.success({
+              message: 'Label Upload Successfully',
+              description: 'Label Upload Successfully',
+              top: 65
+            });
+            const fileUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
+            updateOrder({id, returnLabelUrl: fileUrl}).then(() => {
+              getOrders();
+            });
+          }
+        });
+    })
+  };
+  
   columnDefinition = [
     {
       headerName: 'Amazon',
@@ -165,6 +254,18 @@ class Orders extends Component {
       }
     },
     {
+      headerName: 'Packaging Fee',
+      field: 'packagingFee',
+      width: 150,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Two Step Shipping Fee',
+      field: 'shippingFee',
+      width: 150,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
       headerName: 'Source Order',
       children: [
         {
@@ -200,78 +301,95 @@ class Orders extends Component {
     },
     {
       headerName: 'Ship To',
-      children: [{
-          headerName: 'Name',
+      children: [
+        {
+          headerName: 'Sale Support Id',
+          field: 'order.ssId',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { ssId } = params.data?.order;
+            return (
+              <div >
+                {ssId ? ssId : "N/A"}
+              </div>
+            )
+          }
+        },
+        {
+          headerName: 'First Name',
           field: 'orders.warehouse.name',
           width: 170,
           cellRendererFramework: (params) => {
             const { warehouseId, warehouse, sourceOrderAddress, ssId } = params.data?.order;
-            const  name = warehouseId ? ssId ? `${ssId}_${warehouse?.name}` : warehouse?.name : sourceOrderAddress?.name;
+            let { name: customerName } = sourceOrderAddress || {};
+            const name = customerName ? customerName : "N/A";
             return (
               <div >
                 {name}
               </div>
             )
           }
-        }, {
-          headerName: 'Sale Support Id',
-          field: 'order.ssId',
-          width: 100,
+        },
+        {
+          headerName: 'Last Name',
+          field: 'orders.warehouse.name',
+          width: 170,
           cellRendererFramework: (params) => {
-            const { warehouseId, ssId } = params.data?.order;
+            const { ssId } = params.data?.order;
             return (
               <div >
-                {warehouseId && ssId ? ssId : "N/A"}
+                {ssId ? ssId : "N/A"}
               </div>
             )
           }
-        }, 
-    {
-        headerName: 'Line 1',
-        field: 'order.warehouse.address1',
-        width: 100,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-          const  address1 = warehouseId ? warehouse?.address1 : sourceOrderAddress?.address1;
-          return <span>{address1}</span>         
+        },
+        {
+          headerName: 'Line 1',
+          field: 'order.warehouse.address1',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const address1 = warehouseId ? warehouse?.address1 : sourceOrderAddress?.address1;
+            return <span>{address1}</span>
+          }
+        }, {
+          headerName: 'Line 2',
+          field: 'order.warehouse.address2',
+          width: 100,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const address2 = warehouseId ? warehouse?.address2 : sourceOrderAddress?.address2;
+            return <span>{address2 ? address2 : "N/A"}</span>
+          }
+        }, {
+          headerName: 'Zip Code',
+          field: 'order.warehouse.postalCode',
+          width: 80,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const postalCode = warehouseId ? warehouse?.postalCode : sourceOrderAddress?.postalCode;
+            return <span>{postalCode}</span>
+          }
+        }, {
+          headerName: 'City',
+          field: 'order.warehouse.city',
+          width: 90,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const city = warehouseId ? warehouse?.city : sourceOrderAddress?.city;
+            return <span>{city}</span>
+          }
+        }, {
+          headerName: 'State',
+          field: 'order.warehouse.state',
+          width: 70,
+          cellRendererFramework: (params) => {
+            const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
+            const state = warehouseId ? warehouse?.state : sourceOrderAddress?.state;
+            return <span>{state}</span>
+          }
         }
-      }, {
-        headerName: 'Line 2',
-        field: 'order.warehouse.address2',
-        width: 100,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-          const  address2 = warehouseId ? warehouse?.address2 : sourceOrderAddress?.address2;
-          return <span>{address2 ? address2 : "N/A"}</span>         
-        }
-      }, {
-        headerName: 'Zip Code',
-        field: 'order.warehouse.postalCode',
-        width: 80,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-          const  postalCode = warehouseId ? warehouse?.postalCode : sourceOrderAddress?.postalCode;
-          return <span>{postalCode}</span>         
-        }
-      }, {
-        headerName: 'City',
-        field: 'order.warehouse.city',
-        width: 90,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-          const  city = warehouseId ? warehouse?.city : sourceOrderAddress?.city;
-          return <span>{city}</span>         
-        }
-      }, {
-        headerName: 'State',
-        field: 'order.warehouse.state',
-        width: 70,
-        cellRendererFramework: (params) => {
-          const { warehouseId, warehouse, sourceOrderAddress } = params.data?.order;
-          const  state = warehouseId ? warehouse?.state : sourceOrderAddress?.state;
-          return <span>{state}</span>         
-        }
-      }]
+      ]
     }, 
     {
       headerName: 'Date',
@@ -309,20 +427,49 @@ class Orders extends Component {
       cellRenderer: ({ value }) => value ? moment(value).format('LL hh:mm:ss') : 'N/A'
     },
     {
+      headerName: 'Label Tracking Id',
+      width: 160,
+      cellRendererFramework: ({data}) => {
+        const { order } = data;
+        return (
+          <div >
+            {order && order.trackingId ? order.trackingId : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
+      headerName: 'Warehouse Delivery Date',
+      field: 'estimatedDeliveryDate',
+      width: 160,
+      pinned: 'right',
+      cellRendererFramework: ({data}) => {
+        const { supplierOrder } = data;
+        return (
+          <div >
+            {supplierOrder && supplierOrder.userDeliveryDate ? supplierOrder.userDeliveryDate : 'N/A'}
+          </div>
+        )
+      }
+    },
+    {
       headerName: 'Profit',
       width: 90,
       pinned: 'right',
       cellRendererFramework: (params) => {walmartOrderTotal
         const data = params.data;
-        const amazonOrderTotal = data.price * data.quantity +  data.shipping;
+        const amazonOrderTotal = data.price +  data.shipping;
         const walmartOrderTotal = data.supplierOrder?.orderTotal;
         const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
-        const profit = round( amazonOrderTotal - walmartOrderTotal - twoStepShippingFee - packagingFee - tax || 0, 2);
+        let profit = amazonOrderTotal - walmartOrderTotal - tax;
+        if (data.isTwoStepEnable) {
+          profit = profit - twoStepShippingFee - packagingFee;
+        }
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-              {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
-        </div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+            {data.supplierOrder ? this.formatAmount(profit) : "N/A"}
+          </div>
         )
       }
     },
@@ -333,14 +480,17 @@ class Orders extends Component {
       cellRendererFramework: (params) => {
         const data = params.data;
         const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
-        const priceWithTax = (price * 1) + shipping + tax;
+        const priceWithTax = price + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
-        const maxPrice = totalPrice  - twoStepFee;
+        let maxPrice = totalPrice;
+        if (data.isTwoStepEnable) {
+          maxPrice = maxPrice  - twoStepFee;
+        }
         return (
-        <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
-          {round(maxPrice,2)}
-        </div>
+          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}}>
+            {round(maxPrice,2)}
+          </div>
         )
       }
     },
@@ -349,9 +499,9 @@ class Orders extends Component {
       field: 'user_status',
       pinned: 'right',
       width: 170,
-      cellRendererFramework: ({ value, data }) => {
-        const { id } = data || {}
-        return value ? <Select defaultValue={value} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
+      cellRendererFramework: ({ data }) => {
+        const { id, orderStatus } = data || {}
+        return orderStatus ? <Select defaultValue={orderStatus} style={{ width: '100%' }} onChange={(value) => this.handleDropDownChange(value, id)} size="small">
           <Option value="Ordered">Ordered</Option>
           <Option value="Refunded">Refunded</Option>
           <Option value="Cancelled">Cancelled</Option>
@@ -365,22 +515,67 @@ class Orders extends Component {
     },
     {
       headerName: 'Actions',
-      width: 100,
+      width: 150,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { order: { returnLabelUrl, warehouseId, id }, status } = data;
+        const { userDeliveryDate } = data?.supplierOrder || {};
+        const isUploadEnable = status === 'Canceled' && warehouseId ? true : false;
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
-          { !data.supplierOrderId ? 
-              <Tooltip title='Mark Fulfilled By VA'>
+            <Tooltip title={ data.supplierOrderId ? 'Edit Source Order Details' : 'Mark Fulfilled By VA'}>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.showVAModal(data)}
+              >
+                <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+          { !userDeliveryDate && data.supplierOrderId ?
+            <Tooltip title={"Update Warehouse Delivery Date Info"}>
+              <Button
+                style={{ width: 35, marginRight: '15px' }}
+                size='small'
+                onClick={() => this.showUserDeliveryDateModal(data)}
+              >
+                <Icon type="edit" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+              </Button>
+            </Tooltip>
+            :
+            <></>
+          }
+          {returnLabelUrl ?
+            <Tooltip title='Download Amazon Return Label'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => window.open(returnLabelUrl)}
+              >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> 
+              </Button>
+            </Tooltip>
+            : ""
+          }
+          {isUploadEnable ?
+            <Upload
+              fileList={[]}
+              onChange={(e) => this.uploadFile(e, id)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title='Upload Amazon Return Label'>
                 <Button
                   style={{ width: 35, marginRight: '5px' }}
                   size='small'
-                  onClick={() => this.showVAModal(data)}
                 >
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
+                  <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
                 </Button>
               </Tooltip>
+            </Upload>
             : ""
           }
           </div>
@@ -430,9 +625,43 @@ class Orders extends Component {
     getOrders()
   }
 
+  showUserDeliveryDateModal = (data) => {
+    this.setState({
+      isUserDeliveryDateModalVisible: true,
+      activeOrder: data
+    });
+  }
+
+  closeUserDeliveryDateModal = () => {
+    this.setState({
+      activeOrder: null,
+      isUserDeliveryDateModalVisible: false,
+    })
+  }
+
+  handleUserDeliveryChange = (itemValue, itemKey) => {
+    const { userDeliveryDateFormData } = this.state;
+    this.setState({
+      userDeliveryDateFormData: {
+        ...userDeliveryDateFormData,
+        [itemKey]: itemValue
+      },
+    })
+  }
+
+  handleUserDeliveryModalChange = (data) => {
+    const { supplierOrderId } = data;
+    const { updateSupplierOrder, getOrders } = this.props;
+    const { userDeliveryDateFormData } = this.state;
+    updateSupplierOrder({id: supplierOrderId, ...userDeliveryDateFormData}).then(() => {
+      getOrders();
+    });
+    this.closeUserDeliveryDateModal();
+  }
+
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted } = this.props;
-    const { isVAModalVisible, activeOrder } = this.state;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder } = this.props;
+    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible } = this.state;
 
     return (
       <Fragment>
@@ -518,6 +747,7 @@ class Orders extends Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle} 
                 />
               </div>
             </Spin>
@@ -546,14 +776,48 @@ class Orders extends Component {
             </Row>
           </div>
         </div>
-        <VAProcessingForm
+        {isVAModalVisible && <VAProcessingForm
          isVAModalVisible={isVAModalVisible}
          closeVAModal={this.closeVAModal}
          getOrders={getOrders}
          activeOrder={activeOrder}
          setting={setting}
          markCompleted={markCompleted}
-        />
+         getNearestWarehouse={getNearestWarehouse}
+         updateSupplierOrder={updateSupplierOrder}
+        />}
+        <Modal 
+          title="User Delivery Date and Tracking Info"
+          okText="Submit"
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isUserDeliveryDateModalVisible}
+          onCancel={() => this.closeUserDeliveryDateModal()}
+          onOk={() => this.handleUserDeliveryModalChange(activeOrder)}
+        >
+          <div style={{ textAlign: 'center' }}>
+            <Form layout='vertical'>
+              <Row gutter={12} style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+                <Col >
+                  <Form.Item 
+                    label="Tracking Id"
+                    name="trackingId"
+                    rules={[{ required: true }]}
+                  >
+                    <Input onChange={e => this.handleUserDeliveryChange(e.target.value, 'trackingId')} style={{ width: "100%" }} />
+                  </Form.Item>
+                </Col>
+                <Col >
+                  <Form.Item 
+                    label="Delivery Date"
+                  >
+                    <DatePicker format='DD/MM/YYYY' allowClear={false} defaultValue={moment().utc()} disabledDate={(date) => date && date < moment().utc().startOf('day')} onChange={value => this.handleUserDeliveryChange(value, 'userDeliveryDate')} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Form>
+          </div>
+        </Modal>
       </Fragment>
     );
   }

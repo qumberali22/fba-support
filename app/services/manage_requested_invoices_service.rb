@@ -11,9 +11,14 @@ class ManageRequestedInvoicesService
     @invoices.flatten.each do |invoice|
       begin
         url = get_qb_payments_url("/quickbooks/v4/payments/charges/#{invoice.qb_charge_id}")
-        qb_creds, c_name = (user.with_new_qb_account) ? [invoice.user.logistics, "logistics"] : [invoice.user.dd_llc, "dd_llc"]
+        c_name = if invoice.instance_of('ShipmentInvoice')
+                   user&.affiliate_manager&.master_shipment_enabled ? 'affiliates' : 'dd_llc'
+                 else
+                   'dd_llc'
+                 end
         charge = send_request(url, 'get', {}, {}, c_name, invoice.user)
-        next if charge[:result]["status"] == "PENDING"
+        next if charge[:result]["status"] == 'PENDING'
+
         if charge[:result]["status"] == "FAILED"
           parse_all_payment_sources invoice, charge
         else
@@ -31,8 +36,11 @@ class ManageRequestedInvoicesService
   def parse_all_payment_sources invoice, current_charge
     invoice_successful = false
     # payment_sources = invoice.user.all_sources.select{|source| source.id != current_charge.source.id && source.object != "bank_account"}
-    qb_creds, c_name = (invoice.user.with_new_qb_account) ? [invoice.user.logistics, "logistics"] : [invoice.user.dd_llc, "dd_llc"]
-
+    qb_creds, c_name = if invoice.instance_of('ShipmentInvoice')
+                         user&.affiliate_manager&.master_shipment_enabled ? [invoice.user.affiliate_qb, 'affiliates'] : [invoice.user.dd_llc, 'dd_llc']
+                       else
+                         [invoice.user.dd_llc, 'dd_llc']
+                       end
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
     cards = send_request(url, 'get', {}, {}, c_name, invoice.user)
     cards[:result].each do |payment_source|

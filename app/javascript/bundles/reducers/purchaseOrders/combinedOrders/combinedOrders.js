@@ -39,7 +39,8 @@ const initialState = {
   fetchingUsersList: false,
   usersList: [],
   fetchingPaymentStatus: false,
-  fetchingDistributionDetails: false
+  fetchingDistributionDetails: false,
+  fetchingDistroDataListForCreditAmount: false
 };
 
 const combinedOrders = (state = initialState, action) => {
@@ -461,20 +462,20 @@ const combinedOrders = (state = initialState, action) => {
       }
     }
 
-    case 'FETCH_USERS_LIST_REQUEST': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_REQUEST': {
       return {
         ...state,
         fetchingUsersList: true
       }
     }
-    case 'FETCH_USERS_LIST_SUCCESS': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_SUCCESS': {
       return {
         ...state,
         fetchingUsersList: false,
         ...action.payload
       }
     }
-    case 'FETCH_USERS_LIST_FAILED': {
+    case 'COMBINED_ORDERS_FETCH_USERS_LIST_FAILED': {
       return {
         ...state,
         fetchingUsersList: false
@@ -512,6 +513,20 @@ const combinedOrders = (state = initialState, action) => {
       return {
         ...state,
         fetchingDistributionDetails: false
+      }
+    }
+
+    case 'GET_CREDIT_DATA_LIST_REQUEST': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: true
+      }
+    }
+    case 'GET_CREDIT_DATA_LIST_SUCCESS':
+    case 'GET_CREDIT_DATA_LIST_FAILED': {
+      return {
+        ...state,
+        fetchingDistroDataListForCreditAmount: false
       }
     }
 

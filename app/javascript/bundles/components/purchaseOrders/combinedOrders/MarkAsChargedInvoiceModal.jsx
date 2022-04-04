@@ -3,6 +3,7 @@ import { round } from 'lodash';
 import { Modal, InputNumber, Button, Form, Table, Input, Select, List, notification, Tooltip } from 'antd';
 import { getPaymentPDF } from '../../../../utils/invoices/poInvoice';
 import axios from 'axios';
+import moment from 'moment';
 
 const { Option } = Select;
 
@@ -144,8 +145,7 @@ const handleSubmit = (e, props, setMarkAsChargedInvoiceModal, balanceDue, credit
             bankAccount: 'N/A',
             totalAmount: `$${credit_amount ? (qb_chargement > 0 ? qb_chargement?.toFixed(2) : 0) : balanceDue?.toFixed(2)}`,
             chargedTime: moment().format('DD, MMMM YYYY hh:mm'),
-            remainingCredit,
-            isAddSurchargePercentage: true
+            remainingCredit
           };
 
           setConvertingImageToBase64(true);

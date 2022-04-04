@@ -1,9 +1,11 @@
 import { combineReducers } from 'redux';
 import invoices from './invoices';
 import twoStepInvoices from './twoStepInvoices';
+import affiliateAccountSettings from '../affiliateAccountSettings';
 
 export default combineReducers({
-  invoices,
+	invoices,
 	twoStepInvoices,
-	currentUser: (state = '') => state
+	currentUser: (state = '') => state,
+	affiliateAccountSettings
 });

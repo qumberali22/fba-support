@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Input, Pagination, Icon, Checkbox, PageHeader, Row, Col, Select, Button, Tag, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';

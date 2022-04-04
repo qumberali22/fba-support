@@ -1,6 +1,6 @@
 import PropTypes, { node } from 'prop-types';
 import React from 'react';
-import { indexOf, round, isEmpty } from 'lodash';
+import _, { indexOf, round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Popconfirm, Switch, Upload, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -11,7 +11,7 @@ import { formatDefaultCurrency } from '../../../utils/format'
 
 import Stats from './pendingPoIndices/Stats.jsx';
 import SuperSelect from '../customComponents/SuperSelect.jsx';
-import OrdersProgressDrawer from './OrdersProgress';
+import OrdersProgressDrawer from './OrdersProgress.jsx';
 import FileSaver from 'file-saver';
 import axios from 'axios';
 
@@ -369,7 +369,7 @@ class Grid extends React.Component {
   statusHandle = (id, value, node) => {
     const { updatePendingPoIndices } = this.props;
     if (value) {
-      updatePendingPoIndices({ id, updateObj: { pending_status: value } }).then(({ payload }) => {
+      updatePendingPoIndices({ id, updateObj: { pending_status: value !== 'N/A'? value: '' } }).then(({ payload }) => {
         if (payload) {
           notification.success({
             message: 'Status',
@@ -519,7 +519,9 @@ class Grid extends React.Component {
           'Order Pending Shipment with Vendor',
           'Order Shipped by Vendor(Invoice Retrieved)',
           'Inbound to Amazon FBA',
-          'Order Cancelled',
+          'Cancelled: Not Charged',
+          'Cancelled: Refunded to Card',
+          'Cancelled: Vendor Credit',
           'Sent to Client for Approval',
           'Order Paid (Waiting on shipment/invoice)',
           'Order Pending at 3PL (Ready for Recon)',
@@ -545,6 +547,25 @@ class Grid extends React.Component {
             }
           </Select>
         );
+      },
+    },
+    {
+      headerName: "Credit Amount",
+      field: "po_credit_amount",
+      width: 130,
+      sortable: false,
+      editable: true,
+      valueSetter: this.setCreditCharge,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value !== null? formatDefaultCurrency({ value }): 'N/A'}
+            <Icon 
+              type="edit"
+              style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
+            />
+          </div>
+        )
       },
     },
     {
@@ -779,7 +800,7 @@ class Grid extends React.Component {
       // },
     },
     {
-      headerName: "Invoice Link",
+      headerName: "Invoice Link/Credit Memo",
       field: "invoice_file.url",
       width: 420,
       filter: false,
@@ -892,7 +913,7 @@ class Grid extends React.Component {
               }}
               {...this.uploadFileProps}
             >
-              <Tooltip title="Upload Vendor Invoice">
+              <Tooltip title="Upload Vendor Invoice Link/Credit Memo">
                 <Button
                   style={{ width: 35, marginRight: "5px" }}
                   size="small"

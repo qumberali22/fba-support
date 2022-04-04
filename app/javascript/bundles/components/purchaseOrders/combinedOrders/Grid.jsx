@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { round, isEmpty, extend } from 'lodash';
+import _, { round, isEmpty, extend } from 'lodash';
 import downloadCsv from 'download-csv';
 import { Spin, Pagination, PageHeader, Input, Row, Col, Button, Tooltip, Icon, notification, Tag, Modal, Upload, Select, Switch, Badge, message, Popover } from 'antd';
 import FileSaver from 'file-saver'
 import axios from 'axios';
+import moment from 'moment';
 import { AgGridReact } from 'ag-grid-react';
 import { formatDefaultCurrency } from '../../../../utils/format';
 
@@ -11,13 +12,14 @@ import combinedOrderPoColumns from '../../../constants/combinedOrderPos';
 
 import { exportAsXlsx } from '../../../actions/utils/export';
 import { getPreviewForPDF, updatePdfPreview } from '../../../../utils/invoices/poInvoice';
+import { exportCreditAmountSummaryAsXlsx } from '../../../actions/utils/export';
 
 import AttachPoModal from './AttachPoModal.jsx';
 import PendingPoDrawer from './PendingPoDrawer.jsx';
 import InvoicePdfDrawer from './InvoicePdfDrawer.jsx';
 import CreditSummayDrawer from './CreditSummayDrawer.jsx';
-import PendingPosDrawer from './PendingPosDrawer';
-import PaymentStatusModal from './PaymentStatusModal';
+import PendingPosDrawer from './PendingPosDrawer.jsx';
+import PaymentStatusModal from './PaymentStatusModal.jsx';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -577,12 +579,12 @@ const detailCellRendererParams = (props, setIsPdfDrawerVisible, setInvoicePDF, s
                 </Tooltip>
                 <Tooltip title={charged ? "No payment link available as PO is already charged" : "Get Payment Link"}>
                   <Popover content={
-                      <div>
-                        {paymentLink}
-                        <Tooltip title='Copy Link'>
-                          <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
-                        </Tooltip>
-                      </div>
+                    <div>
+                      {paymentLink}
+                      <Tooltip title='Copy Link'>
+                        <Button size="small" icon="copy" style={{ marginLeft: 10 }} onClick={() => handleCopyToClipboard(paymentLink)} />
+                      </Tooltip>
+                    </div>
                   } title="Payment Link" trigger={!charged ? "click" : ''}>
                     <Button size="small" icon="link" disabled={charged} />
                   </Popover>
@@ -821,7 +823,7 @@ const skipCreditSubCharge = (isSubChargeSkipped, pendingPoIndexId, nodeReference
             description: 'Something went wrong !!',
             top: 65,
           });
-          console.log({ err })
+          console.log({ error })
         }
         else {
           const { previewPDF, balanceDue } = updatePdfPreview({
@@ -867,15 +869,17 @@ const closePendingPOsDrawer = (props, setveiwPendingPos, pending_pos_data, getSt
   setKeywordFilter(po_code);
   setveiwPendingPos(false);
 
-  getStatsByOrderId(po_id, po_code).then(({ payload }) => {
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
-  })
+  // getStatsByOrderId(po_id, po_code).then(({ payload }) => {
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  // })
+
+  getStatsByOrderId(null, po_code);
 }
 
 const openCreditSummary = (props, data, setCreditSummaryDrawerVisible, setDrawerExtras) => {
@@ -944,7 +948,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
         const { previewPDF, balanceDue } = getPreviewForPDF({
           pendingPoData,
           isPdfSimple: false,
-          isSkipSurcharge,
+          isSkipSurcharge: true,
           distributionData
         });
         setDrawerExtras({
@@ -969,7 +973,7 @@ const handleViewPdf = (props, data, node, setIsPdfDrawerVisible, setInvoicePDF, 
           const { previewPDF, balanceDue } = getPreviewForPDF({
             pendingPoData,
             isPdfSimple: false,
-            isSkipSurcharge,
+            isSkipSurcharge: true,
             distributionData
           });
           setDrawerExtras({
@@ -1161,14 +1165,18 @@ const closePendingPoDrawer = (props, setIsPendingPoDrawerOpen, setDrawerExtras, 
   const po_id = nodeToBeUpdated?.data?.pending_po_index_id;
 
   setIsPendingPoDrawerOpen(false);
-  getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
-    const { records } = payload || {};
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
+  // getStatsByOrderId(po_id, drawerTitle).then(({ payload }) => {
+  //   const { records } = payload || {};
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  // })
+
+  getStatsByOrderId(null, drawerTitle).then(() => {
     setDrawerExtras({});
   })
 };
@@ -1180,19 +1188,26 @@ const closePdfDrawer = (props, closeInvoicePdfDrawer, setInvoicePDF, setDrawerEx
   closeInvoicePdfDrawer(false);
   setInvoicePDF('');
 
-  getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  // getStatsByOrderId(po_id, po_name).then(({ payload }) => {
+  //   getRemainingReApprovedInvoices();
+  //   revertDisAbledButton();
+  //   const { records } = payload || {}
+  //   if (records.length) {
+  //     nodeToBeUpdated.data = records[0];
+  //     subGridApi.redrawRows({
+  //       rowNodes: [nodeToBeUpdated]
+  //     });
+  //   }
+  //   setDrawerExtras({});
+  //   setNodeReference({});
+  // });
+
+  getStatsByOrderId(null, po_name).then(() => {
     getRemainingReApprovedInvoices();
     revertDisAbledButton();
-    const { records } = payload || {}
-    if (records.length) {
-      nodeToBeUpdated.data = records[0];
-      subGridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
     setDrawerExtras({});
     setNodeReference({});
-  });
+  })
 };
 
 const saveAttachedPosWithOrderId = (setIsAttachPoModalOpen, props, poList) => {
@@ -1337,6 +1352,21 @@ const selectInvoiceStatusFilter = (params, props) => {
   getStatsByOrderId();
 }
 
+const handleExportCreditSummaryAsXlsx = (props) => {
+  const { getCreditDataList } = props || {};
+  getCreditDataList().then(({ payload: { credit_summary } = {} } = {}) => {
+    if (!credit_summary || !credit_summary.length) return;
+
+    exportCreditAmountSummaryAsXlsx(
+      {
+        po_gridData: credit_summary,
+        po_columns: ['User Name', 'Credit Amount'],
+        po_sheetName: 'User_Credits',
+        fileName: `Distro_Credit_Summary_${Date.now()}`,
+      });
+  })
+}
+
 const Grid = (props) => {
   const {
     pagination,
@@ -1366,7 +1396,8 @@ const Grid = (props) => {
     setPageNumber,
     fetchingPaymentStatus,
     fetchingDistributionDetails,
-    getDistributionDetails
+    getDistributionDetails,
+    fetchingDistroDataListForCreditAmount
   } = props || {};
   const [isAttachPoModalOpen, setIsAttachPoModalOpen] = useState(false);
   const [isCreditSummaryDrawerVisible, setCreditSummaryDrawerVisibility] = useState(false);
@@ -1480,19 +1511,25 @@ const Grid = (props) => {
               onKeywordFilterChange(e, props);
             }}
             placeholder="Search "
-            style={{ width: 150 }}
+            style={{ width: 150, marginRight: '5px' }}
             suffix={
               <Tooltip title="Po #">
                 <Icon type="question-circle" />
               </Tooltip>
             }
           />,
-
+          <Tooltip title='Export User Credit Summary as xlsx' placement='topRight'>
+            <Button
+              type='primary'
+              onClick={() => handleExportCreditSummaryAsXlsx(props)}
+              icon='export'
+            />
+          </Tooltip>
         ]}
       />
       <div style={{ height: 'calc(100% - 54px)' }}>
         <div id='mainDivForCombinedOrders' style={{ height: 'calc(100% - 28px)' }}>
-          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}>
+          <Spin tip={downloadApprovedInvoices ? 'Downloading...' : 'Loading...'} spinning={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}>
             <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
@@ -1517,7 +1554,7 @@ const Grid = (props) => {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
-                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails}
+                disabled={fetching || convertingImageToBase64 || sendingEmailToClient || fetchingUsersList || downloadApprovedInvoices || fetchingPaymentStatus || fetchingDistributionDetails || fetchingDistroDataListForCreditAmount}
                 style={{ float: 'right' }}
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}

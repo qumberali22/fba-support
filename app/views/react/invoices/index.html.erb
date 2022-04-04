@@ -19,4 +19,4 @@
         height: calc(100% - 100px - 32px - 113px);
     }
 </style>
-<%= react_component("CustomerinvoicesApp", props: {current_user_role: current_user.role.name, current_user_id: current_user.id}, prerender: false, id: "CustomerinvoicesApp-parent-component") %>
+<%= react_component("CustomerinvoicesApp", props: {current_user_role: current_user.role.name, current_user_id: current_user.id, pdf_image_url: current_user.pdf_image_url}, prerender: false, id: "CustomerinvoicesApp-parent-component") %>

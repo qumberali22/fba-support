@@ -150,24 +150,6 @@ export const Strategies = (state = initialState, action) => {
         filters: key ? { keyword: { value: key } } : {}
       };
     }
-    case 'GET_DATA_SYNCED_FLAG_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_DATA_SYNCED_FLAG_SUCCESS': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
-    case 'GET_DATA_SYNCED_FLAG_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
     case 'ASSIGN_TO_DEFAULT_STRATEGY_REQUEST': {
       return {
         ...state,

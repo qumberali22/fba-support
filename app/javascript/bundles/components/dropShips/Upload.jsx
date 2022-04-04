@@ -1,13 +1,14 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Switch, Tooltip, Modal, Typography, InputNumber } from 'antd';
+const { Text } = Typography;
 import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
-
 import WEBSITE_NAMES from '../../constants/dropShips';
-const { Option } = Select;
 
+const { confirm } = Modal;
+const { Option } = Select;
 class UploadForm extends React.Component {
   renderContentForUploadDropShip = () => {
     return (
@@ -22,7 +23,29 @@ class UploadForm extends React.Component {
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: []
+    columnOptions: [],
+    isHandlingTimeModalVisible: false,
+    handlingTime: this.props.currentUser.handling_time,
+    isAuthorizationModalEnable: false,
+    reason: '',
+    switchDefaultCheck: false,
+  }
+
+  componentDidMount() {
+    const { currentUser: { authToken, refresh_token }, checkSupplier } = this.props;
+    if (authToken) {
+      if(refresh_token) {
+        checkSupplier().then(({payload}) => {
+          const { success, reason } = payload || {};
+          if (success) this.setState({isAuthorizationModalEnable: false});
+          else this.setState({isAuthorizationModalEnable: true, reason})
+        })
+      } else {
+        this.setState({isAuthorizationModalEnable: true, reason: 'Refresh token not found'});
+      }
+    } else {
+      this.setState({isAuthorizationModalEnable: true, reason: 'Auth token not found'});
+    };
   }
 
   checkMultipleFileSelection = (file) => {
@@ -397,29 +420,97 @@ class UploadForm extends React.Component {
   }
 
   checkChange = (value) => {
-    const { updateWalMartStatus, currentUser } = this.props || {};
+    const { updateUser, currentUser } = this.props || {};
     const { id } = currentUser || {}
-    updateWalMartStatus(value, id);
+    updateUser('is_walmart_plus_account', value, id);
+  }
+
+  twoStepStatusChange = (value) => {
+    const { UpdateTwoStepStatus, currentUser } = this.props || {};
+    const { two_step_shipping_status } = currentUser || {}
+    confirm({
+      okText: 'Confirm',
+      cancelText: 'Cancel',
+      title: `By ${two_step_shipping_status ? 'disabling' : 'enabling'} this, we will turn ${two_step_shipping_status ? 'Off' : 'On'} the 2-Step Process for all SKUs.`,
+      onOk() {
+        UpdateTwoStepStatus(value);
+      },
+      onCancel() {
+      },
+    });   
+  }
+
+  handleHandlingTimeChange = () => {
+    this.setState({isHandlingTimeModalVisible: true});
+  }
+
+  closeHandlingTimeModal = () => {
+    this.setState({isHandlingTimeModalVisible: false});
+  }
+
+  handleHandlingTimeChangeModal = () => {
+    const { updateUser, currentUser } = this.props || {};
+    const { id } = currentUser || {}
+    updateUser('handling_time', this.state.handlingTime, id);
+    this.setState({isHandlingTimeModalVisible: false});
+  }
+
+  closeAuthorizationModal = () => {
+    this.setState({isAuthorizationModalEnable: false})
+  }
+
+  handleSwitchChange = () => {
+    const { currentUser: { email, refresh_token, id }, addAmazonSupplier } = this.props;
+    addAmazonSupplier(id, email, refresh_token).then(({payload}) => {
+      const { success, reason } = payload || {};
+      if (success) {
+        window.location.reload();
+      }
+      else {
+        this.setState({isAuthorizationModalEnable: true, reason, switchDefaultCheck: false});
+      }
+    })
   }
 
   render() {
     const { currentUser } = this.props;
+    const { isHandlingTimeModalVisible, handlingTime, isAuthorizationModalEnable, reason, switchDefaultCheck } = this.state;
     return (
       <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           extra={[
-            <Tooltip key="1" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
-              <Switch
-                key="2"
-                checkedChildren="Walmart Plus Account"
-                unCheckedChildren="Walmart Plus Account"
-                defaultChecked={currentUser.is_walmart_plus_account}
-                style={{ marginRight: '10px' }}
-                onChange={this.checkChange}
-              />
-            </Tooltip>
-
+            <Row>
+              <div key="1" style={{ display: 'flex', alignItems: 'center', marginRight: '20px'}}>
+                <Text style={{ marginRight: '10px', fontWeight: '800', fontSize: '15px' }}>Handling Time: </Text>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  {handlingTime || "N/A"}
+                  <Icon
+                    type="edit"
+                    style={{ float: "right", fontSize: "17px", marginLeft: '5px' }}
+                    onClick={this.handleHandlingTimeChange}
+                  />
+                </div>
+              </div>
+              <Tooltip key="2" title="Two Step Shipping">
+                <Switch
+                  checkedChildren="Two Step Enable"
+                  unCheckedChildren="Two Step Disable"
+                  checked={currentUser.two_step_shipping_status}
+                  style={{ marginRight: '10px' }}
+                  onChange={this.twoStepStatusChange}
+                />
+              </Tooltip>
+              <Tooltip key="3" title="We will ignore 6$(< 35$ price products) shippping fee if walmart Plus account.">
+                <Switch
+                  checkedChildren="Walmart Plus Account"
+                  unCheckedChildren="Walmart Plus Account"
+                  defaultChecked={currentUser.is_walmart_plus_account}
+                  style={{ marginRight: '10px' }}
+                  onChange={this.checkChange}
+                />
+              </Tooltip>
+            </Row>
           ]}
         />
         <div style={{ height: 'calc(100% - 54px)', padding: '10px' }}>
@@ -427,6 +518,56 @@ class UploadForm extends React.Component {
             {this.renderContentForUploadDropShip()}
           </div>
         </div>
+        { isHandlingTimeModalVisible && 
+          <Modal
+            title="Handling Time"
+            okText="Submit"
+            style={{ width: '25%' }}
+            width="25%"
+            maskClosable={false}
+            destroyOnClose={true}
+            visible={isHandlingTimeModalVisible}
+            onCancel={() => this.closeHandlingTimeModal()}
+            onOk={() => this.handleHandlingTimeChangeModal()}
+          >
+            <div style={{ textAlign: 'center' }}>
+              <Form layout='vertical'>
+                <Row gutter={12} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <Col style={{ width: "85%" }}>
+                    <InputNumber value={handlingTime} onChange={(value) => this.setState({ handlingTime: value })} style={{ width: "100%" }} />
+                  </Col>
+                </Row>
+              </Form>
+            </div>
+          </Modal>
+        }
+        {isAuthorizationModalEnable &&
+          <Modal
+            title="Amazon Supplier Authorization"
+            maskClosable={false}
+            destroyOnClose={true}
+            width='612px'
+            visible={isAuthorizationModalEnable}
+            footer={false}
+            onCancel={() => this.closeAuthorizationModal()}
+          >
+            <div>
+              {
+                ['Supplier not founds', 'Refresh token not found', 'Auth token not found', "wrong refresh token", "Something went wrong"].includes(reason) ?
+                  <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>
+                    {'Your account is not setup with Amazon FBM yet. Please turn on here: '}
+                    <Switch defaultChecked={switchDefaultCheck} onChange={() => this.handleSwitchChange()} />
+                  </Text>
+                  : ['Invalid refresh token'].includes(reason) ?
+                    < Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>
+                      {'You need to reauthorize Sales Support application over Seller Central. '}
+                      <a href='https://sellercentral.amazon.com/apps/authorize/consent?application_id=amzn1.sellerapps.app.5ddb8e47-d21c-4ad4-b2d7-db98f8d2b613'>Click here to Re Authorize.</a>
+                    </Text>
+                    : <></>
+              }
+            </div>
+          </Modal>
+        }
       </div>
     );
   }

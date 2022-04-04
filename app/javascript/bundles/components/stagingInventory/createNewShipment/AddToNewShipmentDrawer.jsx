@@ -1,10 +1,10 @@
 import React, { Component } from 'react'
 import { Divider, Steps, Button, Icon, Drawer } from 'antd';
-const { Step } = Steps;
+import CreatePlanForm from './createPlan/CreatePlanForm.jsx';
+import ChoosePlanForm from './ChoosePlanForm.jsx';
+import UpdateQuantityForm from './UpdateQuantityForm.jsx';
 
-import CreatePlanForm from './createPlan/CreatePlanForm';
-import ChoosePlanForm from './ChoosePlanForm';
-import UpdateQuantityForm from './UpdateQuantityForm';
+const { Step } = Steps;
 
 const steps = [
   {

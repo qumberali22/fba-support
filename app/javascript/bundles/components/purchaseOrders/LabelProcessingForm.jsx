@@ -1,12 +1,14 @@
 import React from "react";
-import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber, Select } from 'antd';
-const { Option } = Select;
-const { confirm } = Modal;
-const { Text } = Typography;
+import { Modal, Button, Divider, List, DatePicker, Form, Typography, Spin, InputNumber, Select, Checkbox } from 'antd';
 import { isEqual } from 'lodash'
 import { CARRIERS, SERVICES } from '../../constants/aoStatus';
 import { T } from "antd/lib/upload/utils";
 import noImageFound from "../../../../assets/images/no-image-found.png";
+import moment from "moment";
+
+const { Option } = Select;
+const { confirm } = Modal;
+const { Text } = Typography;
 class LabelModal extends React.Component {
   state = {
     visible: false,
@@ -25,7 +27,8 @@ class LabelModal extends React.Component {
     haveDimensions: false,
     weightUnit: 'oz',
     isImageModalActive: true,
-    email: ""
+    email: "",
+    areItemVerified: []
   }
 
   componentDidMount() {
@@ -73,6 +76,7 @@ class LabelModal extends React.Component {
 
   handleCancel = () => {
     const { closeLabelModal } = this.props;
+    this.setState({areItemVerified: []});
     closeLabelModal();
     this.setState({
       localDimensions: {
@@ -196,7 +200,7 @@ class LabelModal extends React.Component {
 
   showRates = () => {
     const { ratesLoading, shippingRates } = this.props;
-    const { selectedRate, rateList } = shippingRates;
+    const { selectedRate, rateList } = shippingRates || {};
     return (
       <div className={rateList ? "" : "div-disabled"} style={{ textAlign: 'start' }}>
         <Divider style={{ margin: '15px 0' }} />
@@ -244,42 +248,72 @@ class LabelModal extends React.Component {
     )
   }
 
+  handleVerifyItem = (item) => {
+    const { areItemVerified } = this.state;
+    const index = areItemVerified.indexOf(item)
+    if(index > -1) {
+      const newItems = [...areItemVerified];
+      newItems.splice(index, 1);
+      this.setState({areItemVerified: newItems})
+    } else {
+      areItemVerified.push(item)
+      this.setState({areItemVerified})
+    }
+  }
+
   showPicture = () => {
     const { activeFulfillment } = this.props;
     const { orderItems } = activeFulfillment;
     const isSame = orderItems.every(item => item.sku === orderItems[0].sku);
+    const isAmazonMarketplace = orderItems[0].marketplaceSource === 'amazon' ? true : false;
+    const { areItemVerified } = this.state;
     if(isSame) {
-      const Quantity = orderItems.length;
+      const Quantity = isAmazonMarketplace ? orderItems[0].quantity : orderItems.length;
       return (
         <>
-        <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <div style={{width: '85%'}}>
-            <h4 >SKU: {orderItems[0].sku}</h4>
-            <h4 >Title: {orderItems[0].title}</h4>
-            <h4 >Source Order Id: {orderItems[0].supplierOrder?.sourceOrderId}</h4>
-            <h4 >Quantity: {Quantity}</h4>
+          <h4 style={{ fontWeight: 600}}>Please make sure that you have received all of the item with respective qunatity.</h4>
+          <Divider style={{ margin: '15px 0' }} />
+          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+            <div style={{width: '85%'}}>
+              <Checkbox
+                defaultChecked={false}
+                onChange={() => this.handleVerifyItem(orderItems[0].id)}
+                style={{ marginBottom: '5px', fontWeight: 'normal', display: 'flex' }}>
+                <h4 >SKU: {orderItems[0].sku}</h4>
+              </Checkbox>
+              <h4 >Title: {orderItems[0].title}</h4>
+              <h4 >Source Order Id: {orderItems[0].supplierOrder?.sourceOrderId}</h4>
+              <h4 >Quantity: {Quantity}</h4>
+            </div>
+            <img
+              style={{width: '15%', height: '90px'}}
+              src={orderItems[0].imageUrl ? orderItems[0].imageUrl : noImageFound}
+            />
           </div>
-          <img
-            style={{width: '15%', height: '90px'}}
-            src={orderItems[0].imageUrl ? orderItems[0].imageUrl : noImageFound}
-          />
-        </div>
-        <Divider style={{ margin: '15px 0' }} />
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
-          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+          <Divider style={{ margin: '15px 0' }} />
+          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
+            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={areItemVerified.length !== 1} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
         </>
       )
     } else {
       return (
         <>
+        <h4 style={{ fontWeight: 600}}>Please make sure that you have received all of the item with respective qunatity.</h4>
+        <Divider style={{ margin: '15px 0' }} />
         {
           orderItems.map( (item) => (
             <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div style={{width: '85%'}}>
-                <h4 >SKU: {item.sku}</h4>
+                <Checkbox
+                  defaultChecked={false}
+                  onChange={() => this.handleVerifyItem(item.id)}
+                  style={{ marginBottom: '5px', fontWeight: 'normal', display: 'flex' }}>
+                  <h4 >SKU: {item.sku}</h4>
+                </Checkbox>
                 <h4 >Title: {item.title}</h4>
                 <h4 >Source Order Id: {item.supplierOrder?.sourceOrderId}</h4>
+                <h4 >Quantity: {item.quantity}</h4>
               </div>
               <img
                 style={{width: '15%', height: '90px'}}
@@ -289,8 +323,8 @@ class LabelModal extends React.Component {
           ))
         }
         <Divider style={{ margin: '15px 0' }} />
-          <div style={{ display: 'flex', alignContent: 'center', justifyContent: 'end' }}>
-          <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
+            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={areItemVerified.length !== orderItems.length} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
         </>
       )

@@ -4,7 +4,7 @@ class PoRefreshWorker
 
   sidekiq_options retry: false, backtrace: true, queue: :default
 
-  def perform(vendor_id)
-    PoRefreshService.new(vendor_id).refresh_current_po
+  def perform(vendor_id, emails)
+    PoRefreshService.new(vendor_id, emails).refresh_current_po
   end
 end

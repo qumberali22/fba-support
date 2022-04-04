@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Grid from '../components/subscriptionInvoices/Grid';
+import Grid from '../components/subscriptionInvoices/Grid.jsx';
 import * as actions from '../actions/subscriptionInvoices';
 
 const mapStateToProps = ({

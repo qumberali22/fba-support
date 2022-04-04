@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Progress } from 'antd';
 import Compressor from 'compressorjs';
 
-import Camera from './Camera';
+import Camera from './Camera.jsx';
 import uploadFile from '../../../actions/utils/uploadFile';
 const cameraHeight = 500;
 const cameraWidth = 700;

@@ -1,12 +1,18 @@
 class Api::V2::InvoicesController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   before_action :authenticate_user!
   before_action :generate_invoices_folder, only: :email_invoice
   impersonates :user
 
   def index
-    @invoices = ShipmentInvoice.all
-    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    if params[:shipment_invoice_id].present?
+      render json: {
+        success: true,
+        invoice: ShipmentInvoice.find(params[:shipment_invoice_id]),
+      }, status: 200
+      return
+    end
+    @invoices = current_user_invoices
     filter_records
     sort_records
 
@@ -54,8 +60,7 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def aggregate_records
-    @invoices = ShipmentInvoice.all
-    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    @invoices = current_user_invoices
     filter_records
 
     aggregated_record = {
@@ -90,13 +95,16 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def users
-    if current_user.admin?
+    response = if current_user.is_affiliate_manager?
+      @users = current_user.affiliates.push(current_user)
+      { users: users_hash(@users) }
+    elsif current_user.is_owner?
       @users = User.joins(inbound_shipments: :shipment_invoice).distinct
-      response = {
+      {
         users: users_hash(@users)
       }
     else
-      response = {
+      {
         status: 404,
         message: "You are not allowed to do this action",
         users: []
@@ -211,22 +219,37 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def current_user_invoices
+    if current_user.is_affiliate_manager?
+      affiliates_ids = current_user.affiliates.ids.push(current_user.id)
+      @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: { user_id: affiliates_ids })
+    elsif current_user.is_owner?
+      @invoices = ShipmentInvoice.all
+    elsif current_user.is_owner_warehouse
+      @invoices = ShipmentInvoice.joins(inbound_shipment: :pending_po_index).where(pending_po_indices: {company_address_id: current_user.is_owner_warehouse.id })
+    else
+      @invoices = current_user.shipment_invoices
+    end
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+  end
+
   def stats
-    if !(current_user.admin?)
+    unless current_user.admin? || current_user.is_affiliate_manager?
       render json: {
         success: false,
         message: "You are not authorized to view invoice stats",
       }, status: 401
       return
     end
-    approved_but_declined       = ShipmentInvoice.approved.declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
-    approved_but_not_charged    = ShipmentInvoice.approved.not_charged.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
-    cash_received_in_5_days     = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
-    cash_coming_in_5_days       = ShipmentInvoice.approved.not_charged.not_declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
-    prep_charge_in_next_5_days  = ShipmentInvoice.approved.not_charged.not_declined.sum(&:prep_total).to_f
-    prep_charged_in_last_5_days = ShipmentInvoice.paid_between(5.days.ago, Time.now).sum(&:prep_total).to_f
-    cost_in_next_5_days         = ShipmentInvoice.approved.not_charged.not_declined.joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
-    cost_in_last_5_days         = ShipmentInvoice.paid_between(5.days.ago, Time.now).joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
+    @invoices = current_user_invoices
+    approved_but_declined       = @invoices.approved.declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
+    approved_but_not_charged    = @invoices.approved.not_charged.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
+    cash_received_in_5_days     = @invoices.paid_between(5.days.ago, Time.now).sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
+    cash_coming_in_5_days       = @invoices.approved.not_charged.not_declined.sum("chargeable_total + (chargeable_total * 3.5 * 0.01)").to_f
+    prep_charge_in_next_5_days  = @invoices.approved.not_charged.not_declined.sum(&:prep_total).to_f
+    prep_charged_in_last_5_days = @invoices.paid_between(5.days.ago, Time.now).sum(&:prep_total).to_f
+    cost_in_next_5_days         = @invoices.approved.not_charged.not_declined.joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
+    cost_in_last_5_days         = @invoices.paid_between(5.days.ago, Time.now).joins(:shipment_invoice_items).where(shipment_invoice_items: {include_cost: true}).sum('shipment_invoice_items.total_price').to_f
 
     others_in_next_5_days       = (cash_coming_in_5_days - prep_charge_in_next_5_days - cost_in_next_5_days).to_f
     others_in_last_5_days       = (cash_received_in_5_days - prep_charged_in_last_5_days - cost_in_last_5_days).to_f

@@ -127,10 +127,10 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def refresh_all
-    render json: {success: false, message: "Missing Params!"} if params[:vendor_id].nil?
+    ((render json: {success: false, message: "Missing Params!"}, status: 422);return) if params[:vendor_id].nil? || params['emails'].blank?
     vendor = Vendor.find_by(id: params[:vendor_id])
     vendor.update(last_refreshed_at: DateTime.now) if vendor.present?
-    PoRefreshWorker.perform_async(vendor.id)
+    PoRefreshWorker.perform_async(vendor.id, params['emails'])
     render json: {success: true, last_refreshed_at: vendor.last_refreshed_at, message: "Refresh Service has started! It may take some time to complete."}
   end
 
@@ -266,6 +266,17 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     final_data = final_data.map(&:attributes)
     parsed_data = GenerateFileOutputService.parse_po_information_ppoi_base(final_data)
     render json: { records: parsed_data, total_records: filtered_records.length }, status: 200
+  end
+
+  def credit_amount_summary
+    users_id = Vendor.joins(:pending_po_indices).where(:pending_po_indices => {distro_user_id: current_user.id}).select('vendors.user_id').group(:user_id).where.not(:pending_po_indices => {distro_user_id: nil}).count.keys
+    users = User.where(id: users_id).select(:credit_amount,:first_name,:last_name)
+    users = users.map{ |user|
+      {
+        full_name: user.full_name,
+        credit_amount: user.credit_amount }
+      }
+      render json: { status: 200, credit_summary: users, success: true }
   end
 
   def distribution_details

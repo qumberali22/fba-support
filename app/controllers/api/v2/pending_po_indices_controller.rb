@@ -1,5 +1,5 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
-  include UsersHelper
+  include ::UsersHelper
   include ::Api::V2::PendingPoIndicesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:add_invoice_url, :payment_history]
@@ -579,6 +579,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :tracking_number,
       :company_address_id,
       :order_id,
+      :po_credit_amount,
       :pending_status,
       :is_credit_added,
       :invoice_approved_at,

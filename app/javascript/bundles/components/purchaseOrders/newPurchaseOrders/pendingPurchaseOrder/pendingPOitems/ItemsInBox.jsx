@@ -3,7 +3,7 @@ import { Button, Icon, Tooltip, Layout, Menu, Spin, Input, notification } from '
 import { AgGridReact } from 'ag-grid-react';
 import { isEmpty } from 'lodash';
 import { wholeNumber } from '../../../../../../utils/regex'
-import ShipmentBoxModal from './ShipmentBoxModal';
+import ShipmentBoxModal from './ShipmentBoxModal.jsx';
 
 const { Sider } = Layout
 

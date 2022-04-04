@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import affiliateAccountSettings from './affiliateAccountSettings';
 
 const initialState = {
   fetching: false,
@@ -35,8 +36,8 @@ const initialState = {
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
     case 'CALCULATE_TOTAL_BALANCE_REQUEST':
-    case 'APPROVE_INVOICE_REQUEST':
-    case 'UNAPPROVE_INVOICE_REQUEST':
+    case 'CUSTOMER_INVOICES_APPROVE_INVOICE_REQUEST':
+    case 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_REQUEST':
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST':
     case 'SET_UPDATE_DATE_REQUEST':
     case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST': {
@@ -87,7 +88,6 @@ const customerInvoices = (state = initialState, action) => {
     }
     case 'GET_CITY_NAMES_FAILED':
     case 'SET_UPDATE_DATE_SUCCESS':
-    case 'SET_UPDATE_DATE_SUCCESS':
     case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_SUCCESS':
     case 'GET_EXPORT_CUSTOMER_INVOICES_REQUEST_FAILED': {
       return {
@@ -108,7 +108,7 @@ const customerInvoices = (state = initialState, action) => {
       };
     }
     case 'CONFIRM_PAYMENT_REQUEST':
-    case 'UPDATE_INVOICE_REQUEST': {
+    case 'CUSTOMER_INVOICES_UPDATE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
@@ -116,7 +116,7 @@ const customerInvoices = (state = initialState, action) => {
     }
     case 'CONFIRM_PAYMENT_SUCCESS':
     case 'CONFIRM_PAYMENT_FAILED':
-    case 'UPDATE_INVOICE_SUCCESS': {
+    case 'CUSTOMER_INVOICES_UPDATE_INVOICE_SUCCESS': {
       return {
         ...state,
         fetching: false,
@@ -124,7 +124,7 @@ const customerInvoices = (state = initialState, action) => {
       };
     }
     case 'CALCULATE_TOTAL_BALANCE_FAILED':
-    case 'UPDATE_INVOICE_FAILED': {
+    case 'CUSTOMER_INVOICES_UPDATE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -149,10 +149,10 @@ const customerInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'APPROVE_INVOICE_SUCCESS':
-    case 'APPROVE_INVOICE_FAILED':
-    case 'UNAPPROVE_INVOICE_FAILED':
-    case 'UNAPPROVE_INVOICE_SUCCESS':
+    case 'CUSTOMER_INVOICES_APPROVE_INVOICE_SUCCESS':
+    case 'CUSTOMER_INVOICES_APPROVE_INVOICE_FAILED':
+    case 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_FAILED':
+    case 'CUSTOMER_INVOICES_UNAPPROVE_INVOICE_SUCCESS':
     case 'GET_CUSTOMER_INVOICES_FAILED': {
       return {
         ...state,
@@ -168,14 +168,14 @@ const customerInvoices = (state = initialState, action) => {
         }
       }
     }
-    case 'DOWNLOAD_INVOICE_REQUEST': {
+    case 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'DOWNLOAD_INVOICE_SUCCESS':
-    case 'DOWNLOAD_INVOICE_FAILED': {
+    case 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_SUCCESS':
+    case 'CUSTOMER_INVOICES_DOWNLOAD_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -213,6 +213,6 @@ const customerInvoices = (state = initialState, action) => {
   }
 };
 
-const customerInvoicesReducer = combineReducers({ customerInvoices, current_user_role: (state = initialState) => state, current_user_id: (state = initialState) => state });
+const customerInvoicesReducer = combineReducers({ customerInvoices, affiliateAccountSettings, current_user_role: (state = initialState) => state, current_user_id: (state = initialState) => state, pdf_image_url: (state = initialState) => state });
 
 export default customerInvoicesReducer;

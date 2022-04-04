@@ -44,10 +44,10 @@ class CreditCardsGrid extends React.Component {
           getCreditCards();
         });
       },
-      onCancel() {},
+      onCancel() { },
     });
   }
-  unblockCard = ({id, blocked, blockedReason}) => {
+  unblockCard = ({ id, blocked, blockedReason }) => {
     const { updateCreditCard, getCreditCards } = this.props;
 
     confirm({
@@ -55,11 +55,11 @@ class CreditCardsGrid extends React.Component {
       cancelText: 'Cancel',
       title: `Your card is blocked because of ${blockedReason}`,
       onOk() {
-        updateCreditCard({id, blocked, blockedReason:''}).then(() => {
+        updateCreditCard({ id, blocked, blockedReason: '' }).then(() => {
           getCreditCards();
         });
       },
-      onCancel() {},
+      onCancel() { },
     });
   }
   setDefaultCard = (id) => {
@@ -74,7 +74,7 @@ class CreditCardsGrid extends React.Component {
           getCreditCards();
         });
       },
-      onCancel() {},
+      onCancel() { },
     });
   }
   gridReady = (params) => {
@@ -104,7 +104,7 @@ class CreditCardsGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { cardHolderName, isDefault } = params.data;
         return (
-          <div>{cardHolderName} <span style={{color: "green"}}>{ isDefault ? "(Default)" : "" }</span></div>
+          <div>{cardHolderName} <span style={{ color: "green" }}>{isDefault ? "(Default)" : ""}</span></div>
         )
       }
     }, {
@@ -144,8 +144,13 @@ class CreditCardsGrid extends React.Component {
         field: 'blocked',
         width: 80,
         cellRenderer: ({ value }) => value ? 'Blocked' : 'Active'
+      }, {
+        headerName: 'Blocked Reason',
+        field: 'blockedReason',
+        width: 150,
+        cellRenderer: ({ value }) => value ? value : 'N/A'
       },
-    ]
+      ]
     },
     {
       headerName: 'Actions',
@@ -155,16 +160,16 @@ class CreditCardsGrid extends React.Component {
       cellRendererFramework: (params) => {
         const { id, blocked, blockedReason } = params.data;
         return (
-          <div style={{display: "flex", alignItems: "center", justifyContent: "center"}} >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }} >
             <Tooltip title='Default Card'>
               <Button
                 style={{ width: 35, marginRight: '5px', backgroundColor: "#fff", color: "#0000008a", border: "1px solid #d9d9d9" }}
                 size='small'
-                disabled = {blocked}
-                onClick={() => {blocked ? {} : this.setDefaultCard(id)}}
+                disabled={blocked}
+                onClick={() => blocked ? {} : this.setDefaultCard(id)}
               >
-                  { blocked ? <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
-                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> }
+                {blocked ? <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
+                  <CheckIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} />}
               </Button>
             </Tooltip>
             <Tooltip title='Edit Address'>
@@ -190,8 +195,8 @@ class CreditCardsGrid extends React.Component {
                 <Button
                   style={{ width: 35, marginRight: '5px', color: blocked ? "red" : "green", backgroundColor: "#fff" }}
                   size='small'
-                  disabled = {!blocked}
-                  onClick={() => { blocked ? this.unblockCard({id, blocked: false, blockedReason}): '' }}
+                  disabled={!blocked}
+                  onClick={() => blocked ? this.unblockCard({ id, blocked: false, blockedReason }) : ''}
                 >
                   {blocked ?
                     <BlockIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20 }} /> :
@@ -245,8 +250,8 @@ class CreditCardsGrid extends React.Component {
       <Drawer
         title={selectedCard ? `Edit Credit Card Credentials => ${selectedCard.cardHolderName}` : 'Add Credit Card Credentials '}
         width='60%'
-        bodyStyle={{height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px'}}
-        style={{ marginTop:'55px' }}
+        bodyStyle={{ height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px' }}
+        style={{ marginTop: '55px' }}
         placement='right'
         closable={true}
         mask={true}
@@ -279,13 +284,13 @@ class CreditCardsGrid extends React.Component {
               type="primary"
               icon="plus-circle"
               onClick={() => this.showCredsCreateOrUpdateDrawer(null)}
-              >
+            >
               Add Credit Card
             </Button>
           ]}
         />
         <div className="ag-theme-balham" style={{ height: 'calc(100% - 54px - 28px)', pading: '10px' }}>
-          <Spin style={{ height: '100%'}} tip="Loading ..." spinning={false}>
+          <Spin style={{ height: '100%' }} tip="Loading ..." spinning={false}>
             <div style={{ height: '100%', margin: '0px 20px' }}>
               <AgGridReact
                 reactNext={true}

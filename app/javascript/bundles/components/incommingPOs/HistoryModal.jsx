@@ -1,9 +1,7 @@
 import React, { Component, Fragment } from 'react';
 import { Modal, Form, Input, Divider, Button, Select, Tooltip } from 'antd';
-import HistoryLowerGrid from './HistoryGrid';
-
-
-
+import HistoryLowerGrid from './HistoryGrid.jsx';
+const { Option } = Select;
 class HistoryModal extends Component {
 
   state = {

@@ -1,15 +1,19 @@
-import React, { Component, Fragment } from 'react';
+import React, { Component, Fragment, createRef } from 'react';
 import { Tabs, Spin, Row, Col, Card, Statistic, Modal, Badge, Icon, Tooltip } from 'antd';
-import IncommingGrid from './incommingPOs';
-import ArrivalGrid from './Arrivals';
+import IncommingGrid from './incommingPOs.jsx';
+import ArrivalGrid from './Arrivals.jsx';
 import { camelCase } from 'lodash';
-import UnitsModal from './unitsModal';
+import UnitsModal from './unitsModal.jsx';
 
 const { TabPane } = Tabs;
 
-
-
 class Grid extends Component {
+
+  constructor(props) {
+    super(props);
+    this.incommingComponentRef = createRef();
+    this.arrivalComponentRef = createRef();
+  }
 
   state = {
     openUnitsModal: false
@@ -23,14 +27,16 @@ class Grid extends Component {
   }
 
   tabChangeHandler = (key) => {
-    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers, setPageNumber, setPageSize } = this.props;
+    const { getAddresses, getReceivingStats, getUsers, getArrivedData, getAllUsers, setPageNumber, setPageSize, clearFilters, getCompanies } = this.props;
+    clearFilters();
     if (key == 1) {
+      this.incommingComponentRef.current?.resetIncommingStates();
       setPageNumber(1);
       setPageSize(25)
       getAddresses();
       getAllUsers();
-      getReceivingStats();
     } else {
+      this.arrivalComponentRef.current?.resetArrivalStates();
       setPageNumber(1);
       setPageSize(25);
       getArrivedData();
@@ -100,11 +106,13 @@ class Grid extends Component {
             <TabPane tab="Incomming" key="1" className="some" >
               <IncommingGrid
                 {...this.props}
+                ref={this.incommingComponentRef}
               />
             </TabPane>
             <TabPane tab="Arrived In" key="2">
               <ArrivalGrid
                 {...this.props}
+                ref={this.arrivalComponentRef}
               />
             </TabPane>
           </Tabs>

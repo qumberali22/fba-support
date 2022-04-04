@@ -21,7 +21,7 @@ const reducer = (state = initialState, action) => {
         fetching: true
       }
     }
-    case 'GETTING_SUPPLIERS_SUCCESS':
+    case 'LISTING_SKU_GETTING_SUPPLIERS_SUCCESS':
     case 'GET_EMAILS_LIST_SUCCESS': {
       return {
         ...state,
@@ -29,7 +29,7 @@ const reducer = (state = initialState, action) => {
         fetching: false
       }
     }
-    case 'GETTING_SUPPLIERS_FAILED':
+    case 'LISTING_SKU_GETTING_SUPPLIERS_FAILED':
     case 'GET_EMAILS_LIST_FAILED': {
       return {
         ...state,
@@ -69,7 +69,7 @@ const reducer = (state = initialState, action) => {
       }
     }
     
-    case 'SET_PAGE_NUMBER': {
+    case 'SET_PAGE_NUMBER_FOR_LISTING_SKU': {
       return {
         ...state,
         pagination: {
@@ -78,7 +78,7 @@ const reducer = (state = initialState, action) => {
         }
       }
     }
-    case 'SET_PER_PAGE': {
+    case 'SET_PER_PAGE_FOR_LISTING_SKU': {
       return {
         ...state,
         pagination: {

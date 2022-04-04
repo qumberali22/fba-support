@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import _, { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Divider, Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -408,7 +408,7 @@ class Grid extends React.Component {
               type='primary'
               onClick={this.clearLocalState}>
               Close
-              </Button>
+            </Button>
           </div>
         </Drawer>
       </div>

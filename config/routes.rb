@@ -199,6 +199,15 @@ Rails.application.routes.draw do
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
     namespace :v2 do
+      resources :dashboard do 
+        collection do
+          get :load_dashboard
+          get :arrived_shipments_units_graph
+          get :shipped_shipments_units_graph
+          get :dashboard_summary_for_current_user
+          get :summary_for_panel
+        end
+      end
       resources :packages, only: [:update]
       resources :feeds, only: [:create, :destroy] do
         collection do
@@ -304,6 +313,7 @@ Rails.application.routes.draw do
         collection do
           post :fetch_dimensions
           put :update_dimensions
+          put :update_dimensions_drop_ship
         end
       end
       resources :invoices do
@@ -393,7 +403,7 @@ Rails.application.routes.draw do
       get '/quickbooks_auth' => 'users#quickbooks_auth'
       get '/distro_quickbooks_auth' => 'users#distro_quickbooks_auth'
       get '/logistics_quickbooks_auth' => 'users#logistics_quickbooks_auth'
-      get '/ss_new_jersey_inc_quickbooks_auth' => 'users#ss_new_jersey_inc_quickbooks_auth'
+      get '/affiliate_quickbooks_auth' => 'users#affiliate_quickbooks_auth'
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -464,6 +474,10 @@ Rails.application.routes.draw do
           get :list_all_users
           get :presiged_url
           post :manager
+          post :add_qb
+          get :quickbook
+          post :update_affiliate_address
+          get :affiliate_address
         end
         member do
           get :by_user
@@ -650,6 +664,7 @@ Rails.application.routes.draw do
           get :re_approve_invoices_count
           post :email_charge_link
           get :distribution_details
+          get :credit_amount_summary
         end
         member do
           post :add_items_to_work_order
@@ -707,7 +722,8 @@ Rails.application.routes.draw do
           get :combine_stats
           patch :update_user_status_and_card
           get :find_by_query
-          get :by_search
+          post :by_search
+          put :all_two_step_shipping_status
         end
         member do
           put :walmart_account_status
@@ -873,6 +889,7 @@ Rails.application.routes.draw do
 
   get '/admin/users' => 'react/admin_users#index'
   get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+  get '/react/affiliate/account_settings' => 'react/affiliate#account_settings'
   get '/react/master-internal-storage' => 'react/internal_storages#index'
   get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'

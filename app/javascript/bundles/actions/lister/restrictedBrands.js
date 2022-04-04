@@ -51,5 +51,5 @@ export const changePage = (page_num) => (dispatch) => {
 }
 
 export const keywordFilter = (value) => (dispatch) => {
-  dispatch({ type: 'SET_FILTER', payload: { search_term: value } })
+  dispatch({ type: 'SET_FILTER_FOR_RESTRICTED_BRANDS', payload: { search_term: value } })
 }

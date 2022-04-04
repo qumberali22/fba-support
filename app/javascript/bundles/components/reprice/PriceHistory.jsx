@@ -101,6 +101,7 @@ class PriceHistory extends React.Component {
         } else if (value === 'suggestion') {
           return <span>Test</span>;
         }
+        return <span>PriceNotChanged</span>
       }
     }, {
       headerName: 'Status',

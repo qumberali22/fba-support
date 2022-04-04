@@ -19,16 +19,16 @@ class Api::V2::VendorAsinsController < ActionController::API
       user = User.find_by(email: email) if email.present?
       ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
       vendorasin = Vendorasin.find_by(asin: params['asin'])
+      ((render json: { success: false, message: 'ASIN not found in database!' }, status: 422);return) if vendorasin.nil?
 
-      ((render json: { success: true, email: email, asin: params['asin'], dimensions: { 
-        item_length: vendorasin.packagelength,
-        item_width: vendorasin.packagewidth,
-        item_height: vendorasin.packageheight,
-        item_weight: vendorasin.packageweight
-      }
-         }, status: 200);return)
-    rescue => e
-      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+      (render json: { success: true, email: email, asin: params['asin'], dimensions: {
+        item_length: vendorasin.packagelength.to_f,
+        item_width: vendorasin.packagewidth.to_f,
+        item_height: vendorasin.packageheight.to_f,
+        item_weight: vendorasin.packageweight.to_f
+      } }, status: 200)
+    rescue StandardError => e
+      ((render json: { success: false, message: "An error occured! #{e.class.to_s}" }, status: 422);return)
     end
   end
 
@@ -47,8 +47,17 @@ class Api::V2::VendorAsinsController < ActionController::API
     end
   end
 
+  def update_dimensions_drop_ship
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['sku'].blank? || params['dimensions'].blank?
+    vendorasin = Vendorasin.joins(:seller_skus).find_by(seller_skus: { sku: params['sku'] })
+    ((render json: { success: false, message: "Product doesn't exist in inventory!" }, status: 422);return) if vendorasin.blank? 
+    params[:dimensions] = JSON.parse(params[:dimensions])
+    vendorasin.update(vendor_asins_params)
+    ((render json: { success: true, message: "Updated Successfully"}, status: 200);return)
+  end
+
   private
   def vendor_asins_params
-      params.require(:dimensions).permit(:packageheight, :packagelength, :packageweight, :packagewidth)
+    params.require(:dimensions).permit(:packageheight, :packagelength, :packageweight, :packagewidth)
   end
 end

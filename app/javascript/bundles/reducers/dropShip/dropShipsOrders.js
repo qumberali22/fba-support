@@ -17,7 +17,8 @@ const dropShipOrders = (state = initialState, action) => {
     case 'GETTING_ORDERS_REQUEST': {
       return {
         ...state,
-        fetchingForOrders: true
+        fetchingForOrders: true,
+        orders: []
       }
     }
     case 'GETTING_ORDERS_SUCCESS': {
@@ -43,23 +44,23 @@ const dropShipOrders = (state = initialState, action) => {
         }
       }
     }
-    case 'SET_FILTER_DROP_SHIPS': {
+    case 'SET_FILTER_FOR_DROP_SHIP_ORDERS': {
       return {
         ...state,
         ...action.payload
       }
     }
-    case 'UPDATING_ORDER_ITEM_REQUEST': {
+    case 'UPDATING_DROP_SHIP_ORDER_ITEM_REQUEST': {
       return {
         ...state
       };
     }
-    case 'UPDATING_ORDER_ITEM_SUCCESS': {
+    case 'UPDATING_DROP_SHIP_ORDER_ITEM_SUCCESS': {
       return {
         ...state
       };
     }
-    case 'UPDATING_ORDER_ITEM_FAILED': {
+    case 'UPDATING_DROP_SHIP_ORDER_ITEM_FAILED': {
       return {
         ...state
       };

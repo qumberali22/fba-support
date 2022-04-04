@@ -17,7 +17,7 @@ const reducer = (state = initialState, action) => {
         ...state,
       }
     }
-    case 'SET_PAGE_SIZE': {
+    case 'SET_PAGE_SIZE_FOR_INVENTORY': {
       return {
         ...state,
         pagination: {
@@ -26,7 +26,7 @@ const reducer = (state = initialState, action) => {
         }
       }
     }
-    case 'SET_PAGE_NUMBER': {
+    case 'SET_PAGE_NUMBER_FOR_INVENTORY': {
       return {
         ...state,
         pagination: {
