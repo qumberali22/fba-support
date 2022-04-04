@@ -27,13 +27,13 @@ class Api::V2::StoresController < ActionController::API
   def add_market_places_for_store
     store = Store.find_by(id: params[:id])
     ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store
-    params[:marketplace_id].each do |market_place|
-      azm_market_place = AmzMarketplace.new(store_id: store.id, marketplace_id: market_place)
-      if azm_market_place.save
-        render json: { amz_marketplaces: azm_market_place, success: true }, status: 200
-      else
-        render json: { errors: azm_market_place.erros, success: false }, status: 422
+    if params[:store][:marketplace_ids].present?
+      params[:store][:marketplace_ids].each do |market_place|
+        azm_market_place = AmzMarketplace.new(store_id: store.id, marketplace_id: market_place)
       end
+      render json: { store: store, message: 'Market places added for this store Sccessfully', success: true }, status: 200
+    else
+      render json: { errors: store.erros, message: 'Market places not added', success: false }, status: 422
     end
   end
 
@@ -44,7 +44,8 @@ class Api::V2::StoresController < ActionController::API
       :aws_region,
       :name,
       :seller_id,
-      :auth_token
+      :auth_token,
+      :marketplace_ids => [],
     )
   end
 end
