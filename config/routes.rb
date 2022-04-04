@@ -199,6 +199,15 @@ Rails.application.routes.draw do
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
     namespace :v2 do
+      resources :dashboard do 
+        collection do
+          get :load_dashboard
+          get :arrived_shipments_units_graph
+          get :shipped_shipments_units_graph
+          get :dashboard_summary_for_current_user
+          get :summary_for_panel
+        end
+      end
       resources :packages, only: [:update]
       resources :feeds, only: [:create, :destroy] do
         collection do

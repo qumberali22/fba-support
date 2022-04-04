@@ -186,8 +186,12 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
-  every 1.day, at: '12:00 pm' do
-   runner "UserStatWorker.perform_async", :environment => :production
+  every 4.hour, at: '12:00 pm' do
+    runner "UserStatWorker.perform_async()", :environment => :production
+  end
+
+  every 1.hour do
+    runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '11:00 am' do

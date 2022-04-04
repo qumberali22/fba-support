@@ -391,3 +391,91 @@ export const getPoStats = () => (dispatch, getState) => {
       });
     });
 };
+
+export const getArrivedShipmentGraphData = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_REQUEST'
+  });
+  axios({
+    method: 'get',
+    url: '/api/v2/dashboard/arrived_shipments_units_graph'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const getShippedShipmentGraphData = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_REQUEST'
+  });
+  axios({
+    method: 'get',
+    url: '/api/v2/dashboard/shipped_shipments_units_graph'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const getDashboardSummaryData = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_DASHBOARD_SUMMARY_DATA_REQUEST'
+  });
+  axios({
+    method: 'get',
+    url: '/api/v2/dashboard/dashboard_summary_for_current_user'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_DASHBOARD_SUMMARY_DATA_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_DASHBOARD_SUMMARY_DATA_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const getSummaryDataForPanel = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_SUMMARY_DATA_FOR_PANEL_REQUEST'
+  });
+  axios({
+    method: 'get',
+    url: '/api/v2/dashboard/summary_for_panel'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_SUMMARY_DATA_FOR_PANEL_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_SUMMARY_DATA_FOR_PANEL_FAILED',
+        payload: error
+      });
+    });
+};
