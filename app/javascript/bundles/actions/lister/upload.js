@@ -2,7 +2,7 @@ import axios from 'axios';
 import { notification } from 'antd';
 import { find } from 'lodash'
 
-export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
+export const submitWalkmartFile = ({ url, email, is_listing }) => (dispatch) => {
   let data;
   if (is_listing) {
     data = {
@@ -12,7 +12,7 @@ export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispat
   } else {
     data = {
       url,
-      client_id: cunsumer_key,
+      email,
       is_listing
     }
   }

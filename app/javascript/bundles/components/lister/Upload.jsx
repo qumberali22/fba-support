@@ -113,7 +113,7 @@ class UploadForm extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form, submitWalkmartFile, setFetching, is_listing, currentUser } = this.props;
-    const { cunsumer_key } = currentUser || {}
+    const { email } = currentUser || {}
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
@@ -136,7 +136,7 @@ class UploadForm extends React.Component {
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url, is_listing, cunsumer_key }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url, is_listing, email }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
