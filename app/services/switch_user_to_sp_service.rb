@@ -40,8 +40,9 @@ class SwitchUserToSpService < SpApiService
       headers =  { 'Content-Type' => 'application/json' }
       response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
       response = JSON.parse(response.body)
+      @store.user.update(refresh_token: response["refresh_token"])
       @store.update(refresh_token: response["refresh_token"])
-      @user.update_refresh_token_over_lister
+      @store.user.update_refresh_token_over_lister
       puts "Refresh Token----------------------"
       puts "Refresh Token has been generated--------"
     rescue => e
