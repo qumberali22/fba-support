@@ -3,10 +3,10 @@ class UserStatWorkerService
     users = user_id.nil? ? User.all : User.where(id: user_id)
     users.joins(:pending_pos).uniq.each do |user|
       if user.is_affiliate_manager?
-        user_and_its_affiliate = user.affiliates
+        user_and_its_affiliates = user.affiliates
         pending_po_ids = Array.new
-        user_and_its_affiliate.each do |pending_pos_for_users|
-          pending_po_ids.concat(pending_pos_for_users.pending_pos.ids)
+        user_and_its_affiliates.each do |pending_pos_for_user|
+          pending_po_ids.concat(pending_pos_for_user.pending_pos.ids)
         end
         update_po_stat(user.id, pending_po_ids)
       elsif user.is_owner_warehouse
@@ -16,7 +16,7 @@ class UserStatWorkerService
         update_po_stat(user.id, pending_po_ids)
       else
         pending_pos_ids = user.pending_pos.ids
-        update_po_stat(user.id, pending_po_ids)
+        update_po_stat(user.id, pending_pos_ids)
       end
     end
   end
