@@ -26,12 +26,14 @@ const initialState = {
   supplier_loading: false,
   packageDimensions: {},
   fetching_account_manual_refreshing_status: false,
-  account_manual_refreshing_status: false
+  account_manual_refreshing_status: false,
+  listing_type: 'Walmart'
 };
 
 const reducer = (state = initialState, action) => {
   switch (action.type) {
     case 'SET_FILTER':
+    case 'SET_LISTING_TYPE_FILTER':
     case 'SET_SUPPLIER_FILTER': {
       return {
         ...state,

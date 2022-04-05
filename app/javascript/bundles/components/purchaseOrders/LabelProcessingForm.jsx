@@ -292,7 +292,7 @@ class LabelModal extends React.Component {
           </div>
           <Divider style={{ margin: '15px 0' }} />
           <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
-            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={areItemVerified.length !== orderItems.length} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
+            <Button icon='save' size='large' htmlType='submit' type='primary' style={{ width: '115px' }} disabled={areItemVerified.length !== 1} onClick={() => this.setState({isImageModalActive: false})}>Next</Button>
           </div>
         </>
       )

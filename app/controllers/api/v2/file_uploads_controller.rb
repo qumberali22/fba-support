@@ -175,7 +175,7 @@ class Api::V2::FileUploadsController < ActionController::API
   def submit_walmart_file
 
     payload = {
-      client_id: current_user.walmart_consumer_key,
+      email: current_user.email,
       file_url: params[:url],
       is_listing: params[:is_listing]
     }

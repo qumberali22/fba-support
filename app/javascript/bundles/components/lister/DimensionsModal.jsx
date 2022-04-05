@@ -6,7 +6,7 @@ const { Option } = Select;
 
 const DimensionsModal = (props) => {
   const { openDimensionModal, close, form, dimensionsHandler, selectedNode, currentUser, dimension_loading, getDataForGrid } = props;
-  const { cunsumer_key, id } = currentUser || {}
+  const { cunsumer_key, email, id } = currentUser || {}
   const { data } = selectedNode || {}
   const { fetch_dimension, listing_sku, } = data || {};
   const { item_width, item_length, item_height, item_weight } = fetch_dimension || {}
@@ -24,7 +24,7 @@ const DimensionsModal = (props) => {
   const addNewShipmentBox = () => {
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        dimensionsHandler({ dimensions: values, sku: listing_sku, client_id: cunsumer_key }).then(() => {
+        dimensionsHandler({ dimensions: values, sku: listing_sku, email }).then(() => {
           getDataForGrid(id);
           close()
         })
@@ -41,7 +41,6 @@ const DimensionsModal = (props) => {
   return (
     <Modal
       visible={openDimensionModal}
-      destroyOnClose
       width='50%'
       title='New Shipment Box'
       destroyOnClose={true}

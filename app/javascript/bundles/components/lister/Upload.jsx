@@ -31,16 +31,16 @@ class UploadForm extends React.Component {
     openDimensionModal: false,
     selectedNode: {},
     openMissingProductsModal: false,
-    isAddSourceModalVisible: false
+    isAddSourceModalVisible: false,
+    currentSupplier: 'Amazon',
+    currentListingType: 'Walmart'
   }
 
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus, fetchAndUpdateAccountManualRefreshingStatus } = this.props || {};
+    const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
     const { id, cunsumer_key, walmart_consumer_key: client_id } = currentUser || {};
     getDataForGrid(id);
     getSuppliers();
-    getVacationStatus(cunsumer_key)
-    fetchAndUpdateAccountManualRefreshingStatus({ client_id, is_updated: false });
   }
 
   checkMultipleFileSelection = (file) => {
@@ -113,7 +113,7 @@ class UploadForm extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form, submitWalkmartFile, setFetching, is_listing, currentUser } = this.props;
-    const { cunsumer_key } = currentUser || {}
+    const { email } = currentUser || {}
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
@@ -136,7 +136,7 @@ class UploadForm extends React.Component {
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url, is_listing, cunsumer_key }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url, is_listing, email }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
@@ -303,6 +303,18 @@ class UploadForm extends React.Component {
         const { destination_path } = data || {};
         return value ? <a href={destination_path} target='_blank'>{value}</a> : 'N/A'
       }
+    },
+    {
+      headerName: 'Bundle Quantity',
+      field: 'custom_bundle_quantity',
+      width: 120,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Refreshed At',
+      field: 'supplier_refresh_time',
+      width: 150,
+      cellRenderer: ({ value }) => value ? moment(value).format('DD, MMM YYYY, h A') : 'N/A'
     },
     {
       headerName: 'Source Price',
@@ -552,8 +564,20 @@ class UploadForm extends React.Component {
   }
 
   supplierChangeHandler = (value) => {
-    const { supplierFilter, setPageNum, getDataForGrid, currentUser } = this.props || {}
+    const { supplierFilter, setPageNum, getDataForGrid, currentUser, listingTypeFilter } = this.props || {}
     const { id } = currentUser || {}
+    const { currentListingType } = this.state;
+
+    if (value === 'Amazon' && currentListingType === 'Amazon') {
+      this.setState({ currentListingType: 'Walmart' });
+      listingTypeFilter('Walmart');
+    }
+    else if (value === 'Walmart' && currentListingType === 'Walmart') {
+      this.setState({ currentListingType: 'Amazon' });
+      listingTypeFilter('Amazon');
+    }
+
+    this.setState({ currentSupplier: value });
     supplierFilter(value)
     setPageNum(1)
     getDataForGrid(id)
@@ -606,18 +630,33 @@ class UploadForm extends React.Component {
     this.setState({ openMissingProductsModal: value })
   }
 
-  getVacationMode = (vacationModeValue) => {
-    const { currentUser, updateVacationMode } = this.props
-    const { cunsumer_key } = currentUser || {};
-    updateVacationMode(cunsumer_key, vacationModeValue, "Enabled By User");
+  handleListingType = (value) => {
+    const { listingTypeFilter, setPageNum, getDataForGrid, currentUser, supplierFilter } = this.props || {};
+    const { id } = currentUser || {};
+    const { currentSupplier } = this.state;
+
+    if (value === 'Amazon' && currentSupplier === 'Amazon') {
+      this.setState({ currentSupplier: 'Walmart' });
+      supplierFilter('Walmart');
+    }
+    else if (value === 'Walmart' && currentSupplier === 'Walmart') {
+      this.setState({ currentSupplier: 'Amazon' });
+      supplierFilter('Amazon');
+    }
+
+    this.setState({ currentListingType: value });
+    listingTypeFilter(value);
+    setPageNum(1);
+    getDataForGrid(id);
   }
 
   render() {
-    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, fetchAndUpdateAccountManualRefreshingStatus, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
+    const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier } = this.state;
     const { getFieldDecorator } = form;
+    const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
 
     const columnOptions = fileColumns?.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
@@ -657,22 +696,6 @@ class UploadForm extends React.Component {
                       defaultChecked={is_listing}
                       style={{ float: 'right', marginTop: '-2.5rem', marginRight: '1rem' }}
                       onChange={(val) => setListingToggleValue({ val, type: 'listing' })}
-                    />
-                    <Switch
-                      checkedChildren="Vacation Mode"
-                      unCheckedChildren="Vacation Mode"
-                      checked={vacation_mode}
-                      loading={fetching_vacation_mode}
-                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '8rem' }}
-                      onChange={(val) => this.getVacationMode(val)}
-                    />
-                    <Switch
-                      checkedChildren="Enabled Manual Refresher"
-                      unCheckedChildren="Disabled Manual Refresher"
-                      checked={account_manual_refreshing_status}
-                      loading={fetching_account_manual_refreshing_status}
-                      style={{ float: 'right', marginTop: '-2.5rem', marginRight: '19.5rem' }}
-                      onClick={(val) => fetchAndUpdateAccountManualRefreshingStatus({ enable_manual_refresher: val, client_id, is_updated: true })}
                     />
                   </div>
                   <div style={{ textAlign: 'center', marginTop: '20px' }}>
@@ -785,7 +808,7 @@ class UploadForm extends React.Component {
                             icon='upload'
                             onClick={this.handleSubmit}
                             type="primary">
-                            Upload Walmart File
+                            Upload File
                           </Button>
                         </Form.Item>
                       </div>
@@ -796,80 +819,89 @@ class UploadForm extends React.Component {
             </div>
           </div>
         </div>
-        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'flex-end' }}>
-          <Popconfirm
-            disabled={!twoLevelDropshippingRows.length || fetching}
-            placement="bottomLeft"
-            title="Are You Sure you want to enable warehouse Shipping"
-            okText='Yes'
-            cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
-          >
-            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
-              <Button
-                type="primary"
-                style={{ marginRight: '0.4rem' }}
-                disabled={!twoLevelDropshippingRows.length || fetching}
-              >
-                Enable 2-STEP Shipping
-              </Button>
-            </Tooltip>
-          </Popconfirm>
-
-          <Popconfirm
-            disabled={!twoLevelDropshippingRows.length || fetching}
-            placement="bottomLeft"
-            title="Are You Sure you want to disable warehouse Shipping"
-            okText='Yes'
-            cancelText='No'
-            onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
-          >
-            <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
-              <Button
-                type="primary"
-                style={{ marginRight: '0.4rem' }}
-                disabled={!twoLevelDropshippingRows.length || fetching}
-              >
-                Disable 2-STEP Shipping
-              </Button>
-            </Tooltip>
-          </Popconfirm>
-
-          <Select
-            key="supplier"
-            getPopupContainer={trigger => trigger.parentNode}
-            placeholder="Select Supplier"
-            style={{ width: '20rem', paddingRight: '5px' }}
-            showSearch
-            defaultValue="Amazon"
-            onChange={this.supplierChangeHandler}
-          >
-            {suppliers_data}
-          </Select>
-          <Input
-            suffix={
-              <Tooltip title="Sku/Source Identifier/Destination Identifier">
-                <Icon type="question-circle" />
-              </Tooltip>
-            }
-            placeholder="Search Keyword"
-            style={{ width: '20rem', marginRight: '5px' }}
-            onChange={(e) => {
-              e.persist();
-              this.setKeywordFilter(e)
-            }}
-          />
-          <Tooltip title="Export as xlsx">
-            <Button
-              type="primary"
-              style={{ marginRight: '11px' }}
-              loading={loadingExportButton}
-              onClick={() => this.exportRecordsHandler()}
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ marginLeft: '10px'}}>
+            <Button.Group style={{marginRight: '10px'}} value='Amazon' onClick={(e) => this.handleListingType(e.target.value)}>
+              <Button style={currentListingType === 'Amazon' ? activeStyle : {}} value='Amazon'>Amazon</Button>
+              <Button style={currentListingType === 'Walmart' ? activeStyle : {}} value='Walmart'>Walmart</Button>
+            </Button.Group>
+          </div>
+          <div style={{marginTop: '5px', display: 'flex'}}>
+            <p style={{ fontWeight: 'bolder', margin: 'auto 10px auto 2px', padding: 0 }}>Supplier: </p>
+            <Select
+              key="supplier"
+              getPopupContainer={trigger => trigger.parentNode}
+              placeholder="Select Supplier"
+              style={{ width: '15rem', paddingRight: '5px' }}
+              showSearch
+              value={currentSupplier}
+              onChange={this.supplierChangeHandler}
             >
-              Export Listing
-            </Button>
+              {suppliers_data}
+            </Select>
+            <Popconfirm
+              disabled={!twoLevelDropshippingRows.length || fetching}
+              placement="bottomLeft"
+              title="Are You Sure you want to enable warehouse Shipping"
+              okText='Yes'
+              cancelText='No'
+              onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: true })}
+            >
+              <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+                <Button
+                  type="primary"
+                  style={{ marginRight: '0.4rem' }}
+                  disabled={!twoLevelDropshippingRows.length || fetching}
+                >
+                  Enable 2-STEP Shipping
+                </Button>
+              </Tooltip>
+            </Popconfirm>
 
-          </Tooltip>
+            <Popconfirm
+              disabled={!twoLevelDropshippingRows.length || fetching}
+              placement="bottomLeft"
+              title="Are You Sure you want to disable warehouse Shipping"
+              okText='Yes'
+              cancelText='No'
+              onConfirm={() => this.twoLevelDropShippingHandler({ actionValue: false })}
+            >
+              <Tooltip title={twoLevelDropshippingRows.length ? '' : 'Select At Least one Row'}>
+                <Button
+                  type="primary"
+                  style={{ marginRight: '0.4rem' }}
+                  disabled={!twoLevelDropshippingRows.length || fetching}
+                >
+                  Disable 2-STEP Shipping
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+
+            <Input
+              suffix={
+                <Tooltip title="Sku/Source Identifier/Destination Identifier">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              placeholder="Search Keyword"
+              style={{ width: '20rem', marginRight: '5px' }}
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e)
+              }}
+            />
+            <Tooltip title="Export as xlsx">
+              <Button
+                type="primary"
+                style={{ marginRight: '11px' }}
+                loading={loadingExportButton}
+                onClick={() => this.exportRecordsHandler()}
+              >
+                Export Listing
+              </Button>
+
+            </Tooltip>
+          </div>
         </div>
         <div style={{ height: `calc(100% - 54px - 32px - 196px - ${fileList?.length ? '30px' : '0px'})`, margin: '10px' }}>
           <Spin tip="Loading ..." spinning={fetching}>

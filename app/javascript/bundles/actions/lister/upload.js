@@ -2,7 +2,7 @@ import axios from 'axios';
 import { notification } from 'antd';
 import { find } from 'lodash'
 
-export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispatch) => {
+export const submitWalkmartFile = ({ url, email, is_listing }) => (dispatch) => {
   let data;
   if (is_listing) {
     data = {
@@ -12,7 +12,7 @@ export const submitWalkmartFile = ({ url, cunsumer_key, is_listing }) => (dispat
   } else {
     data = {
       url,
-      client_id: cunsumer_key,
+      email,
       is_listing
     }
   }
@@ -108,7 +108,7 @@ export const deleteItem = (listing_sku, userId, reason) => (dispatch) => {
 }
 
 export const getDataForGrid = (userId) => (dispatch, getState) => {
-  const { pagination, search_term, source_type } = getState().upload;
+  const { pagination, search_term, source_type, listing_type } = getState().upload;
   const { page_num, per_page } = pagination || {};
   dispatch({ type: 'GET_LIST_MATCHES_REQUEST' })
   return axios({
@@ -121,7 +121,8 @@ export const getDataForGrid = (userId) => (dispatch, getState) => {
       per_page: per_page || 25,
       page: page_num || 1,
       search_term: search_term || '',
-      source_type: source_type || ''
+      source_type: source_type || '',
+      listing_type: listing_type || ''
     }
   }).then(({ data }) => {
     if (data) {
@@ -298,6 +299,10 @@ export const supplierFilter = (value) => (dispatch) => {
   dispatch({ type: 'SET_SUPPLIER_FILTER', payload: { source_type: value } })
 }
 
+export const listingTypeFilter = (value) => (dispatch) => {
+  dispatch({ type: 'SET_LISTING_TYPE_FILTER', payload: { listing_type: value } })
+}
+
 export const setListingToggleValue = ({ val, type }) => (dispatch) => {
   if (type == 'listing') {
     dispatch({ type: 'SET_SWITCH_TOGGLER_VALUE', payload: val })
@@ -352,7 +357,7 @@ export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue,
 }
 
 
-export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) => {
+export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
   const { height, dimenstion_unit, length, weight, weight_unit, width } = dimensions || {};
 
   dispatch({ type: 'EDIT_DIMENSIONS_REQUEST' })
@@ -362,9 +367,9 @@ export const dimensionsHandler = ({ dimensions, sku, client_id }) => (dispatch) 
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/shipping_analyzer/update_dimensions`,
     data: {
-
       sku,
-      client_id,
+      email,
+      marketplace: "Walmart",
       dimensions: {
         item_length: length,
         length_unit: dimenstion_unit,

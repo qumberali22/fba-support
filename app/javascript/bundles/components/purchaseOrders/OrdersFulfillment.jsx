@@ -160,7 +160,18 @@ class OrdersGrid extends React.Component {
       title: 'Are you sure you want to Mark order as Missing?',
       onOk() {
         markMissing({ id, isMissing: true }).then(() => {
-          getOrders();
+          getOrders().then(({payload}) => {
+            const { dueTodayCount } = payload;
+            if (dueTodayCount <= 0) {
+              notification.success({
+                message: 'Success',
+                description: (
+                  <h4>You are done for today! Go grab a cold beer!</h4>
+                ),
+                top: 65,
+              });
+            }
+          });
         });
       },
       onCancel() { },
@@ -199,7 +210,18 @@ class OrdersGrid extends React.Component {
               const trackingURL = `http://walmart.com/tracking/${carrier}?&type=MP&seller_id=${userId}&promise_date=${moment(selectedDate).format('L')}&dzip=${postalCode}&tracking_numbers=${trackingNumber}`
               const shipDateTime = new Date(selectedDate).getTime();
               markAsShipped({purchaseOrderId, carrier: CARRIERS[carrier], methodCode: 'Standard', shipDateTime, trackingNumber, trackingURL}).then(() => {
-                getOrders();
+                getOrders().then(({payload}) => {
+                  const { dueTodayCount } = payload;
+                  if (dueTodayCount <= 0) {
+                    notification.success({
+                      message: 'Success',
+                      description: (
+                        <h4>You are done for today! Go grab a cold beer!</h4>
+                      ),
+                      top: 65,
+                    });
+                  }
+                });
               })
             } else {
               getOrders();
@@ -412,9 +434,10 @@ class OrdersGrid extends React.Component {
       cellRendererFramework: (params) => {
         const data = params.data;
         const { labelUrl, returnLabelUrl, orderItems, id, isMissing, estimatedShipDate } = data;
-        const days = moment(moment(estimatedShipDate).startOf("day")).diff(moment().startOf("day"), 'days');
+        const { supplierOrder } = data?.orderItems[0]
+        const days = moment(moment(supplierOrder.userDeliveryDate).startOf("day")).diff(moment().startOf("day"), 'days');
         const isLabelEnable = orderItems.find( (item) => {
-          if(item.status === 'Cancelled') return false;
+          if(['Cancelled', 'Canceled'].includes(item.status)) return false;
           else return true;
         })
         return (
@@ -500,7 +523,7 @@ class OrdersGrid extends React.Component {
     const { orderItems, isReturned, isMissing, warehouse } = params.data;
     const { status } = orderItems[0];
     let data;
-    if (status === 'Cancelled' && !isReturned) {
+    if ( ['Cancelled', 'Canceled'].includes(status) && !isReturned) {
       data = { background: '#ffa39e' };
     }
     if (isMissing) {
@@ -627,7 +650,7 @@ class OrdersGrid extends React.Component {
   render() {
     const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch } = this.state;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch, isBeerModalVisible } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -663,10 +686,10 @@ class OrdersGrid extends React.Component {
               <Option value='amazon' key={'Amazon'}>Amazon</Option>
               <Option value='walmart' key={'Walmart'}>Walmart</Option>
             </Select>
-            <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+            {/* <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Due Today</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
-            </div>
+            </div> */}
           </Row>
         </div>
         {

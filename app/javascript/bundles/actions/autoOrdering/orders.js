@@ -416,6 +416,9 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     country: warehouseCountry,
     phoneNo: warehousePhoneNo
   } = reqData?.order?.warehouse;
+  let nameData = warehouseName.split(" ");
+  let warehouseLastName = nameData[nameData.length - 1];
+  let warehouseFirstName = warehouseName.replace(` ${warehouseLastName}`, "");
   let {
     name: sourceName,
     address1: sourceAddress1,
@@ -503,13 +506,15 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
         },
         from_location: {
           company: null,
-          first_name: warehouseName,
+          first_name: warehouseFirstName,
+          last_name: warehouseLastName,
           address1: warehouseAddress1,
           address2: warehouseAddress2,
           city: warehouseCity,
           state: warehouseState,
           country: 'US',
-          postal_code: warehousePostalCode
+          postal_code: warehousePostalCode,
+          phone: warehousePhoneNo
         },
         parcels: [
           {
@@ -520,7 +525,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
             package_type: 'parcel'
           }
         ],
-        service_id: serviceType === 'usps_priority' ? 684 : 683,
+        service_id: serviceType === 'usps_priority' ? 158 : 157,
         ship_date: selectedDate,
         label_size: '4x6',
         label_format: 'pdf'
