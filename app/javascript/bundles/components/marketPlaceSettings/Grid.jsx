@@ -59,61 +59,80 @@ function Grid(props) {
       setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
       setInformedMarketPlaceStatus(informed_status);
 
-      if (refresh_token) {
-        fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
-          if (payload?.success && amazon_enable_marketplace) {
-            setAmazonToggled(true);
-          }
-          else {
-            setAmazonToggled(false);
-          }
-        })
-      }
-      else {
-        if (amazon_enable_marketplace) {
-          marketplace_status_hash.enable_marketplace = false;
-          marketplace_status_hash.marketplace = 'Amazon';
-          updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
-        }
-      }
-
-      fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
-        if (payload && walmart_enable_marketplace) {
-          if (!(walmart_consumer_key && walmart_secret_key)) {
-            marketplace_status_hash.enable_marketplace = false;
-            marketplace_status_hash.marketplace = 'Walmart';
-            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
-          }
-          else {
-            setWalmartToggled(true);
-          }
+      if(authToken) {
+        if (refresh_token) {
+          fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
+            if (payload?.success && amazon_enable_marketplace) {
+              setAmazonToggled(true);
+            }
+            else {
+              setAmazonToggled(false);
+            }
+          })
         }
         else {
-          setWalmartToggled(false);
+          if (amazon_enable_marketplace) {
+            marketplace_status_hash.enable_marketplace = false;
+            marketplace_status_hash.marketplace = 'Amazon';
+            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+          }
         }
-      })
+      } else {
+        notification.error({
+          message: 'Error',
+          description: "FBM not enabled yet, Kindly reauthorize",
+          top: 65
+        })
+      }
+
+      if (authToken) {
+        fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
+          if (payload && walmart_enable_marketplace) {
+            if (!(walmart_consumer_key && walmart_secret_key)) {
+              marketplace_status_hash.enable_marketplace = false;
+              marketplace_status_hash.marketplace = 'Walmart';
+              updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+            }
+            else {
+              setWalmartToggled(true);
+            }
+          }
+          else {
+            setWalmartToggled(false);
+          }
+        })
+      } else {
+        setWalmartToggled(false);
+      }
 
     });
   }, [])
 
   const handleAmazonMarketPlaceDetails = () => {
     const { updateAmazonSettingDetails } = props || {};
-    const amazon_data_hash = {
-      user: { client_id: null, sale_support_user_id },
-      marketplace: 'Amazon',
-      vacation_mode: { vacation_mode_status: amazonListerVacationMode.current_value, vacation_mode_reason: `Manual ${amazonListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
-      manual_refresher: amazonListerManualRefresher.current_value,
-      two_level: amazonListerTwoStep.current_value,
-      walmart_plus: walmartPlus.current_value
-    };
-    updateAmazonSettingDetails(amazon_data_hash).then(({ payload } = {}) => {
-      if (payload) {
-        setAmazonListerVacationMode({ ...amazonListerVacationMode, original_value: amazonListerVacationMode.current_value });
-        setAmazonListerManualRefresher({ ...amazonListerManualRefresher, original_value: amazonListerManualRefresher.current_value });
-        setAmazonListerTwoStep({ ...amazonListerTwoStep, original_value: amazonListerTwoStep.current_value });
-        setWalmartPlus({ ...walmartPlus, original_value: walmartPlus.current_value });
-      }
-    })
+    if (refresh_token) {
+      const amazon_data_hash = {
+        user: { client_id: null, sale_support_user_id },
+        marketplace: 'Amazon',
+        vacation_mode: { vacation_mode_status: amazonListerVacationMode.current_value, vacation_mode_reason: `Manual ${amazonListerVacationMode.current_value ? 'Enabled' : 'Disabled'}` },
+        manual_refresher: amazonListerManualRefresher.current_value,
+        two_level: amazonListerTwoStep.current_value,
+        walmart_plus: walmartPlus.current_value,
+        refresh_token
+      };
+      updateAmazonSettingDetails(amazon_data_hash).then(({ payload } = {}) => {
+        if (payload) {
+          setAmazonListerVacationMode({ ...amazonListerVacationMode, original_value: amazonListerVacationMode.current_value });
+          setAmazonListerManualRefresher({ ...amazonListerManualRefresher, original_value: amazonListerManualRefresher.current_value });
+          setAmazonListerTwoStep({ ...amazonListerTwoStep, original_value: amazonListerTwoStep.current_value });
+          setWalmartPlus({ ...walmartPlus, original_value: walmartPlus.current_value });
+        }
+      })
+    } else {
+      marketplace_status_hash.enable_marketplace = false;
+      marketplace_status_hash.marketplace = 'Amazon';
+      updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+    }
   };
 
   const handleWalmartMarketPlaceDetails = () => {
@@ -181,15 +200,20 @@ function Grid(props) {
                 extra={
                   <div>
                     {!refresh_token && <a href={`${window.location.origin}/profile`}>Enter Amazon Credentials</a>}
-                    <Switch style={{ marginLeft: 15 }} checked={amazonToggled} onClick={() => {
+                    <Switch style={{ marginLeft: 15 }} checked={amazonToggled} onClick={(value) => {
                       if (refresh_token) {
                         marketplace_status_hash.enable_marketplace = !amazonToggled;
                         marketplace_status_hash.marketplace = 'Amazon';
+                        marketplace_status_hash.refresh_token = refresh_token;
                         updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
-                          payload && updateAmazonSupplierOnAO(refresh_token, email).then(({ payload: { success, authToken } = {} } = {}) => {
-                            success && setAmazonToggled(!amazonToggled);
-                            authToken && updateUserAuthToken(authToken, sale_support_user_id);
-                          })
+                          if (value) {
+                            payload && updateAmazonSupplierOnAO(refresh_token, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                              success && setAmazonToggled(!amazonToggled);
+                              authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                            })
+                          } else {
+                            payload && setAmazonToggled(!amazonToggled);
+                          }
                         });
                       }
                       else {
@@ -258,16 +282,20 @@ function Grid(props) {
                 title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
                 extra={
                   <div>
-                    {!(walmart_consumer_key && walmart_secret_key) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
-                    <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={() => {
+                    {!((walmart_consumer_key && walmart_secret_key) && authToken) && <a href={`${window.location.origin}/profile`}>Enter Walmart Credentials</a>}
+                    <Switch style={{ marginLeft: 15 }} checked={walmartToggled} onClick={(value) => {
                       if (walmart_consumer_key && walmart_secret_key) {
                         marketplace_status_hash.enable_marketplace = !walmartToggled;
                         marketplace_status_hash.marketplace = 'Walmart';
                         updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => {
-                          payload && updateWalmartSupplierOnAO(walmart_consumer_key, walmart_secret_key, email).then(({ payload: { success, authToken } = {} } = {}) => {
-                            success && setWalmartToggled(!walmartToggled);
-                            authToken && updateUserAuthToken(authToken, sale_support_user_id);
-                          })
+                          if (value) {
+                            payload && updateWalmartSupplierOnAO(walmart_consumer_key, walmart_secret_key, email).then(({ payload: { success, authToken } = {} } = {}) => {
+                              success && setWalmartToggled(!walmartToggled);
+                              authToken && updateUserAuthToken(authToken, sale_support_user_id);
+                            })
+                          } else {
+                            payload && setWalmartToggled(!walmartToggled);
+                          }
                         });
                       }
                       else {
@@ -315,7 +343,7 @@ function Grid(props) {
                   <Form>
                     <Form.Item style={{ width: '100%', marginBottom: 18 }}>
                       {getFieldDecorator('informed_marketplace_id', {
-                        rules: [{ required: true, message: 'Enter Informed Marketplace Id' }],
+                        rules: [{ required: informedMarketPlaceStatus, message: 'Enter Informed Marketplace Id' }],
                         initialValue: informedMarketPlaceId.value
                       })(
                         <Input
@@ -329,7 +357,7 @@ function Grid(props) {
                     </Form.Item>
                     <Form.Item style={{ width: '100%', marginBottom: 18 }}>
                       {getFieldDecorator('informed_marketplace_key', {
-                        rules: [{ required: true, message: 'Enter Informed Marketplace Key' }],
+                        rules: [{ required: informedMarketPlaceStatus, message: 'Enter Informed Marketplace Key' }],
                         initialValue: informedMarketPlaceKey.value
                       })(
                         <Input
