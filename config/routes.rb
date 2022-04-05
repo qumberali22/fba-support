@@ -211,6 +211,9 @@ Rails.application.routes.draw do
       end
 
       resources :stores do
+        collection do
+          post :add_walmart_store
+        end
         member do
           get :authorization_for_marketplaces_using_sp_api
           post :add_market_places_for_store

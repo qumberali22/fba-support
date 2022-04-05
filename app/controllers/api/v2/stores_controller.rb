@@ -10,7 +10,7 @@ class Api::V2::StoresController < ActionController::API
       SwitchUserToSpService.new(store).refresh_token
       render json: { store: store, success: true }, status: 200
     else
-      render json: { message: store.erros, success: false }, status: 422
+      render json: { message: store.errors, success: false }, status: 422
     end
   end
 
@@ -20,7 +20,16 @@ class Api::V2::StoresController < ActionController::API
     if store.update(store_params)
       render json: { store: store, message: 'Updated Sccessful', success: true }, status: 200
     else
-      render json: { errors: store.erros, message: 'Not Updated', success: false }, status: 422
+      render json: { errors: store.errors, message: 'Not Updated', success: false }, status: 422
+    end
+  end
+
+  def add_walmart_store
+    ((render json: { success: false, message: 'User not exsist' }, status: 422);return) unless current_user
+    if current_user.update(store_params)
+      render json: { message: 'Sccessfully added Walmart store', success: true }, status: 200
+    else
+      render json: { message: 'Not added the walmart store', success: false }, status: 422
     end
   end
 
@@ -64,6 +73,8 @@ class Api::V2::StoresController < ActionController::API
       :name,
       :seller_id,
       :auth_token,
+      :walmart_consumer_key, 
+      :walmart_secret_key,
       :marketplace_ids => [],
     )
   end
