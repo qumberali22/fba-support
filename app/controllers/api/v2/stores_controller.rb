@@ -44,9 +44,13 @@ class Api::V2::StoresController < ActionController::API
     access_token = service.get_access_token(store.refresh_token)
     credentials = service.get_assume_role
     url = "#{ENV["SP_API_BASE_URL"]}/sellers/v1/marketplaceParticipations"
-    response = service.signed_request(url, nil, "GET", credentials, access_token)
-    if response.present?
-      render json: { authorized_market_places: response, success: true }, status: 200
+    responses = service.signed_request(url, nil, "GET", credentials, access_token)
+    response_array = []
+    responses.dig('payload').each do |response|
+      response_array << {"id" => response.dig('marketplace', 'id'), "is_participating" => response.dig('participation', 'isParticipating'), "has_suspended_listings" => response.dig('participation', 'hasSuspendedListings')}
+    end
+    if response_array.present?
+      render json: { authorized_market_places: response_array, success: true }, status: 200
     else
       render json: { errors: response["errors"].map{|e| e["message"]}.join(", "), success: false }, status: 422
     end
