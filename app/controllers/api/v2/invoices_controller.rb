@@ -227,6 +227,8 @@ class Api::V2::InvoicesController < ActionController::API
       @invoices = ShipmentInvoice.all
     elsif current_user.is_owner_warehouse
       @invoices = ShipmentInvoice.joins(inbound_shipment: :pending_po_index).where(pending_po_indices: {company_address_id: current_user.is_owner_warehouse.id })
+    else
+      @invoices = current_user.shipment_invoices
     end
     @invoices = @invoices.joins(:shipment_invoice_items).distinct
   end

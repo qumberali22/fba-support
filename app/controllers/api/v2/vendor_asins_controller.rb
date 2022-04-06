@@ -19,16 +19,16 @@ class Api::V2::VendorAsinsController < ActionController::API
       user = User.find_by(email: email) if email.present?
       ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 422);return) if user.nil?
       vendorasin = Vendorasin.find_by(asin: params['asin'])
+      ((render json: { success: false, message: 'ASIN not found in database!' }, status: 422);return) if vendorasin.nil?
 
-      ((render json: { success: true, email: email, asin: params['asin'], dimensions: { 
-        item_length: vendorasin.packagelength,
-        item_width: vendorasin.packagewidth,
-        item_height: vendorasin.packageheight,
-        item_weight: vendorasin.packageweight
-      }
-         }, status: 200);return)
-    rescue => e
-      ((render json: {success: false, message: "An error occured! #{e.class.to_s}"}, status: 422);return)
+      (render json: { success: true, email: email, asin: params['asin'], dimensions: {
+        item_length: vendorasin.packagelength.to_f,
+        item_width: vendorasin.packagewidth.to_f,
+        item_height: vendorasin.packageheight.to_f,
+        item_weight: vendorasin.packageweight.to_f
+      } }, status: 200)
+    rescue StandardError => e
+      ((render json: { success: false, message: "An error occured! #{e.class.to_s}" }, status: 422);return)
     end
   end
 

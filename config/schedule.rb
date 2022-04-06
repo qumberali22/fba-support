@@ -142,6 +142,10 @@ when 'production'
     rake "generate_invoices:removal_invoices", :environment => :production
   end
 
+  every 1.day, at: '10:00 am' do
+    rake "generate_invoices:execute", :environment => :production
+  end
+
   every 1.day, at: '11:00 pm' do
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
@@ -182,8 +186,12 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
-  every 1.day, at: '12:00 pm' do
-   runner "UserStatWorker.perform_async", :environment => :production
+  every 4.hour, at: '12:00 pm' do
+    runner "UserStatWorker.perform_async()", :environment => :production
+  end
+
+  every 1.hour do
+    runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '11:00 am' do
@@ -206,9 +214,9 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :production
-  end
+  # every 1.hour do
+  #   rake "drop_ship:fill_sqs_queue", :environment => :production
+  # end
 
   every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", environment: :production

@@ -62,7 +62,7 @@ class Api::V2::ChargesController < ActionController::API
     if result[:result].present? && result[:code] == 200
       qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card')
       current_user.charge_subscription_if_declined()
-      replicate_card_on_other_accounts() if current_user.with_new_qb_account
+      replicate_card_on_other_accounts() if current_user&.affiliate_manager&.master_shipment_enabled
     end
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
@@ -81,7 +81,6 @@ class Api::V2::ChargesController < ActionController::API
       }
       url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
       result = send_request(url, 'post', payloads, {}, app_name, current_user)
-      current_user.update(with_new_qb_account: true) if result[:code] == 200
       qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card') if result[:result].present? && result[:code] == 200
     end
   end
@@ -108,7 +107,7 @@ class Api::V2::ChargesController < ActionController::API
       url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/#{params[:source_id]}")
     end
     result = send_request(url, 'delete', {}, {}, c_name, current_user)
-    update_replicated_card_from_other_accounts(params[:source_id], "delete") if current_user.with_new_qb_account && result[:result].present? && result[:code] == 200
+    update_replicated_card_from_other_accounts(params[:source_id], "delete") if current_user&.affiliate_manager&.master_shipment_enabled && result[:result].present? && result[:code] == 200
     render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
   end
 
@@ -209,7 +208,7 @@ class Api::V2::ChargesController < ActionController::API
     user = User.find_by(id: params[:id])
     invoice_model = params[:invoice_type].constantize
     qb_creds, c_name = if invoice_model == ShipmentInvoice
-                         user.with_new_qb_account ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
+                         user&.affiliate_manager&.master_shipment_enabled ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
                        else
                          [user.dd_llc, 'dd_llc']
                        end
@@ -325,7 +324,7 @@ class Api::V2::ChargesController < ActionController::API
     qb_creds, c_name = current_user.qb_credentials()
     ((render json: {success: false, message: 'Please add your Quickbook user details!'}, status: 422);return) if qb_creds&.customer_id.blank?
     qb_creds&.update_columns(source_id: params[:source_id], source_type: params[:source_type])
-    update_replicated_card_from_other_accounts(params[:source_id], "update") if current_user.with_new_qb_account
+    update_replicated_card_from_other_accounts(params[:source_id], "update") if current_user&.affiliate_manager&.master_shipment_enabled
     render json: {success: true, message: "Updated Succesfully!"}, status: 200
   end
 
