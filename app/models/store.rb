@@ -20,6 +20,7 @@ class Store < ApplicationRecord
   has_many :amz_marketplaces
 
   before_update :manage_mws_credentials, if: %i[seller_id_changed? auth_token_changed?]
+  validates :region, uniqueness: { scope: [:user_id, :platform_type], message: "Store is already created for this region and type." }
 
   def manage_mws_credentials
     if seller_id_changed? || auth_token_changed?
