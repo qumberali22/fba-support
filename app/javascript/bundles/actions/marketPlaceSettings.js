@@ -151,7 +151,7 @@ export const updateAmazonSupplierOnAO = (refreshToken, email) => (dispatch) => {
     url: `${process.env.SUPPLIER_AO_API_BASE_URL}/unauthorized/add-amazon-supplier`,
     data: { refreshToken, email }
   }).then(({ data }) => {
-    const { success, message, createRes: { authToken } = {} } = data || {};
+    const { success, message, authToken } = data || {};
     if (success || message === 'Email already exists') {
       return dispatch({ type: 'UPDATING_AMAZON_SUPPLIER_ON_AO_SUCCESS', payload: { success: true, authToken } });
     }
@@ -291,7 +291,8 @@ export const updateUserAuthToken = (authToken, id) => (dispatch) => {
         description: message || 'Successfully Updated',
         top: 65
       })
-      dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_SUCCESS' })
+      dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_SUCCESS' });
+      return dispatch({ type: 'UPDATE_USER', payload: { authToken } });
     }
 
     notification.error({
@@ -299,7 +300,7 @@ export const updateUserAuthToken = (authToken, id) => (dispatch) => {
       description: message || 'Failed To Update',
       top: 65
     })
-    dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
+    return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
 
   }).catch((error) => {
     notification.error({
@@ -307,6 +308,6 @@ export const updateUserAuthToken = (authToken, id) => (dispatch) => {
       description: error.message || 'Failed To Update',
       top: 65
     })
-    dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
+    return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
   })
 }
