@@ -69,7 +69,7 @@ class Api::V2::StoresController < ActionController::API
 
   def store_params
     params.require(:store).permit(
-      :aws_region,
+      :region,
       :name,
       :seller_id,
       :auth_token,

@@ -2,7 +2,7 @@ class SwitchUserToSpService < SpApiService
 
   def initialize(store)
     @store = store
-    @base_url = url_and_region_maping[@store.aws_region.to_sym]
+    @base_url = url_and_region_maping['us-east-1'.to_sym]
   end
 
   def grantless_access_token
@@ -19,7 +19,7 @@ class SwitchUserToSpService < SpApiService
   def authorization_code
     begin
       access_token = grantless_access_token
-      credentials = get_assume_role(@store.aws_region)
+      credentials = get_assume_role()
       request_parameters = get_query_parameters({
         "sellingPartnerId": @store.user.seller_id.to_s.upcase,
         "developerId": ENV["DEVELOPER_ID"],
