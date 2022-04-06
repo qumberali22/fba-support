@@ -387,7 +387,7 @@ const getDashboardData = ( ) => {
   const arrivedUnits = arrived_units_graph.map((item) => item.arriving_unit);
   const arrivedDates = arrived_units_graph.map((item) => item.dashboard_date);
 
-  const shippedUnits = shipped_units_graph.map(item => item.recieved_unit);
+  const shippedUnits = shipped_units_graph.map(item => item.shipped_unit);
   const shippedDates = shipped_units_graph.map(item => item.dashboard_date);
   
   return (
