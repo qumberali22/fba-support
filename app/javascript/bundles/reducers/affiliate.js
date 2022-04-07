@@ -238,12 +238,12 @@ const affiliate = (state = initialState, action) => {
       };
     }
     case 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_SUCCESS': {
-      const { arrived_units_graph = [], total_arrived_units } = action?.payload || {};
+      const { shipped_units_graph = [], total_shipped_units } = action?.payload || {};
       return {
         ...state,
         shippedGraphLoading: false,
-        totalShippedUnits: total_arrived_units,
-        shipped_units_graph: arrived_units_graph
+        totalShippedUnits: total_shipped_units,
+        shipped_units_graph
       };
     }
 

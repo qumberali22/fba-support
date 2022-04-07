@@ -107,20 +107,19 @@ class DashboardCalculationsForUnitsService
     end
     dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
     dashboard.update(in_progress_shipment: in_progress_shipments, in_progress_unit: in_progress_units)
-    return unless user.role_id == 3
-
-    in_progress_units = 0
-    in_progress_shipments = 0
-    if user.is_owner_warehouse
-      inbound_shipments = InboundShipment.where(generated_by_id: user.workers.ids << user.id, shipment_status: "WORKING").where.not(user_id: user.id)
-      units = 0
-      inbound_shipments.each do |shipment|
-        shipment.inbound_shipment_items.each do |shipment_item|
-          in_progress_units = (shipment_item.quantity_shipped * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
+    if user.role_id == 3
+      in_progress_units = 0
+      in_progress_shipments = 0
+      if user.is_owner_warehouse
+        inbound_shipments = InboundShipment.where(generated_by_id: user.workers.ids << user.id, shipment_status: "WORKING").where.not(user_id: user.id)
+        inbound_shipments.each do |shipment|
+          shipment.inbound_shipment_items.each do |shipment_item|
+            in_progress_units += (shipment_item.quantity_shipped * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
+          end
+          in_progress_shipments += 1
         end
-        in_progress_shipments += 1
+        dashboard.update(in_progress_shipment: dashboard.in_progress_shipment + in_progress_shipments, in_progress_unit: dashboard.in_progress_unit + in_progress_units)
       end
-      dashboard.update(in_progress_shipment: dashboard.in_progress_shipment + in_progress_shipments, in_progress_unit: dashboard.in_progress_unit + in_progress_units)
     end
   end
 
@@ -144,6 +143,7 @@ class DashboardCalculationsForUnitsService
     affiliate_manager_dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id)
     user_ids.each do |user_id|
       dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user_id)
+      next if dashboard.nil?
       arriving_shipments += dashboard.arriving_shipment
       arriving_units += dashboard.arriving_unit
       recieved_shipments += dashboard.recieved_shipment
