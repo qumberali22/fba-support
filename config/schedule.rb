@@ -187,7 +187,7 @@ when 'production'
   end
 
   every 1.day, at: '09:00 am' do
-    runner "2ChargeFailedInvoicesWorker.perform_async", :environment => :production
+    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
   every 4.hour, at: '12:00 pm' do
