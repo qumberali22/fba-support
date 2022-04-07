@@ -320,6 +320,7 @@ class UploadForm extends React.Component {
       headerName: 'Source Price',
       field: 'source_price',
       width: 120,
+      headerTooltip: '(Unit Price * Bundle Quantity)',
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
