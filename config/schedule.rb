@@ -46,6 +46,10 @@ when 'production'
     runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
   end
 
+  every 1.day at: '08:00 am' do
+    runner 'RolloutEmailForDropShipMappingWorker.perform_async', environment: :production
+  end
+
   # every 1.day, at: '1:00 pm' do
   #   rake "work_order_mail_to_warehouse", :environment => :production
   # end
@@ -183,7 +187,7 @@ when 'production'
   end
 
   every 1.day, at: '09:00 am' do
-    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+    runner "2ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
   every 4.hour, at: '12:00 pm' do
