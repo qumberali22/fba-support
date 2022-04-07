@@ -33,8 +33,11 @@ class SwitchUserToSpService < SpApiService
     end
   end
 
-  def refresh_token
+  def refresh_token(auth_sp_code)
     begin
+      if auth_sp_code
+        auth_code = auth_sp_code
+      else
       auth_code = authorization_code
       payload = refresh_token_payload(auth_code)
       headers =  { 'Content-Type' => 'application/json' }

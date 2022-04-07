@@ -5,9 +5,11 @@ class Api::V2::StoresController < ActionController::API
   before_action :authenticate_user!
 
   def create
+    auth_code = params[:store][:authorization_code]
+    params[:store].delete(:authorization_code)
     store = Store.create(store_params)
     if store.update(user_id: current_user.id)
-      SwitchUserToSpService.new(store).refresh_token
+      SwitchUserToSpService.new(store).refresh_token(auth_code)
       render json: { store: store, success: true }, status: 200
     else
       render json: { message: store.errors, success: false }, status: 422
@@ -75,6 +77,7 @@ class Api::V2::StoresController < ActionController::API
       :auth_token,
       :walmart_consumer_key, 
       :walmart_secret_key,
+      :platform_type,
       :marketplace_ids => [],
     )
   end

@@ -13,7 +13,7 @@ class AuthController < ApplicationController
   end
 
   def selling_partner
-    refresh_token(params['spapi_oauth_code'], params['mws_auth_token'], params['selling_partner_id'])
+    # refresh_token(params['spapi_oauth_code'], params['mws_auth_token'], params['selling_partner_id'])
     render json: { success: true, message: "Successfully Authorized."}
   end
 
