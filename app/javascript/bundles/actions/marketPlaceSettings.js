@@ -264,11 +264,11 @@ export const fetchAmazonSupplierStatusFromAO = (refreshToken, authToken) => (dis
     const { data } = response || {};
     const { message } = data || {};
 
-    notification.error({
-      message: 'FETCHING AMAZON SUPPLIER FROM AO',
-      description: message || error.message || 'Failed To Fetch',
-      top: 65
-    });
+    // notification.error({
+    //   message: 'FETCHING AMAZON SUPPLIER FROM AO',
+    //   description: message || error.message || 'Failed To Fetch',
+    //   top: 65
+    // });
 
     return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED' });
   });
@@ -291,17 +291,15 @@ export const updateUserAuthToken = (authToken, id) => (dispatch) => {
         description: message || 'Successfully Updated',
         top: 65
       })
-      dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_SUCCESS' });
-      return dispatch({ type: 'UPDATE_USER', payload: { authToken } });
+      window.location.reload();
+    } else {
+      notification.error({
+        message: 'UPDATE USER AUTH TOKEN',
+        description: message || 'Failed To Update',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
     }
-
-    notification.error({
-      message: 'UPDATE USER AUTH TOKEN',
-      description: message || 'Failed To Update',
-      top: 65
-    })
-    return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
-
   }).catch((error) => {
     notification.error({
       message: 'UPDATE USER AUTH TOKEN',
