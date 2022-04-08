@@ -3,7 +3,7 @@ import { Row, Col, Switch, Input, Card, Button, Form, PageHeader, Spin, notifica
 
 function Grid(props) {
   const [amazonToggled, setAmazonToggled] = useState(false);
-  const [walmartToggled, setWalmartToggled] = useState(true);
+  const [walmartToggled, setWalmartToggled] = useState(false);
 
   const [informedMarketPlaceId, setInformedMarketPlaceId] = useState({ value: '', updated: false });
   const [informedMarketPlaceKey, setInformedMarketPlaceKey] = useState({ value: '', updated: false });

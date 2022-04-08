@@ -336,7 +336,7 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value
     },
     {
-      headerName: 'Repricer Price',
+      headerName: 'Cost Price',
       field: 'repricer_price',
       width: 130,
       headerTooltip: '(Price Submitted to Repricer)',
