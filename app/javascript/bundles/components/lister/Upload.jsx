@@ -320,6 +320,7 @@ class UploadForm extends React.Component {
       headerName: 'Source Price',
       field: 'source_price',
       width: 120,
+      headerTooltip: '(Unit Price * Bundle Quantity)',
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
@@ -327,6 +328,32 @@ class UploadForm extends React.Component {
       field: 'destination_price',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Two Level Shipping Price',
+      field: 'two_level_shipping_price',
+      width: 130,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Repricer Price',
+      field: 'repricer_price',
+      width: 130,
+      headerTooltip: '(Price Submitted to Repricer)',
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Listing Price',
+      field: 'listing_price',
+      width: 130,
+      headerTooltip: '(Approximate listing price)',
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Shipping Price',
+      field: 'shipping_price',
+      width: 130,
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Source Title',
