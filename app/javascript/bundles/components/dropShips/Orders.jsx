@@ -1,5 +1,6 @@
 import React, { Component, Fragment } from 'react';
 import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload, Switch, Typography } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
