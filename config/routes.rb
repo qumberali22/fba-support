@@ -221,7 +221,7 @@ Rails.application.routes.draw do
 
       resources :stores do
         collection do
-          patch :add_walmart_store
+          post :add_walmart_store
         end
         member do
           get :authorization_for_marketplaces_using_sp_api
