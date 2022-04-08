@@ -44,68 +44,71 @@ function Grid(props) {
   useEffect(() => {
     const { fetchMarketPlacesSettingDetails, fetchWalmartSupplierStatusFromAO, fetchAmazonSupplierStatusFromAO } = props || {};
     fetchMarketPlacesSettingDetails(sale_support_user_id).then(({ payload } = {}) => {
-      const { marketPlacesData } = payload || {};
-      const { amazon_settings, walmart_settings } = marketPlacesData || {};
-      const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0 } = amazon_settings || {};
-      const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key, informed_status } = walmart_settings || {};
-
-      setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
-      setAmazonListerManualRefresher({ current_value: amazon_manual_refresher, original_value: amazon_manual_refresher });
-      setAmazonListerTwoStep({ current_value: amazon_two_level, original_value: amazon_two_level });
-      setWalmartPlus({ current_value: walmart_plus, original_value: walmart_plus });
-      setAmazonShippingHandlingDays({ current_value: shipping_handling_days, original_value: shipping_handling_days });
-
-      setWalmartListerVacationMode({ current_value: walmart_vacation_mode, original_value: walmart_vacation_mode });
-      setWalmartListerManualRefresher({ current_value: walmart_manual_refresher, original_value: walmart_manual_refresher });
-      setWalmartListerTwoStep({ current_value: walmart_two_level, original_value: walmart_two_level });
-      setInformedMarketPlaceId({ value: marketplace_id, updated: false });
-      setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
-      setInformedMarketPlaceStatus(informed_status);
-
-      if(authToken) {
-        if (refresh_token) {
-          fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
-            if (payload?.success && amazon_enable_marketplace) {
-              setAmazonToggled(true);
-            }
-            else {
-              setAmazonToggled(false);
-            }
-          })
-        }
-        else {
-          if (amazon_enable_marketplace) {
-            marketplace_status_hash.enable_marketplace = false;
-            marketplace_status_hash.marketplace = 'Amazon';
-            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
-          }
-        }
-      } else {
-        notification.error({
-          message: 'Error',
-          description: "FBM not enabled yet, Kindly reauthorize",
-          top: 65
-        })
-      }
-
-      if (authToken) {
-        fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
-          if (payload && walmart_enable_marketplace) {
-            if (!(walmart_consumer_key && walmart_secret_key)) {
-              marketplace_status_hash.enable_marketplace = false;
-              marketplace_status_hash.marketplace = 'Walmart';
-              updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
-            }
-            else {
-              setWalmartToggled(true);
-            }
+      
+      const { marketPlacesData, success } = payload || {};
+      if (success) {
+        const { amazon_settings, walmart_settings } = marketPlacesData || {};
+        const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0 } = amazon_settings || {};
+        const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key, informed_status } = walmart_settings || {};
+  
+        setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
+        setAmazonListerManualRefresher({ current_value: amazon_manual_refresher, original_value: amazon_manual_refresher });
+        setAmazonListerTwoStep({ current_value: amazon_two_level, original_value: amazon_two_level });
+        setWalmartPlus({ current_value: walmart_plus, original_value: walmart_plus });
+        setAmazonShippingHandlingDays({ current_value: shipping_handling_days, original_value: shipping_handling_days });
+  
+        setWalmartListerVacationMode({ current_value: walmart_vacation_mode, original_value: walmart_vacation_mode });
+        setWalmartListerManualRefresher({ current_value: walmart_manual_refresher, original_value: walmart_manual_refresher });
+        setWalmartListerTwoStep({ current_value: walmart_two_level, original_value: walmart_two_level });
+        setInformedMarketPlaceId({ value: marketplace_id, updated: false });
+        setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
+        setInformedMarketPlaceStatus(informed_status);
+  
+        if(authToken) {
+          if (refresh_token) {
+            fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
+              if (payload?.success && amazon_enable_marketplace) {
+                setAmazonToggled(true);
+              }
+              else {
+                setAmazonToggled(false);
+              }
+            })
           }
           else {
-            setWalmartToggled(false);
+            if (amazon_enable_marketplace) {
+              marketplace_status_hash.enable_marketplace = false;
+              marketplace_status_hash.marketplace = 'Amazon';
+              updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+            }
           }
-        })
-      } else {
-        setWalmartToggled(false);
+        } else {
+          notification.error({
+            message: 'Error',
+            description: "FBM not enabled yet, Kindly reauthorize",
+            top: 65
+          })
+        }
+  
+        if (authToken) {
+          fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
+            if (payload && walmart_enable_marketplace) {
+              if (!(walmart_consumer_key && walmart_secret_key)) {
+                marketplace_status_hash.enable_marketplace = false;
+                marketplace_status_hash.marketplace = 'Walmart';
+                updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+              }
+              else {
+                setWalmartToggled(true);
+              }
+            }
+            else {
+              setWalmartToggled(false);
+            }
+          })
+        } else {
+          setWalmartToggled(false);
+        }
       }
 
     });
