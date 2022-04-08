@@ -13,7 +13,7 @@ export const fetchMarketPlacesSettingDetails = (sale_support_user_id) => (dispat
   }).then(({ data }) => {
     const { success, data: marketPlacesData } = data;
     if (success) {
-      return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_SUCCESS', payload: { marketPlacesData } });
+      return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_SUCCESS', payload: { success, marketPlacesData } });
     }
 
     notification.error({
@@ -25,14 +25,21 @@ export const fetchMarketPlacesSettingDetails = (sale_support_user_id) => (dispat
     return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_FAILED' });
   }).catch((error) => {
     const { response } = error || {};
-    const { data } = response || {};
+    const { data, status } = response || {};
     const { message } = data || {};
-
-    notification.error({
-      message: 'FETCHING MARKET PLACES SETTING DETAILS',
-      description: message || error.message || 'Failed To Fetch',
-      top: 65
-    });
+    if (status === 404) {
+      notification.error({
+        message: 'FETCHING MARKET PLACES SETTING DETAILS',
+        description: 'FBM not enabled yet, Kindly enable it',
+        top: 65
+      });
+    } else {
+      notification.error({
+        message: 'FETCHING MARKET PLACES SETTING DETAILS',
+        description: message || error.message || 'Failed To Fetch',
+        top: 65
+      });
+    }
 
     return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_FAILED' });
   });
