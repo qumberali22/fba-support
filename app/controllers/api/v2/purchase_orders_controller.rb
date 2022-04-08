@@ -15,10 +15,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def vendors_with_pos
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
+    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).distinct.select("vendors.id", "vendors.name", "vendors.po_order_skus_info", "vendors.auto_po_order_skus_info", "vendors.po_order_qty_info", "vendors.auto_po_order_qty_info", "vendors.po_order_costs_info", "vendors.auto_po_order_costs_info", "vendors.po_order_profit_info", "vendors.auto_po_order_profit_info", "vendors.auto_po_order_profit_info")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
-
     if params[:filters_hash][:sortOptions].present?
       column = params[:filters_hash][:sortOptions].first[0]
       sort_type = params[:filters_hash][:sortOptions].first[1]
@@ -26,7 +25,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     else
       vendors = vendors.where(query).order("auto_po_order_profit_info DESC")
     end
-
     render json: {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10),
       total_records: vendors.count
