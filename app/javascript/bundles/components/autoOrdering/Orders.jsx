@@ -766,7 +766,7 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          {this.state.activeTab === "All" &&
+          {/* {this.state.activeTab === "All" &&
             <Tooltip title='Generate Proxy Tracking'>
               <Button
                 style={{ width:35, marginRight: '5px' }}
@@ -776,7 +776,7 @@ class OrdersGrid extends React.Component {
                 <TrendingUpIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
             </Tooltip>
-          }
+          } */}
           { this.state.activeTab === "Processed" && warehouseId ? 
               <Tooltip title={days <= 2 ? labelUrl ? 'Download Label' : 'Generate Label' : "You can generate label only if ship date is within 2 days."}>
                 <Button

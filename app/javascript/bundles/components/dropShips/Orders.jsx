@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload, Switch, Typography } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
@@ -9,6 +9,7 @@ import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/a
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+let notificationKey = '';
 
 class Orders extends Component {
 
@@ -20,23 +21,30 @@ class Orders extends Component {
     userDeliveryDateFormData: {
       userDeliveryDate: moment().utc(),
       trackingId: ''
-    }
+    },
+    uploadLabelSwitch: false
   }
 
   componentDidMount() {
     const { getOrders, getSupplierSetting } = this.props
     getOrders().then(({ payload }) => {
       const { returns } = payload.combined_stats;
+      notificationKey = `open${Date.now()}`
       if (returns > 0) {
         notification.warning({
           message: `Warning`,
           description: `You have ${returns} cancelled order, please upload return label`,
           top: 65,
-          duration: 0
+          duration: 0,
+          key: notificationKey
         });
       }
     })
     getSupplierSetting();
+  }
+
+  componentWillUnmount() {
+    notification.close(notificationKey);
   }
 
   gridReady = (params) => {
@@ -659,9 +667,17 @@ class Orders extends Component {
     this.closeUserDeliveryDateModal();
   }
 
+  toggleCancelledOrders = (showCancelled) => {
+    this.setState({uploadLabelSwitch: showCancelled});
+    const { getOrders, setPageNumber, setCancelledOrderFilter } = this.props || {};
+    setPageNumber(1);
+    setCancelledOrderFilter(showCancelled);
+    getOrders();
+  }
+
   render() {
     const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder } = this.props;
-    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible } = this.state;
+    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible, uploadLabelSwitch } = this.state;
 
     return (
       <Fragment>
@@ -695,38 +711,43 @@ class Orders extends Component {
           <PageHeader
             style={{ height: '54px' }}
             extra={[
-              <RangePicker
-                style={{ width: '200px', marginRight: '5px' }}
-                format={'YYYY MM DD'}
-                onChange={this.handleRangePicker}
-                suffixIcon={
-                  <Tooltip title="Purchase Date">
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-              />,
-              <Select style={{ width: '150px', marginRight: 10 }} getPopupContainer={trigger => trigger.parentNode} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
-                <Option value="Ordered">Ordered</Option>
-                <Option value="Refunded">Refunded</Option>
-                <Option value="Cancelled">Cancelled</Option>
-              </Select>,
-              <Input
-                key="3"
-                placeholder="Search"
-                style={{ width: '180px' }}
-                suffix={
-                  <Tooltip
-                    title="Amazon Order ID /SKU /ASIN / Source Order Id"
-                  >
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-                onChange={(e) => {
-                  e.persist();
-                  this.inputChangeHandler(e)
-                }}
-
-              />
+              <Row>
+                <div key="1" style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+                  <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
+                  <Switch key='2' style={{ marginRight: 5 }} defaultChecked={uploadLabelSwitch} onChange={this.toggleCancelledOrders} />
+                </div>
+                <RangePicker
+                  style={{ width: '200px', marginRight: '5px' }}
+                  format={'YYYY MM DD'}
+                  onChange={this.handleRangePicker}
+                  suffixIcon={
+                    <Tooltip title="Purchase Date">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                />
+                <Select style={{ width: '150px', marginRight: 10 }} getPopupContainer={trigger => trigger.parentNode} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
+                  <Option value="Ordered">Ordered</Option>
+                  <Option value="Refunded">Refunded</Option>
+                  <Option value="Cancelled">Cancelled</Option>
+                </Select>
+                <Input
+                  key="3"
+                  placeholder="Search"
+                  style={{ width: '180px' }}
+                  suffix={
+                    <Tooltip
+                      title="Amazon Order ID /SKU /ASIN / Source Order Id"
+                    >
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                  onChange={(e) => {
+                    e.persist();
+                    this.inputChangeHandler(e)
+                  }}
+                />
+              </Row>
             ]}
           />
           <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 184px)' }}>
