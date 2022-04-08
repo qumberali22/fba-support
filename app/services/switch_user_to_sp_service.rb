@@ -9,8 +9,8 @@ class SwitchUserToSpService < SpApiService
     begin
       payload = grantless_access_token_payload
       headers =  { 'Content-Type' => 'application/json' }
-      response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
-      response["access_token"]
+      response = HTTParty.post("#{ENV['AUTHENTICATION_URL']}", body: payload.to_json, headers: headers)
+      response['access_token']
     rescue => e
       puts e.message
     end
@@ -21,36 +21,30 @@ class SwitchUserToSpService < SpApiService
       access_token = grantless_access_token
       credentials = get_assume_role()
       request_parameters = get_query_parameters({
-        "sellingPartnerId": @store.user.seller_id.to_s.upcase,
-        "developerId": ENV["DEVELOPER_ID"],
-        "mwsAuthToken": @store.user.mws_access_token
+        'sellingPartnerId': @store.user.seller_id.to_s.upcase,
+        'developerId': ENV['DEVELOPER_ID'],
+        'mwsAuthToken': @store.user.mws_access_token
       })
       url = "#{@base_url}/authorization/v1/authorizationCode"
-      response = signed_request(url, request_parameters, "GET", credentials, access_token)
-      response["payload"].try(:[], "authorizationCode").nil? ? response : response["payload"].try(:[], "authorizationCode")
+      response = signed_request(url, request_parameters, 'GET', credentials, access_token)
+      response['payload'].try(:[], 'authorizationCode').nil? ? response : response['payload'].try(:[], 'authorizationCode')
     rescue => e
       puts e.message
     end
   end
 
-  def refresh_token(auth_sp_code)
-    begin
-      if auth_sp_code
-        auth_code = auth_sp_code
-      else
-      auth_code = authorization_code
-      payload = refresh_token_payload(auth_code)
-      headers =  { 'Content-Type' => 'application/json' }
-      response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
-      response = JSON.parse(response.body)
-      @store.user.update(refresh_token: response["refresh_token"])
-      @store.update(refresh_token: response["refresh_token"])
-      @store.user.update_refresh_token_over_lister
-      puts "Refresh Token----------------------"
-      puts "Refresh Token has been generated--------"
-    rescue => e
-      puts e.message
-    end
+  def refresh_token(auth_sp_code = nil)
+    auth_code = auth_sp_code.nil? ? authorization_code : auth_sp_code
+    payload = refresh_token_payload(auth_code)
+    headers =  { 'Content-Type' => 'application/json' }
+    response = HTTParty.post(ENV['AUTHENTICATION_URL'].to_s, body: payload.to_json, headers: headers)
+    response = JSON.parse(response.body)
+    @store.user.update(refresh_token: response['refresh_token'])
+    @store.update(refresh_token: response['refresh_token'])
+    @store.user.update_refresh_token_over_lister
+    puts 'Refresh Token----------------------'
+    puts 'Refresh Token has been generated--------'
+  rescue StandardError => e
+    puts e.message
   end
-
 end
