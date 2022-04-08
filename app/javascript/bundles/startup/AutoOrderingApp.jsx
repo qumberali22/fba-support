@@ -50,11 +50,11 @@ class AO extends React.Component {
   render() {
     const { activeTab } = this.state;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
-    const { authToken } = this.props?.currentUser || {};
+    const { authToken, walmart_consumer_key } = this.props?.currentUser || {};
     return (
       <BrowserRouter>
         <Switch>
-          {authToken ? <Route exact path={urlPath} render={() =>
+          {authToken && walmart_consumer_key ? <Route exact path={urlPath} render={() =>
             <div id='auto-ordering-tabs' style={{ height: '100%' }}>
               <PageHeader
                 style={{ height: '54px', width: '103%', marginLeft: '-20px', backgroundColor: '#d5dbe3' }}
