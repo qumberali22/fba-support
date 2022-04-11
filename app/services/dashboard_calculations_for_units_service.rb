@@ -98,12 +98,12 @@ class DashboardCalculationsForUnitsService
 
   def in_progress_units_and_shipment(user, dashboard)
     outbound_shipments = OutboundShipment.with_working_shipments.where(inbound_shipments: { user_id: user.id }) +
-                         OutboundShipment.where(shipment_id: nil).joins(vendoritem: :vendor).where(vendors: { user_id: user.id })
+                         OutboundShipment.where(shipment_id: nil).joins(workable_pending_po: { pending_po_index: :vendor }).where(vendors: { user_id: user.id })
     dashboard.update(calculate_inprogress_shipment_unit(outbound_shipments))
     return unless user.role_id == 3 && user.is_owner_warehouse
 
     outbound_shipments = OutboundShipment.with_working_shipments.where(receiver_id: user.workers.ids << user.id).where.not(inbound_shipments: { user_id: user.id }) +
-                         OutboundShipment.where(shipment_id: nil, receiver_id: user.workers.ids << user.id).joins(vendoritem: :vendor).where.not(vendors: { user_id: user.id })
+                         OutboundShipment.where(shipment_id: nil, receiver_id: user.workers.ids << user.id).joins(workable_pending_po: { pending_po_index: :vendor }).where.not(vendors: { user_id: user.id })
     inprogress_params = calculate_inprogress_shipment_unit(outbound_shipments)
     inprogress_params.each { |param| inprogress_params[param[0]] += dashboard[param[0]] }
     dashboard.update(inprogress_params)
