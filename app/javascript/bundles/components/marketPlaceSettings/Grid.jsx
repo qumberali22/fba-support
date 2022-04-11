@@ -292,7 +292,7 @@ function Grid(props) {
                     }
                   </div>
                   <div style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                    Stock
+                    Default Listing Stock Quantity
                     {
                       <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
                         <InputNumber
