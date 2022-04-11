@@ -79,12 +79,12 @@ class DashboardCalculationsForUnitsService
   end
 
   def shipped_units_and_shipment(user, dashboard)
-    inbound_shipments = user.inbound_shipments.where('Date(shipped_at) = ?', @date).joins(:outbound_shipment).uniq
+    inbound_shipments = user.inbound_shipments.where('Date(shipped_at) = ?', @date).joins(:outbound_shipments).uniq
     dashboard.update(calculate_shipped_shipment_unit(inbound_shipments))
     return unless user.role_id == 3 && user.is_owner_warehouse
 
     inbound_shipments = InboundShipment.where('Date(shipped_at) = ?', @date).where.not(user_id: user.id)
-                                       .where(generated_by_id: user.workers.ids << user.id).joins(:outbound_shipment)
+                                       .where(generated_by_id: user.workers.ids << user.id).joins(:outbound_shipments)
     shipped_params = calculate_shipped_shipment_unit(inbound_shipments.uniq)
     shipped_params.each { |param| shipped_params[param[0]] += dashboard[param[0]] }
     dashboard.update(shipped_params)
