@@ -194,7 +194,7 @@ export const updateWalmartSupplierOnAO = (consumerKey, secretKey, email) => (dis
     data: { consumerKey, secretKey, email }
   }).then(({ data }) => {
     const { success, message, createRes: { authToken } = {} } = data || {};
-    if (success || message === 'email already exists') {
+    if (success || message === 'User already exists') {
       return dispatch({ type: 'UPDATING_WALMART_SUPPLIER_ON_AO_SUCCESS', payload: { success: true, authToken } });
     }
 
@@ -271,13 +271,13 @@ export const fetchAmazonSupplierStatusFromAO = (refreshToken, authToken) => (dis
     const { data } = response || {};
     const { message } = data || {};
 
-    // notification.error({
-    //   message: 'FETCHING AMAZON SUPPLIER FROM AO',
-    //   description: message || error.message || 'Failed To Fetch',
-    //   top: 65
-    // });
+    notification.error({
+      message: 'FETCHING AMAZON SUPPLIER FROM AO',
+      description: message || error.message || 'Failed To Fetch',
+      top: 65
+    });
 
-    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED' });
+    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED', payload: { success: false, message } });
   });
 };
 
