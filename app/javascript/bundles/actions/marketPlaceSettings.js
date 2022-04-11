@@ -271,13 +271,13 @@ export const fetchAmazonSupplierStatusFromAO = (refreshToken, authToken) => (dis
     const { data } = response || {};
     const { message } = data || {};
 
-    // notification.error({
-    //   message: 'FETCHING AMAZON SUPPLIER FROM AO',
-    //   description: message || error.message || 'Failed To Fetch',
-    //   top: 65
-    // });
+    notification.error({
+      message: 'FETCHING AMAZON SUPPLIER FROM AO',
+      description: message || error.message || 'Failed To Fetch',
+      top: 65
+    });
 
-    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED' });
+    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED', payload: { success: false, message } });
   });
 };
 
