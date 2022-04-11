@@ -117,7 +117,7 @@ function Grid(props) {
   const handleAmazonMarketPlaceDetails = () => {
     const { updateAmazonSettingDetails } = props || {};
     if (refresh_token) {
-      if (amazonShippingHandlingDays.current_value > 0) {
+      if (amazonShippingHandlingDays.current_value > 0 && amazonStock.current_value > 0) {
         const amazon_data_hash = {
           user: { client_id: null, sale_support_user_id },
           marketplace: 'Amazon',
@@ -141,7 +141,7 @@ function Grid(props) {
         })
       } else {
         notification.error({
-          message: 'Shipping Handling Days should be more than 0',
+          message: 'Shipping Handling Days and stock should be more than 0',
           top: 65
         })
       }
