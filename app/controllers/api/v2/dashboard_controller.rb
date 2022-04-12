@@ -63,17 +63,27 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def dashboard_summary_for_current_user
-    pending_po_indices = current_user.pending_po_indices
+    pending_po_indices = PendingPoIndex.joins(:vendor).where(vendors: { user_id: user_ids })
     pos_by_pending_status = pending_po_indices.includes(:pending_pos).group(:pending_status)
     ordered_units = units_of_status(pos_by_pending_status, 'Order Pending Shipment with Vendor')
     paid_ordered_units = units_of_status(pos_by_pending_status, 'Order Paid (Waiting on shipment/invoice)')
     to_3pl_units = units_of_status(pos_by_pending_status, 'Order Shipped by Vendor(Invoice Retrieved)')
     at_3pl_arrived = pending_po_indices.sum(&:checked_in_units) - pending_po_indices.sum(&:received_units)
     at_transit_to_3pl = current_user.dashboards.last.in_progress_unit
-    at_3pl_shipped = OutboundShipment.with_shipment.where(inbound_shipments: { user_id: current_user.id })
+    at_3pl_shipped = OutboundShipment.with_shipment.where(inbound_shipments: { user_id: user_ids })
                                      .sum(&:workable_quantity_in_units)
     render json: { success: true, summary_for_dashboard:
       { in_progress: ordered_units + paid_ordered_units, in_transit: to_3pl_units,
         at_warehouse: at_3pl_arrived, at_transit: at_transit_to_3pl, completed: at_3pl_shipped } }
+  end
+
+  private
+
+  def user_ids
+    return current_user.workers.ids << current_user.id if current_user.role == 3
+
+    return current_user.affiliates.ids << current_user.id if current_user.is_affiliate_manager
+
+    current_user.id
   end
 end

@@ -49,7 +49,7 @@ class DashboardCalculationsForUnitsService
       recieved_units += outbound_shipment.received_quantity_in_units
       shipment_ids << outbound_shipment.shipment_id
     end
-    recieved_shipments = shipment_ids.select(&:present?).count
+    recieved_shipments = shipment_ids.uniq.select(&:present?).count
     { recieved_shipment: recieved_shipments, recieved_unit: recieved_units }
   end
 
@@ -70,8 +70,6 @@ class DashboardCalculationsForUnitsService
     shipped_units = 0
     shipped_shipments = 0
     inbound_shipments.each do |shipment|
-      next if shipment.shipment_locations.count.positive?
-
       shipped_units += shipment.outbound_shipments.sum(&:received_quantity_in_units)
       shipped_shipments += 1
     end
