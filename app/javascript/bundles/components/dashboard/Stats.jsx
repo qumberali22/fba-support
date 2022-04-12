@@ -432,27 +432,27 @@ const getDashboardData = ( ) => {
             <Progress percent={checkPercentage} status="active" />
             <div className="info-portion">
               <div className={in_progress ? "active" : ""}>
-                <span>in Progress</span>
+                <span>At Vendor</span>
                 <span>{in_progress? in_progress: 0}</span>
                 <span>Units</span>
               </div>
               <div className={in_transit ? "active" : ""}>
-                <span>In transit</span>
+                <span>In Transit to 3PL</span>
                 <span>{in_transit? in_transit: 0}</span>
                 <span>Units</span>
               </div>
               <div className={at_warehouse ? "active" : ""}>
-                <span>At Warehouse</span>
+                <span>At 3PL Arrived</span>
                 <span>{at_warehouse? at_warehouse: 0}</span>
                 <span>Units</span>
               </div>
               <div className={at_transit ? "active" : ""}>
-                <span>At transit</span>
+                <span>At 3PL Working</span>
                 <span>{at_transit? at_transit: 0}</span>
                 <span>Units</span>
               </div>
               <div className={completed ? "active" : ""}>
-                <span>Completed</span>
+                <span>Shipped</span>
                 <span>{completed? completed: 0}</span>
                 <span>Units</span>
               </div>
@@ -464,7 +464,7 @@ const getDashboardData = ( ) => {
         
 
         <div className="date-picker">
-          <h4>Shipment to Demo Center</h4>
+          <h4>Shipments</h4>
           {/* <div>
             <DatePicker />
           </div> */}
