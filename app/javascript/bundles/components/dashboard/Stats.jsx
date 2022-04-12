@@ -350,11 +350,11 @@ const getDashboardData = ( ) => {
 }
 
   const { 
-    order_quantity = 0,
-    warehouse_pending_quantity = 0,
-    warehouse_received_quantity = 0,
-    amz_received_quantity = 0,
-    shipped_to_amz_quantity = 0 } = summary_for_dashboard[0] || {};
+    in_progress = 0,
+    in_transit = 0,
+    at_warehouse = 0,
+    completed = 0,
+    at_transit = 0 } = summary_for_dashboard || {};
     
   const {
     arriving_shipment = 0,
@@ -367,7 +367,8 @@ const getDashboardData = ( ) => {
     recieved_shipment = 0,
     recieved_unit = 0,
     shipped_shipment = 0,
-    shipped_unit = 0
+    shipped_unit = 0,
+    updated_at = null
   } = four_panels_summary[0] || {};
 
   useEffect(() => {
@@ -376,11 +377,11 @@ const getDashboardData = ( ) => {
 
   const checkPercentage = () => {
     let value = 0;
-    if(order_quantity) value = 10;
-    if(warehouse_pending_quantity) value = 25;
-    if(warehouse_received_quantity) value = 50;
-    if(shipped_to_amz_quantity) value = 75;
-    if(amz_received_quantity) value = 100;
+    if(in_progress) value = 10;
+    if(in_transit) value = 25;
+    if(at_warehouse) value = 50;
+    if(at_transit) value = 75;
+    if(completed) value = 100;
     return value;
   }
 
@@ -394,11 +395,15 @@ const getDashboardData = ( ) => {
     <div className="affilateDashboard">
       <PageHeader
         title="Dashboard"
-        // extra={[
+        extra={[
+          <span style={{ fontSize: 'small' }}>
+            <b>Last Updated At: </b>
+            {updated_at ? moment(updated_at).format('DD/MM/YYYY, hh:mm:ss') : 'N/A'}
+          </span>
         //   <Select defaultValue="paul@gmail.com" style={{ width: 170 }}>
         //     <Option value="paul@gmail.com">paul@gmail.com</Option>
         //   </Select>
-        // ]}
+        ]}
       />
       <div className="add-scroll">
         <div className="summary">
@@ -408,47 +413,47 @@ const getDashboardData = ( ) => {
           <Spin tip='Fetching...' spinning={summaryLoading}>
           <div className="inner-content">
             <div className="icons-portion">
-              <div className={order_quantity ? "active" : ""}>
+              <div className={in_progress ? "active" : ""}>
                 <AutorenewOutlinedIcon fontSize="large" />
               </div>
-              <div className={warehouse_pending_quantity ? "active" : ""}>
+              <div className={in_transit ? "active" : ""}>
                 <LocalShippingOutlinedIcon fontSize="large" />
               </div>
-              <div className={warehouse_received_quantity ? "active" : ""}>
+              <div className={at_warehouse ? "active" : ""}>
                 <InboxOutlinedIcon fontSize="large" />
               </div>
-              <div className={shipped_to_amz_quantity ? "active" : ""}>
+              <div className={at_transit ? "active" : ""}>
                 <LocalShippingOutlinedIcon fontSize="large" />
               </div>
-              <div className={amz_received_quantity ? "active" : ""}>
+              <div className={completed ? "active" : ""}>
                 <CheckCircleOutlineOutlinedIcon fontSize="large" />
               </div>
             </div>
             <Progress percent={checkPercentage} status="active" />
             <div className="info-portion">
-              <div className={order_quantity ? "active" : ""}>
-                <span>in Progress</span>
-                <span>{order_quantity? order_quantity: 0}</span>
+              <div className={in_progress ? "active" : ""}>
+                <span>At Vendor</span>
+                <span>{in_progress? in_progress: 0}</span>
                 <span>Units</span>
               </div>
-              <div className={warehouse_pending_quantity ? "active" : ""}>
-                <span>In transit</span>
-                <span>{warehouse_pending_quantity? warehouse_pending_quantity: 0}</span>
+              <div className={in_transit ? "active" : ""}>
+                <span>In Transit to 3PL</span>
+                <span>{in_transit? in_transit: 0}</span>
                 <span>Units</span>
               </div>
-              <div className={warehouse_received_quantity ? "active" : ""}>
-                <span>At Warehous</span>
-                <span>{warehouse_received_quantity? warehouse_received_quantity: 0}</span>
+              <div className={at_warehouse ? "active" : ""}>
+                <span>At 3PL Arrived</span>
+                <span>{at_warehouse? at_warehouse: 0}</span>
                 <span>Units</span>
               </div>
-              <div className={shipped_to_amz_quantity ? "active" : ""}>
-                <span>At transit</span>
-                <span>{shipped_to_amz_quantity? shipped_to_amz_quantity: 0}</span>
+              <div className={at_transit ? "active" : ""}>
+                <span>At 3PL Working</span>
+                <span>{at_transit? at_transit: 0}</span>
                 <span>Units</span>
               </div>
-              <div className={amz_received_quantity ? "active" : ""}>
-                <span>Completed</span>
-                <span>{amz_received_quantity? amz_received_quantity: 0}</span>
+              <div className={completed ? "active" : ""}>
+                <span>Shipped</span>
+                <span>{completed? completed: 0}</span>
                 <span>Units</span>
               </div>
             </div>
@@ -459,7 +464,7 @@ const getDashboardData = ( ) => {
         
 
         <div className="date-picker">
-          <h4>Shipment to Demo Center</h4>
+          <h4>Shipments</h4>
           {/* <div>
             <DatePicker />
           </div> */}
@@ -467,8 +472,8 @@ const getDashboardData = ( ) => {
         <Spin tip='Fetching...' spinning={panelLoading}>
         <Row className="m-0" gutter={20}>
           <Col md={12} sm={24}>
-            <div className="arriving-today">
-              <span>Arriving Today</span>
+            <div className="arrived-today">
+              <span>Arrived Today</span>
               <div className="shipped-detail">
                 <div className="shipment">
                   <span><LocalShippingOutlinedIcon fontSize="large" /></span>
@@ -484,7 +489,7 @@ const getDashboardData = ( ) => {
             </div>
           </Col>
           <Col md={12} sm={24}>
-            <div className="arriving-today">
+            <div className="arrived-today">
               <span>Received Today</span>
               <div className="shipped-detail">
                 <div className="shipment">
