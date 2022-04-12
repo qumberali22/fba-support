@@ -48,7 +48,8 @@ class Api::V2::DashboardController < ActionController::API
       :arriving_shipment, :arriving_unit,
       :recieved_shipment, :recieved_unit,
       :shipped_shipment, :shipped_unit,
-      :in_progress_shipment, :in_progress_unit
+      :in_progress_shipment, :in_progress_unit,
+      :updated_at
     )
     response = { success: true, four_panels_summary: four_panel_summary }
     render json: response
@@ -69,8 +70,10 @@ class Api::V2::DashboardController < ActionController::API
     to_3pl_units = units_of_status(pos_by_pending_status, 'Order Shipped by Vendor(Invoice Retrieved)')
     at_3pl_arrived = pending_po_indices.sum(&:checked_in_units) - pending_po_indices.sum(&:received_units)
     at_transit_to_3pl = current_user.dashboards.last.in_progress_unit
-    at_3pl_shipped = OutboundShipment.with_shipment.where(inbound_shipments: { user_id: current_user.id }).sum(&:workable_quantity_in_units)
-    render json: { success: true, in_progress: ordered_units + paid_ordered_units, in_transit: to_3pl_units,
-                   at_warehouse: at_3pl_arrived, at_transit: at_transit_to_3pl, completed: at_3pl_shipped }
+    at_3pl_shipped = OutboundShipment.with_shipment.where(inbound_shipments: { user_id: current_user.id })
+                                     .sum(&:workable_quantity_in_units)
+    render json: { success: true, summary_for_dashboard:
+      { in_progress: ordered_units + paid_ordered_units, in_transit: to_3pl_units,
+        at_warehouse: at_3pl_arrived, at_transit: at_transit_to_3pl, completed: at_3pl_shipped } }
   end
 end
