@@ -42,6 +42,7 @@ class SwitchUserToSpService < SpApiService
       response = JSON.parse(response.body)
       @store.user.update(refresh_token: response["refresh_token"])
       @store.update(refresh_token: response["refresh_token"])
+      @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
       puts "Refresh Token----------------------"
       puts "Refresh Token has been generated--------"

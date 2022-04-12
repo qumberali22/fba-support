@@ -14,6 +14,7 @@ function Grid(props) {
   const [amazonListerTwoStep, setAmazonListerTwoStep] = useState({ original_value: true, current_value: true });
   const [walmartPlus, setWalmartPlus] = useState({ original_value: true, current_value: true });
   const [amazonShippingHandlingDays, setAmazonShippingHandlingDays] = useState({ original_value: 0, current_value: 0 });
+  const [amazonStock, setAmazonStock] = useState({ original_value: 0, current_value: 0 });
 
 
   const [walmartListerVacationMode, setWalmartListerVacationMode] = useState({ original_value: true, current_value: true });
@@ -48,7 +49,7 @@ function Grid(props) {
       const { marketPlacesData, success } = payload || {};
       if (success) {
         const { amazon_settings, walmart_settings } = marketPlacesData || {};
-        const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0 } = amazon_settings || {};
+        const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0, stock = 0 } = amazon_settings || {};
         const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key, informed_status } = walmart_settings || {};
   
         setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
@@ -56,6 +57,7 @@ function Grid(props) {
         setAmazonListerTwoStep({ current_value: amazon_two_level, original_value: amazon_two_level });
         setWalmartPlus({ current_value: walmart_plus, original_value: walmart_plus });
         setAmazonShippingHandlingDays({ current_value: shipping_handling_days, original_value: shipping_handling_days });
+        setAmazonStock({ current_value: stock, original_value: stock });
   
         setWalmartListerVacationMode({ current_value: walmart_vacation_mode, original_value: walmart_vacation_mode });
         setWalmartListerManualRefresher({ current_value: walmart_manual_refresher, original_value: walmart_manual_refresher });
@@ -64,50 +66,48 @@ function Grid(props) {
         setInformedMarketPlaceKey({ value: marketplace_key, updated: false });
         setInformedMarketPlaceStatus(informed_status);
   
-        if(authToken) {
-          if (refresh_token) {
-            fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
-              if (payload?.success && amazon_enable_marketplace) {
-                setAmazonToggled(true);
-              }
-              else {
-                setAmazonToggled(false);
-              }
-            })
-          }
-          else {
-            if (amazon_enable_marketplace) {
-              marketplace_status_hash.enable_marketplace = false;
-              marketplace_status_hash.marketplace = 'Amazon';
-              updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
-            }
-          }
-        } else {
-          notification.error({
-            message: 'Error',
-            description: "FBM not enabled yet, Kindly reauthorize",
-            top: 65
-          })
-        }
-  
-        if (authToken) {
-          fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
-            if (payload && walmart_enable_marketplace) {
-              if (!(walmart_consumer_key && walmart_secret_key)) {
-                marketplace_status_hash.enable_marketplace = false;
-                marketplace_status_hash.marketplace = 'Walmart';
-                updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
-              }
-              else {
-                setWalmartToggled(true);
-              }
+        if (authToken && refresh_token && amazon_enable_marketplace) {
+          fetchAmazonSupplierStatusFromAO(refresh_token, authToken).then(({ payload } = {}) => {
+            if (payload?.success) {
+              setAmazonToggled(true);
             }
             else {
+              setAmazonToggled(false);
+            }
+          })
+        }
+        else {
+          if (amazon_enable_marketplace) {
+            marketplace_status_hash.enable_marketplace = false;
+            marketplace_status_hash.marketplace = 'Amazon';
+            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setAmazonToggled(false));
+            notification.warning({
+              message: 'Warning',
+              description: "Amazon FBM not enabled yet, Kindly reauthorize.",
+              top: 65
+            });
+          }
+        }
+  
+        if (authToken && walmart_consumer_key && walmart_enable_marketplace) {
+          fetchWalmartSupplierStatusFromAO(authToken).then(({ payload } = {}) => {
+            if (payload) {
+              setWalmartToggled(true);
+            } else {
               setWalmartToggled(false);
             }
           })
         } else {
-          setWalmartToggled(false);
+          if (walmart_enable_marketplace) {
+            marketplace_status_hash.enable_marketplace = false;
+            marketplace_status_hash.marketplace = 'Walmart';
+            updateMarketPlaceStatus(marketplace_status_hash).then(({ payload } = {}) => payload && setWalmartToggled(false));
+            notification.warning({
+              message: 'Warning',
+              description: "You haven't provided any credentials for Walmart.",
+              top: 65
+            })
+          }
         }
       }
 
@@ -117,7 +117,7 @@ function Grid(props) {
   const handleAmazonMarketPlaceDetails = () => {
     const { updateAmazonSettingDetails } = props || {};
     if (refresh_token) {
-      if (amazonShippingHandlingDays.current_value > 0) {
+      if (amazonShippingHandlingDays.current_value > 0 && amazonStock.current_value > 0) {
         const amazon_data_hash = {
           user: { client_id: null, sale_support_user_id },
           marketplace: 'Amazon',
@@ -126,7 +126,8 @@ function Grid(props) {
           two_level: amazonListerTwoStep.current_value,
           walmart_plus: walmartPlus.current_value,
           refresh_token,
-          shipping_handling_days: amazonShippingHandlingDays.current_value
+          shipping_handling_days: amazonShippingHandlingDays.current_value,
+          stock: amazonStock.current_value
         };
         updateAmazonSettingDetails(amazon_data_hash).then(({ payload } = {}) => {
           if (payload) {
@@ -135,11 +136,12 @@ function Grid(props) {
             setAmazonListerTwoStep({ ...amazonListerTwoStep, original_value: amazonListerTwoStep.current_value });
             setWalmartPlus({ ...walmartPlus, original_value: walmartPlus.current_value });
             setAmazonShippingHandlingDays({ ...amazonShippingHandlingDays, original_value: amazonShippingHandlingDays.current_value});
+            setAmazonStock({ ...amazonStock, original_value: amazonStock.current_value});
           }
         })
       } else {
         notification.error({
-          message: 'Shipping Handling Days should be more than 0',
+          message: 'Shipping Handling Days and stock should be more than 0',
           top: 65
         })
       }
@@ -210,7 +212,7 @@ function Grid(props) {
             <Spin tip={(updatingAmazonSettingDetails || updatingAmazonSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingAmazonSettingDetails || fetchingAmazonSupplierStatusFromAO || updatingAmazonSupplierStatusOnAO}>
               <Card
                 size='small'
-                style={{ height: 480 }}
+                style={{ height: 500 }}
                 title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
                 extra={
                   <div>
@@ -282,8 +284,21 @@ function Grid(props) {
                     {
                       <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
                         <InputNumber
+                          disabled={!amazonToggled}
                           value={amazonShippingHandlingDays.current_value}
                           onChange={value => amazonToggled && setAmazonShippingHandlingDays({ ...amazonShippingHandlingDays, current_value: value })}
+                        />
+                      </p>
+                    }
+                  </div>
+                  <div style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    Default Listing Stock Quantity
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <InputNumber
+                          disabled={!amazonToggled}
+                          value={amazonStock.current_value}
+                          onChange={value => amazonToggled && setAmazonStock({ ...amazonStock, current_value: value })}
                         />
                       </p>
                     }
@@ -294,7 +309,8 @@ function Grid(props) {
                         amazonListerManualRefresher.original_value === amazonListerManualRefresher.current_value &&
                         amazonListerTwoStep.original_value === amazonListerTwoStep.current_value &&
                         walmartPlus.original_value === walmartPlus.current_value &&
-                        amazonShippingHandlingDays.original_value === amazonShippingHandlingDays.current_value)}
+                        amazonShippingHandlingDays.original_value === amazonShippingHandlingDays.current_value && 
+                        amazonStock.original_value === amazonStock.current_value)}
                     onClick={handleAmazonMarketPlaceDetails}>Update</Button>
                 </div>
               </Card>
@@ -305,7 +321,7 @@ function Grid(props) {
             <Spin tip={(updatingWalmartSettingDetails || updatingWalmartSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingWalmartSettingDetails || fetchingWalmartSupplierStatusFromAO || updatingWalmartSupplierStatusOnAO}>
               <Card
                 size='small'
-                style={{ height: 480 }}
+                style={{ height: 500 }}
                 title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
                 extra={
                   <div>
