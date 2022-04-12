@@ -28,7 +28,8 @@ const { RangePicker } = DatePicker;
 const url = new URL(window.location.href);
 const tab = url.searchParams.get('tab');
 message.config({ top: 60 });
-
+let returnNotificationKey = '';
+let notFulfilledNotificationKey = '';
 class OrdersGrid extends React.Component {
   state = {
     fileList: [],
@@ -82,23 +83,32 @@ class OrdersGrid extends React.Component {
     getOrders().then(({ payload }) => {
       const { returns, notFulfilled } = payload.counts;
       if (returns > 0) {
+        returnNotificationKey = `open${Date.now()}`
         notification.warning({
           message: `Warning`,
           description: `You have ${returns} cancelled order, please upload return label`,
           top: 65,
-          duration: 0
+          duration: 0,
+          key: returnNotificationKey
         });
       }
       if (notFulfilled > 0) {
+        notFulfilledNotificationKey = `open${Date.now()}`
         notification.warning({
           message: `Warning`,
           description: `You have ${notFulfilled} order thats need to be fulfilled`,
           top: 65,
-          duration: 0
+          duration: 0,
+          key: notFulfilledNotificationKey
         });
       }
     });
     getSupplierSetting();
+  }
+
+  componentWillUnmount() {
+    notification.close(returnNotificationKey);
+    notification.close(notFulfilledNotificationKey);
   }
 
   closeVAModal = () => {
@@ -766,7 +776,7 @@ class OrdersGrid extends React.Component {
               </Button>
             </Tooltip>
           }
-          {this.state.activeTab === "All" &&
+          {/* {this.state.activeTab === "All" &&
             <Tooltip title='Generate Proxy Tracking'>
               <Button
                 style={{ width:35, marginRight: '5px' }}
@@ -776,7 +786,7 @@ class OrdersGrid extends React.Component {
                 <TrendingUpIcon style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green" }} />
               </Button>
             </Tooltip>
-          }
+          } */}
           { this.state.activeTab === "Processed" && warehouseId ? 
               <Tooltip title={days <= 2 ? labelUrl ? 'Download Label' : 'Generate Label' : "You can generate label only if ship date is within 2 days."}>
                 <Button
@@ -1074,8 +1084,7 @@ class OrdersGrid extends React.Component {
       notification.warning({
         message: `Warning`,
         description: `Invalid Ship Date`,
-        top: 65,
-        duration: 0
+        top: 65
       });
     } else {
       createLabel(data).then(({ payload }) => {

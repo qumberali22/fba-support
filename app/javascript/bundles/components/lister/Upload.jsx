@@ -333,27 +333,27 @@ class UploadForm extends React.Component {
       headerName: 'Two Level Shipping Price',
       field: 'two_level_shipping_price',
       width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => value
     },
     {
-      headerName: 'Repricer Price',
+      headerName: 'Total Cost',
       field: 'repricer_price',
       width: 130,
       headerTooltip: '(Price Submitted to Repricer)',
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Listing Price',
       field: 'listing_price',
       width: 130,
       headerTooltip: '(Approximate listing price)',
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Shipping Price',
       field: 'shipping_price',
       width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Source Title',
@@ -467,7 +467,7 @@ class UploadForm extends React.Component {
     {
       headerName: 'Update Manual Refreshing',
       field: 'manual_refreshing_status',
-      width: 80,
+      width: 150,
       pinned: 'right',
       headerTooltip: "Update Manual Refreshing",
       cellRendererFramework: ({ node }) => {
@@ -596,10 +596,12 @@ class UploadForm extends React.Component {
     const { currentListingType } = this.state;
 
     if (value === 'Amazon' && currentListingType === 'Amazon') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', true);
       this.setState({ currentListingType: 'Walmart' });
       listingTypeFilter('Walmart');
     }
     else if (value === 'Walmart' && currentListingType === 'Walmart') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', false);
       this.setState({ currentListingType: 'Amazon' });
       listingTypeFilter('Amazon');
     }
@@ -663,10 +665,12 @@ class UploadForm extends React.Component {
     const { currentSupplier } = this.state;
 
     if (value === 'Amazon' && currentSupplier === 'Amazon') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', false);
       this.setState({ currentSupplier: 'Walmart' });
       supplierFilter('Walmart');
     }
     else if (value === 'Walmart' && currentSupplier === 'Walmart') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', true);
       this.setState({ currentSupplier: 'Amazon' });
       supplierFilter('Amazon');
     }
