@@ -56,7 +56,7 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def units_of_status(pos_by_status, status)
-    pos = pos_by_status.find { |stat| stat.pending_status == status }
+    pos = pos_by_status.select { |stat| stat.pending_status == status }
     return 0 if pos.nil?
 
     pos.sum(&:checked_in_units)
