@@ -284,7 +284,7 @@ function Grid(props) {
                     }
                   </div>
                   <div onClick={() => amazonToggled && setFulfilmentByWalmart({ ...fulfilmentByWalmart, current_value: !fulfilmentByWalmart.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
-                    Fulfilment by Walmart
+                    Ships from Walmart.com and WFS only
                     {
                       <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
                         <p style={fulfilmentByWalmart.current_value ? enabledText : disabledText}>Enabled</p>
