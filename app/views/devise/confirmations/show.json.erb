@@ -2,5 +2,5 @@
   <% response.status = 422 %>
   { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
 <% else %>
-  { "jwt": "<%= JWT.encode({ jti: resource.jti }, ENV['jwt_secret_key']) %>", "success": <%= true %> }
+  { "jwt": "<%= JWT.encode({ jti: resource.jti, sub: resource.id, scp: 'user', aud: nil, iat: Time.now.to_i, exp: (Time.now + 20.hour).to_i }, ENV['jwt_secret_key']) %>", "success": <%= true %> }
 <% end %>
