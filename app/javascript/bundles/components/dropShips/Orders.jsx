@@ -88,11 +88,18 @@ class Orders extends Component {
 
   showVAModal = (data) => {
     const { activeTab } = this.state;
-    let modalData = data;
+    const { order: { sourceOrderAddress }, status } = data;
+    if (['Canceled', 'Refunded', 'Shipped'].includes(status) || !sourceOrderAddress?.postalCode) {
+      notification.warning({
+        message: 'Warning',
+        description: `Order status is ${status}`,
+        top: 65
+      });
+    }
     this.setState({
-      activeOrder: modalData ,
+      activeOrder: data ,
       isVAModalVisible: true,
-    })
+    });
   }
 
   closeVAModal = () => {

@@ -586,8 +586,8 @@ class UploadForm extends React.Component {
 
   exportRecordsHandler = () => {
     const { getListingReport, currentUser } = this.props || {};
-    const { cunsumer_key } = currentUser || {}
-    getListingReport({ client_id: cunsumer_key })
+    const { id } = currentUser || {}
+    getListingReport({ userId: id })
   }
 
   supplierChangeHandler = (value) => {

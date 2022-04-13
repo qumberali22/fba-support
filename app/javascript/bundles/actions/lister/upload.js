@@ -228,14 +228,14 @@ export const getReasonSuggestions = () => (dispatch) => {
   })
 }
 
-export const getListingReport = ({ client_id }) => (dispatch) => {
+export const getListingReport = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_LISTING_REPORT_REQUEST' })
 
   return axios({
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/report_process/fetch_listings_report`,
     data: {
-      client_id
+      sales_support_user_id: userId
     }
   }).then(({ data }) => {
 
