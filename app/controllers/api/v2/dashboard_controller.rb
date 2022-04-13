@@ -64,7 +64,7 @@ class Api::V2::DashboardController < ActionController::API
 
   def dashboard_summary_for_current_user
     pending_po_indices = PendingPoIndex.joins(:vendor).where(vendors: { user_id: user_ids })
-    pos_by_pending_status = pending_po_indices.includes(:pending_pos).group(:pending_status)
+    pos_by_pending_status = pending_po_indices.includes(:pending_pos)
     ordered_units = units_of_status(pos_by_pending_status, 'Order Pending Shipment with Vendor')
     paid_ordered_units = units_of_status(pos_by_pending_status, 'Order Paid (Waiting on shipment/invoice)')
     to_3pl_units = units_of_status(pos_by_pending_status, 'Order Shipped by Vendor(Invoice Retrieved)')
