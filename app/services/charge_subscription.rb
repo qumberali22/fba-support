@@ -61,6 +61,7 @@ class ChargeSubscription
   end
 
   def charge_from_qb(amount, user, subscription, plan)
+    user.update(valid_subscription: true) if amount.zero? || plan.id == 1
     return { result: { 'status' => 'CAPTURED' }, message: 'plan amount is 0.0', code: 200 } if amount.zero? || plan.id == 1
 
     qb_creds, c_name = user.qb_credentials()

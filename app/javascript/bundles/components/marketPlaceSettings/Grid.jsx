@@ -13,6 +13,7 @@ function Grid(props) {
   const [amazonListerManualRefresher, setAmazonListerManualRefresher] = useState({ original_value: true, current_value: true });
   const [amazonListerTwoStep, setAmazonListerTwoStep] = useState({ original_value: true, current_value: true });
   const [walmartPlus, setWalmartPlus] = useState({ original_value: true, current_value: true });
+  const [fulfilmentByWalmart, setFulfilmentByWalmart] = useState({ original_value: true, current_value: true });
   const [amazonShippingHandlingDays, setAmazonShippingHandlingDays] = useState({ original_value: 0, current_value: 0 });
   const [amazonStock, setAmazonStock] = useState({ original_value: 0, current_value: 0 });
 
@@ -49,13 +50,14 @@ function Grid(props) {
       const { marketPlacesData, success } = payload || {};
       if (success) {
         const { amazon_settings, walmart_settings } = marketPlacesData || {};
-        const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0, stock = 0 } = amazon_settings || {};
+        const { enable_marketplace: amazon_enable_marketplace, vacation_mode: amazon_vacation_mode, manual_refresher: amazon_manual_refresher, two_level: amazon_two_level, walmart_plus, shipping_handling_days = 0, stock = 0, fulfillment_by_walmart } = amazon_settings || {};
         const { enable_marketplace: walmart_enable_marketplace, vacation_mode: walmart_vacation_mode, manual_refresher: walmart_manual_refresher, two_level: walmart_two_level, marketplace_id, marketplace_key, informed_status } = walmart_settings || {};
   
         setAmazonListerVacationMode({ current_value: amazon_vacation_mode, original_value: amazon_vacation_mode });
         setAmazonListerManualRefresher({ current_value: amazon_manual_refresher, original_value: amazon_manual_refresher });
         setAmazonListerTwoStep({ current_value: amazon_two_level, original_value: amazon_two_level });
         setWalmartPlus({ current_value: walmart_plus, original_value: walmart_plus });
+        setFulfilmentByWalmart({ current_value: fulfillment_by_walmart, original_value: fulfillment_by_walmart });
         setAmazonShippingHandlingDays({ current_value: shipping_handling_days, original_value: shipping_handling_days });
         setAmazonStock({ current_value: stock, original_value: stock });
   
@@ -127,7 +129,8 @@ function Grid(props) {
           walmart_plus: walmartPlus.current_value,
           refresh_token,
           shipping_handling_days: amazonShippingHandlingDays.current_value,
-          stock: amazonStock.current_value
+          stock: amazonStock.current_value,
+          fulfillment_by_walmart: fulfilmentByWalmart.current_value
         };
         updateAmazonSettingDetails(amazon_data_hash).then(({ payload } = {}) => {
           if (payload) {
@@ -137,6 +140,7 @@ function Grid(props) {
             setWalmartPlus({ ...walmartPlus, original_value: walmartPlus.current_value });
             setAmazonShippingHandlingDays({ ...amazonShippingHandlingDays, original_value: amazonShippingHandlingDays.current_value});
             setAmazonStock({ ...amazonStock, original_value: amazonStock.current_value});
+            setFulfilmentByWalmart({ ...fulfilmentByWalmart, original_value: fulfilmentByWalmart.current_value});
           }
         })
       } else {
@@ -212,7 +216,7 @@ function Grid(props) {
             <Spin tip={(updatingAmazonSettingDetails || updatingAmazonSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingAmazonSettingDetails || fetchingAmazonSupplierStatusFromAO || updatingAmazonSupplierStatusOnAO}>
               <Card
                 size='small'
-                style={{ height: 500 }}
+                style={{ height: 550 }}
                 title={<h4 style={{ padding: 8, margin: 'auto' }}>Amazon FBM</h4>}
                 extra={
                   <div>
@@ -279,6 +283,15 @@ function Grid(props) {
                       </p>
                     }
                   </div>
+                  <div onClick={() => amazonToggled && setFulfilmentByWalmart({ ...fulfilmentByWalmart, current_value: !fulfilmentByWalmart.current_value })} style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
+                    Ships from Walmart.com and WFS only
+                    {
+                      <p style={{ display: 'flex', justifyContent: 'center', padding: 0, margin: 0, marginRight: 12 }}>
+                        <p style={fulfilmentByWalmart.current_value ? enabledText : disabledText}>Enabled</p>
+                        <p style={!fulfilmentByWalmart.current_value ? enabledText : disabledText}>Disabled</p>
+                      </p>
+                    }
+                  </div>
                   <div style={{ cursor: amazonToggled && 'pointer', ...commonDivStyle }}>
                     Shipping Handling Days
                     {
@@ -310,7 +323,8 @@ function Grid(props) {
                         amazonListerTwoStep.original_value === amazonListerTwoStep.current_value &&
                         walmartPlus.original_value === walmartPlus.current_value &&
                         amazonShippingHandlingDays.original_value === amazonShippingHandlingDays.current_value && 
-                        amazonStock.original_value === amazonStock.current_value)}
+                        amazonStock.original_value === amazonStock.current_value &&
+                        fulfilmentByWalmart.original_value === fulfilmentByWalmart.current_value)}
                     onClick={handleAmazonMarketPlaceDetails}>Update</Button>
                 </div>
               </Card>
@@ -321,7 +335,7 @@ function Grid(props) {
             <Spin tip={(updatingWalmartSettingDetails || updatingWalmartSupplierStatusOnAO) ? 'Updating...' : 'Loading...'} spinning={updatingWalmartSettingDetails || fetchingWalmartSupplierStatusFromAO || updatingWalmartSupplierStatusOnAO}>
               <Card
                 size='small'
-                style={{ height: 500 }}
+                style={{ height: 550 }}
                 title={<h4 style={{ padding: 8, margin: 'auto' }}>Walmart FBM</h4>}
                 extra={
                   <div>
