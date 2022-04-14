@@ -51,6 +51,10 @@ class StrandedOrderModal extends React.Component {
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
+          <Row>
+            <Text strong>Please input order related information you have, make sure input at least one field.</Text>
+          </Row>
+          <Divider />
           <Row gutter={24} style={{ height: '90px'}}>
             <Col span={12}>
               <Form.Item label="Purchase Order Id">
@@ -141,14 +145,13 @@ class StrandedOrderModal extends React.Component {
                   initialValue: WAREHOUSE[saleSupportUserId],
                   rules: [
                     {
-                      required: true,
                       type: 'string',
                       max: 30,
                       message: 'Invalid Warehouse'
                     },
                   ],
                 })(
-                  <Select onChange={value => this.handleOnChange(value, 'warehouseId')}>
+                  <Select disabled={true} onChange={value => this.handleOnChange(value, 'warehouseId')}>
                     <Option value="1">Sales.Support Union</Option>
                     <Option value="4">Turning Point Logistics</Option>
                     <Option value="7">Mike warehouse</Option>
