@@ -273,13 +273,23 @@ class Orders extends Component {
       headerName: 'Packaging Fee',
       field: 'packagingFee',
       width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRendererFramework: (params) => {
+        const { packagingFee, order: { warehouseId } } = params.data;
+        return (
+          <span>{ warehouseId ? packagingFee ? packagingFee : 0 : 'N/A' }</span>
+        )
+      }
     },
     {
       headerName: 'Two Step Shipping Fee',
       field: 'shippingFee',
       width: 150,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRendererFramework: (params) => {
+        const { actualShippingFee, shippingFee, order: { warehouseId } } = params.data;
+        return (
+          <span>{ warehouseId ? actualShippingFee ? actualShippingFee : shippingFee || 0 : 'N/A' }</span>
+        )
+      }
     },
     {
       headerName: 'Source Order',
@@ -476,10 +486,10 @@ class Orders extends Component {
         const data = params.data;
         const amazonOrderTotal = data.price +  data.shipping;
         const walmartOrderTotal = data.supplierOrder?.orderTotal;
-        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0, order: { warehouseId } } = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
         let profit = amazonOrderTotal - walmartOrderTotal - tax;
-        if (data.isTwoStepEnable) {
+        if (warehouseId) {
           profit = profit - twoStepShippingFee - packagingFee;
         }
         return (
@@ -495,12 +505,12 @@ class Orders extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2, order: { warehouseId } } = data;
         const priceWithTax = price + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
         let maxPrice = totalPrice;
-        if (data.isTwoStepEnable) {
+        if (warehouseId) {
           maxPrice = maxPrice  - twoStepFee;
         }
         return (
