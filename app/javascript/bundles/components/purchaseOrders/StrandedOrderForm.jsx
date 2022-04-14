@@ -1,9 +1,11 @@
 import React from "react";
 import { Row, Col, Input, Typography, Button, Modal, Form, Select, Divider } from 'antd';
-import { round } from 'lodash';
-
 const { Text } = Typography;
+const { TextArea } = Input;
 const { Option } = Select;
+
+import { round } from 'lodash';
+import { WAREHOUSE } from '../../constants/aoStatus';
 
 class StrandedOrderModal extends React.Component {
   state = {
@@ -12,7 +14,8 @@ class StrandedOrderModal extends React.Component {
       ssId: '',
       sourceOrderId: '',
       customerName: '',
-      warehouseId: ''
+      warehouseId: WAREHOUSE[this.props.currentUser.id],
+      note: ''
     },
     formValidation: true
   }
@@ -40,13 +43,18 @@ class StrandedOrderModal extends React.Component {
   }
 
   renderStrandedOrderForm = () => {
-    const { fetching, form } = this.props;
+    const { fetching, form, currentUser } = this.props;
     const { formValidation } = this.state;
     const { getFieldDecorator } = form;
+    const { id: saleSupportUserId } = currentUser || {};
 
     return (
       <div style={{ textAlign: 'center' }}>
         <Form layout='vertical'>
+          <Row>
+            <Text strong>Please input order related information you have, make sure input at least one field.</Text>
+          </Row>
+          <Divider />
           <Row gutter={24} style={{ height: '90px'}}>
             <Col span={12}>
               <Form.Item label="Purchase Order Id">
@@ -111,20 +119,39 @@ class StrandedOrderModal extends React.Component {
               </Form.Item>
             </Col>
           </Row>
-          <Row gutter={24} style={{ height: '90px'}}>
+          <Row gutter={24}>
+            <Col span={12}>
+              <Form.Item label="Note">
+                {getFieldDecorator('note', {
+                  rules: [
+                    {
+                      required: formValidation,
+                      type: 'string',
+                      message: 'Invalid Note'
+                    },
+                  ],
+                })(
+                  <TextArea
+                    onChange={e => this.handleOnChange(e.target.value, 'note')}
+                    style={{ width: "100%" }}
+                    autoSize={{ minRows: 5, maxRows: 5 }}
+                  />
+                )}
+              </Form.Item>
+            </Col>
             <Col span={12}>
               <Form.Item label="Stranded in Warehouse">
                 {getFieldDecorator('warehouseId', {
+                  initialValue: WAREHOUSE[saleSupportUserId],
                   rules: [
                     {
-                      required: true,
                       type: 'string',
                       max: 30,
                       message: 'Invalid Warehouse'
                     },
                   ],
                 })(
-                  <Select onChange={value => this.handleOnChange(value, 'warehouseId')}>
+                  <Select disabled={true} onChange={value => this.handleOnChange(value, 'warehouseId')}>
                     <Option value="1">Sales.Support Union</Option>
                     <Option value="4">Turning Point Logistics</Option>
                     <Option value="7">Mike warehouse</Option>

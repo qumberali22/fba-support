@@ -661,7 +661,7 @@ class OrdersGrid extends React.Component {
   }
 
   render() {
-    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem, markStranded  } = this.props;
+    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem, markStranded, currentUser  } = this.props;
     const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
     const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch, isStrandedModalVisible } = this.state;
 
@@ -740,6 +740,7 @@ class OrdersGrid extends React.Component {
               isStrandedModalVisible={isStrandedModalVisible}
               closeStrandedModal={this.closeStrandedModal}
               markStranded={markStranded}
+              currentUser={currentUser}
             />
           : <></>
         }
