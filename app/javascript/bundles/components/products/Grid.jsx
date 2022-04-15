@@ -1,6 +1,6 @@
 import React from 'react';
 import { round } from 'lodash';
-import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button, Tooltip, Popover } from 'antd';
+import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button, Popover } from 'antd';
 import ProductGrid from './grid/ProductList.jsx';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
@@ -383,11 +383,8 @@ class Grid extends React.Component {
         <p>Shipped Cost: {total_inbound_shipped_cost}</p>
       </div>
     );
-    const inboundUnitText = `Receiving Units: ${inbound_receiving_quantity}, Working Units: ${inbound_working_quantity}, Shipped Units: ${inbound_shipped_quantity}`;
-    const inboundRevenueText = `Receiving Revenue: ${total_inbound_receiving_revenue}, Working Revenue: ${total_inbound_working_revenue}, Shipped Revenue: ${total_inbound_shipped_revenue}`;
-    const inboundCostText = `Receiving Cost: ${total_inbound_receiving_cost}, Working Cost: ${total_inbound_working_cost}, Shipped Cost: ${total_inbound_shipped_cost}`;
 
-    const salesData = [
+    const data = [
       {
         key: '1',
         Headers: <h5>Units</h5>,
@@ -603,7 +600,7 @@ class Grid extends React.Component {
                   bordered={true} 
                   pagination={false} 
                   columns={columnsForAggregateData} 
-                  dataSource={salesData} 
+                  dataSource={data} 
                   size="small"
                 />
               </div>
