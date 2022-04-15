@@ -39,7 +39,7 @@ class VAModal extends React.Component {
       })
     } else {
       const { cost = 0, creditCardNum = '', orderTotal = 0, promotions = 0, quantity = 0, shippingCost = 0, source = '', sourceOrderId = '', tax = 0 } = supplierOrder || {};
-      this.setState({
+      let dataToUpdated = {
         isAddressModalVisible: false,
         formData: {
           cost,
@@ -52,7 +52,10 @@ class VAModal extends React.Component {
           tax,
           orderTotal
         }
-      })
+      }
+      if (warehouseId) dataToUpdated.selectedAddress = 'warehouse';
+      else dataToUpdated.selectedAddress = 'customer';
+      this.setState(dataToUpdated)
     }
 
   }
