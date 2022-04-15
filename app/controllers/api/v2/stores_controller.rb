@@ -63,7 +63,7 @@ class Api::V2::StoresController < ActionController::API
     if response_array.present?
       render json: { authorized_market_places: response_array, success: true }, status: 200
     else
-      render json: { errors: response["errors"].map{|e| e["message"]}.join(", "), success: false }, status: 422
+      render json: { errors: responses["errors"].map{|e| e["message"]}.join(", "), success: false }, status: 422
     end
   end
 
