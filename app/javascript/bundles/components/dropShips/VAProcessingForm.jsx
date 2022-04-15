@@ -128,9 +128,9 @@ class VAModal extends React.Component {
     const { price, shipping, tax, shippingFee, packagingFee = 2, order: { warehouseId } }= activeOrder;
     const priceWithTax = price + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
-    const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
+    const twoStepFee = shippingFee + packagingFee;
     let maxPrice = totalPrice;
-    if (warehouseId && selectedAddress === 'warehouse') {
+    if (selectedAddress === 'warehouse') {
       maxPrice = maxPrice  - twoStepFee;
     }
     return (
