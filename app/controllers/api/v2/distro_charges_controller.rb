@@ -2,8 +2,6 @@ class Api::V2::DistroChargesController < ActionController::API
   include ::ChargesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:create_charge, :mark_as_charged, :payment_status]
-  impersonates :user
-
   def add_card
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?

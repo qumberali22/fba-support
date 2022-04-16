@@ -14,8 +14,6 @@ class ApplicationController < ActionController::Base
 
   respond_to :json
 
-  impersonates :user
-
   def check_mws_keys
     return unless current_user
     return if check_walmart_controllers

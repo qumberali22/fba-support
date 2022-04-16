@@ -1,7 +1,5 @@
 class Api::V2::SBoxesController < ActionController::API
-  before_action :authenticate_user!
-  impersonates :user
-  before_action :set_box, only: [:show, :add_items_into_box, :destroy]
+  before_action :authenticate_user!  before_action :set_box, only: [:show, :add_items_into_box, :destroy]
 
   def index
     per_page   = params[:per_page] || 10
