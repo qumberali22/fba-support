@@ -201,11 +201,10 @@ Rails.application.routes.draw do
     namespace :v2 do
       resources :dashboard do 
         collection do
-          get :load_dashboard
-          get :arrived_shipments_units_graph
-          get :shipped_shipments_units_graph
-          get :dashboard_summary_for_current_user
-          get :summary_for_panel
+          get :users_dropdown_lists_for_dashbaord
+          get :warehouses_dropdown_lists_for_dashbaord
+          get :summary_for_dashboard
+          get :panels_and_graphs_of_dashboard
         end
       end
       resources :packages, only: [:update]

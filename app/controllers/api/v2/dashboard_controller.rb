@@ -2,88 +2,108 @@
 
 # Constroller to return data of dashboards
 class Api::V2::DashboardController < ActionController::API
+  include ::UsersHelper
   before_action :authenticate_user!
-  impersonates :user
+  before_action :users_for_dashboard
+  before_action :dashboards_according_to_date_and_users, only: %i[summary_for_dashboard panels_and_graphs_of_dashboard]
 
-  def load_dashboard
-    dashboard = Dashboard.find_by(dashboard_date: Date.current, user_id: current_user.id)
-    response = if dashboard.nil?
-                 { success: true, dashboard: dashboard }
-               else
-                 { success: false, error_message: 'Dashboard will be updated in a few minutes.', status: 422 }
-               end
+  def users_dropdown_lists_for_dashbaord
+    response = { success: true, users: @users }
     render json: response
   end
 
-  def arrived_shipments_units_graph
-    dashboard = stats_for_graph
-    response = {
-      success: true, total_arrived_units: dashboard.sum(&:arriving_unit),
-      arrived_units_graph: dashboard.select(:dashboard_date, :arriving_unit).sort_by(&:dashboard_date)
-                                    .as_json({ response_for_graphs: true })
+  def warehouses_dropdown_lists_for_dashbaord
+    users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
+    warehouses_ids = Dashboard.where(user_id: users).pluck(:warehouse_id)
+    warehouses = Address.where(id: warehouses_ids).pluck(:id, :title)
+    warehouses << nil
+    response = { success: true, warehouses: warehouses }
+    render json: response
+  end
+
+  def users_for_dashboard
+    @users = if current_user.admin? && current_user.is_owner?
+               users_hash(User.all.uniq)
+             elsif current_user.is_affiliate_manager?
+               users_hash(current_user.affiliates.uniq)
+             else
+               users_hash(current_user)
+             end
+    @warehouse_id = current_user.is_owner_warehouse.id if current_user.role_id == 3
+  end
+
+  def dashboards_according_to_date_and_users
+    start_date = params['start_date']
+    end_date = params['end_date']
+    dates = (start_date..end_date).select(&:to_date)
+    users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
+    @dashboard = Dashboards.where(dashboard_date: dates, user_id: users)
+    @dashboard = @dashboard.where(dashboard_date: dates, warehouse_id: params['warehouse_id']) if params['warehouse_id'].present?
+    @dashboard = Dashboard.where(dashboard_date: dates, warehouse_id: @warehouse_id) if params['warehouse_id'].nil? && params['user_id'].nil? && current_user.role_id == 3
+  end
+
+  def summary_for_dashboard
+    dashboard_summary = {
+      summary: {
+        at_vendor: {
+          at_vendor: @dashboard.sum(:at_vendor),
+          at_vendor_cost: @dashboard.sum(:at_vendor_cost)
+        },
+        in_transit_to_3pl: {
+          in_transit_to_3pl: @dashboard.sum(:in_transit_to_3pl),
+          in_transit_to_3pl_cost: @dashboard.sum(:in_transit_to_3pl_cost)
+        },
+        at_3pl_arrived: {
+          at_3pl_arrived: @dashboard.sum(:at_3pl_arrived),
+          at_3pl_arrived_cost: @dashboard.sum(:at_3pl_arrived_cost)
+        },
+        at_3pl_working: {
+          at_3pl_working: @dashboard.sum(:at_3pl_working),
+          at_3pl_working_cost: @dashboard.sum(:at_3pl_working_cost)
+        },
+        shipped_summary: {
+          shipped_summary: @dashboard.sum(:shipped_summary),
+          shipped_summary_cost: @dashboard.sum(:shipped_summary_cost)
+        }
+      }
     }
+    response = { success: true, complete_data_of_dashboard: dashboard_summary }
     render json: response
   end
 
-  def shipped_shipments_units_graph
-    dashboard = stats_for_graph
-    response = {
-      success: true,
-      shipped_units_graph: dashboard.select(:dashboard_date, :shipped_unit).sort_by(&:dashboard_date)
-                                    .as_json({ response_for_graphs: true }),
-      total_shipped_units: dashboard.sum(:shipped_unit)
+  def panels_and_graphs_of_dashboard
+    dashboard_panels_and_graphs = {
+      four_panels: {
+        arrived_panel: {
+          arriving_shipment: @dashboard.sum(:arriving_shipment),
+          arriving_unit: @dashboard.sum(:arriving_unit),
+          arriving_cost: @dashboard.sum(:arriving_cost)
+        },
+        received_panel: {
+          recieved_shipment: @dashboard.sum(:recieved_shipment),
+          recieved_unit: @dashboard.sum(:recieved_unit),
+          received_cost: @dashboard.sum(:received_cost)
+        },
+        in_progress_panel: {
+          in_progress_shipment: @dashboard.sum(:in_progress_shipment),
+          in_progress_unit: @dashboard.sum(:in_progress_unit),
+          in_progress_cost: @dashboard.sum(:in_progress_cost)
+        },
+        shipped_panel: {
+          shipped_shipment: @dashboard.sum(:shipped_shipment),
+          shipped_unit: @dashboard.sum(:shipped_unit),
+          shipped_cost: @dashboard.sum(:shipped_cost)
+        }
+      },
+      graph_data: {
+        success: true,
+        arrived_units_graph: @dashboard.select(:dashboard_date, :arriving_unit).sort_by(&:dashboard_date),
+        shipped_units_graph: @dashboard.select(:dashboard_date, :shipped_unit).sort_by(&:dashboard_date),
+        total_arrived_units: @dashboard.sum(:arriving_unit),
+        total_shipped_units: @dashboard.sum(:shipped_unit)
+      }
     }
+    response = { success: true, complete_data_of_dashboard: dashboard_panels_and_graphs }
     render json: response
-  end
-
-  def stats_for_graph
-    start_date = Date.today.to_date - 6
-    end_date = Date.today.to_date
-    week = (start_date..end_date).select(&:to_date)
-    current_user.dashboards.where(dashboard_date: week)
-  end
-
-  def summary_for_panel
-    four_panel_summary = current_user.dashboards.where(dashboard_date: Date.today).select(
-      :arriving_shipment, :arriving_unit,
-      :recieved_shipment, :recieved_unit,
-      :shipped_shipment, :shipped_unit,
-      :in_progress_shipment, :in_progress_unit,
-      :updated_at
-    )
-    response = { success: true, four_panels_summary: four_panel_summary }
-    render json: response
-  end
-
-  def units_of_status(pos_by_status, status)
-    pos = pos_by_status.select { |stat| stat.pending_status == status }
-    return 0 if pos.nil?
-
-    pos.sum(&:checked_in_units)
-  end
-
-  def dashboard_summary_for_current_user
-    pending_po_indices = PendingPoIndex.joins(:vendor).where(vendors: { user_id: user_ids })
-    pos_by_pending_status = pending_po_indices.includes(:pending_pos)
-    ordered_units = units_of_status(pos_by_pending_status, 'Order Pending Shipment with Vendor')
-    paid_ordered_units = units_of_status(pos_by_pending_status, 'Order Paid (Waiting on shipment/invoice)')
-    to_3pl_units = units_of_status(pos_by_pending_status, 'Order Shipped by Vendor(Invoice Retrieved)')
-    at_3pl_arrived = pending_po_indices.sum(&:checked_in_units) - pending_po_indices.sum(&:received_units)
-    at_transit_to_3pl = current_user.dashboards.last.in_progress_unit
-    at_3pl_shipped = OutboundShipment.with_shipment.where(inbound_shipments: { user_id: user_ids })
-                                     .sum(&:workable_quantity_in_units)
-    render json: { success: true, summary_for_dashboard:
-      { in_progress: ordered_units + paid_ordered_units, in_transit: to_3pl_units,
-        at_warehouse: at_3pl_arrived, at_transit: at_transit_to_3pl, completed: at_3pl_shipped } }
-  end
-
-  private
-
-  def user_ids
-    return current_user.workers.ids << current_user.id if current_user.role == 3
-
-    return current_user.affiliates.ids << current_user.id if current_user.is_affiliate_manager
-
-    current_user.id
   end
 end
