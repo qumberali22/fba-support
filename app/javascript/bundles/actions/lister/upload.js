@@ -358,10 +358,7 @@ export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue,
 
 
 export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
-  const { height, dimenstion_unit, length, weight, weight_unit, width } = dimensions || {};
-
   dispatch({ type: 'EDIT_DIMENSIONS_REQUEST' })
-
 
   return axios({
     method: 'POST',
@@ -370,17 +367,7 @@ export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
       sku,
       email,
       marketplace: "Walmart",
-      dimensions: {
-        item_length: length,
-        length_unit: dimenstion_unit,
-        item_width: width,
-        width_unit: dimenstion_unit,
-        item_height: height,
-        height_unit: dimenstion_unit,
-        item_weight: weight,
-        weight_unit
-      }
-
+      dimensions
     }
   }).then(({ data }) => {
     return dispatch({ type: 'EDIT_DIMENSIONS_SUCCESS' })
