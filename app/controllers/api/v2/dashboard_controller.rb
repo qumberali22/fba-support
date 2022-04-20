@@ -67,7 +67,7 @@ class Api::V2::DashboardController < ActionController::API
         }
       }
     }
-    response = { success: true, complete_data_of_dashboard: dashboard_summary }
+    response = { success: true, dashboard_summary: dashboard_summary }
     render json: response
   end
 
