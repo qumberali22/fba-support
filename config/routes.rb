@@ -71,10 +71,6 @@ Rails.application.routes.draw do
   end
   get '/sellerskus/load' => 'seller_skus#load'
 
-  devise_scope :user do
-    get 'users/sign_out' => "devise/sessions#destroy"
-  end
-
   resources :pull_inventories
   resources :skynets
   resources :users, only: %i[generate_link generate_link_for_bqool] do

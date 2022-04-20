@@ -31,6 +31,7 @@ class Api::V2::UsersController < ActionController::API
   def impersonate
     user = User.find(params[:id])
     if current_user.is_owner? || (current_user.is_affiliate_manager && current_user.has_affiliate?(user))
+      sign_in(user)
       render json: { impersonated_jwt: JWT.encode({ jti: user.jti, sub: user.id, scp: 'user', aud: nil, iat: Time.now.to_i, exp: (Time.now + 20.hour).to_i }, ENV['jwt_secret_key']), success: true }, status: 200
     else
       render json: { message: 'You are not allowed to do this action!', success: false }, status: 401
