@@ -427,7 +427,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def checked_in_units_cost
-    pending_pos.sum{|pending_po| pending_po.order_quantity * pending_po.cost.to_f}
+    pending_pos.sum{|pending_po| pending_po.order_quantity.to_f * pending_po.cost.to_f}
   end
 
   def received_units
