@@ -98,8 +98,10 @@ class Api::V2::DashboardController < ActionController::API
       graph_data: {
         success: true,
         arrived_units_graph: @dashboard.select(:dashboard_date, :arriving_unit).sort_by(&:dashboard_date),
+        recieved_units_graph: @dashboard.select(:dashboard_date, :recieved_unit).sort_by(&:dashboard_date),
         shipped_units_graph: @dashboard.select(:dashboard_date, :shipped_unit).sort_by(&:dashboard_date),
         total_arrived_units: @dashboard.sum(:arriving_unit),
+        total_recieved_units: @dashboard.sum(:recieved_unit),
         total_shipped_units: @dashboard.sum(:shipped_unit)
       }
     }
