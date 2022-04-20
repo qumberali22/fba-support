@@ -37,7 +37,7 @@ class Api::V2::DashboardController < ActionController::API
     end_date = params['end_date']
     dates = (start_date..end_date).select(&:to_date)
     users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
-    @dashboard = Dashboards.where(dashboard_date: dates, user_id: users)
+    @dashboard = Dashboard.where(dashboard_date: dates, user_id: users)
     @dashboard = @dashboard.where(dashboard_date: dates, warehouse_id: params['warehouse_id']) if params['warehouse_id'].present?
     @dashboard = Dashboard.where(dashboard_date: dates, warehouse_id: @warehouse_id) if params['warehouse_id'].nil? && params['user_id'].nil? && current_user.role_id == 3
   end
