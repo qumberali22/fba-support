@@ -49,7 +49,7 @@ class UserMailer < ApplicationMailer
     @name = name
     @email = email
     @created_at = created_at
-    mail(to: get_to_address("steven@sales.support"), subject: "New 3PL User Onboarded")
+    mail(to: get_to_address('steven@sales.support'), subject: 'New 3PL User Onboarded', reply_to: email)
   end
 
 	def send_skynetnotification(user, skynet)
