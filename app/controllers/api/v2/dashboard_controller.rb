@@ -33,8 +33,8 @@ class Api::V2::DashboardController < ActionController::API
   end
 
   def dashboards_according_to_date_and_users
-    start_date = params['start_date']
-    end_date = params['end_date']
+    start_date = params['start_date'].to_date
+    end_date = params['end_date'].to_date
     dates = (start_date..end_date).select(&:to_date)
     users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
     @dashboard = Dashboard.where(dashboard_date: dates, user_id: users)
