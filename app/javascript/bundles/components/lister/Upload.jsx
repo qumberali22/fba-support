@@ -685,7 +685,7 @@ class UploadForm extends React.Component {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier, openDimensionModal } = this.state;
     const { getFieldDecorator } = form;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
 
@@ -987,16 +987,18 @@ class UploadForm extends React.Component {
           {...this.state}
           onClose={this.closeModal}
         />
-        <DimensionsModal
-          getDataForGrid={this.props.getDataForGrid}
-          currentUser={this.props.currentUser}
-          profitableProducts={this.props.profitableProducts}
-          dimensionsHandler={this.props.dimensionsHandler}
-          dimension_loading={this.props.dimension_loading}
-          {...this.state}
-          close={this.closeDimensionsModal}
-        />
-
+        { openDimensionModal ? 
+          <DimensionsModal
+            getDataForGrid={this.props.getDataForGrid}
+            currentUser={this.props.currentUser}
+            profitableProducts={this.props.profitableProducts}
+            dimensionsHandler={this.props.dimensionsHandler}
+            dimension_loading={this.props.dimension_loading}
+            {...this.state}
+            close={this.closeDimensionsModal}
+          />
+          : <></>
+        }
         <MissingProductsModal
           {...this.state}
           {...this.props}
