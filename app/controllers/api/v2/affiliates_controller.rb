@@ -68,6 +68,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def affiliate_users
+    ((render json: { success: false, message: 'Incorrect parameter.' }, status: 422); return) if params[:affiliate_manager_id].blank?
     user = current_user.is_owner? ? User.find_by(id: params[:affiliate_manager_id]) : current_user
     affiliates = user.affiliates
     affiliates = affiliates.to_a.push(user) if user.mws_key_valid
