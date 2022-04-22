@@ -359,6 +359,7 @@ Rails.application.routes.draw do
           put :add_credit
           get :credit_summary
           put :cc_info
+          post :update_role_id_of_current_user
         end
       end
       resources :charges do
