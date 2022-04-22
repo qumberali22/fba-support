@@ -393,6 +393,8 @@ class User < ApplicationRecord
       hash[:qb_subscription_id] = qb_subscription
       hash[:is_owner_warehouse] = is_owner_warehouse.present?
       hash[:pdf_image_url] = affiliate_manager.present? ? affiliate_manager.pdf_image_url : pdf_image_url
+      hash[:stores_count] = stores.count
+      hash[:confirmed_at] = confirmed_at
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
