@@ -145,7 +145,7 @@ gem "figaro"
 gem "react_on_rails", "11.1.4" # Update to the current version
 gem "webpacker", "~> 4" # Newer versions might be supported
 
-gem 'mini_racer', platforms: :ruby
+gem 'mini_racer', '~> 0.3.0'
 
 gem 'parallel'
 
@@ -157,7 +157,5 @@ gem 'toastr-rails'
 gem 'sidekiq-limit_fetch'
 
 gem 'plaid'
-gem 'pretender'
-
 # For Soft delete from database
 gem "paranoia"

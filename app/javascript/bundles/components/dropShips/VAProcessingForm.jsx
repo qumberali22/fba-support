@@ -31,14 +31,15 @@ class VAModal extends React.Component {
     let { user: { loginEmail }, sourceOrderAddress, warehouseId } = activeOrder.order;
     let { supplierOrder } = activeOrder;
     let postalCode = sourceOrderAddress.postalCode.split("-")[0];
-    if (!warehouseId && !supplierOrder) {
+    if (!supplierOrder) {
       getNearestWarehouse(loginEmail, postalCode).then(({payload}) => {
         const { response } = payload;
-        this.setState({warehouseAddress: response})
+        if (warehouseId) this.setState({warehouseAddress: response, selectedAddress: 'warehouse'});
+        else this.setState({ warehouseAddress: response });
       })
     } else {
       const { cost = 0, creditCardNum = '', orderTotal = 0, promotions = 0, quantity = 0, shippingCost = 0, source = '', sourceOrderId = '', tax = 0 } = supplierOrder || {};
-      this.setState({
+      let dataToUpdated = {
         isAddressModalVisible: false,
         formData: {
           cost,
@@ -51,7 +52,10 @@ class VAModal extends React.Component {
           tax,
           orderTotal
         }
-      })
+      }
+      if (warehouseId) dataToUpdated.selectedAddress = 'warehouse';
+      else dataToUpdated.selectedAddress = 'customer';
+      this.setState(dataToUpdated)
     }
 
   }
@@ -77,6 +81,7 @@ class VAModal extends React.Component {
   handleSubmitForVA = (e) => {
     e.preventDefault();
     const { form, activeOrder, updateSupplierOrder } = this.props;
+    const { warehouseId } = activeOrder.order;
     const { selectedAddress , warehouseAddress } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       const { markCompleted, getOrders } = this.props;
@@ -85,6 +90,12 @@ class VAModal extends React.Component {
           let data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
           if (selectedAddress === 'warehouse') {
             data.warehouseId = warehouseAddress.id
+          } else if (warehouseId) {
+            data = {
+              ...data,
+              warehouseId: null,
+              isWarehouseRemoved: true
+            }
           }
           if (activeOrder.supplierOrderId) {
             updateSupplierOrder({id: activeOrder.supplierOrderId, ...values}).then(() => {
@@ -112,14 +123,14 @@ class VAModal extends React.Component {
   }
   renderFormVA = () => {
     const { fetching, form, activeOrder } = this.props;
-    const { formData } = this.state;
+    const { formData, selectedAddress } = this.state;
     const { getFieldDecorator } = form;
-    const { price, shipping, tax, shippingFee, packagingFee = 2 } = activeOrder;
+    const { price, shipping, tax, shippingFee, packagingFee = 2, order: { warehouseId } }= activeOrder;
     const priceWithTax = price + shipping + tax;
     const totalPrice = priceWithTax * 85 * 0.01;
-    const twoStepFee = activeOrder.order?.warehouseId ? shippingFee + packagingFee : 0;
+    const twoStepFee = shippingFee + packagingFee;
     let maxPrice = totalPrice;
-    if (activeOrder.isTwoStepEnable) {
+    if (selectedAddress === 'warehouse') {
       maxPrice = maxPrice  - twoStepFee;
     }
     return (

@@ -71,10 +71,6 @@ Rails.application.routes.draw do
   end
   get '/sellerskus/load' => 'seller_skus#load'
 
-  devise_scope :user do
-    get 'users/sign_out' => "devise/sessions#destroy"
-  end
-
   resources :pull_inventories
   resources :skynets
   resources :users, only: %i[generate_link generate_link_for_bqool] do
@@ -363,6 +359,7 @@ Rails.application.routes.draw do
           put :add_credit
           get :credit_summary
           put :cc_info
+          post :update_role_id_of_current_user
         end
       end
       resources :charges do

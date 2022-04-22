@@ -1,7 +1,5 @@
 class Api::V2::PlaidController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def generate_access_token
     begin
       client = Plaid::Client.new(

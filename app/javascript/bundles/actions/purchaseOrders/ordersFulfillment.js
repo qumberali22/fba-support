@@ -495,3 +495,36 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
     return { error };
   });
 };
+
+export const markStranded = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARKING_ORDERS_STRANDED_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-stranded`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      notification.success({
+        message: 'Stranding Order',
+        description: 'Successfully Stranded Order',
+        top: 65
+      });
+      return dispatch({ type: 'MARKING_ORDERS_STRANDED_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Stranding Order',
+      description: message || 'Mark Order as Stranded Failed',
+      top: 65
+    });
+    return dispatch({ type: 'MARKING_ORDERS_STRANDED_FAILED', payload: false });
+  });
+};

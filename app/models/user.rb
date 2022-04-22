@@ -392,6 +392,9 @@ class User < ApplicationRecord
       hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       hash[:qb_subscription_id] = qb_subscription
       hash[:is_owner_warehouse] = is_owner_warehouse.present?
+      hash[:pdf_image_url] = affiliate_manager.present? ? affiliate_manager.pdf_image_url : pdf_image_url
+      hash[:stores_count] = stores.count
+      hash[:confirmed_at] = confirmed_at
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -1021,7 +1024,7 @@ class User < ApplicationRecord
     sales_stats = sales_data(Time.now - 1.month, Time.now)
     amount = sales_stats[:sales_cost].to_f > 100_000 ? plan.amount + 200 : plan.amount
     charge = ChargeSubscription.new.charge_from_qb(amount, self, qb_subscription, plan)
-    update_columns(valid_subscription: true) if charge[:result][:status] == 'CAPTURED'
+    update_columns(valid_subscription: true) if charge[:result]['status'] == 'CAPTURED' || amount.zero?
   end
 
   def manage_referral_code
@@ -1049,6 +1052,7 @@ class User < ApplicationRecord
 
   def password_complexity
     return if password.blank? || password =~ /(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,70}$/
+
     errors.add :password, 'must contain atleast one uppercase letter, one number, one special character and must be of 12 characters minimum'
   end
 

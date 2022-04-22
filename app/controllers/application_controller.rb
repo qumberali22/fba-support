@@ -14,14 +14,12 @@ class ApplicationController < ActionController::Base
 
   respond_to :json
 
-  impersonates :user
-
   def check_mws_keys
     return unless current_user
     return if check_walmart_controllers
 
     qb_creds, c_name = current_user.qb_credentials()
-    if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
+    if current_user.admin? || current_user.is_affiliate_manager || current_user.warehouse_worker?
       # DO NOTHING
     elsif !(current_user.valid_subscription) && current_user.qb_subscription.present? && (current_user.qb_subscription.charge_status != "CAPTURED") && (qb_creds&.source_id.present?)
       redirect_to react_payments_path, flash: { alert: "Your subscription payment is declined, please add a valid payment details (Credit Card)!"} if current_user.is_not_special_user?
@@ -41,7 +39,6 @@ class ApplicationController < ActionController::Base
 
   def check_basic_plan
     return unless current_user
-    return if (true_user != current_user)
 
     if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
@@ -186,13 +183,6 @@ class ApplicationController < ActionController::Base
 
   def json_request?
     request.format.json?
-  end
-
-  # Use api_user Devise scope for JSON access
-  def authenticate_user!(*args)
-    super and return unless args.blank?
-
-    json_request? ? authenticate_user! : super
   end
 
   def invalid_auth_token

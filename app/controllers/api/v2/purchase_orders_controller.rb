@@ -1,8 +1,6 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
   include ::SellerSkusHelper
-  impersonates :user
-
   def index
 
   end
