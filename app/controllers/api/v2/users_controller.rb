@@ -28,9 +28,9 @@ class Api::V2::UsersController < ActionController::API
     ((render json: { status: true, message: 'Invalid parameters!' }, status: 422);return) if params['id'].blank?
     user = User.find_by(id: params['id'])
     if user.update(role_id: 3)
-      ((render json: { status: true, message: 'User role id is updated!' }, status: 200);return)
+      ((render json: { status: true, message: 'Changed to Warehouse Successfully!' }, status: 200);return)
     else
-      ((render json: { status: true, message: 'User role id is not updated!' }, status: 422);return)
+      ((render json: { status: true, message: "Role couldn't not be updated!" }, status: 422);return)
     end
   end
 
