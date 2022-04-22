@@ -16,7 +16,6 @@ class Api::V2::DashboardController < ActionController::API
     users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
     warehouses_ids = Dashboard.where(user_id: users).pluck(:warehouse_id)
     warehouses = Address.where(id: warehouses_ids).pluck(:id, :title)
-    warehouses << nil
     response = { success: true, warehouses: warehouses }
     render json: response
   end

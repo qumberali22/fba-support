@@ -203,8 +203,8 @@ Rails.application.routes.draw do
         collection do
           get :users_dropdown_lists_for_dashbaord
           get :warehouses_dropdown_lists_for_dashbaord
-          get :summary_for_dashboard
-          get :panels_and_graphs_of_dashboard
+          post :summary_for_dashboard
+          post :panels_and_graphs_of_dashboard
         end
       end
       resources :packages, only: [:update]
