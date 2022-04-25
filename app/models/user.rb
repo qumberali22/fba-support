@@ -791,7 +791,7 @@ class User < ApplicationRecord
 
           }
           HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-          SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
+          SwitchUserToSpService.new(self).refresh_token
         rescue => e
           puts e
         end
