@@ -508,15 +508,14 @@ class UploadForm extends React.Component {
         return (
           <Group>
             {
-              (listing_status === 'SUCCESS' && is_match_valid == true) ?
-                <Tooltip title="Remove Item">
-                  <Button
-                    size="small"
-                    onClick={() => this.removeItem(listing_sku, id)}
-                  >
-                    <Icon type='delete' />
-                  </Button>
-                </Tooltip> : null
+              <Tooltip title="Remove Item">
+                <Button
+                  size="small"
+                  onClick={() => this.removeItem(listing_sku, id)}
+                >
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
             }
             <Tooltip title={!dimensions_exist ? 'Please Add Dimensions' : "Edit Dimensions"}>
               <Button
