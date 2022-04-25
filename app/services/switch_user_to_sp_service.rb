@@ -45,7 +45,7 @@ class SwitchUserToSpService < SpApiService
       @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
     elsif @store.instance_of?(User)
-      Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1') if @store.stores.blank?
+      Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1', refresh_token: response['refresh_token']) if @store.stores.blank?
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
