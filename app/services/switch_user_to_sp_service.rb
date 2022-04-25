@@ -46,12 +46,13 @@ class SwitchUserToSpService < SpApiService
       @store.user.update_refresh_token_over_lister
     elsif @store.instance_of?(User)
       Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1') if @store.stores.blank?
+      @store.stores.last.update(refresh_token: response['refresh_token'])
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
     puts 'Refresh Token----------------------'
     puts 'Refresh Token has been generated--------'
-  # rescue => e
-  #   puts e.message
+    # rescue => e
+    #   puts e.message
   end
 end
