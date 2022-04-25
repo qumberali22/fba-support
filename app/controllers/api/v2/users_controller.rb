@@ -41,6 +41,11 @@ class Api::V2::UsersController < ActionController::API
           is_repricer_live: response['isRepricerLive']
         }
       end
+    rescue => e
+      repricer = {
+          is_repricer_data_synced: false
+      }
+    end
     response = { success: true, repricer: repricer }
     render json: response
   end
