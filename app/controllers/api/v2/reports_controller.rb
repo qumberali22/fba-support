@@ -47,7 +47,8 @@ class Api::V2::ReportsController < ApplicationController
       user = User.find_by(email: email)
       ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 401);return) if user.nil?
       financial_event = FinancialEvent.where(user_id: user.id, amount_type: 'Principal', amazon_order_id: params['order_id'], seller_sku_id: SellerSku.find_by(sku: params['seller_sku']).id).first
-      financial_event.update(reconcile_status: 'pending', amount: params['cost'], packaging_fee: params['packaging_fee'], shipping_fee: params['shipping_fee']) if financial_event.present?
+      financial_event.update(financial_event_params) if financial_event.present?
+      financial_event.update(reconcile_status: 'pending') if financial_event.present?
       response = { message: 'Updated Successfully!', success: true, status: 200 }
       response = { message: 'Financial Event not found', success: false, status: 422 } if financial_event.nil?
       render json: response
@@ -104,6 +105,10 @@ class Api::V2::ReportsController < ApplicationController
   end
 
   private
+
+  def financial_event_params
+    params.permit(:amount, :packaging_fee, :shipping_fee)
+  end
 
   def authenticate_stats_api!
     @user = User.find_by(id: params[:user_id])
