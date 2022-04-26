@@ -229,6 +229,21 @@ const reducer = (state = initialState, action) => {
         ...state
       };
     }
+    case 'MARKING_ORDERS_STRANDED_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'MARKING_ORDERS_STRANDED_SUCCESS': {
+      return {
+        ...state
+      };
+    }
+    case 'MARKING_ORDERS_STRANDED_FAILED': {
+      return {
+        ...state
+      };
+    }
     default:
       return state;
   }

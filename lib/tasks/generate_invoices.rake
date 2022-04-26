@@ -1,7 +1,7 @@
 namespace :generate_invoices do
   desc "Checks which invoices and shipment invoices are not created and creates them"
   task execute: :environment do
-    processed_shipments = InboundShipment.where(shipment_status: %w[SHIPPED CLOSED CANCELLED IN_TRANSIT DELIVERED CHECKED_IN RECEIVING]).joins(inbound_shipment_items: {pending_po: {vendoritem: :seller_sku}}).distinct
+    processed_shipments = InboundShipment.where(shipment_status: %w[SHIPPED CLOSED CANCELLED IN_TRANSIT DELIVERED CHECKED_IN RECEIVING]).joins(:inbound_shipment_items).distinct
     shipments_with_invoices = processed_shipments.joins(:ship_cus_invoice)
     shipments_without_invoices = processed_shipments.where.not(id: shipments_with_invoices.ids)
     shipments_without_invoices.distinct.each do |shipment|
