@@ -332,7 +332,13 @@ class UploadForm extends React.Component {
     {
       headerName: 'Two Level Shipping Price',
       field: 'two_level_shipping_price',
-      width: 130,
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Warehouse Packaging Fees',
+      field: 'warehouse_packaging_fees',
+      width: 150,
       cellRenderer: ({ value }) => value
     },
     {
