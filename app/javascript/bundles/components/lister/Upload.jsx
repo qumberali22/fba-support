@@ -336,6 +336,12 @@ class UploadForm extends React.Component {
       cellRenderer: ({ value }) => value
     },
     {
+      headerName: 'Tax',
+      field: 'tax_price',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
       headerName: 'Total Cost',
       field: 'repricer_price',
       width: 130,
