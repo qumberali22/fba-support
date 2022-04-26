@@ -15,7 +15,7 @@ class Api::V2::DashboardController < ActionController::API
   def warehouses_dropdown_lists_for_dashbaord
     users = params['user_id'].present? ? params['user_id'] : @users.map { |ids| ids[:id] }
     warehouses_ids = Dashboard.where(user_id: users).pluck(:warehouse_id)
-    warehouses = Address.where(id: warehouses_ids).pluck(:id, :title)
+    warehouses = Address.where(id: warehouses_ids).select(:id, :title)
     response = { success: true, warehouses: warehouses }
     render json: response
   end
