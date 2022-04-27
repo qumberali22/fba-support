@@ -332,8 +332,20 @@ class UploadForm extends React.Component {
     {
       headerName: 'Two Level Shipping Price',
       field: 'two_level_shipping_price',
-      width: 130,
+      width: 150,
       cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Warehouse Packaging Fees',
+      field: 'warehouse_packaging_fees',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax_price',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Total Cost',
@@ -508,7 +520,7 @@ class UploadForm extends React.Component {
         return (
           <Group>
             {
-              (listing_status === 'SUCCESS' && is_match_valid == true) ?
+              (is_match_valid == true) ?
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
