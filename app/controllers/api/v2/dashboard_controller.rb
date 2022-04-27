@@ -39,6 +39,24 @@ class Api::V2::DashboardController < ActionController::API
     @dashboard = Dashboard.where(dashboard_date: dates, user_id: users)
     @dashboard = @dashboard.where(dashboard_date: dates, warehouse_id: params['warehouse_id']) if params['warehouse_id'].present?
     @dashboard = Dashboard.where(dashboard_date: dates, warehouse_id: @warehouse_id) if params['warehouse_id'].nil? && params['user_id'].nil? && current_user.role_id == 3
+    @graph = []
+    dates.each do |date|
+      if @dashboard.where(dashboard_date: date).present?
+        @graph << {
+          arriving_unit: @dashboard.where(dashboard_date: date).sum(:arriving_unit),
+          recieved_unit: @dashboard.where(dashboard_date: date).sum(:recieved_unit),
+          shipped_unit: @dashboard.where(dashboard_date: date).sum(:shipped_unit),
+          dashboard_date: date
+        }
+      else
+        @graph << {
+          arriving_unit: 0.0,
+          recieved_unit: 0.0,
+          shipped_unit: 0.0,
+          dashboard_date: date
+        }
+      end
+    end
   end
 
   def summary_for_dashboard
@@ -96,9 +114,9 @@ class Api::V2::DashboardController < ActionController::API
       },
       graph_data: {
         success: true,
-        arrived_units_graph: @dashboard.select(:dashboard_date, :arriving_unit).sort_by(&:dashboard_date),
-        recieved_units_graph: @dashboard.select(:dashboard_date, :recieved_unit).sort_by(&:dashboard_date),
-        shipped_units_graph: @dashboard.select(:dashboard_date, :shipped_unit).sort_by(&:dashboard_date),
+        arrived_units_graph: @graph.map { |row| { arriving_unit: row[:arriving_unit], dashboard_date: row[:dashboard_date] } },
+        recieved_units_graph: @graph.map { |row| { arriving_unit: row[:recieved_unit], dashboard_date: row[:dashboard_date] } },
+        shipped_units_graph: @graph.map { |row| { arriving_unit: row[:shipped_unit], dashboard_date: row[:dashboard_date] } },
         total_arrived_units: @dashboard.sum(:arriving_unit),
         total_recieved_units: @dashboard.sum(:recieved_unit),
         total_shipped_units: @dashboard.sum(:shipped_unit)
