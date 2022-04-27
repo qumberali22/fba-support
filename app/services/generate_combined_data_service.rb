@@ -10,7 +10,7 @@ class GenerateCombinedDataService
     @date_range = []
     @user = User.find_by(id: user_id)
 
-    dates = FinancialEvent.where(reconcile_status: 'pending').where.not(amazon_order_id: nil).order(:posted_date).last(3500).pluck(:posted_date).map { |date| date.to_date }.uniq
+    dates = @user.financial_events.where(reconcile_status: 'pending').where.not(amazon_order_id: nil).order(:posted_date).last(3500).pluck(:posted_date).map { |date| date.to_date }.uniq
 
     dates.each do |date|
       @date_range << { start_date: date.beginning_of_day, end_date: date.end_of_day }
