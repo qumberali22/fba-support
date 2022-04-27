@@ -8,9 +8,9 @@ class Api::V2::StoresController < ActionController::API
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
     store = Store.create(store_params)
-    if store.update(user_id: current_user.id, platform_type: "Amazon")
+    if store.update(user_id: current_user.id, platform_type: 'Amazon')
       SwitchUserToSpService.new(store).refresh_token(auth_code)
-      render json: { store: store, success: true }, status: 200
+      render json: { store: store, message: 'Added store for Amazon', success: true }, status: 200
     else
       render json: { message: store.errors, success: false }, status: 422
     end
@@ -27,7 +27,7 @@ class Api::V2::StoresController < ActionController::API
   end
 
   def add_walmart_store
-    store = Store.create(user_id: current_user.id, platform_type: "Walmart")
+    store = Store.create(user_id: current_user.id, platform_type: 'Walmart')
     if store.update(store_params)
       render json: { message: 'Sccessfully added Walmart store', success: true }, status: 200
     else
@@ -40,7 +40,7 @@ class Api::V2::StoresController < ActionController::API
     ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store
     if params[:store][:marketplace_ids].present?
       params[:store][:marketplace_ids].each do |market_place|
-        azm_market_place = AmzMarketplace.new(store_id: store.id, marketplace_id: market_place)
+        AmzMarketplace.create(store_id: store.id, marketplace_id: market_place)
       end
       render json: { store: store, message: 'Market places added for this store Sccessfully', success: true }, status: 200
     else
