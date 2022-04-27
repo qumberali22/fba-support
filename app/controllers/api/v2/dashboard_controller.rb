@@ -115,8 +115,8 @@ class Api::V2::DashboardController < ActionController::API
       graph_data: {
         success: true,
         arrived_units_graph: @graph.map { |row| { arriving_unit: row[:arriving_unit], dashboard_date: row[:dashboard_date] } },
-        recieved_units_graph: @graph.map { |row| { arriving_unit: row[:recieved_unit], dashboard_date: row[:dashboard_date] } },
-        shipped_units_graph: @graph.map { |row| { arriving_unit: row[:shipped_unit], dashboard_date: row[:dashboard_date] } },
+        recieved_units_graph: @graph.map { |row| { recieved_unit: row[:recieved_unit], dashboard_date: row[:dashboard_date] } },
+        shipped_units_graph: @graph.map { |row| { shipped_unit: row[:shipped_unit], dashboard_date: row[:dashboard_date] } },
         total_arrived_units: @dashboard.sum(:arriving_unit),
         total_recieved_units: @dashboard.sum(:recieved_unit),
         total_shipped_units: @dashboard.sum(:shipped_unit)
