@@ -11,10 +11,6 @@ class GenerateCombinedDataService
     @user = User.find_by(id: user_id)
 
     dates = FinancialEvent.where(reconcile_status: 'pending').where.not(amazon_order_id: nil).order(:posted_date).last(3500).pluck(:posted_date).map { |date| date.to_date }.uniq
-    start_date = start_date.nil? ? dates.first : start_date
-    end_date = dates.last
-    @financial_events = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).where(reconcile_status: "pending")
-    @skus = SellerSku.where(id: @financial_events.map(&:seller_sku_id))
 
     dates.each do |date|
       @date_range << { start_date: date.beginning_of_day, end_date: date.end_of_day }
@@ -24,7 +20,7 @@ class GenerateCombinedDataService
   def generate_data
     @values = []
     @date_range.each do |range|
-      skus_sold_between_range = @financial_events.where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date)).pluck(:seller_sku_id) - [nil]
+      skus_sold_between_range = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date)).where(reconcile_status: "pending")
       seller_skus = SellerSku.where(id: skus_sold_between_range.uniq)
       next unless seller_skus.present?
 

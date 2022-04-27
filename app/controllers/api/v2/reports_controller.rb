@@ -107,7 +107,7 @@ class Api::V2::ReportsController < ApplicationController
   private
 
   def financial_event_params
-    params.permit(:amount, :packaging_fee, :shipping_fee)
+    params.permit(:cost, :packaging_fee, :shipping_fee)
   end
 
   def authenticate_stats_api!
