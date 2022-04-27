@@ -80,13 +80,14 @@ class VAModal extends React.Component {
 
   handleSubmitForVA = (e) => {
     e.preventDefault();
-    const { form, activeOrder, updateSupplierOrder } = this.props;
+    const { form, activeOrder, updateSupplierOrder, updateFinancialReport } = this.props;
     const { warehouseId } = activeOrder.order;
     const { selectedAddress , warehouseAddress } = this.state;
     form.validateFieldsAndScroll((err, values) => {
       const { markCompleted, getOrders } = this.props;
       if (!err) {
         if (activeOrder) {
+          const { order: { marketplaceOrderId }, sku, packagingFee, shippingFee } = activeOrder || {};
           let data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
           if (selectedAddress === 'warehouse') {
             data.warehouseId = warehouseAddress.id
@@ -97,17 +98,32 @@ class VAModal extends React.Component {
               isWarehouseRemoved: true
             }
           }
+          let financialReportData = {
+            order_id: marketplaceOrderId,
+            seller_sku: sku
+          };
           if (activeOrder.supplierOrderId) {
+            financialReportData = {
+              ...financialReportData,
+              cost: values.orderTotal
+            };
             updateSupplierOrder({id: activeOrder.supplierOrderId, ...values}).then(() => {
               getOrders();
-              this.cancelVAUpdate()
-            })
+              this.cancelVAUpdate();
+            });
           } else {
+            financialReportData = {
+              ...financialReportData,
+              packaging_fee: packagingFee || 0,
+              shipping_fee: shippingFee || 0,
+              cost: values.orderTotal
+            };
             markCompleted(data).then(() => {
               getOrders();
               this.cancelVAUpdate();
             });
           }
+          updateFinancialReport(financialReportData);
         }
       }
     });
