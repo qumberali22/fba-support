@@ -551,3 +551,32 @@ export const getStrandedOrders = () => (dispatch, getState) => {
     return { error };
   });
 };
+
+export const updateFinancialReport = (data) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATE_FINANCIAL_REPORT_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: '/api/v2/reports/financial_event_updation',
+    data,
+    headers: {
+      'Authorization': `${authToken}`
+    }
+  }).then((data) => {
+    if (data) {
+      notification.success({
+        message: 'Updating Financial Order',
+        description: 'Successfully Updated Financial Report',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE FINANCIAL REPORT FAILED',
+      description: error.message || 'Update Financial Report Failed',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_FAILED', payload: error });
+  })
+}
