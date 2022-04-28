@@ -565,24 +565,25 @@ export const fetchAndUpdateAccountManualRefreshingStatus = ({ enable_manual_refr
   })
 }
 
-export const updateSupplierListing = (data) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_SUPPLIER_LISTING_REQUEST' })
+export const updateSupplierSettings = (data) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_REQUEST' })
   return axios({
     method: 'POST',
-    url: `${process.env.LISTER_BASE_URL}/api/supplier/add_supplier`,
+    url: `${process.env.LISTER_BASE_URL}/api/supplier/update_supplier_settings`,
     data
   }).then(({ data }) => {
-    if (data) {
-      return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_SUCCESSFULL', payload: { sucess: true } })
-    } else {
-      notification.error({
-        message: 'UPDATE SUPPLIER LISTING',
-        description: 'Updating Supplier Listing failed',
-        top: 65
-      });
-      return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_FAILED', payload: { sucess: true } })
-    }
+    notification.success({
+      message: 'UPDATE SUPPLIER LISTING',
+      description: data.message || 'Successfully Updated Supplier Listing',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_SUCCESSFULL', payload: { sucess: true } })
   }).catch((error) => {
-    return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_FAILED', payload: { sucess: true } })
+    notification.error({
+      message: 'UPDATE SUPPLIER LISTING',
+      description: error.message || 'Updating Supplier Listing Failed',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_FAILED', payload: { sucess: false } })
   })
 }
