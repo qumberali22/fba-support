@@ -36,7 +36,7 @@ class DashboardCalculationsForUnitsService
   def calculate_recieved_shipment_unit(outbound_shipments, company_address_id)
     { recieved_shipment: outbound_shipments.pluck(:shipment_id).uniq.select(&:present?).count,
       recieved_unit: outbound_shipments.sum(&:received_quantity_in_units),
-      received_cost: outbound_shipments.sum(&:received_quantity_cost).to_f, warehouse_id: company_address_id }
+      received_cost: outbound_shipments.sum(&:received_cost_in_units).to_f, warehouse_id: company_address_id }
   end
 
   def received_units_and_shipment(user)
@@ -50,7 +50,7 @@ class DashboardCalculationsForUnitsService
 
   def calculate_shipped_shipment_unit(inbound_shipments, company_address_id)
     units_and_cost_hash = inbound_shipments.map{ |inbound_shipment| { units: inbound_shipment.outbound_shipments.sum(&:received_quantity_in_units),
-                                                                      cost: inbound_shipment.outbound_shipments.sum(&:received_quantity_cost) }}
+                                                                      cost: inbound_shipment.outbound_shipments.sum(&:received_cost_in_units) }}
     { shipped_shipment: inbound_shipments.count,
       shipped_unit: units_and_cost_hash.sum{|units| units[:units]},
       shipped_cost: units_and_cost_hash.sum{|units| units[:cost]}.to_f, warehouse_id: company_address_id }
@@ -67,7 +67,7 @@ class DashboardCalculationsForUnitsService
   def calculate_inprogress_shipment_unit(outbound_shipments, company_address_id)
     { in_progress_shipment: outbound_shipments.pluck(:shipment_id).uniq.select(&:present?).count.to_i,
       in_progress_unit: outbound_shipments.sum(&:received_quantity_in_units).to_i,
-      in_progress_cost: outbound_shipments.sum(&:received_quantity_cost).to_f, warehouse_id: company_address_id }
+      in_progress_cost: outbound_shipments.sum(&:received_cost_in_units).to_f, warehouse_id: company_address_id }
   end
 
   def in_progress_units_and_shipment(user)
@@ -104,7 +104,7 @@ class DashboardCalculationsForUnitsService
       at_3pl_shipped = OutboundShipment.joins(workable_pending_po: :pending_po_index).with_shipment.where(inbound_shipments: { user_id: user.id })
                                        .where(pending_po_indices: { company_address_id: company_address_id }).sum(&:workable_quantity_in_units)
       at_3pl_shipped_costs = OutboundShipment.joins(workable_pending_po: :pending_po_index).with_shipment.where(inbound_shipments: { user_id: user.id })
-                                             .where(pending_po_indices: { company_address_id: company_address_id }).sum(&:received_quantity_cost)
+                                             .where(pending_po_indices: { company_address_id: company_address_id }).sum(&:received_cost_in_units)
 
       dashboard.update(at_vendor: ordered_units + paid_ordered_units, in_transit_to_3pl: to_3pl_units,
                        at_3pl_arrived: at_3pl_arrived, at_3pl_working: at_transit_to_3pl, shipped_summary: at_3pl_shipped,
