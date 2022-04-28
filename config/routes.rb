@@ -276,6 +276,7 @@ Rails.application.routes.draw do
           get :sales_data
           get :pending_pos_stats
           get :inbound_shipments_stats
+          post :financial_event_updation
         end
       end
 
