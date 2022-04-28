@@ -114,7 +114,7 @@ class DropShipAndAOCombinedApp extends Component {
           <TabPane tab="Create Listings HERE!" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
             {currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
           </TabPane>
-          <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px' }}>
+          <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px', overflow: 'scroll' }}>
             {currentComponent === 'Settings' ? <MarketPlaceSettingsApp {...this.props} /> : null}
           </TabPane>
         </Tabs>

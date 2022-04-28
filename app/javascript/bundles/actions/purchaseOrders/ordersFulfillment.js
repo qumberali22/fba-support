@@ -529,31 +529,54 @@ export const markStranded = (reqData) => (dispatch, getState) => {
   });
 };
 
+export const getStrandedOrders = () => (dispatch, getState) => {
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
+  dispatch({ type: 'FETCHING_STRANDED_ORDERS_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/get-stranded-Orders`,
+    params: { filters: JSON.stringify(filters || []) },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'FETCHING_STRANDED_ORDERS_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING STRANDED ORDERS FAILED',
+      description: error.message || 'Fetching Orders Fulfillment Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_STRANDED_ORDERS_FAILED' });
+    return { error };
+  });
+};
+
 export const updateFinancialReport = (data) => (dispatch, getState) => {
-    const { currentUser: { authToken } } = getState();
-    dispatch({ type: 'UPDATE_FINANCIAL_REPORT_REQUEST' })
-    return axios({
-      method: 'POST',
-      url: '/api/v2/reports/financial_event_updation',
-      data,
-      headers: {
-        'Authorization': `${authToken}`
-      }
-    }).then((data) => {
-      if (data) {
-        notification.success({
-          message: 'Updating Financial Order',
-          description: 'Successfully Updated Financial Report',
-          top: 65
-        });
-        return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_SUCCESS' });
-      }
-    }).catch((error) => {
-      notification.error({
-        message: 'UPDATE FINANCIAL REPORT FAILED',
-        description: error.message || 'Update Financial Report Failed',
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'UPDATE_FINANCIAL_REPORT_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: '/api/v2/reports/financial_event_updation',
+    data,
+    headers: {
+      'Authorization': `${authToken}`
+    }
+  }).then((data) => {
+    if (data) {
+      notification.success({
+        message: 'Updating Financial Order',
+        description: 'Successfully Updated Financial Report',
         top: 65
       });
-      return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_FAILED', payload: error });
-    })
-  }
+      return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_SUCCESS' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE FINANCIAL REPORT FAILED',
+      description: error.message || 'Update Financial Report Failed',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_FINANCIAL_REPORT_FAILED', payload: error });
+  })
+}

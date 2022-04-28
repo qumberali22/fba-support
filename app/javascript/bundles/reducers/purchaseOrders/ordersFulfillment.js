@@ -9,7 +9,8 @@ const initialState = {
   fulfillments: [],
   shippingRates: {},
   ratesLoading: false,
-  dimensions: {}
+  dimensions: {},
+  strandedOrders: []
 };
 
 const reducer = (state = initialState, action) => {
@@ -242,6 +243,26 @@ const reducer = (state = initialState, action) => {
     case 'MARKING_ORDERS_STRANDED_FAILED': {
       return {
         ...state
+      };
+    }
+    case 'FETCHING_STRANDED_ORDERS_REQUEST': {
+      return {
+        ...state,
+        strandedOrders: [],
+        fetching: true
+      };
+    }
+    case 'FETCHING_STRANDED_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'FETCHING_STRANDED_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     default:
