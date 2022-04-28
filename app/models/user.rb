@@ -390,7 +390,7 @@ class User < ApplicationRecord
       hash[:qb_accounts] = qb_accounts
       hash[:total_affiliates] = affiliates.load.size
       hash[:affiliate_manager_email] = affiliate_manager.try(:email)
-      hash[:qb_subscription_id] = qb_subscription
+      hash[:qb_subscription] = qb_subscription.as_json
       hash[:is_owner_warehouse] = is_owner_warehouse.present?
       hash[:pdf_image_url] = affiliate_manager.present? ? affiliate_manager.pdf_image_url : pdf_image_url
       hash[:stores_count] = stores.count
