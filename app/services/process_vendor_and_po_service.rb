@@ -9,7 +9,7 @@ class ProcessVendorAndPoService
     user = vendor.user
     seller_sku = user.seller_skus.find_by(sku: vendor_hash['sellerSku'], vendorasin_id: vendor_asin.id)
     seller_sku = user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id) if seller_sku.nil?
-    seller_sku.update(pack_count: vendor_hash['bundleQuantity'].to_i) if seller_sku.present?
+    seller_sku.update(pack_count: vendor_hash['bundleQuantity'].to_i, small_light: vendor_hash['small_light'], variety_pack: vendor_hash['variety_pack']) if seller_sku.present?
     vendoritem = vendor.vendoritems.find_or_create_by(vendorasin_id: vendor_asin.id)
     vendoritem.update(asin: vendor_asin.asin.to_s.strip, vendorsku: vendor_hash['vendorSku'].to_s.first(110), cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,
                       vendortitle: vendor_hash['productTitle'].to_s.strip || vendoritem.vendortitle.to_s.strip, packcount: vendor_hash['bundleQuantity'].to_i,

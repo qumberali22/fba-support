@@ -202,13 +202,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         vendorasin = po_item&.vendoritem.vendorasin
         commissiionfee = vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f
         storage_fee = vendorasin&.month_wise_storage_fee.to_f
+        small_light = pending_po.vendoritem.seller_sku.small_light
+        variety_pack = pending_po.vendoritem.seller_sku.variety_pack
         pending_po.update(
           order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity.to_i, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
           case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
           fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
-          commissiionfee: commissiionfee , storage_fee: storage_fee
+          commissiionfee: commissiionfee, storage_fee: storage_fee, small_light: small_light, variety_pack: variety_pack
         )
         po_item.destroy
       end
