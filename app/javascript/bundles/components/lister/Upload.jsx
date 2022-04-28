@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm, Modal } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -14,6 +14,7 @@ import upload from '../../actions/utils/uploadJsonToS3';
 
 const { Option } = Select;
 const { Group } = Input;
+const { confirm } = Modal;
 message.config({ top: 60 });
 
 class UploadForm extends React.Component {
@@ -253,6 +254,49 @@ class UploadForm extends React.Component {
     this.setState({ isAddSourceModalVisible: true, selectedNode: node });
   }
 
+  bundleQuantitySetter = (params) => {
+    const { updateSupplierListing, currentUser: { id: saleSupportUserId } } = this.props;
+    console.log("🚀 ~ file: Upload.jsx ~ line 258 ~ UploadForm ~ currentUser", saleSupportUserId)
+    let { newValue, oldValue, node, column } = params;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue);
+      oldValue = parseInt(oldValue);
+      if (newValue > 0 && newValue !== oldValue) {
+        console.log("🚀 ~ file: Upload.jsx ~ line 265 ~ UploadForm ~ newValue", newValue)
+        confirm({
+          title: 'Are you sure you want to update this Bundle Quantity?',
+          okText: 'Yes',
+          cancelText: 'No',
+          onOk() {
+            isValueChanged = true;
+  
+            const { colDef } = column;
+            const { headerName, field } = colDef
+            console.log("🚀 ~ file: Upload.jsx ~ line 273 ~ UploadForm ~ onOk ~ field", field)
+            const { id } = params.data;
+            console.log("🚀 ~ file: Upload.jsx ~ line 275 ~ UploadForm ~ onOk ~ id", id)
+            // updateSupplierListing({
+            //   id,
+            //   saleSupportUserId,
+            //   field,
+            //   value: newValue
+            // }).then(({ payload }) => {
+            //   if (payload) {
+            //     const { bundle_quantity } = payload
+            //     node.data.bundle_quantity = bundle_quantity;
+            //     gridApi.redrawRows({
+            //       rowNodes: [node]
+            //     });
+            //   }
+            // });
+          }
+        });
+      }
+    }
+    return isValueChanged;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -307,8 +351,21 @@ class UploadForm extends React.Component {
     {
       headerName: 'Bundle Quantity',
       field: 'custom_bundle_quantity',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      width: 140,
+      // cellRenderer: ({ value }) => value ? value : 'N/A',
+      editable: true,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          value = parseInt(value)
+        }
+        return (
+          <div>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+            {(value && value > 0) ? value : 'N/A'}
+          </div>
+        );
+      },
+      valueSetter: (params) => this.bundleQuantitySetter(params)
     },
     {
       headerName: 'Refreshed At',

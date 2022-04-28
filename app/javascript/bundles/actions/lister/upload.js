@@ -564,3 +564,25 @@ export const fetchAndUpdateAccountManualRefreshingStatus = ({ enable_manual_refr
     dispatch({ type: 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_FAILED' })
   })
 }
+
+export const updateSupplierListing = (data) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_SUPPLIER_LISTING_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/supplier/add_supplier`,
+    data
+  }).then(({ data }) => {
+    if (data) {
+      return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_SUCCESSFULL', payload: { sucess: true } })
+    } else {
+      notification.error({
+        message: 'UPDATE SUPPLIER LISTING',
+        description: 'Updating Supplier Listing failed',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_FAILED', payload: { sucess: true } })
+    }
+  }).catch((error) => {
+    return dispatch({ type: 'UPDATE_SUPPLIER_LISTING_FAILED', payload: { sucess: true } })
+  })
+}
