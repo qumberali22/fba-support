@@ -184,7 +184,7 @@ class OrdersGrid extends React.Component {
 
   generateLabel = (data) => {
     const { selectedDate } = data;
-    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem, updateFinancialReport } = this.props;
+    const { getOrders, generateLabel: createLabel, updateOrder, markAsShipped, updateOrderItem } = this.props;
     if (!moment(selectedDate).isValid()) {
       notification.warning({
         message: `Warning`,
@@ -203,11 +203,24 @@ class OrdersGrid extends React.Component {
           const count = orderItems.length;
           const perItemRate = actualShippingFee / count;
           for (let i = 0; i < count; i += 1) {
-            const { id, sku, marketplaceSource } = orderItems[i];
-            updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false});
-            if (marketplaceSource === 'amazon') {
-              updateFinancialReport({ order_id: marketplaceOrderId, seller_sku: sku, shipping_fee: perItemRate });
+            const { id, sku, marketplaceSource, packagingFee } = orderItems[i];
+            let orderItemToBeUpdated = {
+              id,
+              actualShippingFee: perItemRate,
+              isSynced: false,
             }
+            if (marketplaceSource === 'amazon') {
+              orderItemToBeUpdated = {
+                ...orderItemToBeUpdated,
+                financialReportData: {
+                  order_id: marketplaceOrderId,
+                  seller_sku: sku,
+                  shipping_fee: perItemRate || 0,
+                  packaging_fee: packagingFee || 0
+                }
+              }
+            }
+            updateOrderItem(orderItemToBeUpdated);
           }
           updateOrder(payload).then(({ payload: success }) => {
             if (success) {
