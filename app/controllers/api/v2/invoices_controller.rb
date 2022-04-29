@@ -91,6 +91,10 @@ class Api::V2::InvoicesController < ActionController::API
     format_filters
     shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
+      @invoices = @invoices.where.not(archived: true) if filter[:not_archived].present?
+      @invoices = @invoices.where(archived: true) if filter[:archived].present?
+      @invoices = @invoices.where.not(approval_date: nil) if filter[:approval_date].present?
+      @invoices = @invoices.where.not(paid_date: nil) if filter[:paid_date].present?
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(inbound_shipments: {city: filter[:value]}) if filter[:field] == "city" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
