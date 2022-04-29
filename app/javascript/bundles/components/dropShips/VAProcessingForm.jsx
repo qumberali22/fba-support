@@ -80,7 +80,7 @@ class VAModal extends React.Component {
 
   handleSubmitForVA = (e) => {
     e.preventDefault();
-    const { form, activeOrder, updateSupplierOrder, updateFinancialReport } = this.props;
+    const { form, activeOrder, updateSupplierOrder } = this.props;
     const { warehouseId } = activeOrder.order;
     const { selectedAddress , warehouseAddress } = this.state;
     form.validateFieldsAndScroll((err, values) => {
@@ -98,32 +98,27 @@ class VAModal extends React.Component {
               isWarehouseRemoved: true
             }
           }
-          let financialReportData = {
-            order_id: marketplaceOrderId,
-            seller_sku: sku
-          };
           if (activeOrder.supplierOrderId) {
-            financialReportData = {
-              ...financialReportData,
-              cost: values.orderTotal
-            };
-            updateSupplierOrder({id: activeOrder.supplierOrderId, ...values}).then(() => {
+            updateSupplierOrder({id: activeOrder.supplierOrderId, ...values, financialReportData: { order_id: marketplaceOrderId, seller_sku: sku, cost: values.orderTotal } }).then(() => {
               getOrders();
               this.cancelVAUpdate();
             });
           } else {
-            financialReportData = {
-              ...financialReportData,
-              packaging_fee: packagingFee || 0,
-              shipping_fee: shippingFee || 0,
-              cost: values.orderTotal
-            };
+            data = {
+              ...data,
+              financialReportData: {
+                order_id: marketplaceOrderId,
+                seller_sku: sku,
+                packaging_fee: packagingFee || 0,
+                shipping_fee: shippingFee || 0,
+                cost: values.orderTotal
+              }
+            }
             markCompleted(data).then(() => {
               getOrders();
               this.cancelVAUpdate();
             });
           }
-          updateFinancialReport(financialReportData);
         }
       }
     });
