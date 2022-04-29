@@ -13,7 +13,7 @@ class Api::V2::AffiliatesController < ActionController::API
                User.all
              else
                users = User.where(id: current_user.affiliates.ids - [current_user.id])
-               users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+               users = User.where(id: current_user.id) if current_user.mws_key_valid && users.blank?
                users
              end
 
