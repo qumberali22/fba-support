@@ -98,15 +98,7 @@ class VAModal extends React.Component {
               isWarehouseRemoved: true
             }
           }
-          let financialReportData = {
-            order_id: marketplaceOrderId,
-            seller_sku: sku
-          };
           if (activeOrder.supplierOrderId) {
-            financialReportData = {
-              ...financialReportData,
-              cost: values.orderTotal
-            };
             updateSupplierOrder({id: activeOrder.supplierOrderId, ...values, financialReportData: { order_id: marketplaceOrderId, seller_sku: sku, cost: values.orderTotal } }).then(() => {
               getOrders();
               this.cancelVAUpdate();
