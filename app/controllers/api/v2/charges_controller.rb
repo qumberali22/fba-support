@@ -159,8 +159,9 @@ class Api::V2::ChargesController < ActionController::API
       end
 
       if qb_creds&.source_type == 'card'
+        amount = params['invoiceType'] != 'twoStepInvoic' ? (params['amount'] + (params['amount'] * 0.035)).round(2) : (params['amount']).round(2)
         payloads = {
-          amount: ((params['amount']) + (params['amount'] * 0.035)).round(2),
+          amount: amount,
           currency: 'USD',
           context: {
             mobile: 'false',

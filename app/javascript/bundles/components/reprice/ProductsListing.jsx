@@ -51,6 +51,27 @@ class Products extends React.Component {
     const { isDataSynced, getRepricerProducts, setFilter, setProductsPageNumber } = this.props;
     const { error } = queryString.parse(window.location.search);
 
+    const { is_repricer_live } = this?.props?.currentUser;
+    if (is_repricer_live === false) {
+      const btn = (
+        <Button 
+          type="primary" 
+          size="small" 
+          onClick={() => {notification.close(), window.open('/react/reprice/settings', '_self')}}
+        >
+          Go to Settings
+        </Button>
+      );
+      notification.warning({
+        message: 'Repricer Mode Alert',
+        description:
+          'Repricer is in TEST mode, Go to Settings to enable LIVE mode',
+        btn,
+        top: 65,
+        duration: null
+      });
+    }
+
     setFilter({
       field: 'error',
       value: (error && error == 'true'),

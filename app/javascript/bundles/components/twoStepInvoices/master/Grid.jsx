@@ -9,16 +9,27 @@ const { Option } = Select;
 const { confirm } = Modal;
 const { Text } = Typography;
 
+const url = new URL(window.location.href);
+const paymentStatus = url.searchParams.get('status');
 
 class Grid extends React.Component {
 
   componentDidMount() {
     const { getTwoStepInvoiceUsers, getTwoStepInvoices, resetFilters, addToFilters } = this.props || {};
     resetFilters();
-    const data = {
-      field: "tab",
-      operator: "equal",
-      value: 'All'
+    let data = {};
+    if (paymentStatus) {
+      data = {
+        field: "statusTab",
+        operator: "equal",
+        value: paymentStatus
+      }
+    } else {
+      data = {
+        field: "tab",
+        operator: "equal",
+        value: 'All'
+      }
     }
     addToFilters(data);
     getTwoStepInvoiceUsers();

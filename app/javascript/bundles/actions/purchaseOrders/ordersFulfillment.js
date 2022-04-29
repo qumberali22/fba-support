@@ -528,3 +528,26 @@ export const markStranded = (reqData) => (dispatch, getState) => {
     return dispatch({ type: 'MARKING_ORDERS_STRANDED_FAILED', payload: false });
   });
 };
+
+export const getStrandedOrders = () => (dispatch, getState) => {
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
+  dispatch({ type: 'FETCHING_STRANDED_ORDERS_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/get-stranded-Orders`,
+    params: { filters: JSON.stringify(filters || []) },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'FETCHING_STRANDED_ORDERS_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING STRANDED ORDERS FAILED',
+      description: error.message || 'Fetching Orders Fulfillment Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_STRANDED_ORDERS_FAILED' });
+    return { error };
+  });
+};

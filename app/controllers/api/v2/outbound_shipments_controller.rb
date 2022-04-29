@@ -464,7 +464,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
         render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
       else
-        render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+        render json: { success: false, message: "Unable to generate combine labels!, Reason: #{response[:error]}" }, status: 422
       end
     rescue => e
       render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
