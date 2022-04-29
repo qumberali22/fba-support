@@ -2,7 +2,7 @@
 
 # == Schema Information
 #
-# Table name: report_logs
+# Table name: report_sync_histories
 #
 #  id              :integer          not null, primary key
 #  report_type     :string(255)
