@@ -1,0 +1,2 @@
+class ReportSyncHistory < ApplicationRecord
+end
