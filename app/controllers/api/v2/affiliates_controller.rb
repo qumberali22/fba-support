@@ -6,15 +6,15 @@ class Api::V2::AffiliatesController < ActionController::API
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-                users = User.where(affiliate_manager_id: user.id)
-                users = users.or(User.where(id: user.id)) if user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: user.id)
+               users = users.or(User.where(id: user.id)) if user.mws_key_valid
+               users
              elsif current_user.is_owner?
-                User.all
+               User.all
              else
-                users = User.where(affiliate_manager_id: current_user.id)
-                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
-                users
+               users = User.where(id: current_user.affiliates.ids - [current_user.id])
+               users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+               users
              end
 
     filter_records
