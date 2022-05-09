@@ -20,8 +20,8 @@ class GenerateCombinedDataService
   def generate_data
     @values = []
     @date_range.each do |range|
-      skus_sold_between_range = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date)).where(reconcile_status: "pending")
-      seller_skus = SellerSku.where(id: skus_sold_between_range.uniq)
+      skus_sold_between_range = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:end_date].to_date)).where(reconcile_status: "pending")
+      seller_skus = SellerSku.where(id: skus_sold_between_range.pluck(:seller_sku_id).uniq)
       next unless seller_skus.present?
 
       seller_skus.each do |seller_sku|

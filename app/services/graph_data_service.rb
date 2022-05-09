@@ -108,7 +108,7 @@ class GraphDataService
     financials_by_fbm = financials_with_sku_stats.select { |stats| stats[:fulfillment_channel] != 'AMAZON_NA' }
     financials_by_fba = financials_with_sku_stats.select { |stats| stats[:fulfillment_channel] == 'AMAZON_NA' }
 
-    stats_by_fbm = financials_by_fbm.map { |stat| [stat[:total_sale_cost_price], stat[:total_orders_count], stat[:total_income_sum],  stat[:total_amazon_fee_sum], stat[:total_promotions_sum], stat[:total_other_finances_sum], stat[:total_quantity_sum], stat[:total_taxes_sum], stat[:total_cost_sum], stat[:total_packaging_fee_sum]] }.transpose.map { |x| x.reduce(:+) }
+    stats_by_fbm = financials_by_fbm.map { |stat| [stat[:total_sale_cost_price], stat[:total_orders_count], stat[:total_income_sum],  stat[:total_amazon_fee_sum], stat[:total_promotions_sum], stat[:total_other_finances_sum], stat[:total_quantity_sum], stat[:total_taxes_sum], stat[:total_cost_sum].to_f, stat[:total_packaging_fee_sum].to_f] }.transpose.map { |x| x.reduce(:+) }
     stats_by_fba = financials_by_fba.map { |stat| [stat[:total_sale_cost_price], stat[:total_orders_count], stat[:total_income_sum],  stat[:total_amazon_fee_sum], stat[:total_promotions_sum], stat[:total_other_finances_sum], stat[:total_quantity_sum], stat[:total_taxes_sum]] }.transpose.map { |x| x.reduce(:+) }
 
     combined_hash[:total_units_sold_by_fbm] = stats_by_fbm[6] || 0
@@ -142,7 +142,7 @@ class GraphDataService
                                            combined_hash[:total_other_finances_by_fba]
     combined_hash[:total_prep_fee_by_fbm] = stats_by_fbm[9] || 0
     combined_hash[:total_prep_fee_by_fba] = prep_fee
-    combined_hash[:total_prep_fee] = prep_fee
+    combined_hash[:total_prep_fee] = prep_fee.to_f + combined_hash[:total_prep_fee_by_fbm]
 
     combined_hash[:total_net_profit_by_fbm] =  combined_hash[:total_sales_by_fbm] -
                                                combined_hash[:total_sale_costs_by_fbm] +

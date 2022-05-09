@@ -694,7 +694,7 @@ class Orders extends Component {
   }
 
   render() {
-    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder, updateFinancialReport } = this.props;
+    const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder } = this.props;
     const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible, uploadLabelSwitch } = this.state;
 
     return (
@@ -824,7 +824,6 @@ class Orders extends Component {
          markCompleted={markCompleted}
          getNearestWarehouse={getNearestWarehouse}
          updateSupplierOrder={updateSupplierOrder}
-         updateFinancialReport={updateFinancialReport}
         />}
         <Modal 
           title="User Delivery Date and Tracking Info"
