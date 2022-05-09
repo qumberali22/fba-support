@@ -20,7 +20,7 @@ class GenerateCombinedDataService
   def generate_data
     @values = []
     @date_range.each do |range|
-      skus_sold_between_range = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date)).where(reconcile_status: "pending")
+      skus_sold_between_range = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:end_date].to_date)).where(reconcile_status: 'pending').pluck(:seller_sku_id) - [nil]
       seller_skus = SellerSku.where(id: skus_sold_between_range.uniq)
       next unless seller_skus.present?
 
@@ -66,7 +66,7 @@ class GenerateCombinedDataService
         %i[total_amazon_fee total_sale_price_profit total_buy_box_profit total_income total_orders total_taxes
            total_promotions total_other_finances user_id seller_sku_id fulfillment_channel total_quantity
            refund_sale refund_units refund_total_amazon_fee refund_total_orders refund_total_taxes
-           refund_total_promotions refund_total_other_finances sales packaging_fee shipping_fee]
+           refund_total_promotions refund_total_other_finances packaging_fee shipping_fee]
       )
     end
   end
