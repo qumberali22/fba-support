@@ -106,7 +106,7 @@ export const markMissing = (reqData) => (dispatch, getState) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
+  const { id, marketplaceOrderId, orderItems, carrier, serviceType, shippingPartner, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
   const marketplaceSource = orderItems[0]?.marketplaceSource;
@@ -139,7 +139,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
+  if (shippingPartner === 'shipstation' && ['fedex', 'ups', 'stamps_com', 'ups_walleted'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -147,6 +147,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
+      shippingPartner,
       packageCode: 'package',
       confirmation: 'delivery',
       shipDate: selectedDate,
@@ -191,13 +192,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else if (carrier === 'usps') {
+  } else if (shippingPartner === 'essentialhub' && ['fedex', 'usps'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
       marketplaceSource,
       carrierCode: carrier,
+      shippingPartner,
       shipment: {
         to_location: {
           first_name: sourceName,

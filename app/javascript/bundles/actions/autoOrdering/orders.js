@@ -401,7 +401,7 @@ export const clearShippingRates = () => (dispatch) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id: orderItemId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit, sku, marketplaceSource } = reqData;
+  const { id: orderItemId, orderItems, carrier, serviceType, shippingPartner, selectedDate, item_height, item_length, item_weight, item_width, weight_unit, sku, marketplaceSource } = reqData;
   const { id, marketplaceOrderId } = reqData?.order;
   const skus = [sku]
   const orderItemIds = [orderItemId]
@@ -434,7 +434,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
+  if (shippingPartner === 'shipstation' && ['fedex', 'ups', 'stamps_com', 'ups_walleted'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -442,6 +442,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
+      shippingPartner,
       packageCode: 'package',
       confirmation: 'delivery',
       shipDate: selectedDate,
@@ -486,13 +487,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else if (carrier === 'usps') {
+  } else if (shippingPartner === 'essentialhub' && ['fedex', 'usps'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
       marketplaceSource,
       carrierCode: carrier,
+      shippingPartner,
       shipment: {
         to_location: {
           first_name: sourceName,
