@@ -100,13 +100,22 @@ export const CARRIERS = {
   'fedex':'FedEx',
   'ups':'UPS',
   'usps':'USPS',
+  'fed_ex':'FedEx'
 }
 
 export const SERVICES = {
   'fedex_ground':'Ground',
+  'fedex_ground_home':'Ground Home',
   'ups_ground':'Ground',
   'usps_priority':'Priority',
   'usps_first_class':'First Class',
+}
+
+export const SERVICES_IDS = {
+  'fedex_ground':392,
+  'usps_priority':158,
+  'usps_first_class':157,
+  'fedex_ground_home':402,
 }
 
 export const WAREHOUSE = {
