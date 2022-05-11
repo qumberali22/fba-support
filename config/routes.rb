@@ -205,6 +205,12 @@ Rails.application.routes.draw do
           get :summary_for_panel
         end
       end
+      resources :contacts do
+        collection do
+          post :visitor
+          get :information
+        end
+      end
       resources :packages, only: [:update]
       resources :feeds, only: [:create, :destroy] do
         collection do
