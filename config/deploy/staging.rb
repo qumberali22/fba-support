@@ -92,4 +92,4 @@ set :branch, "staging"
 # after 'webpacker:install'# 'npm:install',
 
 
-server "54.202.241.123", user: "ubuntu", roles: %w{app web db}
+server "34.222.96.114", user: "ubuntu", roles: %w{app web db}
