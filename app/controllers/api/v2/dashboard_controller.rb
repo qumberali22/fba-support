@@ -64,23 +64,23 @@ class Api::V2::DashboardController < ActionController::API
       summary: {
         at_vendor: {
           at_vendor: @dashboard.sum(:at_vendor),
-          at_vendor_cost: @dashboard.sum(:at_vendor_cost)
+          at_vendor_cost: @dashboard.sum(:at_vendor_cost).round(2)
         },
         in_transit_to_3pl: {
           in_transit_to_3pl: @dashboard.sum(:in_transit_to_3pl),
-          in_transit_to_3pl_cost: @dashboard.sum(:in_transit_to_3pl_cost)
+          in_transit_to_3pl_cost: @dashboard.sum(:in_transit_to_3pl_cost).round(2)
         },
         at_3pl_arrived: {
           at_3pl_arrived: @dashboard.sum(:at_3pl_arrived),
-          at_3pl_arrived_cost: @dashboard.sum(:at_3pl_arrived_cost)
+          at_3pl_arrived_cost: @dashboard.sum(:at_3pl_arrived_cost).round(2)
         },
         at_3pl_working: {
           at_3pl_working: @dashboard.sum(:at_3pl_working),
-          at_3pl_working_cost: @dashboard.sum(:at_3pl_working_cost)
+          at_3pl_working_cost: @dashboard.sum(:at_3pl_working_cost).round(2)
         },
         shipped_summary: {
           shipped_summary: @dashboard.sum(:shipped_summary),
-          shipped_summary_cost: @dashboard.sum(:shipped_summary_cost)
+          shipped_summary_cost: @dashboard.sum(:shipped_summary_cost).round(2)
         }
       }
     }
@@ -94,22 +94,22 @@ class Api::V2::DashboardController < ActionController::API
         arrived_panel: {
           arriving_shipment: @dashboard.sum(:arriving_shipment),
           arriving_unit: @dashboard.sum(:arriving_unit),
-          arriving_cost: @dashboard.sum(:arriving_cost)
+          arriving_cost: @dashboard.sum(:arriving_cost).round(2)
         },
         received_panel: {
           recieved_shipment: @dashboard.sum(:recieved_shipment),
           recieved_unit: @dashboard.sum(:recieved_unit),
-          received_cost: @dashboard.sum(:received_cost)
+          received_cost: @dashboard.sum(:received_cost).round(2)
         },
         in_progress_panel: {
           in_progress_shipment: @dashboard.sum(:in_progress_shipment),
           in_progress_unit: @dashboard.sum(:in_progress_unit),
-          in_progress_cost: @dashboard.sum(:in_progress_cost)
+          in_progress_cost: @dashboard.sum(:in_progress_cost).round(2)
         },
         shipped_panel: {
           shipped_shipment: @dashboard.sum(:shipped_shipment),
           shipped_unit: @dashboard.sum(:shipped_unit),
-          shipped_cost: @dashboard.sum(:shipped_cost)
+          shipped_cost: @dashboard.sum(:shipped_cost).round(2)
         }
       },
       graph_data: {
