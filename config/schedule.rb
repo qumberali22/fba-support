@@ -226,9 +226,9 @@ when 'production'
     runner "WorkOrderStatsService.new.send_emails", environment: :production
   end
 
-  every 1.day, at: '12:05 am' do
-    runner "ChargeSubscription.new.generate_workers", environment: :production
-  end
+  # every 1.day, at: '12:05 am' do
+  #   runner "ChargeSubscription.new.generate_workers", environment: :production
+  # end
 
   every 7.hour do
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
