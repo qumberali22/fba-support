@@ -104,6 +104,7 @@ class DashboardCalculationsForUnitsService
       to_3pl_units, to_3pl_costs = units_of_status(pending_po_indices_with_company_address_id, 'Order Shipped by Vendor(Invoice Retrieved)')
       at_3pl_arrived = pending_po_indices_with_company_address_id.sum(&:checked_in_units) - pending_po_indices_with_company_address_id.sum(&:received_units)
       at_3pl_arrived_costs = pending_po_indices_with_company_address_id.sum(&:checked_in_units_cost).to_f - pending_po_indices_with_company_address_id.sum(&:received_units_cost)
+      at_3pl_arrived_costs = 0 if at_3pl_arrived_costs.negative? && at_3pl_arrived.zero?
       at_transit_to_3pl = dashboard&.in_progress_unit || 0
       at_transit_to_3pl_costs = dashboard&.in_progress_cost || 0
       at_3pl_shipped = OutboundShipment.joins(workable_pending_po: :pending_po_index).with_shipment.where(inbound_shipments: { user_id: user.id })
