@@ -26,7 +26,7 @@ class Api::V2::DashboardController < ActionController::API
              elsif current_user.is_affiliate_manager?
                users_hash(current_user.affiliates.uniq)
              else
-               users_hash(current_user)
+               users_hash([current_user])
              end
     @warehouse_id = current_user.is_owner_warehouse.id if current_user.role_id == 3
   end

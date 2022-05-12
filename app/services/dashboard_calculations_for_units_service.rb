@@ -28,7 +28,8 @@ class DashboardCalculationsForUnitsService
                                        .where(vendors: { user_id: user.id }).uniq
     company_address_ids = pending_po_indices.group(:company_address_id).count.keys
     company_address_ids.each do |company_address_id|
-      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id).first_or_create!
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
       dashboard.update(calculate_arrived_shipment_unit(pending_po_indices.select{|pending_po_index| pending_po_index.company_address_id == company_address_id}, company_address_id))
     end
   end
@@ -43,7 +44,8 @@ class DashboardCalculationsForUnitsService
     outbound_shipments = OutboundShipment.where('Date(outbound_shipments.created_at) = ?', @date)
                                          .joins(workable_pending_po: { pending_po_index: :vendor }).where(vendors: { user_id: user.id })
     outbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
-      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id).first_or_create!
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
       dashboard.update(calculate_recieved_shipment_unit(outbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
   end
@@ -59,7 +61,8 @@ class DashboardCalculationsForUnitsService
   def shipped_units_and_shipment(user)
     inbound_shipments = user.inbound_shipments.where('Date(shipped_at) = ?', @date).joins(outbound_shipments: { workable_pending_po: :pending_po_index }).uniq
     inbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
-      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id).first_or_create!
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
       dashboard.update(calculate_shipped_shipment_unit(inbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
   end
@@ -77,7 +80,8 @@ class DashboardCalculationsForUnitsService
                                              .where(vendors: { user_id: user.id }).pluck(:id)
     outbound_shipments = OutboundShipment.where(id: outbound_shipments_ids).joins(workable_pending_po: :pending_po_index)
     outbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
-      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id).first_or_create!
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
       dashboard.update(calculate_inprogress_shipment_unit(outbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
   end
@@ -92,7 +96,8 @@ class DashboardCalculationsForUnitsService
   def dashboard_summary_for_current_user(user)
     pending_po_indices = PendingPoIndex.joins(:vendor).where(vendors: { user_id: user.id }).includes(:pending_pos)
     pending_po_indices.group(:company_address_id).count.keys.each do |company_address_id|
-      dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id).first_or_create!
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
       pending_po_indices_with_company_address_id = pending_po_indices.where(company_address_id: company_address_id)
       ordered_units, ordered_costs = units_of_status(pending_po_indices_with_company_address_id, 'Order Pending Shipment with Vendor')
       paid_ordered_units, paid_ordered_cost = units_of_status(pending_po_indices_with_company_address_id, 'Order Paid (Waiting on shipment/invoice)')
