@@ -178,9 +178,9 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
-  every '0 0 5 * *' do
-    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
-  end
+  # every '0 0 5 * *' do
+  #   rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  # end
 
   every 1.day, at: '05:00 am' do
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
