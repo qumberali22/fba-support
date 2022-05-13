@@ -24,32 +24,6 @@ class Api::V2::UsersController < ActionController::API
     render json: response
   end
 
-  def is_data_synced
-    return unless current_user
-    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
-    begin
-      response = HTTParty.get(url)
-
-      if response['error']
-        repricer = {
-          is_repricer_data_synced: false
-        }
-      else
-        repricer = {
-          is_repricer_data_synced: response['dataSynced'],
-          is_repricer_enabled: response['repricerEnabled'],
-          is_repricer_live: response['isRepricerLive']
-        }
-      end
-    rescue => e
-      repricer = {
-          is_repricer_data_synced: false
-      }
-    end
-    response = { success: true, repricer: repricer }
-    render json: response
-  end
-
   def update_role_id_of_current_user
     ((render json: { status: true, message: 'Invalid parameters!' }, status: 422);return) if params['id'].blank?
     user = User.find_by(id: params['id'])
@@ -61,7 +35,31 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def logged_in_user
-    render json: { current_user: current_user }, status: 200 if current_user
+    current_user = User.find(8)
+    return unless current_user
+    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        repricer = {
+          current_user: current_user,
+          is_repricer_data_synced: false
+        }
+      else
+        repricer = {
+          current_user: current_user,
+          is_repricer_data_synced: response['dataSynced'],
+          is_repricer_enabled: response['repricerEnabled'],
+          is_repricer_live: response['isRepricerLive']
+        }
+      end
+    rescue => e
+      repricer = {
+          is_repricer_data_synced: false
+      }
+    end
+    render json: { current_user: repricer }, status: 200 if current_user
   end
 
   def impersonate

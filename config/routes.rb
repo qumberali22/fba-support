@@ -364,7 +364,6 @@ Rails.application.routes.draw do
           post :add_lms_id
           get :referral_users
           post :walmart_active_accounts
-          get :is_data_synced
         end
         member do
           post :impersonate
