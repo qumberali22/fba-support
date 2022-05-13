@@ -35,7 +35,6 @@ class Api::V2::UsersController < ActionController::API
   end
 
   def logged_in_user
-    current_user = User.find(8)
     return unless current_user
     url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
     begin
@@ -43,12 +42,10 @@ class Api::V2::UsersController < ActionController::API
 
       if response['error']
         repricer = {
-          current_user: current_user,
           is_repricer_data_synced: false
         }
       else
         repricer = {
-          current_user: current_user,
           is_repricer_data_synced: response['dataSynced'],
           is_repricer_enabled: response['repricerEnabled'],
           is_repricer_live: response['isRepricerLive']
@@ -59,7 +56,9 @@ class Api::V2::UsersController < ActionController::API
           is_repricer_data_synced: false
       }
     end
-    render json: { current_user: repricer }, status: 200 if current_user
+    response_for_logged_in_user = current_user.as_json
+    response_for_logged_in_user.merge!({ repricer: repricer })
+    render json: { current_user: response_for_logged_in_user}, status: 200 if current_user
   end
 
   def impersonate
