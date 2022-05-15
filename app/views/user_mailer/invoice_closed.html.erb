@@ -16,9 +16,9 @@
             <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Total Amount:</b> $<%= @invoice.total %></p>
           </div>
           <% if @invoice_type == "Storage Invoice" %>
-            <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/react/storage-invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
+            <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/storage-invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
           <% elsif @invoice_type == "Removal Invoice" %>
-             <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/react/removal_invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
+             <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href= <%= "#{ENV["WEBSITE_BASE_URL"]}/removal_invoices?name=#{CGI.escape(@invoice.name)}"%> >"here"</a>.</div>
           <%end%>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
             <ul style="list-style: none;">
