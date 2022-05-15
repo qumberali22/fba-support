@@ -17,8 +17,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   include ::UsersHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :print_fba_labels_for_new_users, :remove_from_belt, :check_sku, :put_to_storage]
-  impersonates :user
-
   def update
     work_order = OutboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: "Work order id is not valid."}, status: 404);return) if work_order.nil?

@@ -9,8 +9,8 @@ class SwitchUserToSpService < SpApiService
     begin
       payload = grantless_access_token_payload
       headers =  { 'Content-Type' => 'application/json' }
-      response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
-      response["access_token"]
+      response = HTTParty.post("#{ENV['AUTHENTICATION_URL']}", body: payload.to_json, headers: headers)
+      response['access_token']
     rescue => e
       puts e.message
     end

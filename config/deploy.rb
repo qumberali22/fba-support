@@ -1,5 +1,5 @@
 # config valid for current version and patch releases of Capistrano
-lock "~> 3.11.0"
+lock "~> 3.16.0"
 
 set :maintenance_template_path, File.expand_path("./public/maintenance.html.erb")
 before :deploy, :'maintenance:enable'

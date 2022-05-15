@@ -178,28 +178,15 @@
   </head>
   <body>
     <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
-      <!-- top navbar-->
-      <header style="height:55px" class="topnavbar-wrapper">
-        <%= render partial: "layouts/partials/topnavbar" %>
-      </header>
-      <!-- sidebar-->
-      <aside class="aside">
-        <%= render partial: "layouts/partials/sidebar" %>
-      </aside>
       <!-- offsidebar-->
       <!-- Main section-->
       <section style="height:calc(100% - 55px)">
         <!-- Page content-->
-        <!-- <p id="notice"><%= notice %></p> -->
         <%= render 'shared/error_messages' %>
         <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
           <%= yield %>
         </div>
       </section>
-      <!-- Page footer-->
-      <footer style="height:60px">
-        <%= render partial: "layouts/partials/intercom" %>
-      </footer>
     </div>
     <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
     <script type="text/javascript" src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js "></script>

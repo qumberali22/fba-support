@@ -1,4 +1,6 @@
+
 <%= form_for :inbound_shipment, url: upload_bill_of_lading_inbound_shipment_path(@inbound_shipment) do |f| %>
+  <%= hidden_field_tag(:token, @token) %>
   <span>CUSTOM BILL OF LADING</span>
   <%= f.file_field :attachment, class: "btn-md visible-lg-inline visible-md-inline visible-sm-inline visible-xs-inline", style: "", required: true %>
   <%= f.submit "Upload #{'again' if @inbound_shipment.attachment.url}", class: "btn btn-success" %>

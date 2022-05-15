@@ -1,8 +1,6 @@
 class Api::V2::ChargesController < ActionController::API
   include ::ChargesHelper
   before_action :authenticate_user!, except: [:create_invoice_charge, :verify_invoice_charge]
-  impersonates :user
-
   def index
     qb_creds, c_name = current_user.qb_credentials()
     if qb_creds&.customer_id.present?
