@@ -113,7 +113,6 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def create_charge
-    ((render json: { message: 'Payments are paused for now.', success: false }, status: 422);return)
     begin
       unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now
