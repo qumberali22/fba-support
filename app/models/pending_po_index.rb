@@ -427,11 +427,11 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def checked_in_units_cost
-    pending_pos.sum{|pending_po| pending_po.order_quantity * pending_po.cost.to_f}
+    pending_pos.sum{|pending_po| pending_po.order_quantity.to_f * pending_po.cost.to_f}
   end
 
   def received_units
-    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.received_quantity > pending_po.order_quantity ? pending_po.order_quantity : pending_po.received_quantity }
+    pending_pos.joins(vendoritem: :seller_sku).sum{|pending_po| pending_po.received_quantity.to_i > pending_po.order_quantity.to_i ? pending_po.order_quantity.to_i : pending_po.received_quantity.to_i }
   end
 
   def received_units_cost
