@@ -222,7 +222,7 @@ class Api::V2::AffiliatesController < ActionController::API
     user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
     user_id = current_user.id if current_user.is_owner?
     new_qb = Quickbook.find_or_create_by(creds_for: 'affiliates', user_id: user_id)
-    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], redirect_url: "#{ENV['DOMAIN']}api/v2/affiliate_quickbooks_auth")
+    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], redirect_url: "#{ENV['API_URL']}api/v2/affiliate_quickbooks_auth")
     oauth_client = IntuitOAuth::Client.new(new_qb.client_id, new_qb.client_secret, new_qb.redirect_url, Rails.env)
     scopes = ['com.intuit.quickbooks.accounting', 'com.intuit.quickbooks.payment']
     authorization_code_url = oauth_client.code.get_auth_uri(scopes)
