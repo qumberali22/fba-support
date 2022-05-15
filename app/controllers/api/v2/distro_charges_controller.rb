@@ -2,6 +2,7 @@ class Api::V2::DistroChargesController < ActionController::API
   include ::ChargesHelper
   before_action :authenticate_user!
   before_action :set_pending_po_index, only: [:create_charge, :mark_as_charged, :payment_status]
+
   def add_card
     user = User.find_by(id: params[:user_id])
     ((render json: {success: false, message: 'Invalid user!'}, status: 422);return) if user.blank?
@@ -112,6 +113,7 @@ class Api::V2::DistroChargesController < ActionController::API
   end
 
   def create_charge
+    ((render json: { message: 'Payments are paused for now.', success: false }, status: 422);return)
     begin
       unless @user.distro&.customer_id.present?
         UserMailer.send_invalid_distro_card_notification(@user).deliver_now

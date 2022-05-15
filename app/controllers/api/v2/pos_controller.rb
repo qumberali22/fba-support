@@ -1,6 +1,5 @@
 class Api::V2::PosController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
 
   include VendoritemsHelper
 
