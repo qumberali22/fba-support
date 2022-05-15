@@ -28,7 +28,7 @@ module Angle
     # config.middleware.use ActionDispatch::Cookies # Required for all session management
     # config.middleware.use ActionDispatch::Session::CookieStore, config.session_options
 
-    config.action_mailer.default_url_options = { host: 'www.fba.support' }
+    config.action_mailer.default_url_options = { host: 'sales.support' }
 
     # Set Time.zone default to the specified zone and make Active Record auto-convert to this zone.
     # Run "rake -D time" for a list of tasks for finding time zone names. Default is UTC.

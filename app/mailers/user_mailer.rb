@@ -9,7 +9,7 @@ class UserMailer < ApplicationMailer
     @email = email
     @message = message
     # @url = 'www.fba.support/skynets/new'
-    @url = 'fba.support/skynets/new'
+    @url = 'sales.support/skynets/new'
     mail(to: @email, subject: @message)
   end
 
