@@ -33,8 +33,8 @@ class SwitchUserToSpService < SpApiService
     puts e.message
   end
 
-  def refresh_token
-    auth_code = authorization_code
+  def refresh_token(auth_code = nil)
+    auth_code = authorization_code if auth_code.nil?
     payload = refresh_token_payload(auth_code)
     headers =  { 'Content-Type' => 'application/json' }
     response = HTTParty.post(ENV['AUTHENTICATION_URL'].to_s, body: payload.to_json, headers: headers)
