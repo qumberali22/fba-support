@@ -26,6 +26,12 @@ class Api::V2::StoresController < ActionController::API
     end
   end
 
+  def stores
+    ((render json: { success: false, message: 'Parameters are missing' }, status: 422);return) unless params['platform_type']
+    stores = Store.where(platform_type: params['platform_type'])
+    render json: { stores: stores, message: 'All stores Stores', success: true }, status: 200
+  end
+
   def add_walmart_store
     store = Store.create(user_id: current_user.id, platform_type: 'Walmart')
     if store.update(store_params)
