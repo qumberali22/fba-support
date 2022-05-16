@@ -27,8 +27,8 @@ class AuthController < ApplicationController
     response = HTTParty.post("#{ENV['AUTHENTICATION_URL']}", body: payload.to_json, headers: headers)
     response = JSON.parse(response.body)
     @user.update(refresh_token: response['refresh_token'], mws_access_token: mws_auth_token)
-    if @user.stores.present?
-      @user.stores.last.update(refresh_token: response['refresh_token'])
+    if @user.stores.where(platform_type: 'Amazon').present?
+      @user.stores.where(platform_type: 'Amazon').last.update(refresh_token: response['refresh_token'])
     else
       Store.create(name: 'North America', user_id: @user.id, refresh_token: response['refresh_token'], aws_region: 'us-east-1')
     end
