@@ -46,9 +46,9 @@ class SwitchUserToSpService < SpApiService
       @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
     elsif @store.instance_of?(User)
-      Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1') if @store.stores.count.zero?
-      @store.stores.last.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
-      @store.stores.last.update(refresh_token: response['refresh_token'])
+      Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1') if @store.stores.where(platform_type: 'Amazon').count.zero?
+      @store.stores.where(platform_type: 'Amazon').last.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
+      @store.stores.where(platform_type: 'Amazon').last.update(refresh_token: response['refresh_token'])
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
