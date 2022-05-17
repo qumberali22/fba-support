@@ -28,7 +28,7 @@ class Api::V2::StoresController < ActionController::API
 
   def stores
     ((render json: { success: false, message: 'Parameters are missing' }, status: 422);return) unless params['platform_type']
-    stores = Store.where(platform_type: params['platform_type'])
+    stores = Store.where(platform_type: params['platform_type'], user_id: current_user.id)
     render json: { stores: stores, message: 'All stores Stores', success: true }, status: 200
   end
 
