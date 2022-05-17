@@ -58,6 +58,7 @@ class Api::V2::StoresController < ActionController::API
     store = Store.find_by(id: params[:id])
     ((render json: { success: false, message: 'Store does not exsist' }, status: 422);return) unless store
     service = SpApiService.new
+    ((render json: { success: false, message: 'Missing parameter' }, status: 422);return) unless store.refresh_token
     access_token = service.get_access_token(store.refresh_token)
     credentials = service.get_assume_role
     url = "#{ENV["SP_API_BASE_URL"]}/sellers/v1/marketplaceParticipations"
