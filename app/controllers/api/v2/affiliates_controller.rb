@@ -130,7 +130,7 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliates = User.where(id: params[:affiliate_ids])
     affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
     affiliates.update_all(affiliate_manager_id: affiliate_manager.id)
-    ReplicateAllCardsWorker.perform_async(affiliate_manager.id)
+    ReplicateAllCardsWorker.perform_async(affiliate_manager.id) if affiliate_manager.master_shipment_enabled
     render json: {
       status: 200,
       affiliate_manager: affiliate_manager
