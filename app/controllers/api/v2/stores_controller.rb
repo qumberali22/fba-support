@@ -7,14 +7,15 @@ class Api::V2::StoresController < ActionController::API
   def create
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
-    store = Store.create(store_params)
-    if store.update(user_id: current_user.id, platform_type: 'Amazon')
-      SwitchUserToSpService.new(store).refresh_token(auth_code)
-      Store.find_by(id: store.id).delete if store.refresh_token.nil?
-      ((render json: { success: false, message: 'Store not created' }, status: 422);return) if store.refresh_token.nil?
-      render json: { store: store, message: 'Added store for Amazon', success: true }, status: 200
-    else
-      render json: { message: store.errors, success: false }, status: 422
+    store = Store.new(store_params)
+    store.user_id = current_user.id
+    store.platform_type = 'Amazon'
+    if store.present?
+      if SwitchUserToSpService.new(store).refresh_token(auth_code) == true
+        render json: { store: store, message: 'Added store for Amazon', success: true }, status: 200 if store.save
+      else
+        render json: { message: "Invalid parameters", success: false }, status: 422
+      end
     end
   end
 

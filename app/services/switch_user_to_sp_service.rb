@@ -39,6 +39,7 @@ class SwitchUserToSpService < SpApiService
     headers =  { 'Content-Type' => 'application/json' }
     response = HTTParty.post(ENV['AUTHENTICATION_URL'].to_s, body: payload.to_json, headers: headers)
     response = JSON.parse(response.body)
+    return false if response['refresh_token'].nil?
     @store.update(refresh_token: response['refresh_token'])
     if @store.instance_of?(Store)
       @store.user.update(refresh_token: response['refresh_token'])
