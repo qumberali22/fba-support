@@ -2,12 +2,10 @@ class Api::V2::InvoicesController < ActionController::API
   include ::UsersHelper
   before_action :authenticate_user!
   before_action :generate_invoices_folder, only: :email_invoice
+
   def index
     if params[:shipment_invoice_id].present?
-      render json: {
-        success: true,
-        invoice: ShipmentInvoice.find(params[:shipment_invoice_id]),
-      }, status: 200
+      render json: { success: true, invoice: ShipmentInvoice.find(params[:shipment_invoice_id]) }, status: 200
       return
     end
     @invoices = current_user_invoices
@@ -17,7 +15,7 @@ class Api::V2::InvoicesController < ActionController::API
     total_invoices = @invoices.count
     @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10) if params[:page] && params[:per_page]
     render json: {
-      invoices: @invoices.as_json(methods: [:shipped_at, :total_boxes, :credit_card_surcharge, :pallet_cost, :tax]),
+      invoices: @invoices.as_json(methods: %i[shipped_at total_boxes credit_card_surcharge pallet_cost tax]),
       total_records: total_invoices
     }
   end
@@ -29,7 +27,7 @@ class Api::V2::InvoicesController < ActionController::API
     render json: {
       status: 200,
       shipment_invoice: @shipment_invoice.as_json(
-        methods: [:current_default_source_bank, :account_last_four]
+        methods: %i[current_default_source_bank account_last_four]
       ),
       shipment_invoice_items: @shipment_invoice_items.as_json(methods: :outbound_shipments)
     }
@@ -45,22 +43,22 @@ class Api::V2::InvoicesController < ActionController::API
   def update
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     @shipment_invoice.update(shipment_invoice_params)
-    if @shipment_invoice.save
-      response = {status: 200, shipment_invoice: @shipment_invoice.as_json({include_shipment_items: true})}
-    else
-      response = {status: 400, error: @shipment_invoice.errors.full_messages}
-    end
+    response = if @shipment_invoice.save
+                 { status: 200, shipment_invoice: @shipment_invoice.as_json({ include_shipment_items: true }) }
+               else
+                 { status: 400, error: @shipment_invoice.errors.full_messages }
+               end
     render json: response
   end
 
   def update_invoice
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     @shipment_invoice.update(shipment_invoice_params)
-    if @shipment_invoice.save
-      response = {status: 200, shipment_invoice: @shipment_invoice.as_json({include_shipment_items: true})}
-    else
-      response = {status: 400, error: @shipment_invoice.errors.full_messages}
-    end
+    response = if @shipment_invoice.save
+                 { status: 200, shipment_invoice: @shipment_invoice.as_json({ include_shipment_items: true }) }
+               else
+                 { status: 400, error: @shipment_invoice.errors.full_messages }
+               end
     render json: response
   end
 
@@ -69,22 +67,23 @@ class Api::V2::InvoicesController < ActionController::API
     filter_records
 
     aggregated_record = {
-      total_invoices_records: @invoices.sum{|invoice| invoice.total_with_surcharge}.round(2),
-      credit_records: @invoices.sum{|invoice| invoice.discount.to_f}.round(2),
-      product_total_records: @invoices.sum{|invoice| invoice.product_cost}.round(2),
-      prep_total_records: @invoices.sum{|invoice| invoice.prep_total}.round(2),
-      pallet_cost_records: @invoices.sum{|invoice| invoice.pallet_cost}.round(2),
-      tax_records: @invoices.sum{|invoice| invoice.tax}.round(2),
-      shipped_cost_records: @invoices.sum{|invoice| invoice.shipping_handling_fee.to_f}.round(2),
-      credit_card_surcharge_records: @invoices.sum{|invoice| invoice.credit_card_surcharge.to_f}.round(2)
+      total_invoices_records: @invoices.sum(&:total_with_surcharge).round(2),
+      credit_records: @invoices.sum { |invoice| invoice.discount.to_f }.round(2),
+      product_total_records: @invoices.sum(&:product_cost).round(2),
+      prep_total_records: @invoices.sum(&:prep_total).round(2),
+      pallet_cost_records: @invoices.sum(&:pallet_cost).round(2),
+      tax_records: @invoices.sum(&:tax).round(2),
+      shipped_cost_records: @invoices.sum { |invoice| invoice.shipping_handling_fee.to_f }.round(2),
+      credit_card_surcharge_records: @invoices.sum { |invoice| invoice.credit_card_surcharge.to_f }.round(2)
     }
-    render json: {status: 200, aggregated_record: aggregated_record}
+    render json: { status: 200, aggregated_record: aggregated_record }
   end
 
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
+
     @invoices = @invoices.joins(:inbound_shipment)
     format_filters
     shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
