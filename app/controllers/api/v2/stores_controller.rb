@@ -5,7 +5,7 @@ class Api::V2::StoresController < ActionController::API
   before_action :authenticate_user!
 
   def create
-    ((render json: { success: false, message: 'Missing parameters' }, status: 422);return) if params[:store][:auth_token].nil? || params[:store][:region].nil? || params[:store][:seller_id] || params[:store][:name] || params[:store][:authorization_code].nil?
+    ((render json: { success: false, message: 'Missing parameters' }, status: 422);return) if params[:store][:auth_token].nil? || params[:store][:region].nil? || params[:store][:seller_id].nil? || params[:store][:name].nil? || params[:store][:authorization_code].nil?
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
     store = Store.new(store_params)
