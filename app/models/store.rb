@@ -53,7 +53,7 @@ class Store < ApplicationRecord
       if validation_for_walmart_credentials([seller_id, auth_token])
         return true
       else
-        users.update_columns(walmart_consumer_key: nil, walmart_secret_key: nil)
+        self.update_column(seller_id: nil, auth_token: nil)
       end
     else
       return true
