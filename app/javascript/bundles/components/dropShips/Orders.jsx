@@ -1,5 +1,6 @@
 import React, { Component, Fragment } from 'react';
-import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form } from 'antd';
+import { Col, PageHeader, Pagination, Row, Spin, Button, notification, Input, Tooltip, Icon, DatePicker, Select, Statistic, Card, Modal, Form, Upload, Switch, Typography } from 'antd';
+const { Text } = Typography;
 import { AgGridReact } from 'ag-grid-react';
 import CheckIcon from '@material-ui/icons/Check';
 import moment from 'moment';
@@ -9,6 +10,7 @@ import { ORDER_ITEM_STATES, ORDER_ITEM_STATES_MESSAGES } from '../../constants/a
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
+let notificationKey = '';
 
 class Orders extends Component {
 
@@ -20,13 +22,30 @@ class Orders extends Component {
     userDeliveryDateFormData: {
       userDeliveryDate: moment().utc(),
       trackingId: ''
-    }
+    },
+    uploadLabelSwitch: false
   }
 
   componentDidMount() {
     const { getOrders, getSupplierSetting } = this.props
-    getOrders();
+    getOrders().then(({ payload }) => {
+      const { returns } = payload.combined_stats;
+      notificationKey = `open${Date.now()}`
+      if (returns > 0) {
+        notification.warning({
+          message: `Warning`,
+          description: `You have ${returns} cancelled order, please upload return label`,
+          top: 65,
+          duration: 0,
+          key: notificationKey
+        });
+      }
+    })
     getSupplierSetting();
+  }
+
+  componentWillUnmount() {
+    notification.close(notificationKey);
   }
 
   gridReady = (params) => {
@@ -69,11 +88,18 @@ class Orders extends Component {
 
   showVAModal = (data) => {
     const { activeTab } = this.state;
-    let modalData = data;
+    const { order: { sourceOrderAddress }, status } = data;
+    if (['Canceled', 'Refunded', 'Shipped'].includes(status) || !sourceOrderAddress?.postalCode) {
+      notification.warning({
+        message: 'Warning',
+        description: `Order status is ${status}`,
+        top: 65
+      });
+    }
     this.setState({
-      activeOrder: modalData ,
+      activeOrder: data ,
       isVAModalVisible: true,
-    })
+    });
   }
 
   closeVAModal = () => {
@@ -83,6 +109,80 @@ class Orders extends Component {
     })
   }
 
+  getRowStyle = (params) => {
+    const { status, order: { returnLabelUrl, warehouseId } } = params.data;
+    if ( status === 'Canceled' && !returnLabelUrl && warehouseId ) { // Upgrade
+      return { background: '#ffa39e' };
+    }
+    return { background: 'white' };
+  };
+
+  uploadFileProps = {
+    name: "file",
+    accept: "image/*,.pdf",
+    action: "https://www.mocky.io/v2/5cc8019d300000980a055e76",
+    headers: {
+      authorization: "authorization-text",
+    },
+  };
+
+  getBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  convertBase64toBuffer = (file) => {
+    const lts = file.split(',')[1];
+    const buffer = Buffer.from(lts, 'base64')
+    return buffer;
+  }
+
+  uploadFile = (event, id) => {
+    const { updateOrder, getOrders } = this.props;
+    const file = event.file;
+    Promise.all([
+      this.getBase64(file)
+    ]).then(([buffer]) => {
+      const bufferToUploadonS3 = this.convertBase64toBuffer(buffer)
+      const s3Bucket = new AWS.S3({
+        region: "us-west-2",
+        accessKeyId: "AKIAJX3R3YWN6LGJMASQ",
+        secretAccessKey: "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"
+      });
+      const params = {
+        Key: file.name,
+        Body: bufferToUploadonS3,
+        Bucket: 'shipping-calculator-labels',
+        ContentType: file.type,
+        ACL: "public-read",
+      };
+      s3Bucket.putObject(params)
+        .send((err) => {
+          if (err) {
+            notification.error({
+              message: 'Uploading Label FAILED',
+              description: 'Uploading Label Failed',
+              top: 65
+            });
+          } else {
+            notification.success({
+              message: 'Label Upload Successfully',
+              description: 'Label Upload Successfully',
+              top: 65
+            });
+            const fileUrl = `https://shipping-calculator-labels.s3.us-west-2.amazonaws.com/` + file.name;
+            updateOrder({id, returnLabelUrl: fileUrl}).then(() => {
+              getOrders();
+            });
+          }
+        });
+    })
+  };
+  
   columnDefinition = [
     {
       headerName: 'Amazon',
@@ -166,6 +266,28 @@ class Orders extends Component {
         const { aoStatus } = params.data;
         return (
           <span>{ORDER_ITEM_STATES_MESSAGES[aoStatus]}</span>
+        )
+      }
+    },
+    {
+      headerName: 'Packaging Fee',
+      field: 'packagingFee',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { packagingFee, order: { warehouseId } } = params.data;
+        return (
+          <span>{ warehouseId ? packagingFee ? packagingFee : 0 : 'N/A' }</span>
+        )
+      }
+    },
+    {
+      headerName: 'Two Step Shipping Fee',
+      field: 'shippingFee',
+      width: 150,
+      cellRendererFramework: (params) => {
+        const { actualShippingFee, shippingFee, order: { warehouseId } } = params.data;
+        return (
+          <span>{ warehouseId ? actualShippingFee ? actualShippingFee : shippingFee || 0 : 'N/A' }</span>
         )
       }
     },
@@ -364,10 +486,10 @@ class Orders extends Component {
         const data = params.data;
         const amazonOrderTotal = data.price +  data.shipping;
         const walmartOrderTotal = data.supplierOrder?.orderTotal;
-        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0} = data || {};
+        const { shippingFee = 0, packagingFee = 0, actualShippingFee = 0, tax = 0, order: { warehouseId } } = data || {};
         const twoStepShippingFee = actualShippingFee ? actualShippingFee : shippingFee || 0;
         let profit = amazonOrderTotal - walmartOrderTotal - tax;
-        if (data.isTwoStepEnable) {
+        if (warehouseId) {
           profit = profit - twoStepShippingFee - packagingFee;
         }
         return (
@@ -383,12 +505,12 @@ class Orders extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
-        const { price, shipping, tax, shippingFee, packagingFee = 2} = data;
+        const { price, shipping, tax, shippingFee, packagingFee = 2, order: { warehouseId } } = data;
         const priceWithTax = price + shipping + tax;
         const totalPrice = priceWithTax * 85 * 0.01;
         const twoStepFee = data.order?.warehouseId ? shippingFee + packagingFee : 0;
         let maxPrice = totalPrice;
-        if (data.isTwoStepEnable) {
+        if (warehouseId) {
           maxPrice = maxPrice  - twoStepFee;
         }
         return (
@@ -423,7 +545,9 @@ class Orders extends Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const data = params.data;
+        const { order: { returnLabelUrl, warehouseId, id }, status } = data;
         const { userDeliveryDate } = data?.supplierOrder || {};
+        const isUploadEnable = status === 'Canceled' && warehouseId ? true : false;
         return (
           <div style={{ display: "flex", alignItems: "center", justifyContent: 'flex-end' }}>
             <Tooltip title={ data.supplierOrderId ? 'Edit Source Order Details' : 'Mark Fulfilled By VA'}>
@@ -447,6 +571,38 @@ class Orders extends Component {
             </Tooltip>
             :
             <></>
+          }
+          {returnLabelUrl ?
+            <Tooltip title='Download Amazon Return Label'>
+              <Button
+                style={{ width: 35, marginRight: '5px' }}
+                size='small'
+                onClick={() => window.open(returnLabelUrl)}
+              >
+                <Icon type="download" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} /> 
+              </Button>
+            </Tooltip>
+            : ""
+          }
+          {isUploadEnable ?
+            <Upload
+              fileList={[]}
+              onChange={(e) => this.uploadFile(e, id)}
+              beforeUpload={() => {
+                return false;
+              }}
+              {...this.uploadFileProps}
+            >
+              <Tooltip title='Upload Amazon Return Label'>
+                <Button
+                  style={{ width: 35, marginRight: '5px' }}
+                  size='small'
+                >
+                  <Icon type="upload" style={{ marginLeft: -8, marginBottom: -5, width: 20, height: 20, color: "green", fontSize: '20px' }} />
+                </Button>
+              </Tooltip>
+            </Upload>
+            : ""
           }
           </div>
         )
@@ -529,9 +685,17 @@ class Orders extends Component {
     this.closeUserDeliveryDateModal();
   }
 
+  toggleCancelledOrders = (showCancelled) => {
+    this.setState({uploadLabelSwitch: showCancelled});
+    const { getOrders, setPageNumber, setCancelledOrderFilter } = this.props || {};
+    setPageNumber(1);
+    setCancelledOrderFilter(showCancelled);
+    getOrders();
+  }
+
   render() {
     const { fetchingForOrders, orders, pagination, total_records, combined_stats, getOrders, setting, markCompleted, getNearestWarehouse, updateSupplierOrder } = this.props;
-    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible } = this.state;
+    const { isVAModalVisible, activeOrder, isUserDeliveryDateModalVisible, uploadLabelSwitch } = this.state;
 
     return (
       <Fragment>
@@ -565,38 +729,43 @@ class Orders extends Component {
           <PageHeader
             style={{ height: '54px' }}
             extra={[
-              <RangePicker
-                style={{ width: '200px', marginRight: '5px' }}
-                format={'YYYY MM DD'}
-                onChange={this.handleRangePicker}
-                suffixIcon={
-                  <Tooltip title="Purchase Date">
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-              />,
-              <Select style={{ width: '150px', marginRight: 10 }} getPopupContainer={trigger => trigger.parentNode} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
-                <Option value="Ordered">Ordered</Option>
-                <Option value="Refunded">Refunded</Option>
-                <Option value="Cancelled">Cancelled</Option>
-              </Select>,
-              <Input
-                key="3"
-                placeholder="Search"
-                style={{ width: '180px' }}
-                suffix={
-                  <Tooltip
-                    title="Amazon Order ID /SKU /ASIN / Source Order Id"
-                  >
-                    <Icon type="question-circle" />
-                  </Tooltip>
-                }
-                onChange={(e) => {
-                  e.persist();
-                  this.inputChangeHandler(e)
-                }}
-
-              />
+              <Row>
+                <div key="1" style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
+                  <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Upload Return Label Orders</Text>
+                  <Switch key='2' style={{ marginRight: 5 }} defaultChecked={uploadLabelSwitch} onChange={this.toggleCancelledOrders} />
+                </div>
+                <RangePicker
+                  style={{ width: '200px', marginRight: '5px' }}
+                  format={'YYYY MM DD'}
+                  onChange={this.handleRangePicker}
+                  suffixIcon={
+                    <Tooltip title="Purchase Date">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                />
+                <Select style={{ width: '150px', marginRight: 10 }} getPopupContainer={trigger => trigger.parentNode} placeholder="User Status" onChange={(value) => this.setUserStatus(value)} allowClear>
+                  <Option value="Ordered">Ordered</Option>
+                  <Option value="Refunded">Refunded</Option>
+                  <Option value="Cancelled">Cancelled</Option>
+                </Select>
+                <Input
+                  key="3"
+                  placeholder="Search"
+                  style={{ width: '180px' }}
+                  suffix={
+                    <Tooltip
+                      title="Amazon Order ID /SKU /ASIN / Source Order Id"
+                    >
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  }
+                  onChange={(e) => {
+                    e.persist();
+                    this.inputChangeHandler(e)
+                  }}
+                />
+              </Row>
             ]}
           />
           <div id="mainDivForDropShipsOrdersGrid" style={{ height: 'calc(100% - 184px)' }}>
@@ -617,6 +786,7 @@ class Orders extends Component {
                   suppressRowClickSelection={true}
                   suppressPaginationPanel={true}
                   suppressScrollOnNewData={true}
+                  getRowStyle={this.getRowStyle} 
                 />
               </div>
             </Spin>

@@ -17,8 +17,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   include ::UsersHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :print_fba_labels_for_new_users, :remove_from_belt, :check_sku, :put_to_storage]
-  impersonates :user
-
   def update
     work_order = OutboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: "Work order id is not valid."}, status: 404);return) if work_order.nil?
@@ -466,7 +464,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         s3_object = S3_BUCKET.put_object({ key: combined_labels, body: open(combined_labels, 'rb'), acl: 'public-read'})
         render json: {s3_file_link: s3_object.public_url, success: true, message: "Generate and pushed successfully!"}, status: 200
       else
-        render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422
+        render json: { success: false, message: "Unable to generate combine labels!, Reason: #{response[:error]}" }, status: 422
       end
     rescue => e
       render json: {success: false, message: "Unable to generate combine labels!, Reason: #{e.to_s}"}, status: 422

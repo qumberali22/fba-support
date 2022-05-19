@@ -41,8 +41,10 @@ export const ORDER_ITEM_STATES = {
   NEGATIVE_AFTER_TAXES: 39, //offer get not viable after adding taxes
   MISSING_PROXY: 40, //proxy missing
   PROXY_ERROR: 41, //proxy error
-  WRONG_BILLING_ADDRESS: 42, //error in billing address
-  WRONG_SHIPPING_ADDRESS: 43, //error in shipping address
+  TWO_STEP_DISABLED: 42, //2 step disabled for amazon orders
+  WRONG_BILLING_ADDRESS: 43, //error in billing address
+  WRONG_SHIPPING_ADDRESS: 44, //error in shipping address
+  MISSING_WALMART_COMMISSION: 45, //error in getting walmart commission
 };
 
 export const ORDER_ITEM_STATES_MESSAGES = {
@@ -88,21 +90,39 @@ export const ORDER_ITEM_STATES_MESSAGES = {
   39: "offer get not viable after adding taxes",
   40: "proxy missing",
   41: "proxy error",
-  42: "error in billing address",
-  43: "error in shipping address"
+  42: "2 step disabled for amazon orders",
+  43: "error in billing address",
+  44: "error in shipping address",
+  45: "error in getting walmart commission"
 };
 
 export const CARRIERS = {
   'fedex':'FedEx',
   'ups':'UPS',
   'usps':'USPS',
+  'fed_ex':'FedEx'
 }
 
 export const SERVICES = {
   'fedex_ground':'Ground',
+  'fedex_ground_home':'Ground Home',
   'ups_ground':'Ground',
   'usps_priority':'Priority',
   'usps_first_class':'First Class',
+}
+
+export const SERVICES_IDS = {
+  'fedex_ground':392,
+  'usps_priority':158,
+  'usps_first_class':157,
+  'fedex_ground_home':402,
+}
+
+export const WAREHOUSE = {
+  '5': '1',
+  '2849': '4',
+  '1800': '7',
+  '4514': '9'
 }
 
 export const PACKAGING_COST = 2;

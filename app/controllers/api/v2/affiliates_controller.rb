@@ -1,20 +1,18 @@
 class Api::V2::AffiliatesController < ActionController::API
   include ::UsersHelper
   before_action :authenticate_user!, except: [:manager]
-  impersonates :user
-
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-                users = User.where(affiliate_manager_id: user.id)
-                users = users.or(User.where(id: user.id)) if user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: user.id)
+               users = users.or(User.where(id: user.id)) if user.mws_key_valid
+               users
              elsif current_user.is_owner?
-                User.all
+               User.all
              else
-                users = User.where(affiliate_manager_id: current_user.id)
-                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
-                users
+               users = User.where(id: current_user.affiliates.ids - [current_user.id])
+               users = User.where(id: current_user.id) if current_user.mws_key_valid && users.blank?
+               users
              end
 
     filter_records
@@ -70,6 +68,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def affiliate_users
+    ((render json: { success: false, message: 'Incorrect parameter.' }, status: 422); return) if params[:affiliate_manager_id].blank?
     user = current_user.is_owner? ? User.find_by(id: params[:affiliate_manager_id]) : current_user
     affiliates = user.affiliates
     affiliates = affiliates.to_a.push(user) if user.mws_key_valid
@@ -131,7 +130,7 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliates = User.where(id: params[:affiliate_ids])
     affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
     affiliates.update_all(affiliate_manager_id: affiliate_manager.id)
-    ReplicateAllCardsWorker.perform_async(affiliate_manager.id)
+    ReplicateAllCardsWorker.perform_async(affiliate_manager.id) if affiliate_manager.master_shipment_enabled
     render json: {
       status: 200,
       affiliate_manager: affiliate_manager
@@ -223,7 +222,7 @@ class Api::V2::AffiliatesController < ActionController::API
     user_id = current_user.is_affiliate_manager ? current_user.id : current_user.affiliate_manager&.id
     user_id = current_user.id if current_user.is_owner?
     new_qb = Quickbook.find_or_create_by(creds_for: 'affiliates', user_id: user_id)
-    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], redirect_url: "#{ENV['DOMAIN']}api/v2/affiliate_quickbooks_auth")
+    new_qb.update(client_id: params['client_id'], client_secret: params['client_secret'], redirect_url: "#{ENV['API_URL']}api/v2/affiliate_quickbooks_auth")
     oauth_client = IntuitOAuth::Client.new(new_qb.client_id, new_qb.client_secret, new_qb.redirect_url, Rails.env)
     scopes = ['com.intuit.quickbooks.accounting', 'com.intuit.quickbooks.payment']
     authorization_code_url = oauth_client.code.get_auth_uri(scopes)

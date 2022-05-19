@@ -1,9 +1,9 @@
 require 'peddler'
 
 class InboundShipmentsController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_inbound_shipment, only: [:show, :edit, :update, :destroy, :send_invoice, :add_invoice, :update_invoice_charges]
-
+  include DeviseAuthHelper
+  before_action :jwt_authentication_using_jwd_token!
   # GET /inbound_shipments
   # GET /inbound_shipments.json
   def index
@@ -81,6 +81,7 @@ class InboundShipmentsController < ApplicationController
   # GET /inbound_shipments/1
   # GET /inbound_shipments/1.json
   def show
+    @token = params['token']
     respond_to do |format|
       format.html do
         response = TransportContentService.new(nil, @inbound_shipment.shipment_id).sync_transport_with_amazon unless @inbound_shipment.delete_plan_by_ss
@@ -353,11 +354,13 @@ class InboundShipmentsController < ApplicationController
     else
       inbound_shipment.transport_contents.destroy_all
       inbound_shipment.update(delete_plan_by_ss: true)
-      redirect_to inbound_shipment_path(inbound_shipment), notice: "Transport Plan has been reset. Please add details again!"
+    inbound_shipment_path
+      redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{@token}", notice: "Transport Plan has been reset. Please add details again!"
     end
   end
 
   def sync_transport_plan
+    @token = params['token']
     inbound_shipment = InboundShipment.find_by(id: params[:id])
     PullInboundShipmentWorker.new.parse_user_shipments inbound_shipment.user, inbound_shipment
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).sync_transport_with_amazon
@@ -367,20 +370,21 @@ class InboundShipmentsController < ApplicationController
     else
       notice = "There was a problem while syncing transport plan, please try again! #{response[:error]}"
     end
-    redirect_to inbound_shipment_path(inbound_shipment), notice: notice
+    redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: notice
   end
 
   def void_transport_plan
+    @token = params['token']
     begin
       @transport_content = TransportContent.find_by(id: params[:id])
       response = TransportContentService.new(@transport_content.id).void_transport_plan
       if response[:success]
-        redirect_to inbound_shipment_path(@transport_content.inbound_shipment), notice: "Successfully updated transport plan!"
+        redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: "Successfully updated transport plan!"
       else
-        redirect_to inbound_shipment_path(@transport_content.inbound_shipment), notice: response[:error].to_s
+        redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: response[:error].to_s
       end
     rescue => e
-      redirect_to inbound_shipment_path(@transport_content.inbound_shipment), notice: e.to_s
+      redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: e.to_s
     end
   end
 
@@ -396,9 +400,9 @@ class InboundShipmentsController < ApplicationController
       inbound_shipment.update(shipped_at: Time.now)
       inbound_shipment.generate_invoice
       inbound_shipment.generate_shipment_invoice
-      redirect_to inbound_shipment_path(inbound_shipment), notice: "Successfully marked as shipped!"
+      redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: "Successfully marked as shipped!"
     else
-      redirect_to inbound_shipment_path(inbound_shipment), notice: response[:error].to_s
+      redirect_to "/inbound_shipments/#{inbound_shipment.id}?token=#{params['token']}", notice: response[:error].to_s
     end
   end
 
@@ -422,18 +426,18 @@ class InboundShipmentsController < ApplicationController
     @inbound_shipment.update(inbound_shipment_params)
     if @inbound_shipment.save
       respond_to do |format|
-        format.html { redirect_to @inbound_shipment, notice: 'Invoice was successfully updated.' }
+        format.html { redirect_to "/inbound_shipments/#{@inbound_shipment.id}?token=#{params['token']}", notice: 'Invoice was successfully updated.' }
         format.json { render json: @inbound_shipment, status: :ok }
       end
     else
-      format.html { redirect_to @inbound_shipment, notice: @inbound_shipment.errors.full_messages }
+      format.html { redirect_to "/inbound_shipments/#{@inbound_shipment.id}?token=#{params['token']}", notice: @inbound_shipment.errors.full_messages }
     end
   end
 
   def upload_bill_of_lading
     @inbound_shipment = InboundShipment.find_by(id: params[:id])
     @inbound_shipment.update(inbound_shipment_params)
-    redirect_to inbound_shipment_path(@inbound_shipment), flash: {
+    redirect_to "/inbound_shipments/#{@inbound_shipment.id}?token=#{params['token']}", flash: {
       success: "Custom Bill of Lading Uploaded!"
     }
   end
@@ -449,17 +453,18 @@ class InboundShipmentsController < ApplicationController
   end
 
   def generate_shipment_invoice
+    @token = params['token']
     @inbound_shipment = InboundShipment.find_by(id: params[:id])
     InvoiceGenerationService.new(@inbound_shipment).generate_shipment_invoice if @inbound_shipment.shipment_invoice.blank?
 
-    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Shipment Invoice Generated successfully!"}
+    redirect_to "/inbound_shipments/#{@inbound_shipment.id}?token=#{@token}", flash: {success: "Shipment Invoice Generated successfully!"}
   end
 
   def sync_missing_weights
     @inbound_shipment = InboundShipment.find_by(id: params[:id])
     SyncMissingWeightsService.new((@inbound_shipment)).sync_weights
 
-    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Weight Synced Successfully!"}
+    redirect_to "/inbound_shipments/#{@inbound_shipment.id}?token=#{params['token']}", flash: {success: "Weight Synced Successfully!"}
   end
 
   private

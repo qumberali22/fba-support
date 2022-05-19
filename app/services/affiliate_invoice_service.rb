@@ -80,7 +80,7 @@ class AffiliateInvoiceService
         sheet.add_row [order["orderId"], order["orderType"], order["sku"], order["channel"], order["saleUnit"], (order["saleAmount"].to_f * -1), order["productCost"].to_f, order["taxes"].to_f, order["shippingFee"].to_f, order["packagingFee"].to_f, order["netProfit"].to_f.round(3), (order["netProfit"].to_f * affiliate.profit_percentage * 0.01).round(3)] if order['orderType'] == 'Refund'
       end
     end
-    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Walmart.xlsx", body: xlsx_package.to_stream.read, acl: 'public-read'})
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Walmart.xlsx", body: xlsx_package.to_stream.read.force_encoding('utf-8'), acl: 'public-read'})
     s3_csv_object
   end
 
@@ -172,7 +172,7 @@ class AffiliateInvoiceService
       end
     end
 
-    File.write(save_path, xlsx_package.to_stream.read)
+    File.write(save_path, xlsx_package.to_stream.read.force_encoding('utf-8'))
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}__Amazon.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end

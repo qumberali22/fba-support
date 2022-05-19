@@ -110,7 +110,7 @@ class FinancialStatsGenerator < ApplicationService
       beta_prep_fee += SellerSku.find_by(sku: f_data[:sku])&.prep_fee.to_f * (f_data[:amz_quantity] >= beta_work_orders_quantity ? beta_work_orders_quantity : f_data[:amz_quantity])
     end
     if @for_invoices
-      missing_cost_skus = financials_with_skus.where.not("cost > 0").pluck(:sku).uniq
+      missing_cost_skus = financials_with_skus.where.not("seller_skus.cost > 0").pluck(:sku).uniq
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, financials_with_skus.fulfilled_by_merchant, financials_with_skus.fulfilled_by_amazon, prep_fee, beta_prep_fee, missing_cost_skus)
     else
       aggregate_data_hash(

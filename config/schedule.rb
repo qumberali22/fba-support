@@ -34,9 +34,9 @@ when 'production'
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '7:00 am' do
-    runner "GlobalReadReportWorker.perform_async()", :environment => :production
-  end
+  # every 1.day, at: '7:00 am' do
+  #   runner "GlobalReadReportWorker.perform_async()", :environment => :production
+  # end
 
   every 1.day, at: '1:00 pm' do
     runner "SyncPoInformationInVendor.new.perform()", environment: :production
@@ -44,6 +44,10 @@ when 'production'
 
   every 1.day, at: '4:00 am' do
     runner "SyncWorkOrderSoldQuantity.new.perform()", environment: :production
+  end
+
+  every 1.day at: '08:00 am' do
+    runner 'RolloutEmailForDropShipMappingWorker.perform_async', environment: :production
   end
 
   # every 1.day, at: '1:00 pm' do
@@ -174,9 +178,9 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
-  every '0 0 5 * *' do
-    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
-  end
+  # every '0 0 5 * *' do
+  #   rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  # end
 
   every 1.day, at: '05:00 am' do
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
@@ -186,8 +190,12 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
-  every 1.day, at: '12:00 pm' do
-   runner "UserStatWorker.perform_async", :environment => :production
+  every 4.hour, at: '12:00 pm' do
+    runner "UserStatWorker.perform_async()", :environment => :production
+  end
+
+  every 1.hour do
+    runner "DashboardCalculationsForUnitsWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '11:00 am' do
@@ -210,9 +218,9 @@ when 'production'
     rake "reports:check_pending_products", :environment => :production
   end
 
-  every 1.hour do
-    rake "drop_ship:fill_sqs_queue", :environment => :production
-  end
+  # every 1.hour do
+  #   rake "drop_ship:fill_sqs_queue", :environment => :production
+  # end
 
   every 1.day, at: '11:00 pm' do
     runner "WorkOrderStatsService.new.send_emails", environment: :production
@@ -269,7 +277,7 @@ when 'staging'
   end
 
   every 1.day, at: '9:00 am' do
-    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
+    # runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
     runner "CheckValidCredentialsWorker", environment: :staging
   end
 

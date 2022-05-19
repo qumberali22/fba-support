@@ -1,4 +1,5 @@
 class Users::ConfirmationsController < Devise::ConfirmationsController
+  respond_to :json
   # GET /resource/confirmation/new
   # def new
   #   super
@@ -10,9 +11,10 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   # end
 
   # GET /resource/confirmation?confirmation_token=abcdef
-  # def show
-  #   super
-  # end
+  def show
+    super
+    sign_in(resource)
+  end
 
   # protected
 
@@ -22,12 +24,12 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   # end
 
   # The path used after confirmation.
-  def after_sign_in_path_for(resource)
-    sign_in_url = new_user_session_url
-    if request.referer == sign_in_url
-      super
-    else
-      stored_location_for(resource) || request.referer || root_path
-    end
-  end
+  # def after_confirmation_path_for(resource_name, resource)
+  #   sign_in(resource)
+  #   if signed_in?(resource_name)
+  #     render json: { jwt: JWT.encode({ jti: resource.jti }, ENV['jwt_secret_key']), success: true }
+  #   else
+  #     render json: { message: 'Sign in failed!', success: false }
+  #   end
+  # end
 end

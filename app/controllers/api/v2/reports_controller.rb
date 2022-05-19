@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Api::V2::ReportsController < ApplicationController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: [:financial_event_updation]
   before_action :authenticate_stats_api!, only: %i[sales_stats pending_pos_stats inbound_shipments_stats]
 
   def sales
@@ -37,6 +37,24 @@ class Api::V2::ReportsController < ApplicationController
     }, status: 200
   rescue => e
     render json: { success: false, error: "Unexpected Error, Please try again! #{e}" }, status: 422
+  end
+
+  def financial_event_updation
+    ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['order_id'].blank? || params['seller_sku'].blank?
+    auth_token = request.headers['Authorization']
+    begin
+      email = JSON.parse(Base64.decode64(auth_token.split('.')[1]))['email']
+      user = User.find_by(email: email)
+      ((render json: { success: false, message: 'Unauthorized! Invalid Auth Token' }, status: 401);return) if user.nil?
+      financial_event = FinancialEvent.where(user_id: user.id, amount_type: 'Principal', amazon_order_id: params['order_id'], seller_sku_id: SellerSku.find_by(sku: params['seller_sku']).id).first
+      financial_event.update(financial_event_params) if financial_event.present?
+      financial_event.update(reconcile_status: 'pending') if financial_event.present?
+      response = { message: 'Updated Successfully!', success: true, status: 200 }
+      response = { message: 'Financial Event not found', success: false, status: 422 } if financial_event.nil?
+      render json: response
+    rescue StandardError => e
+      puts e
+    end
   end
 
   def products
@@ -87,6 +105,10 @@ class Api::V2::ReportsController < ApplicationController
   end
 
   private
+
+  def financial_event_params
+    params.permit(:cost, :packaging_fee, :shipping_fee)
+  end
 
   def authenticate_stats_api!
     @user = User.find_by(id: params[:user_id])
