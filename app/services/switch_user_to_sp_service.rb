@@ -53,8 +53,7 @@ class SwitchUserToSpService < SpApiService
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
-    puts 'Refresh Token----------------------'
-    puts 'Refresh Token has been generated--------'
+    true
     # rescue => e
     #   puts e.message
   end

@@ -5,6 +5,7 @@ class Api::V2::StoresController < ActionController::API
   before_action :authenticate_user!
 
   def create
+    ((render json: { success: false, message: 'Missing parameters' }, status: 422);return) if params[:store][:auth_token].nil? || params[:store][:region].nil? || params[:store][:seller_id] || params[:store][:name] || params[:store][:authorization_code].nil?
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
     store = Store.new(store_params)
@@ -12,9 +13,9 @@ class Api::V2::StoresController < ActionController::API
     store.platform_type = 'Amazon'
     if store.present?
       if SwitchUserToSpService.new(store).refresh_token(auth_code) == true
-        render json: { store: store, message: 'Added store for Amazon', success: true }, status: 200 if store.save
+        render json: { store: store, message: 'Added store for Amazon', success: true }, status: 200
       else
-        render json: { message: "Invalid parameters", success: false }, status: 422
+        render json: { message: 'Invalid parameters', success: false }, status: 422
       end
     end
   end
@@ -31,7 +32,7 @@ class Api::V2::StoresController < ActionController::API
 
   def stores
     ((render json: { success: false, message: 'Parameters are missing' }, status: 422);return) unless params['platform_type']
-    stores = Store.where(platform_type: params['platform_type'], user_id: current_user.id)
+    stores = current_user.stores.where(platform_type: params['platform_type'], user_id: current_user.id)
     render json: { stores: stores, message: 'All stores Stores', success: true }, status: 200
   end
 
