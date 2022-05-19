@@ -1,57 +1,70 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   skip_before_action :check_mws_keys, :check_basic_plan, :check_company
-  # layout "users", only: [:new, :create]
-  layout :resolve_layout
-  # before_action :configure_sign_up_params, only: [:create]
-  # before_action :configure_account_update_params, only: [:update]
+  respond_to :json
 
   # GET /resource/sign_up
-  def new
-    # self.resource = resource_class.new(sign_up_params)
-    # store_location_for(resource, params[:redirect_to])
-    super
-  end
+  # def new
+  #   self.resource = resource_class.new(sign_up_params)
+  #   store_location_for(resource, params[:redirect_to])
+  #   super
+  # end
 
   # POST /resource
   def create
-    super
+    build_resource(sign_up_params)
+    company_name = params[:user][:company][:name]
+    company = Company.where(name: company_name).first_or_create
+    resource.company_id = company.id
     if params[:user][:referral_code].present?
       user = User.find_by(referral_code: params[:user][:referral_code])
-      current_user.update(referral_id: user.id) if user.present? && current_user.present?
+      resource.referral_id = user.id if user.present?
+    end
+    resource.save
+    yield resource if block_given?
+    if resource.persisted?
+      if resource.active_for_authentication?
+        set_flash_message! :notice, :signed_up
+        sign_up(resource_name, resource)
+      else
+        set_flash_message! :notice, :"signed_up_but_#{resource.inactive_message}"
+        expire_data_after_sign_in!
+      end
+    else
+      clean_up_passwords resource
+      set_minimum_password_length
+      return
     end
   end
 
   # GET /resource/edit
-  def edit
-    super
-  end
+  # def edit
+  #   super
+  # end
 
   # PUT /resource
   def update
+    super
 
+    # self.resource = resource_class.to_adapter.get!(send(:"current_#{resource_name}").to_key)
+    # prev_unconfirmed_email = resource.unconfirmed_email if resource.respond_to?(:unconfirmed_email)
 
-    # super
-
-    self.resource = resource_class.to_adapter.get!(send(:"current_#{resource_name}").to_key)
-    prev_unconfirmed_email = resource.unconfirmed_email if resource.respond_to?(:unconfirmed_email)
-
-    resource_updated = update_resource(resource, account_update_params)
-    yield resource if block_given?
-    if resource_updated
-      if is_flashing_format?
-        flash_key = update_needs_confirmation?(resource, prev_unconfirmed_email) ?
-          :update_needs_confirmation : :updated
-        # set_flash_message :notice, flash_key
-      end
-      bypass_sign_in resource, scope: resource_name
-      # respond_with resource, location: after_update_path_for(resource)
-    else
-      clean_up_passwords resource
-      set_minimum_password_length
-      # respond_with redirect_to: new_skynet_path,
-                  #  notice: resource.errors['current_password'][0]
-    end
-    redirect_to edit_user_registration_path
+    # resource_updated = update_resource(resource, account_update_params)
+    # yield resource if block_given?
+    # if resource_updated
+    #   if is_flashing_format?
+    #     flash_key = update_needs_confirmation?(resource, prev_unconfirmed_email) ?
+    #       :update_needs_confirmation : :updated
+    #     # set_flash_message :notice, flash_key
+    #   end
+    #   bypass_sign_in resource, scope: resource_name
+    #   # respond_with resource, location: after_update_path_for(resource)
+    # else
+    #   clean_up_passwords resource
+    #   set_minimum_password_length
+    #   # respond_with redirect_to: new_skynet_path,
+    #               #  notice: resource.errors['current_password'][0]
+    # end
+    # redirect_to edit_user_registration_path
   end
 
   # DELETE /resource
@@ -76,11 +89,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
   #   signed_in_root_path(resource)
   # end
 
-  def after_update_path_for(resource)
-    # flash[:notice] = "Account succesfully updated"
-    edit_user_registration_path
-
-  end
+  # def after_update_path_for(resource)
+  #   # flash[:notice] = "Account succesfully updated"
+  #   edit_user_registration_path
+  # end
 
   # If you have extra params to permit, append them to the sanitizer.
   # def configure_sign_up_params
@@ -95,40 +107,20 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # end
 
   # The path used after sign up.
-  def after_sign_up_path_for(resource)
-    # super(resource)
-    company_name = params[:user][:company][:name]
-
-    company = Company.where(:name => company_name).first_or_create
-    role_id = Role.find_by(name: Role::PUBLIC_USER).try(:id)
-    role_id = Role.find_by(name: "Buyer").try(:id) if role_id.nil?
-    resource.role_id = role_id
-    resource.company_id = company.id
-
-    if resource.save
-      if resource.role_id
-        case current_user.role.name
-          when Role::PUBLIC_USER
-            card_information_react_payments_path
-          when Role::WAREHOUSE_MANAGER
-            dashboard_dashboard_admin_path
-          else
-            card_information_react_payments_path
-        end
-      end
-    else
-      react_catalog_jobs_path
-    end
-
-  end
+  # def after_sign_up_path_for(resource)
+  #   # super(resource)
+  # end
 
   # The path used after sign up for inactive accounts.
-  def after_inactive_sign_up_path_for(resource)
-    super(resource)
+  # def after_inactive_sign_up_path_for(resource)
+  #   super(resource)
+  # end
+
+  # Build a devise resource passing in the session. Useful to move
+  # temporary session data to the newly created user.
+  def build_resource(hash = {})
+    self.resource = resource_class.new_with_session(hash, session)
   end
-
-  protected
-
 
   def update_resource(resource, params)
     if params[:password].blank? && params[:password_confirmation].blank?
@@ -143,28 +135,16 @@ class Users::RegistrationsController < Devise::RegistrationsController
     if resource.key_changed(params)
       CheckUserMwsValidWorker.perform_async(resource.id)
     end
-
   end
 
-
-
   private
-    def sign_up_params
-      # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
-      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :coupon_code, company_attributes: [:name])
-    end
 
+  def current_token
+    request.env['warden-jwt_auth.token']
+  end
 
-
-
-  def resolve_layout
-    case action_name
-    when 'new', 'create'
-      'contact'
-    when "edit"
-      "application"
-    else
-      "application"
-    end
+  def sign_up_params
+    # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
+    params.require(:user).permit(:first_name, :last_name, :phone_number, :email, :password, :password_confirmation, :jti, :coupon_code, company_attributes: [:name])
   end
 end

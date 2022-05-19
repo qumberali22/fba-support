@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from "lodash";
-import { ORDER_ITEM_STATES } from '../../constants/aoStatus';
+import { ORDER_ITEM_STATES, SERVICES_IDS } from '../../constants/aoStatus';
 export const getOrders = () => (dispatch, getState) => {
   const { currentUser: { authToken }, orders: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_ORDERS_REQUEST' })
@@ -335,7 +335,15 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   const { currentUser: { authToken, id } } = getState();
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
   const { postalCode: warehousePostalCode } = data?.order?.warehouse;
-  const { postalCode: sourcePostalCode } = data?.order?.sourceOrderAddress;
+  const {
+    postalCode: toPostalCode,
+    address1: toAddress1,
+    address2: toAddress2,
+    city: toCity,
+    name: toName,
+    phone: toPhoneNo,
+    state: toState
+  } = data?.order?.sourceOrderAddress;
   const { item_height, item_length, item_weight, item_width, weight_unit } = data;
   const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
   const reqData = {
@@ -346,7 +354,13 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
       height: item_height * 25.4
     },
     fromPostalCode: warehousePostalCode,
-    toPostalCode: sourcePostalCode
+    toPostalCode,
+    toName,
+    toAddress1,
+    toAddress2,
+    toCity,
+    toState,
+    toPhoneNo
   };
   axios({
     method: 'POST',
@@ -401,7 +415,7 @@ export const clearShippingRates = () => (dispatch) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id: orderItemId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit, sku, marketplaceSource } = reqData;
+  const { id: orderItemId, orderItems, carrier, serviceType, shippingPartner, selectedDate, item_height, item_length, item_weight, item_width, weight_unit, sku, marketplaceSource } = reqData;
   const { id, marketplaceOrderId } = reqData?.order;
   const skus = [sku]
   const orderItemIds = [orderItemId]
@@ -434,7 +448,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
+  if (shippingPartner === 'shipstation' && ['fedex', 'ups', 'stamps_com', 'ups_walleted'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -442,6 +456,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
+      shippingPartner,
       packageCode: 'package',
       confirmation: 'delivery',
       shipDate: selectedDate,
@@ -486,13 +501,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else if (carrier === 'usps') {
+  } else if (shippingPartner === 'essentialhub' && ['fed_ex', 'usps'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
       marketplaceSource,
       carrierCode: carrier,
+      shippingPartner,
       shipment: {
         to_location: {
           first_name: sourceName,
@@ -525,7 +541,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
             package_type: 'parcel'
           }
         ],
-        service_id: serviceType === 'usps_priority' ? 158 : 157,
+        service_id: SERVICES_IDS[serviceType],
         ship_date: selectedDate,
         label_size: '4x6',
         label_format: 'pdf'

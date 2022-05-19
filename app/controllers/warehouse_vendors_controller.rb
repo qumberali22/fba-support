@@ -1,8 +1,8 @@
 class WarehouseVendorsController < ApplicationController
-  before_action :authenticate_user!
-  before_action :set_warehouse_vendor, only: [:show, :edit, :update, :destroy]
-  before_action :authenticate_admin, only: [:index]
-
+  # before_action :set_warehouse_vendor, only: [:show, :edit, :update, :destroy]
+  # before_action :authenticate_admin, only: [:index]
+  include DeviseAuthHelper
+  before_action :jwt_authentication_using_jwd_token!
   # GET /warehouse_vendors
   # GET /warehouse_vendors.json
   def index

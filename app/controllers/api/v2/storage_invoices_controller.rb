@@ -2,8 +2,6 @@ class Api::V2::StorageInvoicesController < ActionController::API
   include UsersHelper
   before_action :authenticate_user!
   before_action :generate_query, only: [:index, :user_invoices]
-  impersonates :user
-
   def index
     @storage_invoices = StorageInvoice.where(warehouse_id: current_user.id).where(@query).order("created_at desc")
 

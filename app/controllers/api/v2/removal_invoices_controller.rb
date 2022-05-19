@@ -1,8 +1,6 @@
 class Api::V2::RemovalInvoicesController < ActionController::API
   include UsersHelper
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     @removal_invoices = RemovalInvoice.all
     filter_records

@@ -1,13 +1,12 @@
 <div class="row">
-  <div class="col-lg-6">
-    <%= form_for @user do |f| %>
+<div class="col-lg-6">
+  <%= form_for @user do |f| %>
     <!-- START panel-->
     <div class="panel panel-default">
       <div class="panel-heading">
         <div class="panel-title">Edit Profile</div>
       </div>
       <div class="panel-body">
-
         <div class="form-group has-feedback">
           <%= f.label :first_name %><br />
           <%= f.text_field :first_name, :class => 'form-control', autofocus: true %>
@@ -38,6 +37,7 @@
           <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
         </div>
         <%= hidden_field_tag(:page, "profile") %>
+        <%= hidden_field_tag(:token, @token) %>
         <div class="actions">
           <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
         </div>
@@ -67,6 +67,7 @@
             <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
           </div>
           <%= hidden_field_tag(:page, "profile") %>
+          <%= hidden_field_tag(:token, @token) %>
           <div class="actions">
             <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
           </div>
@@ -89,6 +90,7 @@
               <%= f.label :walmart_secret_key %><br />
               <%= f.text_field :walmart_secret_key, class: 'form-control', autocomplete: "off", value: current_user.walmart_secret_key %>
             </div>
+            <%= hidden_field_tag(:token, @token) %>
             <div class="actions">
               <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
             </div>
@@ -113,6 +115,7 @@
                 <%= f.label "Informed Marketplace Key" %><br />
                 <%= f.text_field :informed_marketplace_key, class: 'form-control', placeholder: current_user.informed_api_key_flag ? "" : "Please Enable the button first." , value: current_user.informed_marketplace_key, disabled: !(current_user.informed_api_key_flag), required: true %>
               </div>
+              <%= hidden_field_tag(:token, @token) %>
               <div class="actions">
                 <%= f.submit "Update" ,class: 'btn btn-lg btn-primary', id: "btn_walmart_informed_service"%>
               </div>
@@ -125,10 +128,10 @@
           
             <div class="actions row">
               <div class="col-sm-1">
-                <%= link_to "Enable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'true'), class: 'btn btn-lg btn-primary', method: :post %>
+                <%= link_to "Enable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'true', token: @token), class: 'btn btn-lg btn-primary', method: :post %>
               </div>
               <div class="col-sm-1 col-sm-push-5">
-              <%= link_to "Disable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'false'), class: 'btn btn-lg btn-danger', method: :post %>
+              <%= link_to "Disable Vacation Mode For All users", walmart_active_accounts_api_v2_users_path(status: 'false', token: @token), class: 'btn btn-lg btn-danger', method: :post %>
               </div>
             </div>
         <% end %>
@@ -145,7 +148,7 @@
             <br>
             <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
           <% else %>
-            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path, class: "btn btn-success btn-sm" %></span>
+            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path(token: @token), class: "btn btn-success btn-sm" %></span>
           <% end %>
         </div>
       </div>
@@ -166,10 +169,10 @@
           <div class="col-md-3">
             <%= label_tag :additional_cost, "Additional Cost", style: "margin-top: 7px;" %>
           </div>
-
           <div class="col-md-3">
             <%= text_field_tag :additional_cost, current_user.additional_cost, class: "form-control" %>
           </div>
+          <%= hidden_field_tag(:token, @token) %>
           <%= submit_tag "Get BQool File", class: "btn btn-sm btn-success" %>
         <% end %>
       </div>
@@ -180,7 +183,6 @@
         <div class="clear40"></div>
       <% end %>
     </div>
-
   </div>
   <div class="fixed-height">
     <div class="overflow-content">

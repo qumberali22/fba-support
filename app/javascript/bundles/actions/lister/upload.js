@@ -228,14 +228,14 @@ export const getReasonSuggestions = () => (dispatch) => {
   })
 }
 
-export const getListingReport = ({ client_id }) => (dispatch) => {
+export const getListingReport = ({ userId }) => (dispatch) => {
   dispatch({ type: 'GET_LISTING_REPORT_REQUEST' })
 
   return axios({
     method: 'POST',
     url: `${process.env.LISTER_BASE_URL}/api/report_process/fetch_listings_report`,
     data: {
-      client_id
+      sales_support_user_id: userId
     }
   }).then(({ data }) => {
 
@@ -358,10 +358,7 @@ export const dropShippingVerificationHandler = ({ matching_ids_arr, actionValue,
 
 
 export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
-  const { height, dimenstion_unit, length, weight, weight_unit, width } = dimensions || {};
-
   dispatch({ type: 'EDIT_DIMENSIONS_REQUEST' })
-
 
   return axios({
     method: 'POST',
@@ -370,17 +367,7 @@ export const dimensionsHandler = ({ dimensions, sku, email }) => (dispatch) => {
       sku,
       email,
       marketplace: "Walmart",
-      dimensions: {
-        item_length: length,
-        length_unit: dimenstion_unit,
-        item_width: width,
-        width_unit: dimenstion_unit,
-        item_height: height,
-        height_unit: dimenstion_unit,
-        item_weight: weight,
-        weight_unit
-      }
-
+      dimensions
     }
   }).then(({ data }) => {
     return dispatch({ type: 'EDIT_DIMENSIONS_SUCCESS' })
@@ -575,5 +562,28 @@ export const fetchAndUpdateAccountManualRefreshingStatus = ({ enable_manual_refr
     }
 
     dispatch({ type: 'FETCH_ACCOUNT_MANUAL_REFRESHING_STATUS_FAILED' })
+  })
+}
+
+export const updateSupplierSettings = (data) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_REQUEST' })
+  return axios({
+    method: 'POST',
+    url: `${process.env.LISTER_BASE_URL}/api/supplier/update_supplier_settings`,
+    data
+  }).then(({ data }) => {
+    notification.success({
+      message: 'UPDATE SUPPLIER LISTING',
+      description: data.message || 'Successfully Updated Supplier Listing',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_SUCCESSFULL', payload: { sucess: true } })
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE SUPPLIER LISTING',
+      description: error.message || 'Updating Supplier Listing Failed',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_SUPPLIER_SETTINGS_FAILED', payload: { sucess: false } })
   })
 }

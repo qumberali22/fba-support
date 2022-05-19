@@ -1,5 +1,7 @@
-class DashboardCalculationsForUnitsService
+# frozen_string_literal: true
 
+# Service to calculate daily stats of all users
+class DashboardCalculationsForUnitsService
   def initialize(user_id = nil, date = nil)
     @users = user_id.nil? ? User.where.not(role_id: 5).uniq : User.where(id: user_id)
     @date = date.nil? ? Date.today : date
@@ -9,150 +11,112 @@ class DashboardCalculationsForUnitsService
     @users.each do |user|
       arriving_units_and_shipment(user)
       received_units_and_shipment(user)
-      shipped_units_and_shipments(user)
+      shipped_units_and_shipment(user)
       in_progress_units_and_shipment(user)
+      dashboard_summary_for_current_user(user)
     end
-    calulate_units_and_shipments_for_affiliates
+  end
+
+  def calculate_arrived_shipment_unit(pending_po_indices, company_address_id)
+    { arriving_shipment: pending_po_indices.count,
+      arriving_unit: pending_po_indices.sum(&:checked_in_units),
+      arriving_cost: pending_po_indices.sum(&:checked_in_units_cost).to_f, warehouse_id: company_address_id }
   end
 
   def arriving_units_and_shipment(user)
-    checked_in_units = 0
-    arriving_shipments = 0
-    pending_po_indices = PendingPoIndex.where("Date(received_at) = ?", @date).joins(:vendor).where(vendors: {user_id: user.id})
-    pending_po_indices.each do |pending_po_index|
-      checked_in_units += pending_po_index.checked_in_units
-      arriving_shipments += 1
+    pending_po_indices = PendingPoIndex.where('Date(received_at) = ?', @date).joins(:vendor)
+                                       .where(vendors: { user_id: user.id }).uniq
+    company_address_ids = pending_po_indices.group(:company_address_id).count.keys
+    company_address_ids.each do |company_address_id|
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
+      dashboard.update(calculate_arrived_shipment_unit(pending_po_indices.select{|pending_po_index| pending_po_index.company_address_id == company_address_id}, company_address_id))
     end
-    dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
-    dashboard.update(arriving_shipment: arriving_shipments, arriving_unit: checked_in_units)  
-    if user.role_id == 3
-      checked_in_units = 0
-      arriving_shipments = 0
-      if user.is_owner_warehouse
-        pending_po_indices = PendingPoIndex.where("Date(received_at) = ?", @date).where(company_address_id: user.is_owner_warehouse.id).joins(:vendor).where.not(vendors: {user_id: user.id})
-        pending_po_indices.each do |pending_po_index|
-          checked_in_units += pending_po_index.checked_in_units
-          arriving_shipments += 1 
-        end
-        dashboard.update(arriving_shipment: dashboard.arriving_shipment + arriving_shipments, arriving_unit: dashboard.arriving_unit + checked_in_units)
-      end
-    end
+  end
+
+  def calculate_recieved_shipment_unit(outbound_shipments, company_address_id)
+    { recieved_shipment: outbound_shipments.pluck(:shipment_id).uniq.select(&:present?).count,
+      recieved_unit: outbound_shipments.sum(&:received_quantity_in_units),
+      received_cost: outbound_shipments.sum(&:received_cost_in_units).to_f, warehouse_id: company_address_id }
   end
 
   def received_units_and_shipment(user)
-    recieved_units = 0
-    recieved_shipments = 0
-    outbound_shipments = OutboundShipment.where("Date(outbound_shipments.created_at) = ?", @date).joins(workable_pending_po: {pending_po_index: :vendor} ).where(vendors: {user_id: user.id})
-    outbound_shipments.each do |work_order|
-      recieved_units += (work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty) * work_order.ppo_bundle_quantity 
-      recieved_shipments += 1
-    end
-    dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
-    dashboard.update(recieved_shipment: recieved_shipments, recieved_unit: recieved_units)
-    if user.role_id == 3
-      recieved_units = 0
-      recieved_shipments = 0
-      if user.is_owner_warehouse
-        outbound_shipments = OutboundShipment.where("Date(outbound_shipments.created_at) = ?", @date).where(receiver_id: user.workers.ids << user.id).joins(workable_pending_po: {pending_po_index: :vendor} ).where.not(vendors: {user_id: user.id})
-        outbound_shipments.each do |outbound_shipment|
-          recieved_units += (outbound_shipment.loose_box ? outbound_shipment.working_quantity : outbound_shipment.box_qty * outbound_shipment.case_qty) * outbound_shipment.ppo_bundle_quantity
-          recieved_shipments += 1
-        end
-        dashboard.update(recieved_shipment: dashboard.recieved_shipment + recieved_shipments, recieved_unit: dashboard.recieved_unit + recieved_units)
-      end
+    outbound_shipments = OutboundShipment.where('Date(outbound_shipments.created_at) = ?', @date)
+                                         .joins(workable_pending_po: { pending_po_index: :vendor }).where(vendors: { user_id: user.id })
+    outbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
+      dashboard.update(calculate_recieved_shipment_unit(outbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
   end
 
+  def calculate_shipped_shipment_unit(inbound_shipments, company_address_id)
+    units_and_cost_hash = inbound_shipments.map{ |inbound_shipment| { units: inbound_shipment.outbound_shipments.sum(&:received_quantity_in_units),
+                                                                      cost: inbound_shipment.outbound_shipments.sum(&:received_cost_in_units) }}
+    { shipped_shipment: inbound_shipments.count,
+      shipped_unit: units_and_cost_hash.sum{|units| units[:units]},
+      shipped_cost: units_and_cost_hash.sum{|units| units[:cost]}.to_f, warehouse_id: company_address_id }
+  end
 
-
-
-  def shipped_units_and_shipments(user)
-    shipped_units = 0
-    shipped_shipments = 0
-    inbound_shipments = user.inbound_shipments.where("Date(updated_at) = ?", @date)
-    inbound_shipments.each do |shipment|
-        shipment.inbound_shipment_items.each do |shipment_item|
-          shipped_units += (shipment_item.quantity_shipped  * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
-        end
-        shipped_shipments += 1
+  def shipped_units_and_shipment(user)
+    inbound_shipments = user.inbound_shipments.where('Date(shipped_at) = ?', @date).joins(outbound_shipments: { workable_pending_po: :pending_po_index }).uniq
+    inbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
+      dashboard.update(calculate_shipped_shipment_unit(inbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
-    dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
-    dashboard.update(shipped_shipment: shipped_shipments, shipped_unit: shipped_units)
-    if user.role_id == 3
-      shipped_units = 0
-      shipped_shipments = 0
-      if user.is_owner_warehouse
-        inbound_shipments = InboundShipment.where("Date(updated_at) = ?", @date).where(generated_by_id: user.workers.ids << user.id).where.not(user_id: user.id)
-        inbound_shipments.each do |shipment|
-          next if shipment.shipment_locations.count > 0
-          shipment.inbound_shipment_items.each do |shipment_item|
-            shipped_units += (shipment_item.quantity_shipped  * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
-          end
-          shipped_shipments += 1
-        end
-        dashboard.update(shipped_shipment: dashboard.shipped_shipment + shipped_shipments, shipped_unit: dashboard.shipped_unit + shipped_units)
-      end
-    end
+  end
+
+  def calculate_inprogress_shipment_unit(outbound_shipments, company_address_id)
+    { in_progress_shipment: outbound_shipments.pluck(:shipment_id).uniq.select(&:present?).count.to_i,
+      in_progress_unit: outbound_shipments.sum(&:received_quantity_in_units).to_i,
+      in_progress_cost: outbound_shipments.sum(&:received_cost_in_units).to_f, warehouse_id: company_address_id }
   end
 
   def in_progress_units_and_shipment(user)
-    in_progress_units = 0
-    in_progress_shipments = 0
-    inbound_shipments = user.inbound_shipments.where(shipment_status: "WORKING")
-    inbound_shipments.each do |shipment|
-      shipment.inbound_shipment_items.each do |shipment_item|
-        in_progress_units += (shipment_item.quantity_shipped * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
-      end
-      in_progress_shipments += 1
-    end
-    dashboard = Dashboard.where(dashboard_date: @date, user_id: user.id).first_or_create!
-    dashboard.update(in_progress_shipment: in_progress_shipments, in_progress_unit: in_progress_units)
-    return unless user.role_id == 3
-
-    in_progress_units = 0
-    in_progress_shipments = 0
-    if user.is_owner_warehouse
-      inbound_shipments = InboundShipment.where(generated_by_id: user.workers.ids << user.id, shipment_status: "WORKING").where.not(user_id: user.id)
-      units = 0
-      inbound_shipments.each do |shipment|
-        shipment.inbound_shipment_items.each do |shipment_item|
-          in_progress_units = (shipment_item.quantity_shipped * (shipment.outbound_shipments.blank? ? 1 : shipment.outbound_shipments.last.ppo_bundle_quantity))
-        end
-        in_progress_shipments += 1
-      end
-      dashboard.update(in_progress_shipment: dashboard.in_progress_shipment + in_progress_shipments, in_progress_unit: dashboard.in_progress_unit + in_progress_units)
+    outbound_shipments_ids = OutboundShipment.with_working_shipments.where(inbound_shipments: { user_id: user.id })
+                                             .joins(workable_pending_po: { pending_po_index: :vendor }).pluck(:id) +
+                             OutboundShipment.where(shipment_id: nil).joins(workable_pending_po: { pending_po_index: :vendor })
+                                             .where(vendors: { user_id: user.id }).pluck(:id)
+    outbound_shipments = OutboundShipment.where(id: outbound_shipments_ids).joins(workable_pending_po: :pending_po_index)
+    outbound_shipments.group(:company_address_id).count.keys.each do |company_address_id|
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
+      dashboard.update(calculate_inprogress_shipment_unit(outbound_shipments.where(pending_po_indices: { company_address_id: company_address_id }), company_address_id))
     end
   end
 
-  def calulate_units_and_shipments_for_affiliates
-    affiliate_users = @users.where(is_affiliate_manager: true)
-    affiliate_users.each do |affiliate_user|
-      calculation_for_affiliates(affiliate_user)
-    end
+  def units_of_status(pos_by_status, status)
+    pos = pos_by_status.select { |stat| stat.pending_status == status }
+    return 0 if pos.nil?
+
+    [pos.sum(&:checked_in_units), pos.sum(&:checked_in_units_cost).to_f]
   end
 
-  def calculation_for_affiliates(user)
-    arriving_shipments = 0
-    arriving_units = 0
-    recieved_shipments = 0
-    recieved_units = 0
-    shipped_shipments = 0
-    shipped_units = 0
-    in_progress_shipments = 0
-    in_progress_units = 0
-    user_ids = user.affiliates.pluck(:id) - [user.id]
-    affiliate_manager_dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id)
-    user_ids.each do |user_id|
-      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user_id)
-      arriving_shipments += dashboard.arriving_shipment
-      arriving_units += dashboard.arriving_unit
-      recieved_shipments += dashboard.recieved_shipment
-      recieved_units += dashboard.recieved_unit
-      shipped_shipments += dashboard.shipped_shipment
-      shipped_units += dashboard.shipped_unit
-      in_progress_shipments += dashboard.in_progress_shipment
-      in_progress_units += dashboard.in_progress_unit
+  def dashboard_summary_for_current_user(user)
+    pending_po_indices = PendingPoIndex.joins(:vendor).where(vendors: { user_id: user.id }).includes(:pending_pos)
+    pending_po_indices.group(:company_address_id).count.keys.each do |company_address_id|
+      dashboard = Dashboard.find_by(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id)
+      dashboard = Dashboard.create(dashboard_date: @date, user_id: user.id, warehouse_id: company_address_id) if dashboard.nil?
+      pending_po_indices_with_company_address_id = pending_po_indices.where(company_address_id: company_address_id)
+      ordered_units, ordered_costs = units_of_status(pending_po_indices_with_company_address_id, 'Order Pending Shipment with Vendor')
+      paid_ordered_units, paid_ordered_cost = units_of_status(pending_po_indices_with_company_address_id, 'Order Paid (Waiting on shipment/invoice)')
+      to_3pl_units, to_3pl_costs = units_of_status(pending_po_indices_with_company_address_id, 'Order Shipped by Vendor(Invoice Retrieved)')
+      at_3pl_arrived = pending_po_indices_with_company_address_id.sum(&:checked_in_units) - pending_po_indices_with_company_address_id.sum(&:received_units)
+      at_3pl_arrived_costs = pending_po_indices_with_company_address_id.sum(&:checked_in_units_cost).to_f - pending_po_indices_with_company_address_id.sum(&:received_units_cost)
+      at_3pl_arrived_costs = 0 if at_3pl_arrived_costs.negative? && at_3pl_arrived.zero?
+      at_transit_to_3pl = dashboard&.in_progress_unit || 0
+      at_transit_to_3pl_costs = dashboard&.in_progress_cost || 0
+      at_3pl_shipped = OutboundShipment.joins(workable_pending_po: :pending_po_index).with_shipment.where(inbound_shipments: { user_id: user.id })
+                                       .where(pending_po_indices: { company_address_id: company_address_id }).sum(&:workable_quantity_in_units)
+      at_3pl_shipped_costs = OutboundShipment.joins(workable_pending_po: :pending_po_index).with_shipment.where(inbound_shipments: { user_id: user.id })
+                                             .where(pending_po_indices: { company_address_id: company_address_id }).sum(&:received_cost_in_units)
+
+      dashboard.update(at_vendor: ordered_units + paid_ordered_units, in_transit_to_3pl: to_3pl_units,
+                       at_3pl_arrived: at_3pl_arrived, at_3pl_working: at_transit_to_3pl, shipped_summary: at_3pl_shipped,
+                       at_vendor_cost: ordered_costs + paid_ordered_cost, in_transit_to_3pl_cost: to_3pl_costs,
+                       at_3pl_arrived_cost: at_3pl_arrived_costs, at_3pl_working_cost: at_transit_to_3pl_costs,
+                       shipped_summary_cost: at_3pl_shipped_costs)
     end
-    affiliate_manager_dashboard.update(arriving_shipment: arriving_shipments, arriving_unit: arriving_units, recieved_shipment: recieved_shipments, recieved_unit: recieved_units, shipped_shipment: shipped_shipments, shipped_unit: shipped_units, in_progress_shipment: in_progress_shipments, in_progress_unit: in_progress_units)
   end
 end

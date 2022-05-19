@@ -1,8 +1,6 @@
 class Api::V2::QbSubscriptionsController < ActionController::API
   include ::ChargesHelper
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     render json: {active_subscription: current_user.qb_subscription.as_json, cancelled_subscription: current_user.cancelled_qb_subscription.as_json, message: "Fetched Successfully!"}, status: 200
   end

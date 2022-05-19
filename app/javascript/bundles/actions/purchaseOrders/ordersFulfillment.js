@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
+import { SERVICES_IDS } from '../../constants/aoStatus';
 
 export const getOrders = () => (dispatch, getState) => {
   const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
@@ -106,7 +107,7 @@ export const markMissing = (reqData) => (dispatch, getState) => {
 export const generateLabel = (reqData) => (dispatch, getState) => {
   const { currentUser: { authToken }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'GENERATING_LABEL_REQUEST' });
-  const { id, marketplaceOrderId, orderItems, carrier, serviceType, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
+  const { id, marketplaceOrderId, orderItems, carrier, serviceType, shippingPartner, selectedDate, item_height, item_length, item_weight, item_width, weight_unit } = reqData;
   const skus = orderItems.map((item) => item.sku )
   const orderItemIds = orderItems.map((item) => item.id )
   const marketplaceSource = orderItems[0]?.marketplaceSource;
@@ -139,7 +140,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
     sourceName = sourceName.substr(0,59);
   }
   let requestData = {};
-  if (carrier === 'fedex' || carrier === 'ups' || carrier === 'stamps_com' || carrier === 'ups_walleted') {
+  if (shippingPartner === 'shipstation' && ['fedex', 'ups', 'stamps_com', 'ups_walleted'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
@@ -147,6 +148,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       marketplaceSource,
       carrierCode: carrier,
       serviceCode: serviceType,
+      shippingPartner,
       packageCode: 'package',
       confirmation: 'delivery',
       shipDate: selectedDate,
@@ -191,13 +193,14 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
       advancedOptions: null,
       testLabel: false
     };
-  } else if (carrier === 'usps') {
+  } else if (shippingPartner === 'essentialhub' && ['fed_ex', 'usps'].includes(carrier)) {
     requestData = {
       orderId: marketplaceOrderId,
       sellerSkus: skus,
       orderItemsIds: orderItemIds,
       marketplaceSource,
       carrierCode: carrier,
+      shippingPartner,
       shipment: {
         to_location: {
           first_name: sourceName,
@@ -230,7 +233,7 @@ export const generateLabel = (reqData) => (dispatch, getState) => {
             package_type: 'parcel'
           }
         ],
-        service_id: serviceType === 'usps_priority' ? 158 : 157,
+        service_id: SERVICES_IDS[serviceType],
         ship_date: selectedDate,
         label_size: '4x6',
         label_format: 'pdf'
@@ -382,7 +385,15 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
   const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
   dispatch({ type: 'FETCHING_SHIPPING_RATE_REQUEST' });
   const { postalCode: warehousePostalCode } = data.warehouse;
-  const { postalCode: sourcePostalCode } = data.sourceOrderAddress;
+  const {
+    postalCode: toPostalCode,
+    address1: toAddress1,
+    address2: toAddress2,
+    city: toCity,
+    name: toName,
+    phone: toPhoneNo,
+    state: toState
+  } = data.sourceOrderAddress;
   const { item_height, item_length, item_weight, item_width, weight_unit } = data;
   const weight = weight_unit === 'oz' ? item_weight * 28.3495 : item_weight * 453.592;
   const reqData = {
@@ -393,7 +404,13 @@ export const fetchShippingRates = (data) => (dispatch, getState) => {
       height: item_height * 25.4
     },
     fromPostalCode: warehousePostalCode,
-    toPostalCode: sourcePostalCode
+    toPostalCode,
+    toName,
+    toAddress1,
+    toAddress2,
+    toCity,
+    toState,
+    toPhoneNo
   };
   axios({
     method: 'POST',
@@ -492,6 +509,62 @@ export const updateOrderItem = (reqData) => (dispatch, getState) => {
     const { data } = response || {};
     const { message } = data || {};
     dispatch({ type: 'UPDATING_ORDER_ITEM_FAILED' });
+    return { error };
+  });
+};
+
+export const markStranded = (reqData) => (dispatch, getState) => {
+  const { currentUser: { authToken } } = getState();
+  dispatch({ type: 'MARKING_ORDERS_STRANDED_REQUEST' });
+  return axios({
+    method: 'POST',
+    data: reqData,
+    url: `${process.env.AO_API_URL}/order/mark-stranded`,
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    if (data) {
+      const { success } = data;
+      notification.success({
+        message: 'Stranding Order',
+        description: 'Successfully Stranded Order',
+        top: 65
+      });
+      return dispatch({ type: 'MARKING_ORDERS_STRANDED_SUCCESS', payload: success });
+    }
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    const { message, success} = data || {};
+    notification.error({
+      message: 'Stranding Order',
+      description: message || 'Mark Order as Stranded Failed',
+      top: 65
+    });
+    return dispatch({ type: 'MARKING_ORDERS_STRANDED_FAILED', payload: false });
+  });
+};
+
+export const getStrandedOrders = () => (dispatch, getState) => {
+  const { currentUser: { authToken, id }, ordersFulfillment: { pagination, filters } } = getState();
+  dispatch({ type: 'FETCHING_STRANDED_ORDERS_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `${process.env.AO_API_URL}/order/get-stranded-Orders`,
+    params: { filters: JSON.stringify(filters || []) },
+    headers: {
+      'Authorization': `Bearer ${authToken}`
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'FETCHING_STRANDED_ORDERS_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'FETCHING STRANDED ORDERS FAILED',
+      description: error.message || 'Fetching Orders Fulfillment Failed',
+      top: 65
+    });
+    dispatch({ type: 'FETCHING_STRANDED_ORDERS_FAILED' });
     return { error };
   });
 };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Input, Space } from 'antd';
-import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification } from 'antd';
+import { Button, Select, message, Icon, Col, Row, Spin, Pagination, Tooltip, Modal, DatePicker, Tabs, Switch, Typography, notification, Form, Divider } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 import _ from 'lodash';
@@ -8,7 +8,9 @@ import LabelIcon from '@material-ui/icons/Label';
 import CallMissed from '@material-ui/icons/CallMissed';
 import CheckIcon from '@material-ui/icons/Check';
 import LabelProcessingForm from './LabelProcessingForm';
+import StrandedOrderForm from './StrandedOrderForm';
 import OrderItemsGrid from './OrderItems';
+import StrandedOrdersGrid from './StrandedOrdersGrid';
 import { CARRIERS } from '../../constants/aoStatus';
 
 const { Text } = Typography;
@@ -27,7 +29,9 @@ class OrdersGrid extends React.Component {
     isOrderItemsDrawerVisible: false,
     selectedOrder: null,
     activeSource: 'All',
-    cancelledOrderSwitch: false
+    cancelledOrderSwitch: false,
+    isStrandedModalVisible: false,
+    isStrandedOrdersDrawerVisible: false
   }
   componentDidMount() {
     const { getOrders, resetFilters, addToFilters } = this.props || {};
@@ -194,13 +198,29 @@ class OrdersGrid extends React.Component {
         if (!success) {
           getOrders();
         } else {
-          const { orderItems } = data;
+          const { orderItems, marketplaceOrderId } = data;
           const { actualShippingFee } = payload;
           const count = orderItems.length;
           const perItemRate = actualShippingFee / count;
           for (let i = 0; i < count; i += 1) {
-            const { id } = orderItems[i];
-            updateOrderItem({id, actualShippingFee: perItemRate, isSynced: false})
+            const { id, sku, marketplaceSource, packagingFee } = orderItems[i];
+            let orderItemToBeUpdated = {
+              id,
+              actualShippingFee: perItemRate,
+              isSynced: false,
+            }
+            if (marketplaceSource === 'amazon') {
+              orderItemToBeUpdated = {
+                ...orderItemToBeUpdated,
+                financialReportData: {
+                  order_id: marketplaceOrderId,
+                  seller_sku: sku,
+                  shipping_fee: perItemRate || 0,
+                  packaging_fee: packagingFee || 0
+                }
+              }
+            }
+            updateOrderItem(orderItemToBeUpdated);
           }
           updateOrder(payload).then(({ payload: success }) => {
             if (success) {
@@ -647,15 +667,32 @@ class OrdersGrid extends React.Component {
     getOrders();
   };
 
+  closeStrandedModal = () => {
+    this.setState({isStrandedModalVisible: false});
+  }
+
+  closeStrandedOrdersDrawer = () => {
+    const { resetFilters } = this.props;
+    resetFilters();
+    this.setState({isStrandedOrdersDrawerVisible: false});
+  }
+
+  openStrandedOrdersDrawer = () => {
+    const { resetFilters } = this.props;
+    this.searchInput.setState({value: ''})
+    this.resetFilters();
+    this.setState({isStrandedOrdersDrawerVisible: true});
+  }
+
   render() {
-    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem  } = this.props;
-    const { shippingRates, ratesLoading, fetching, dimensions } = this.props.ordersFulfillment;
-    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch, isBeerModalVisible } = this.state;
+    const { getOrders, fetchShippingRates, fetchDimensions, updateDimensions, updateOrderItem, markStranded, currentUser, getStrandedOrders } = this.props;
+    const { shippingRates, ratesLoading, fetching, dimensions, strandedOrders } = this.props.ordersFulfillment;
+    const { activeFulfillment, isLabelModalVisible, isOrderItemsDrawerVisible, selectedOrder, activeSource, cancelledOrderSwitch, isStrandedModalVisible, isStrandedOrdersDrawerVisible } = this.state;
 
     return (
       <div id='main-div-orders-fulfillment-upload' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div className="ag-theme-balham" style={{ height: '50px', padding: '10px', display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Row>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <Input
               suffix={
                 <Tooltip title="Purchase Order Id / Customer Order Id / Source Order Id / Sale Support Id / Customer Name">
@@ -669,7 +706,7 @@ class OrdersGrid extends React.Component {
                 this.searchFulfillments(e);
               }}
               placeholder="Search Order"
-              style={{ width: 200, marginLeft: 5 }}
+              style={{ width: 200 }}
             />
             <div style={{display: 'flex', alignItems: 'center', marginLeft: '15px'}}>
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Download Return Label Orders</Text>
@@ -677,7 +714,7 @@ class OrdersGrid extends React.Component {
             </div>
             <Select
               
-              style={{ width: 200, marginLeft: 5 }}
+              style={{ width: 200, marginLeft: 15 }}
               defaultValue="All"
               value={activeSource}
               onChange={(value) => this.handleSourceChange(value)}
@@ -690,7 +727,16 @@ class OrdersGrid extends React.Component {
               <Text key='1' style={{ marginRight: 20, fontWeight: '800', fontSize: '15px' }}>Due Today</Text>
               <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleMissingOrders} />
             </div> */}
-          </Row>
+            <Button
+              style={{ marginLeft: 15 }}
+              onClick={() => this.setState({isStrandedModalVisible: true})}
+            >
+              Mark Stranded
+            </Button>
+          </div>
+          <Button onClick={() => {this.openStrandedOrdersDrawer()}} >
+            Show Stranded Orders
+          </Button>
         </div>
         {
           this.ordersGrid()
@@ -715,6 +761,26 @@ class OrdersGrid extends React.Component {
           selectedOrder= {selectedOrder}
           closeOrderItemsDrawer={this.closeOrderItemsDrawer}
         />
+        {
+          isStrandedModalVisible ?
+            <StrandedOrderForm
+              isStrandedModalVisible={isStrandedModalVisible}
+              closeStrandedModal={this.closeStrandedModal}
+              markStranded={markStranded}
+              currentUser={currentUser}
+            />
+          : <></>
+        }
+        {
+          isStrandedOrdersDrawerVisible ?
+            <StrandedOrdersGrid
+              {...this.props}
+              isStrandedOrdersDrawerVisible={isStrandedOrdersDrawerVisible}
+              closeStrandedOrdersDrawer={this.closeStrandedOrdersDrawer}
+              strandedOrders={strandedOrders}
+            />
+          : <></>
+        }
       </div>
     );
   }

@@ -75,7 +75,7 @@ class WorkOrderStatsService
         end
       end
 
-      UserMailer.warehouse_wise_receiving_or_missing_products(user, wos, xlsx_package.to_stream.read).deliver_now
+      UserMailer.warehouse_wise_receiving_or_missing_products(user, wos, xlsx_package.to_stream.read.force_encoding('utf-8')).deliver_now
     end
   end
 

@@ -8,8 +8,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin, :update]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
-  impersonates :user
-
   def get_records
     @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
 

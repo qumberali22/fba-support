@@ -4,8 +4,6 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
   before_action :set_vendor, only: [:relist, :add_to_po]
-  impersonates :user
-
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash])

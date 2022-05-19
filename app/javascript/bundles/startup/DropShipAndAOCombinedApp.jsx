@@ -46,9 +46,9 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   componentDidMount() {
-    const { authToken, mws_key_valid } = this.props?.currentUser || {};
+    const { authToken, refresh_token, walmart_consumer_key } = this.props?.currentUser || {};
     const { currentComponent } = this.state;
-    if (mws_key_valid && currentTab === 'Amazon') {
+    if (refresh_token && authToken && currentTab === 'Amazon') {
       if (currentComponent !== 'Amazon') {
         currentTab = 'Amazon'
         this.setState({ currentComponent: 'Amazon' })
@@ -56,17 +56,21 @@ class DropShipAndAOCombinedApp extends Component {
       this.repricerNotification();
     } else {
       if (!authToken) {
-        window.location = "https://sales.support/profile#edit-walmart-credentials"
+        currentTab = 'Settings'
+        this.setState({ currentComponent: 'Settings' })
       } else {
-        if (currentTab === 'Lister' && currentComponent !== 'Lister') {
+        if (currentTab === 'Walmart' && walmart_consumer_key && currentComponent !== 'Walmart') {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        } else if (currentTab === 'Amazon' && walmart_consumer_key) {
+          currentTab = 'Walmart';
+          this.setState({ currentComponent: 'Walmart' })
+        } else if (currentTab === 'Lister' && currentComponent !== 'Lister') {
           currentTab = 'Lister';
           this.setState({ currentComponent: 'Lister' })
-        } else if (currentTab === 'Walmart' && currentComponent !== 'Walmart') {
-          currentTab = 'Walmart';
-          this.setState({ currentComponent: 'Walmart' })
-        } else if (currentTab === 'Amazon') {
-          currentTab = 'Walmart';
-          this.setState({ currentComponent: 'Walmart' })
+        } else {
+          currentTab = 'Settings'
+          this.setState({ currentComponent: 'Settings' })
         }
       }
     }
@@ -88,29 +92,29 @@ class DropShipAndAOCombinedApp extends Component {
   }
 
   render() {
-    const { authToken, mws_key_valid, } = this.props?.currentUser || {};
+    const { authToken, refresh_token, walmart_consumer_key } = this.props?.currentUser || {};
     const { currentComponent } = this.state || {};
     return (
       <div id='DropShipAndAOCombinedApp-parent-component' style={{ height: 'calc(100% + 10px)', marginLeft: '-15px' }}>
         <Tabs onChange={this.tabChanges} type="card" activeKey={currentComponent} style={{ height: '100%' }}>
-          <TabPane disabled={!(mws_key_valid)} tab={
-            <Tooltip title={!mws_key_valid ? 'Please provide MWS credentials over Profile Page to view this tab!' : ''}>
+          <TabPane disabled={!(refresh_token && authToken)} tab={
+            <Tooltip title={!(refresh_token && authToken) ? 'Please provide MWS credentials over Profile Page to view this tab!' : ''}>
               Amazon
             </Tooltip>
           } key="Amazon" id='amazon' style={{ height: (currentComponent === 'Amazon') ? '100%' : '0px', marginTop: '-16px' }}>
-            {currentComponent === 'Amazon' ? <DropShipApp {...this.props} currentComponent={currentComponent} /> : null}
+            {currentComponent === 'Amazon' && authToken && refresh_token ? <DropShipApp {...this.props} currentComponent={currentComponent} /> : null}
           </TabPane>
-          <TabPane disabled={!(authToken)} tab={
+          <TabPane disabled={!(authToken && walmart_consumer_key)} tab={
             <Tooltip title={!authToken ? 'Please provide Walmart credentials over Profile Page to view this tab!' : ''}>
               Walmart
             </Tooltip>
           } key="Walmart" id='walmart' style={{ height: (currentComponent === 'Walmart') ? '100%' : '0px', marginTop: '-2px' }}>
-            {currentComponent === 'Walmart' ? <AutoOrderingApp {...this.props} /> : null}
+            {currentComponent === 'Walmart' && authToken && walmart_consumer_key ? <AutoOrderingApp {...this.props} /> : null}
           </TabPane>
           <TabPane tab="Create Listings HERE!" key="Lister" id='lister' style={{ height: (currentComponent === 'Lister') ? '100%' : '0px', marginTop: '-2px' }}>
             {currentComponent === 'Lister' ? <ListerApp {...this.props} /> : null}
           </TabPane>
-          <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px' }}>
+          <TabPane tab="Settings" key="Settings" id='settings' style={{ height: (currentComponent === 'Settings') ? '100%' : '0px', marginTop: '-2px', overflow: 'scroll' }}>
             {currentComponent === 'Settings' ? <MarketPlaceSettingsApp {...this.props} /> : null}
           </TabPane>
         </Tabs>

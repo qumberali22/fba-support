@@ -133,6 +133,25 @@ export const setUserStatus = (userStatus) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTER_FOR_DROP_SHIP_ORDERS', payload: { filters } })
 }
 
+export const setCancelledOrderFilter = (value) => (dispatch, getState) => {
+  const { filters } = getState().dropShipOrders;
+  const filterIndex = findIndex(filters, { field: 'aoCancelled' });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({
+        field: 'aoCancelled',
+        value
+      })
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_DROP_SHIP_ORDERS', payload: { filters } })
+}
+
 export const setDateRange = (dateRange) => (dispatch, getState) => {
   const { filters } = getState().dropShipOrders;
   const filterIndex = findIndex(filters, { field: 'date_range' });

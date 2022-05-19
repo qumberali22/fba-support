@@ -76,7 +76,7 @@ gem 'puma'
 gem 'aws-sdk'
 
 # Gem for background workers
-gem 'sidekiq'
+gem 'sidekiq', '~> 5.2.8'
 gem 'sidekiq-status'
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
@@ -92,6 +92,8 @@ end
 
 gem 'sprockets-rails', '2.3.3'
 gem 'devise'
+gem 'devise-jwt'
+gem 'rack-cors'
 gem 'byebug'
 gem 'exception_notification'
 # gem 'rest-client'
@@ -143,7 +145,7 @@ gem "figaro"
 gem "react_on_rails", "11.1.4" # Update to the current version
 gem "webpacker", "~> 4" # Newer versions might be supported
 
-gem 'mini_racer', platforms: :ruby
+gem 'mini_racer', '~> 0.3.0'
 
 gem 'parallel'
 
@@ -155,7 +157,5 @@ gem 'toastr-rails'
 gem 'sidekiq-limit_fetch'
 
 gem 'plaid'
-gem 'pretender'
-
 # For Soft delete from database
 gem "paranoia"

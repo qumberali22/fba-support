@@ -1,7 +1,5 @@
 class Api::V2::PackagesController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def update
     @package = Package.find_by(id: params[:id])
     @package.update(update_params)
