@@ -1,9 +1,7 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
   include ::UsersHelper
-  before_action :authenticate_user!
-  impersonates :user
-  # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
+  before_action :authenticate_user!  # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
 
 
 

@@ -6,13 +6,4 @@ class Api::ApiController < ApplicationController
 
   respond_to :json
 
-  def current_user
-    @current_user ||= User.find_by(token: request.headers['Authentication'])
-  end
-
-  def user_authenticated?
-    return if current_user
-
-    render json: 'Unauthorized', status: :unauthorized && return
-  end
 end

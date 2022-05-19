@@ -2,8 +2,6 @@ class Api::V2::WarehousesController < ActionController::API
   before_action :authenticate_user! unless Rails.env.development?
   # before_action :check_warehouse, only: [:add_user_to_warehouse, :users]
   before_action :set_warehouse, only: [:add_user_to_warehouse, :users]
-  impersonates :user
-
   def index
     @warehouses = Warehouse.owner_warehouses.or(Warehouse.where(user_id: current_user&.id))
     render json: {

@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm, Modal } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -14,6 +14,7 @@ import upload from '../../actions/utils/uploadJsonToS3';
 
 const { Option } = Select;
 const { Group } = Input;
+const { confirm } = Modal;
 message.config({ top: 60 });
 
 class UploadForm extends React.Component {
@@ -37,12 +38,10 @@ class UploadForm extends React.Component {
   }
 
   componentDidMount() {
-    const { getDataForGrid, currentUser, getSuppliers, getVacationStatus, fetchAndUpdateAccountManualRefreshingStatus } = this.props || {};
+    const { getDataForGrid, currentUser, getSuppliers } = this.props || {};
     const { id, cunsumer_key, walmart_consumer_key: client_id } = currentUser || {};
     getDataForGrid(id);
     getSuppliers();
-    getVacationStatus(cunsumer_key)
-    fetchAndUpdateAccountManualRefreshingStatus({ client_id, is_updated: false });
   }
 
   checkMultipleFileSelection = (file) => {
@@ -115,7 +114,7 @@ class UploadForm extends React.Component {
   handleSubmit = (e) => {
     e.preventDefault();
     const { form, submitWalkmartFile, setFetching, is_listing, currentUser } = this.props;
-    const { cunsumer_key } = currentUser || {}
+    const { email } = currentUser || {}
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { fileData } = this.state;
@@ -138,7 +137,7 @@ class UploadForm extends React.Component {
           json: dataToBeUploaded,
           url: '/api/v2/file_uploads/presigned_url_for_lister',
           onSuccess: ({ url }) => {
-            submitWalkmartFile({ url, is_listing, cunsumer_key }).then(({ isSuccess }) => {
+            submitWalkmartFile({ url, is_listing, email }).then(({ isSuccess }) => {
               if (!isSuccess) return;
               this.clearFieldsAndFileData();
             })
@@ -255,6 +254,38 @@ class UploadForm extends React.Component {
     this.setState({ isAddSourceModalVisible: true, selectedNode: node });
   }
 
+  bundleQuantitySetter = (params) => {
+    const { updateSupplierSettings, getDataForGrid, currentUser: { id: sale_support_user_id } } = this.props;
+    let { newValue, oldValue, column } = params;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue);
+      oldValue = parseInt(oldValue);
+      if (newValue > 0 && newValue !== oldValue) {
+        confirm({
+          title: 'Are you sure you want to update this Bundle Quantity?',
+          okText: 'Yes',
+          cancelText: 'No',
+          onOk() {
+            isValueChanged = true;
+            const { colDef } = column;
+            const { id } = params.data;
+            updateSupplierSettings({
+              match_id: id,
+              sale_support_user_id,
+              bundle_quantity: newValue,
+            }).then(({ payload }) => {
+              if (payload.sucess) {
+                getDataForGrid(sale_support_user_id);
+              }
+            });
+          }
+        });
+      }
+    }
+    return isValueChanged;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -307,9 +338,35 @@ class UploadForm extends React.Component {
       }
     },
     {
+      headerName: 'Bundle Quantity',
+      field: 'custom_bundle_quantity',
+      width: 140,
+      // cellRenderer: ({ value }) => value ? value : 'N/A',
+      editable: true,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          value = parseInt(value)
+        }
+        return (
+          <div>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+            {(value && value > 0) ? value : 'N/A'}
+          </div>
+        );
+      },
+      valueSetter: (params) => this.bundleQuantitySetter(params)
+    },
+    {
+      headerName: 'Refreshed At',
+      field: 'supplier_refresh_time',
+      width: 150,
+      cellRenderer: ({ value }) => value ? moment(value).format('DD, MMM YYYY, h A') : 'N/A'
+    },
+    {
       headerName: 'Source Price',
       field: 'source_price',
       width: 120,
+      headerTooltip: '(Unit Price * Bundle Quantity)',
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
@@ -317,6 +374,44 @@ class UploadForm extends React.Component {
       field: 'destination_price',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Two Level Shipping Price',
+      field: 'two_level_shipping_price',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Warehouse Packaging Fees',
+      field: 'warehouse_packaging_fees',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax_price',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },
+    {
+      headerName: 'Total Cost',
+      field: 'repricer_price',
+      width: 130,
+      headerTooltip: '(Price Submitted to Repricer)',
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Listing Price',
+      field: 'listing_price',
+      width: 130,
+      headerTooltip: '(Approximate listing price)',
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Shipping Price',
+      field: 'shipping_price',
+      width: 130,
+      cellRenderer: ({ value }) => value
     },
     {
       headerName: 'Source Title',
@@ -430,7 +525,7 @@ class UploadForm extends React.Component {
     {
       headerName: 'Update Manual Refreshing',
       field: 'manual_refreshing_status',
-      width: 80,
+      width: 150,
       pinned: 'right',
       headerTooltip: "Update Manual Refreshing",
       cellRendererFramework: ({ node }) => {
@@ -471,7 +566,7 @@ class UploadForm extends React.Component {
         return (
           <Group>
             {
-              (listing_status === 'SUCCESS' && is_match_valid == true) ?
+              (is_match_valid == true) ?
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"
@@ -549,8 +644,8 @@ class UploadForm extends React.Component {
 
   exportRecordsHandler = () => {
     const { getListingReport, currentUser } = this.props || {};
-    const { cunsumer_key } = currentUser || {}
-    getListingReport({ client_id: cunsumer_key })
+    const { id } = currentUser || {}
+    getListingReport({ userId: id })
   }
 
   supplierChangeHandler = (value) => {
@@ -559,10 +654,12 @@ class UploadForm extends React.Component {
     const { currentListingType } = this.state;
 
     if (value === 'Amazon' && currentListingType === 'Amazon') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', true);
       this.setState({ currentListingType: 'Walmart' });
       listingTypeFilter('Walmart');
     }
     else if (value === 'Walmart' && currentListingType === 'Walmart') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', false);
       this.setState({ currentListingType: 'Amazon' });
       listingTypeFilter('Amazon');
     }
@@ -626,10 +723,12 @@ class UploadForm extends React.Component {
     const { currentSupplier } = this.state;
 
     if (value === 'Amazon' && currentSupplier === 'Amazon') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', false);
       this.setState({ currentSupplier: 'Walmart' });
       supplierFilter('Walmart');
     }
     else if (value === 'Walmart' && currentSupplier === 'Walmart') {
+      this.columnApi?.setColumnVisible('manual_refreshing_status', true);
       this.setState({ currentSupplier: 'Amazon' });
       supplierFilter('Amazon');
     }
@@ -644,7 +743,7 @@ class UploadForm extends React.Component {
     const { form, fetching, pagination, total, currentUser, profitableProducts, is_listing, setListingToggleValue, loadingExportButton, suppliers, vacation_mode, fetching_vacation_mode, account_manual_refreshing_status, fetching_account_manual_refreshing_status, getSourceDimensions, source_loading, packageDimensions, updateSupplierDetails, supplier_loading, getDataForGrid } = this.props;
     const { per_page, page_num } = pagination || {};
     const { id, walmart_consumer_key: client_id } = currentUser || {};
-    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier } = this.state;
+    const { fileList, fileColumns, source_type, twoLevelDropshippingRows, isAddSourceModalVisible, currentListingType, currentSupplier, openDimensionModal } = this.state;
     const { getFieldDecorator } = form;
     const activeStyle = { backgroundColor: '#23b7e5', color: 'white' };
 
@@ -798,7 +897,7 @@ class UploadForm extends React.Component {
                             icon='upload'
                             onClick={this.handleSubmit}
                             type="primary">
-                            Upload Walmart File
+                            Upload File
                           </Button>
                         </Form.Item>
                       </div>
@@ -946,16 +1045,18 @@ class UploadForm extends React.Component {
           {...this.state}
           onClose={this.closeModal}
         />
-        <DimensionsModal
-          getDataForGrid={this.props.getDataForGrid}
-          currentUser={this.props.currentUser}
-          profitableProducts={this.props.profitableProducts}
-          dimensionsHandler={this.props.dimensionsHandler}
-          dimension_loading={this.props.dimension_loading}
-          {...this.state}
-          close={this.closeDimensionsModal}
-        />
-
+        { openDimensionModal ? 
+          <DimensionsModal
+            getDataForGrid={this.props.getDataForGrid}
+            currentUser={this.props.currentUser}
+            profitableProducts={this.props.profitableProducts}
+            dimensionsHandler={this.props.dimensionsHandler}
+            dimension_loading={this.props.dimension_loading}
+            {...this.state}
+            close={this.closeDimensionsModal}
+          />
+          : <></>
+        }
         <MissingProductsModal
           {...this.state}
           {...this.props}

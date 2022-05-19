@@ -1,11 +1,12 @@
 class PoRefreshService
   def initialize(vendor_id, emails)
     @vendor = Vendor.find_by(id: vendor_id)
-    @emails = emails
+    @emails = emails.nil? ? @vendor.user.email : emails
   end
 
   def refresh_current_po
     pos = @vendor.pos.where(automatic_generated: false).joins(vendoritem: :vendorasin).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    UserMailer.refresh_all_pos_completion(@vendor, @emails).deliver_now if pos.blank?
     return if pos.blank?
 
     asin_list = pos.map{|po| po.vendoritem.vendorasin.asin}

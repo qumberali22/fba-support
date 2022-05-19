@@ -1,6 +1,5 @@
 class Api::V2::PosController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
 
   include VendoritemsHelper
 
@@ -26,13 +25,16 @@ class Api::V2::PosController < ActionController::API
   end
 
   def create
-    ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
-    vendors_json = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
+    ((render json: {status: false, message: 'Invalid file.'}, status: 422);return) unless params[:file_path]
+    read_file = open(URI.escape(params[:file_path])) { |f| f.read }
+    vendors_json = JSON.parse(read_file) if read_file.present?
+    ((render json: { status: false, message: 'Invalid file.' }, status: 422);return) unless vendors_json.present?
     vendoritem_ids = []
     sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data =  {}, {}, {}, {}, {}
     vendors_json.each do |v|
-      vendoritem_id  = ProcessVendorAndPoService.new.get_vendoritem_new(v)
+      vendoritem_id = ProcessVendorAndPoService.new.get_vendoritem_new(v)
       next if vendoritem_id.nil?
+
       vendoritem_ids << vendoritem_id
       sku_data[vendoritem_id] = v['sellerSku'].to_s.strip
       buy_qty_data[vendoritem_id] = v['buyQuantity']
@@ -43,7 +45,7 @@ class Api::V2::PosController < ActionController::API
     vendor = Vendor.find_by_id(vendors_json[0]['vendorId'])
     vendor.update(file_as_po_name: params[:po_name])
     response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data)
-    render json: {status: response[:result], message: response[:msg] }
+    render json: { status: response[:result], message: response[:msg] }
   end
 
   def vendors

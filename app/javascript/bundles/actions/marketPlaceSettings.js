@@ -13,7 +13,7 @@ export const fetchMarketPlacesSettingDetails = (sale_support_user_id) => (dispat
   }).then(({ data }) => {
     const { success, data: marketPlacesData } = data;
     if (success) {
-      return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_SUCCESS', payload: { marketPlacesData } });
+      return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_SUCCESS', payload: { success, marketPlacesData } });
     }
 
     notification.error({
@@ -25,14 +25,21 @@ export const fetchMarketPlacesSettingDetails = (sale_support_user_id) => (dispat
     return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_FAILED' });
   }).catch((error) => {
     const { response } = error || {};
-    const { data } = response || {};
+    const { data, status } = response || {};
     const { message } = data || {};
-
-    notification.error({
-      message: 'FETCHING MARKET PLACES SETTING DETAILS',
-      description: message || error.message || 'Failed To Fetch',
-      top: 65
-    });
+    if (status === 404) {
+      notification.error({
+        message: 'FETCHING MARKET PLACES SETTING DETAILS',
+        description: 'FBM not enabled yet, Kindly enable it',
+        top: 65
+      });
+    } else {
+      notification.error({
+        message: 'FETCHING MARKET PLACES SETTING DETAILS',
+        description: message || error.message || 'Failed To Fetch',
+        top: 65
+      });
+    }
 
     return dispatch({ type: 'FETCHING_MARKET_PLACES_SETTING_DETAILS_FAILED' });
   });
@@ -151,7 +158,7 @@ export const updateAmazonSupplierOnAO = (refreshToken, email) => (dispatch) => {
     url: `${process.env.SUPPLIER_AO_API_BASE_URL}/unauthorized/add-amazon-supplier`,
     data: { refreshToken, email }
   }).then(({ data }) => {
-    const { success, message, createRes: { authToken } = {} } = data || {};
+    const { success, message, authToken } = data || {};
     if (success || message === 'Email already exists') {
       return dispatch({ type: 'UPDATING_AMAZON_SUPPLIER_ON_AO_SUCCESS', payload: { success: true, authToken } });
     }
@@ -187,7 +194,7 @@ export const updateWalmartSupplierOnAO = (consumerKey, secretKey, email) => (dis
     data: { consumerKey, secretKey, email }
   }).then(({ data }) => {
     const { success, message, createRes: { authToken } = {} } = data || {};
-    if (success || message === 'email already exists') {
+    if (success || message === 'User already exists') {
       return dispatch({ type: 'UPDATING_WALMART_SUPPLIER_ON_AO_SUCCESS', payload: { success: true, authToken } });
     }
 
@@ -270,7 +277,7 @@ export const fetchAmazonSupplierStatusFromAO = (refreshToken, authToken) => (dis
       top: 65
     });
 
-    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED' });
+    return dispatch({ type: 'FETCHING_AMAZON_SUPPLIER_FROM_AO_FAILED', payload: { success: false, message } });
   });
 };
 
@@ -291,22 +298,21 @@ export const updateUserAuthToken = (authToken, id) => (dispatch) => {
         description: message || 'Successfully Updated',
         top: 65
       })
-      dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_SUCCESS' })
+      window.location.reload();
+    } else {
+      notification.error({
+        message: 'UPDATE USER AUTH TOKEN',
+        description: message || 'Failed To Update',
+        top: 65
+      })
+      return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
     }
-
-    notification.error({
-      message: 'UPDATE USER AUTH TOKEN',
-      description: message || 'Failed To Update',
-      top: 65
-    })
-    dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
-
   }).catch((error) => {
     notification.error({
       message: 'UPDATE USER AUTH TOKEN',
       description: error.message || 'Failed To Update',
       top: 65
     })
-    dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
+    return dispatch({ type: 'UPDATING_USER_AUTH_TOKEN_FAILED' })
   })
 }

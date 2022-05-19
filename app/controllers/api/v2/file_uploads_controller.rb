@@ -2,8 +2,6 @@ class Api::V2::FileUploadsController < ActionController::API
   include ::FileUploadsHelper
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     @file_uploads = user.file_uploads.order(created_at: :desc)
@@ -175,7 +173,7 @@ class Api::V2::FileUploadsController < ActionController::API
   def submit_walmart_file
 
     payload = {
-      client_id: current_user.walmart_consumer_key,
+      email: current_user.email,
       file_url: params[:url],
       is_listing: params[:is_listing]
     }

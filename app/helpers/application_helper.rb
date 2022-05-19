@@ -45,8 +45,4 @@ module ApplicationHelper
       "padding-top: 3px; height: 100%;"
     end
   end
-
-  def impersonateable?
-    current_user.is_owner? && true_user.is_owner?
-  end
 end

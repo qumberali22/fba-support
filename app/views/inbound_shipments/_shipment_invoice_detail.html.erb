@@ -3,7 +3,7 @@
     <h2 class="text-center">View Invoice</h2>
     <div class="clear20"></div>
     <div class="text-center">
-      <%= link_to "View invoice Details", react_invoice_path(inbound_shipment.shipment_invoice.id), class: "btn btn-success btn-lg text-center"%>
+      <%= link_to "View invoice Details", react_invoice_path(inbound_shipment.shipment_invoice.id, @token), class: "btn btn-success btn-lg text-center"%>
     </div>
     <hr>
   </div>

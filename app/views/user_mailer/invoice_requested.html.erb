@@ -8,14 +8,14 @@
       <td>
         <div style="color: rgb(68, 68, 68); font-size: 14px; font-weight: 300; line-height: 24px; margin: 0px auto;  padding: 0px;">
           <div style="border-bottom: 1px solid rgb(189, 189, 189);">&nbsp;</div>
-          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">This email is to acknowledge that payments of your shipment invoices have been requested because your default payment source is Bank Account. Download a copy of your invoice <a href="https://sales.support/react/invoices" style="text-decoration: none">"here"</a>! </div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">This email is to acknowledge that payments of your shipment invoices have been requested because your default payment source is Bank Account. Download a copy of your invoice <a href="https://sales.support/invoices" style="text-decoration: none">"here"</a>! </div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">As a reminder, your balance will be automatically charged without any action on your part.</div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">
             <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Shipment ID’s:</b> <%= @invoices_data.map{|i| i[:shipment_id]}.join(', ') %>
             </p>
             <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Invoice Number (s): </b><%= @invoices_data.map{|i| i[:invoice_name]}.join(', ') %></p>
           </div>
-          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">View your payment history or update your method of payment <a href="https://sales.support/react/payments"  style="text-decoration: none">"here"</a></div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">View your payment history or update your method of payment <a href="https://sales.support/payments"  style="text-decoration: none">"here"</a></div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
             <ul style="list-style: none;">
 
@@ -23,7 +23,7 @@
           </div>
           <div style="border-top: 1px solid rgb(189, 189, 189); line-height: 14px; padding-top: 32px; text-align: center;">
             <a style="margin: 0px 20px; text-decoration: none; text-transform: uppercase;" target="_blank">For Help</a>
-            <a href="https://fba.support/contact_us" style="color: rgb(66, 133, 244); margin: 0px 20px; text-decoration: none; text-transform: uppercase;" target="_blank">CONTACT US</a>
+            <a href="https://sales.support/contact-us" style="color: rgb(66, 133, 244); margin: 0px 20px; text-decoration: none; text-transform: uppercase;" target="_blank">CONTACT US</a>
             <div style="font-size: 12px; line-height: 16px; margin: 12px 12px 0px;">© <%= Date.today.year %>-All Rights reserved. Sales.Support
             </div>
           </div>

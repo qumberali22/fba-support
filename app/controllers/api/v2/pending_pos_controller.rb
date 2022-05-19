@@ -2,8 +2,6 @@ class Api::V2::PendingPosController < ActionController::API
   include ::SellerSkusHelper
   include ::UsersHelper
   before_action :authenticate_user!
-  impersonates :user
-
   def list_pending
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1

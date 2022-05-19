@@ -45,7 +45,7 @@ class VendorPerfomanceReportWorker
       end
       sheet.add_row ['', '', '', '']
     end
-    File.write(save_path, xlsx_package.to_stream.read)
+    File.write(save_path, xlsx_package.to_stream.read.force_encoding('utf-8'))
     UserMailer.vendors_sales_report('martin@sales.support', save_path).deliver_now
 
     `rm -fr public/vendors_sales_reports`

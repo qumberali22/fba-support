@@ -16,6 +16,7 @@ class ManageRequestedInvoicesService
                  else
                    'dd_llc'
                  end
+        next if c_name == 'dd_llc'
         charge = send_request(url, 'get', {}, {}, c_name, invoice.user)
         next if charge[:result]["status"] == 'PENDING'
 
@@ -41,6 +42,8 @@ class ManageRequestedInvoicesService
                        else
                          [invoice.user.dd_llc, 'dd_llc']
                        end
+    return if c_name == 'dd_llc'
+
     url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards")
     cards = send_request(url, 'get', {}, {}, c_name, invoice.user)
     cards[:result].each do |payment_source|

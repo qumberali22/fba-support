@@ -135,7 +135,7 @@ class GenerateFileOutputService
         end
       end
     end
-    File.write(output_file_url, xlsx_package.to_stream.read)
+    File.write(output_file_url, xlsx_package.to_stream.read.force_encoding('utf-8'))
     s3_object = S3_BUCKET.put_object({ key: @file_upload.generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     @file_upload.update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
     s3_object.public_url
@@ -518,7 +518,7 @@ class GenerateFileOutputService
       end
     end
 
-    File.write(output_file_url, xlsx_package.to_stream.read)
+    File.write(output_file_url, xlsx_package.to_stream.read.force_encoding('utf-8'))
 
     file_name = if pending_po_indexes.count > 1
                   "Combined-Recon-#{pending_po_indexes.count}.xlsx"
@@ -693,7 +693,7 @@ class GenerateFileOutputService
       end
     end
 
-    File.write(output_file_url, xlsx_package.to_stream.read)
+    File.write(output_file_url, xlsx_package.to_stream.read.force_encoding('utf-8'))
 
     s3_object = S3_BUCKET.put_object({ key: output_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     s3_object.public_url

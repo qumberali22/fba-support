@@ -37,7 +37,7 @@ class ProcessFileForAmazonService
             { name: 'FILE_NAME', value: @file.file_name },
             { name: 'AWS_INPUT_BUCKET_NAME', value: ENV['AWS_BUCKET_FOR_CATALOG_FILE'] },
             { name: 'AWS_OUTPUT_BUCKET_NAME', value: ENV['AWS_BUCKET_FOR_CATALOG_OUTPUT_FILE'] },
-            { name: 'BASE_URL', value: ENV['DOMAIN'] },
+            { name: 'BASE_URL', value: ENV['API_URL'] },
             {name: 'columns_not_required', value: @file.user.columns_not_required_for_amazon_file}
           ],
         }

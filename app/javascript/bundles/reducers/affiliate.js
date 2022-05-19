@@ -6,6 +6,16 @@ const initialState = {
   fetching: false,
   affiliate_manager_id: null,
   fetchingForGraphData: false,
+  summaryLoading: false,
+  arrivedGraphLoading: false,
+  shippedGraphLoading: false,
+  panelLoading: false,
+  summary_for_dashboard: [],
+  shipped_units_graph: [],
+  arrived_units_graph: [],
+  four_panels_summary: [],
+  totalShippedUnits: 0,
+  totalArrivedUnits: 0,
   sales_data: [],
   total_records: 0,
   filters: [],
@@ -188,6 +198,96 @@ const affiliate = (state = initialState, action) => {
         userGridDateRange: {
           ...action.payload
         }
+      };
+    }
+    case 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_REQUEST': {
+      return {
+        ...state,
+        arrivedGraphLoading: true
+      };
+    }
+
+    case 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_FAILED': {
+      return {
+        ...state,
+        arrivedGraphLoading: false
+      };
+    }
+
+    case 'GET_ARRIVED_SHIPMENT_GRAPH_DATA_SUCCESS': {
+      const { arrived_units_graph = [], total_arrived_units } = action?.payload || {};
+      return {
+        ...state,
+        arrivedGraphLoading: false,
+        totalArrivedUnits: total_arrived_units,
+        arrived_units_graph
+      };
+    }
+
+    case 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_REQUEST': {
+      return {
+        ...state,
+        shippedGraphLoading: true
+      };
+    }
+
+    case 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_FAILED': {
+      return {
+        ...state,
+        shippedGraphLoading: false
+      };
+    }
+    case 'GET_SHIPPED_SHIPMENT_GRAPH_DATA_SUCCESS': {
+      const { shipped_units_graph = [], total_shipped_units } = action?.payload || {};
+      return {
+        ...state,
+        shippedGraphLoading: false,
+        totalShippedUnits: total_shipped_units,
+        shipped_units_graph
+      };
+    }
+
+    case 'GET_DASHBOARD_SUMMARY_DATA_REQUEST': {
+      return {
+        ...state,
+        summaryLoading: true
+      };
+    }
+
+    case 'GET_DASHBOARD_SUMMARY_DATA_FAILED': {
+      return {
+        ...state,
+        summaryLoading: false
+      };
+    }
+    case 'GET_DASHBOARD_SUMMARY_DATA_SUCCESS': {
+      const { summary_for_dashboard = [] } = action?.payload || {}
+      return {
+        ...state,
+        summaryLoading: false,
+        summary_for_dashboard
+      };
+    }
+
+    case 'GET_SUMMARY_DATA_FOR_PANEL_REQUEST': {
+      return {
+        ...state,
+        panelLoading: true
+      };
+    }
+
+    case 'GET_SUMMARY_DATA_FOR_PANEL_FAILED': {
+      return {
+        ...state,
+        panelLoading: false
+      }
+    }
+    case 'GET_SUMMARY_DATA_FOR_PANEL_SUCCESS': {
+      const { four_panels_summary = [] } = action?.payload || {}
+      return {
+        ...state,
+        panelLoading: false,
+        four_panels_summary
       };
     }
     default:

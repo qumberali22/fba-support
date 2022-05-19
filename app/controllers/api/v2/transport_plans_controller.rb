@@ -1,8 +1,6 @@
 class Api::V2::TransportPlansController < ActionController::API
   include UsersHelper
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     @inbound_shipments = current_user.warehouse_worker? ? current_user.warehouse_manager.inbound_shipments : (current_user.admin? ? InboundShipment.all : current_user.inbound_shipments)
     @inbound_shipments = @inbound_shipments.joins(:user).includes(:transport_contents).uniq

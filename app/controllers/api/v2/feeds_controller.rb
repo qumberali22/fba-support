@@ -1,8 +1,6 @@
 class Api::V2::FeedsController < ActionController::API
   before_action :authenticate_user!
   include ::SellerSkusHelper
-  impersonates :user
-
   def create
     vendor_feed = Vendor.find_by_id(params[:vendor_id]).feed
     if vendor_feed.present?
