@@ -37,14 +37,14 @@ class Store < ApplicationRecord
     http.verify_mode = OpenSSL::SSL::VERIFY_NONE
     credentials = Base64.strict_encode64(credentials.join(':'))
     request = Net::HTTP::Post.new(url)
-    request["content-type"] = 'application/x-www-form-urlencoded'
-    request["wm_svc.name"] = 'Walmart Marketplace'
-    request["wm_qos.correlation_id"] = 'UanhrQRfu87DW1VQbwCXDmfXdHw8auq474HQ'
-    request["accept"] = 'application/json'
-    request["authorization"] = "Basic #{credentials}"
-    request["cache-control"] = 'no-cache'
-    request["postman-token"] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
-    request.body = "grant_type=client_credentials"
+    request['content-type'] = 'application/x-www-form-urlencoded'
+    request['wm_svc.name'] = 'Walmart Marketplace'
+    request['wm_qos.correlation_id'] = 'UanhrQRfu87DW1VQbwCXDmfXdHw8auq474HQ'
+    request['accept'] = 'application/json'
+    request['authorization'] = "Basic #{credentials}"
+    request['cache-control'] = 'no-cache'
+    request['postman-token'] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
+    request.body = 'grant_type=client_credentials'
     response = http.request(request)
   end
 
@@ -61,15 +61,16 @@ class Store < ApplicationRecord
   end
 
   def update_auto_ordering_auth_token
-    if users.auto_ordering_auth_token.blank? && seller_id.present? && auth_token.present? && Rails.env.production?
+    if user.auto_ordering_auth_token.blank? && seller_id.present? && auth_token.present? && Rails.env.production?
       payload = {
-        email: users.email,
+        name: user.full_name,
+        email: user.email,
         consumerKey: seller_id,
         secretKey: auth_token
       }
       response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
       if response.parsed_response["success"]
-        users.update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
+        user.update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
         return true
       else
         errors.add(:base, response.parsed_response["message"])
@@ -79,14 +80,14 @@ class Store < ApplicationRecord
   end
 
   def manage_walmart_credentials_for_auto_ordering
-    if users.auto_ordering_auth_token.present? && seller_id.present? && auth_token.present? && Rails.env.production?
+    if user.auto_ordering_auth_token.present? && seller_id.present? && auth_token.present? && Rails.env.production?
       payload = {
         consumerKey: seller_id,
         secretKey: auth_token
       }
       headers = {
         'Content-Type' => 'application/json',
-        'Authorization' => "Bearer #{users.auto_ordering_auth_token}"
+        'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
       }
       HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
     end
@@ -102,12 +103,12 @@ class Store < ApplicationRecord
       else
         begin
           payload = {
-            "id": users.id,
+            "id": user.id,
             "sellerId": seller_id,
             "mwsAuthToken": auth_token
 
           }
-          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{users.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
+          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
           SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
         rescue => e
           puts e
