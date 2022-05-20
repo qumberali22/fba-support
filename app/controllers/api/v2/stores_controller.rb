@@ -24,7 +24,7 @@ class Api::V2::StoresController < ActionController::API
     store = Store.find_by(id: params[:id])
     ((render json: { success: false, message: 'Store does not exsist.' }, status: 422);return) unless store
     if store.update(store_params)
-      render json: { store: store, message: 'Updated Sccessful.', success: true }, status: 200
+      render json: { store: store, message: 'Updated Sccessfully.', success: true }, status: 200
     else
       render json: { errors: store.errors, message: 'Not Updated.', success: false }, status: 422
     end
@@ -33,7 +33,7 @@ class Api::V2::StoresController < ActionController::API
   def stores
     ((render json: { success: false, message: 'Parameters are missing.' }, status: 422);return) unless params['platform_type']
     stores = current_user.stores.where(platform_type: params['platform_type'], user_id: current_user.id)
-    render json: { stores: stores, message: 'All stores Stores.', success: true }, status: 200
+    render json: { stores: stores, message: 'All stores.', success: true }, status: 200
   end
 
   def add_walmart_store
@@ -42,9 +42,9 @@ class Api::V2::StoresController < ActionController::API
     if store.update(store_params)
       render json: { message: 'Sccessfully added Walmart store.', success: true }, status: 200
     elsif store.errors.messages[:region].present?
-      render json: { message: 'Walmart Store already exsists for this user.', success: false }, status: 422
+      render json: { message: 'Walmart store already exsists for this user.', success: false }, status: 422
     else
-      render json: { message: 'Not added the walmart store.', success: false }, status: 422
+      render json: { message: 'Walmart store not added.', success: false }, status: 422
     end
   end
 
