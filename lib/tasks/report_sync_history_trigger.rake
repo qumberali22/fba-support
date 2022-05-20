@@ -4,7 +4,7 @@ namespace :unsynced_missing_reports do
   task notify: :environment do
     report_types = ReportSyncHistory.pluck(:report_type).uniq
     
-    all_meassages = []
+    all_messages = []
     
     users = User.joins(:qb_subscriptions, :amz_marketplaces, :stores).where(users: { mws_key_valid: true }).where.not(stores: { refresh_token: nil }).distinct
     users.each do |user|
@@ -22,13 +22,10 @@ namespace :unsynced_missing_reports do
       end
 
       text += ", unsynced reports: #{unsynced_reports}" unless unsynced_reports.empty?
-      all_meassages << text unless missing_reports.empty? and unsynced_reports.empty?
+      all_messages << text unless missing_reports.empty? and unsynced_reports.empty?
       puts text unless missing_reports.empty? and unsynced_reports.empty?
     end
-    all_meassages.each do |message| 
-      sleep(1)
-      send_message_to_slack(message) 
-    end
+    send_message_to_slack(all_messages.to_s) unless all_messages.empty?
   end
 
   def send_message_to_slack(text)
