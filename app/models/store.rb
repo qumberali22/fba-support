@@ -46,17 +46,23 @@ class Store < ApplicationRecord
     request['postman-token'] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
     request.body = 'grant_type=client_credentials'
     response = http.request(request)
+    response.code != '200' ? false : true
   end
 
   def manage_walmart_credentials
     if (seller_id_changed? || auth_token_changed?) && Rails.env.production?
-      if validation_for_walmart_credentials([seller_id, auth_token])
-        return true
-      else
-        self.update_column(seller_id: nil, auth_token: nil)
-      end
+      credentials_checking
     else
+      credentials_checking
+    end
+  end
+
+  def credentials_checking
+    if validation_for_walmart_credentials([seller_id, auth_token])
       return true
+    else
+      self.update_columns(seller_id: nil, auth_token: nil)
+      return false
     end
   end
 

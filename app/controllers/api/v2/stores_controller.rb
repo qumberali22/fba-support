@@ -5,7 +5,7 @@ class Api::V2::StoresController < ActionController::API
   before_action :authenticate_user!
 
   def create
-    ((render json: { success: false, message: 'Missing parameters.' }, status: 422);return) if params[:store][:auth_token].nil? || params[:store][:region].nil? || params[:store][:seller_id] || params[:store][:name] || params[:store][:authorization_code].nil?
+    ((render json: { success: false, message: 'Missing parameters.' }, status: 422);return) if params[:store][:auth_token].nil? || params[:store][:region].nil? || params[:store][:seller_id].nil? || params[:store][:name].nil? || params[:store][:authorization_code].nil?
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
     store = Store.new(store_params)
@@ -37,13 +37,14 @@ class Api::V2::StoresController < ActionController::API
   end
 
   def add_walmart_store
-    ((render json: { success: false, message: 'Parameters are missing.' }, status: 422);return) if params['store']['seller_id'].blank? && params['store']['auth_token'].blank?
-    store = Store.new(user_id: current_user.id, platform_type: 'Walmart')
+    ((render json: { success: false, message: 'Parameters are missing.' }, status: 422);return) if params['store']['seller_id'].blank? || params['store']['auth_token'].blank?
+    store = Store.create(user_id: current_user.id, platform_type: 'Walmart')
     if store.update(store_params)
       render json: { message: 'Sccessfully added Walmart store.', success: true }, status: 200
     elsif store.errors.messages[:region].present?
       render json: { message: 'Walmart store already exsists for this user.', success: false }, status: 422
     else
+      store.delete
       render json: { message: 'Walmart store not added.', success: false }, status: 422
     end
   end
