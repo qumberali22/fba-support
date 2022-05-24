@@ -81,6 +81,8 @@ module ChargesHelper
 
     qb_customer_id = customer_id[:result].dig('QueryResponse', 'Customer')[0]['Id']
     user.qb_accounts.where(name: creds_for).update_all(customer_id: qb_customer_id)
+  rescue StandardError => e
+    puts e.message
   end
 
   def calculacte_bill(qb_subscription)
