@@ -46,7 +46,7 @@ class Store < ApplicationRecord
     request['postman-token'] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
     request.body = 'grant_type=client_credentials'
     response = http.request(request)
-    response.code != '200' ? false : true
+    response.code == '200' ? true : false
   end
 
   def manage_walmart_credentials
