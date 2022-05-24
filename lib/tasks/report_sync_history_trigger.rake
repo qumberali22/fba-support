@@ -4,8 +4,11 @@ namespace :unsynced_missing_reports do
   task notify: :environment do
     report_types = ReportSyncHistory.pluck(:report_type).uniq
     
-    all_messages = []
-    
+    hash = {}
+    report_types.each do |report|
+      hash[report]= {"missing"=>[], "unsynced"=>[]}
+    end
+  
     users = User.joins(:qb_subscriptions, :amz_marketplaces, :stores).where(users: { mws_key_valid: true }).where.not(stores: { refresh_token: nil }).distinct
     users.each do |user|
       puts "starting user: #{user.id}"
@@ -13,19 +16,14 @@ namespace :unsynced_missing_reports do
       missing_reports = report_types - reports.pluck(:report_type)
       unsynced_reports = []
       
-      text = "user: #{user.id}"
-      text += ", missing reports: #{missing_reports}" unless missing_reports.empty?
+      missing_reports.map {|missing_report| hash[missing_report]['missing'] << user.id }
       
       reports.each do |report|
         result = check_if_report_is_valid(report)
-        unsynced_reports << result unless result.nil?
+        hash[report.report_type]['unsynced'] << user.id unless result.nil?
       end
-
-      text += ", unsynced reports: #{unsynced_reports}" unless unsynced_reports.empty?
-      all_messages << text unless missing_reports.empty? and unsynced_reports.empty?
-      puts text unless missing_reports.empty? and unsynced_reports.empty?
     end
-    send_message_to_slack(all_messages.to_s) unless all_messages.empty?
+    send_message_to_slack(hash.to_json)
   end
 
   def send_message_to_slack(text)
