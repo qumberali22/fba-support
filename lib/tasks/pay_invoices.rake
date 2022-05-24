@@ -8,8 +8,6 @@ namespace :pay_invoices do
     users.each do |user|
       invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
       qb_creds, c_name = user&.affiliate_manager&.master_shipment_enabled ? [user.affiliate_qb, 'affiliates'] : [user.dd_llc, 'dd_llc']
-      next if c_name == 'dd_llc'
-
       unless qb_creds&.source_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
@@ -66,11 +64,11 @@ namespace :pay_invoices do
     send_stats_to_admin(invoices_hash)
   end
 
-  # desc "Charge closed(approved) Storage/Removal invoices."
-  # task storage_and_removal_invoices: :environment do
-  #   ChargeInvoiceService.new.charge_storage_invoices
-  #   ChargeInvoiceService.new.charge_removal_invoices
-  # end
+  desc 'Charge closed(approved) Storage/Removal invoices.'
+  task storage_and_removal_invoices: :environment do
+    # ChargeInvoiceService.new.charge_storage_invoices
+    ChargeInvoiceService.new.charge_removal_invoices
+  end
 
   def no_credit_cart_notification(invoices, user)
     invoices_hash, shipment_ids = [], []
