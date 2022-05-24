@@ -66,7 +66,7 @@ namespace :pay_invoices do
 
   desc 'Charge closed(approved) Storage/Removal invoices.'
   task storage_and_removal_invoices: :environment do
-    ChargeInvoiceService.new.charge_storage_invoices
+    # ChargeInvoiceService.new.charge_storage_invoices
     ChargeInvoiceService.new.charge_removal_invoices
   end
 
