@@ -50,14 +50,6 @@ class Store < ApplicationRecord
   end
 
   def manage_walmart_credentials
-    if (seller_id_changed? || auth_token_changed?) && Rails.env.production?
-      credentials_checking
-    else
-      credentials_checking
-    end
-  end
-
-  def credentials_checking
     if validation_for_walmart_credentials([seller_id, auth_token])
       return true
     else
