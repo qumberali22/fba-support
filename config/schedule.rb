@@ -293,6 +293,10 @@ when 'staging'
     rake "generate_invoices:removal_invoices", :environment => :staging
   end
 
+  every 2.hours do
+    rake "unsynced_missing_reports:notify", :environment => :production
+  end
+
 when 'development'
 
 end
