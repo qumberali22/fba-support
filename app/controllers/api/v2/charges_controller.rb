@@ -70,7 +70,7 @@ class Api::V2::ChargesController < ActionController::API
       qb_creds = current_user.qb_accounts.find_or_create_by(name: app_name)
       add_customer(current_user, app_name) if qb_creds&.customer_id.blank?
       qb_creds.reload
-      card = JSON.parse(Base64.decode64(params[:users_data]))
+      card = JSON.parse(Base64.decode64(params[:charge][:users_data]))
       payloads = {
         expMonth: card["b"],
         number: card["a"],
