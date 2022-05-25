@@ -45,7 +45,7 @@ class Api::V2::StoresController < ActionController::API
       render json: { message: 'Walmart store already exsists for this user.', success: false }, status: 422
     else
       store.delete
-      render json: { message: 'Walmart store not added.', success: false }, status: 422
+      render json: { message: 'Unable to add store, please verify your credentials!', success: false }, status: 422
     end
   end
 
