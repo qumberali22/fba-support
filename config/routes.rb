@@ -341,6 +341,7 @@ Rails.application.routes.draw do
           get :cities
           get :stats
           get :aggregate_records
+          post :archive_all
         end
         member do
           post :manage_prep_fee
