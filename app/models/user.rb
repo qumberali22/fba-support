@@ -817,6 +817,7 @@ class User < ApplicationRecord
   def update_auto_ordering_auth_token
     if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present? && Rails.env.production?
       payload = {
+        name: full_name,
         email: email,
         consumerKey: walmart_consumer_key,
         secretKey: walmart_secret_key
@@ -978,6 +979,7 @@ class User < ApplicationRecord
     begin
       url = "https://ao-api.sales.support/api/v1/unauthorized/add-amazon-supplier"
       body = {
+        "name": full_name,
         "email": email,
         "refreshToken": refresh_token
       }
