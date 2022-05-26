@@ -38,8 +38,10 @@ class Api::V2::StoresController < ActionController::API
 
   def add_walmart_store
     ((render json: { success: false, message: 'Parameters are missing.' }, status: 422);return) if params['store']['seller_id'].blank? || params['store']['auth_token'].blank?
-    store = Store.new(user_id: current_user.id, platform_type: 'Walmart')
-    if store.update(store_params)
+    store = Store.new(store_params)
+    store.user_id = current_user.id
+    store.platform_type = 'Walmart'
+    if store.save
       render json: { message: 'Sccessfully added Walmart store.', success: true }, status: 200
     elsif store.errors.messages[:region].present?
       render json: { message: 'Walmart store already exsists for this user.', success: false }, status: 422

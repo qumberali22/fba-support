@@ -55,7 +55,7 @@ class Store < ApplicationRecord
     if validation_for_walmart_credentials([seller_id, auth_token])
       true
     else
-      update_columns(seller_id: nil, auth_token: nil)
+      update_columns(seller_id: nil, auth_token: nil) unless id.nil?
       false
     end
   end
