@@ -9,7 +9,7 @@ namespace :unsynced_missing_reports do
       hash[report]= {"missing"=>[], "unsynced"=>[]}
     end
   
-    users = User.joins(:qb_subscriptions, :amz_marketplaces, :stores).where(users: { mws_key_valid: true }).where.not(stores: { refresh_token: nil }).distinct
+    users = User.joins(:qb_subscriptions, :amz_marketplaces, :stores).where(users: { mws_key_valid: true }).where(stores: { platform_type: 'Amazon', region: 'na', user_status: 'active' }).where.not(stores: { refresh_token: nil }).distinct
     users.each do |user|
       puts "starting user: #{user.id}"
       reports = user.report_sync_histories
