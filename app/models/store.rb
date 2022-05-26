@@ -22,6 +22,7 @@ class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
 
+  before_create :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
   before_update :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
   before_update :update_auto_ordering_auth_token, if: :walmart?
   before_update :manage_walmart_credentials_for_auto_ordering, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
@@ -32,7 +33,7 @@ class Store < ApplicationRecord
   def validation_for_walmart_credentials(credentials)
     require 'uri'
     require 'net/http'
-    url = URI("https://marketplace.walmartapis.com/v3/token")
+    url = URI('https://marketplace.walmartapis.com/v3/token')
     http = Net::HTTP.new(url.host, url.port)
     http.use_ssl = true
     http.verify_mode = OpenSSL::SSL::VERIFY_NONE
@@ -47,15 +48,15 @@ class Store < ApplicationRecord
     request['postman-token'] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
     request.body = 'grant_type=client_credentials'
     response = http.request(request)
-    response.code == '200' ? true : false
+    response.code == '200'
   end
 
   def manage_walmart_credentials
     if validation_for_walmart_credentials([seller_id, auth_token])
-      return true
+      true
     else
-      self.update_columns(seller_id: nil, auth_token: nil)
-      return false
+      update_columns(seller_id: nil, auth_token: nil)
+      false
     end
   end
 
@@ -67,13 +68,13 @@ class Store < ApplicationRecord
         consumerKey: seller_id,
         secretKey: auth_token
       }
-      response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-      if response.parsed_response["success"]
-        user.update_columns(auto_ordering_auth_token: response.parsed_response["createRes"]["authToken"])
-        return true
+      response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
+      if response.parsed_response['success']
+        user.update_columns(auto_ordering_auth_token: response.parsed_response['createRes']['authToken'])
+        true
       else
-        errors.add(:base, response.parsed_response["message"])
-        return false
+        errors.add(:base, response.parsed_response['message'])
+        false
       end
     end
   end
@@ -93,29 +94,24 @@ class Store < ApplicationRecord
   end
 
   def manage_mws_credentials
-    if (seller_id_changed? || auth_token_changed?)
-      message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
-      if !status
-        self.seller_id = "#{seller_id}-error"
-        self.auth_token = "#{auth_token}-error"
-        errors.add(:base, "Invalid Credentials: #{message}")
-        user.update_columns(mws_key_valid: false)
-      else
-        user.update_columns(mws_key_valid: true, seller_id: seller_id, auth_token: auth_token)
-        begin
-          payload = {
-            "id": user.id,
-            "sellerId": seller_id,
-            "mwsAuthToken": auth_token
-          }
-          HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-          SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
-        rescue => e
-          puts e
-        end
-        true
-      end
+    message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
+    if !(status)
+      seller_id = "#{seller_id}-error"
+      auth_token = "#{auth_token}-error"
+      errors.add(:base, "Invalid Credentials: #{message}")
     else
+      begin
+        payload = {
+          "id": user.id,
+          "sellerId": seller_id,
+          "mwsAuthToken": auth_token
+
+        }
+        HTTParty.put("#{ENV['REPRICER_BASE_URL']}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
+        SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
+      rescue => e
+        puts e
+      end
       true
     end
   end
@@ -123,10 +119,10 @@ class Store < ApplicationRecord
   private
 
   def walmart?
-    return true if platform_type == 'Walmart'
+    platform_type == 'Walmart'
   end
 
   def amazon?
-    return true if platform_type == 'Amazon'
+    platform_type == 'Amazon'
   end
 end
