@@ -17,6 +17,7 @@
 #  index_stores_on_user_id  (user_id)
 #
 
+# Class to handle Walmart and Amazon Stores and update AO and Repricer as well
 class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
@@ -94,17 +95,18 @@ class Store < ApplicationRecord
   def manage_mws_credentials
     if (seller_id_changed? || auth_token_changed?)
       message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
-      if !(status)
+      if !status
         self.seller_id = "#{seller_id}-error"
         self.auth_token = "#{auth_token}-error"
         errors.add(:base, "Invalid Credentials: #{message}")
+        user.update_columns(mws_key_valid: false)
       else
+        user.update_columns(mws_key_valid: true, seller_id: seller_id, auth_token: auth_token)
         begin
           payload = {
             "id": user.id,
             "sellerId": seller_id,
             "mwsAuthToken": auth_token
-
           }
           HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
           SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
@@ -114,7 +116,7 @@ class Store < ApplicationRecord
         true
       end
     else
-      return true
+      true
     end
   end
 
