@@ -96,11 +96,11 @@ class Api::V2::InvoicesController < ActionController::API
         @invoices = @invoices.where(archived: true) if filter[:value] == 'archived'
         @invoices = @invoices.where.not(approval_date: nil) if filter[:value] == 'approval_date'
         @invoices = @invoices.where.not(paid_date: nil) if filter[:value] == 'paid_date'
+        @invoices = @invoices.where(approval_date: nil) if filter[:value] == 'pending_approval'
       end
       @invoices = @invoices.where(inbound_shipments: { user_id: filter[:value] }) if filter[:field] == 'user_id' && filter[:value].present?
       @invoices = @invoices.where(inbound_shipments: { city: filter[:value] }) if filter[:field] == 'city' && filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == 'keyword' and filter[:value].present?)
-      @invoices = @invoices.where(approval_date: nil) if filter[:field] == 'pending_approval' && filter[:value] == true
       @invoices = @invoices.where(approval_date: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day) if filter[:field] == 'approval_date' and filter[:value]
       @invoices = @invoices.where(created_at: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day) if filter[:field] == 'created_at' and filter[:value]
       @invoices = @invoices.where(inbound_shipments: { shipped_at: filter[:value][:from].to_date.beginning_of_day..filter[:value][:to].to_date.end_of_day }) if filter[:field] == 'shipped_date' and filter[:value]
