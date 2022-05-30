@@ -22,39 +22,107 @@ class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
 
-  before_update :manage_mws_credentials, if: %i[seller_id_changed? auth_token_changed?]
-  validates :region, uniqueness: { scope: %i[user_id platform_type],
-                                   message: 'Store is already created for this region and type.' }
+  before_create :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
+  before_update :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
+  before_update :update_auto_ordering_auth_token, if: :walmart?
+  before_update :manage_walmart_credentials_for_auto_ordering, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
+  before_update :manage_mws_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :amazon? }
+
+  validates :region, uniqueness: { scope: [:user_id, :platform_type], message: 'Store is already created for this region and type.' }
+
+  def validation_for_walmart_credentials(credentials)
+    require 'uri'
+    require 'net/http'
+    url = URI('https://marketplace.walmartapis.com/v3/token')
+    http = Net::HTTP.new(url.host, url.port)
+    http.use_ssl = true
+    http.verify_mode = OpenSSL::SSL::VERIFY_NONE
+    credentials = Base64.strict_encode64(credentials.join(':'))
+    request = Net::HTTP::Post.new(url)
+    request['content-type'] = 'application/x-www-form-urlencoded'
+    request['wm_svc.name'] = 'Walmart Marketplace'
+    request['wm_qos.correlation_id'] = 'UanhrQRfu87DW1VQbwCXDmfXdHw8auq474HQ'
+    request['accept'] = 'application/json'
+    request['authorization'] = "Basic #{credentials}"
+    request['cache-control'] = 'no-cache'
+    request['postman-token'] = '7e245d45-9cdd-d2ba-1cda-9c3f1b6f1fa3'
+    request.body = 'grant_type=client_credentials'
+    response = http.request(request)
+    response.code == '200'
+  end
+
+  def manage_walmart_credentials
+    if validation_for_walmart_credentials([seller_id, auth_token])
+      true
+    else
+      update_columns(seller_id: nil, auth_token: nil) unless id.nil?
+      false
+    end
+  end
+
+  def update_auto_ordering_auth_token
+    if user.auto_ordering_auth_token.blank? && seller_id.present? && auth_token.present? && Rails.env.production?
+      payload = {
+        name: user.full_name,
+        email: user.email,
+        consumerKey: seller_id,
+        secretKey: auth_token
+      }
+      response = HTTParty.post("#{ENV['AO_API_URL']}/unauthorized/add_supplier", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
+      if response.parsed_response['success']
+        user.update_columns(auto_ordering_auth_token: response.parsed_response['createRes']['authToken'])
+        true
+      else
+        errors.add(:base, response.parsed_response['message'])
+        false
+      end
+    end
+  end
+
+  def manage_walmart_credentials_for_auto_ordering
+    if user.auto_ordering_auth_token.present? && seller_id.present? && auth_token.present? && Rails.env.production?
+      payload = {
+        consumerKey: seller_id,
+        secretKey: auth_token
+      }
+      headers = {
+        'Content-Type' => 'application/json',
+        'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
+      }
+      HTTParty.put("#{ENV['AO_API_URL']}/supplier/update-supplier", body: payload.to_json, headers: headers)
+    end
+  end
 
   def manage_mws_credentials
-    if (seller_id_changed? || auth_token_changed?) && platform_type == 'Amazon'
-      message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
-      if !status
-        self.seller_id = "#{seller_id}-error"
-        self.auth_token = "#{auth_token}-error"
-        errors.add(:base, "Invalid Credentials: #{message}")
-        user.update_columns(mws_key_valid: false)
-      else
-        user.update_columns(mws_key_valid: true, seller_id: seller_id, auth_token: auth_token)
-        begin
-          payload = {
-            "id": user.id,
-            "sellerId": seller_id,
-            "mwsAuthToken": auth_token
-          }
-          if Rails.env.production?
-            HTTParty.put("#{ENV['REPRICER_BASE_URL']}local/users/#{user.id}/update-user-subscriptions",
-                         body: payload.to_json,
-                         headers: { 'Content-Type' => 'application/json' })
-          end
-          SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
-        rescue => e
-          puts e
-        end
-        true
-      end
+    message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
+    if !(status)
+      seller_id = "#{seller_id}-error"
+      auth_token = "#{auth_token}-error"
+      errors.add(:base, "Invalid Credentials: #{message}")
     else
+      begin
+        payload = {
+          "id": user.id,
+          "sellerId": seller_id,
+          "mwsAuthToken": auth_token
+
+        }
+        HTTParty.put("#{ENV['REPRICER_BASE_URL']}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
+        SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
+      rescue => e
+        puts e
+      end
       true
     end
+  end
+
+  private
+
+  def walmart?
+    platform_type == 'Walmart'
+  end
+
+  def amazon?
+    platform_type == 'Amazon'
   end
 end
