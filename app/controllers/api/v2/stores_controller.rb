@@ -9,14 +9,12 @@ class Api::V2::StoresController < ActionController::API
     auth_code = params[:store][:authorization_code]
     params[:store].delete(:authorization_code)
     store = Store.new(store_params)
-    store.user_id = current_user.id
+    store.user = current_user
     store.platform_type = 'Amazon'
-    if store.present?
-      if SwitchUserToSpService.new(store).refresh_token(auth_code) == true
-        render json: { store: store, message: 'Added store for Amazon.', success: true }, status: 200
-      else
-        render json: { message: 'Invalid parameters.', success: false }, status: 422
-      end
+    if SwitchUserToSpService.new(store).refresh_token(auth_code) == true
+      render json: { store: store, message: 'Added store for Amazon.', success: true }, status: 200
+    else
+      render json: { message: 'Invalid credentials.', success: false }, status: 422
     end
   end
 
