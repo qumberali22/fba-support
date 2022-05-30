@@ -22,7 +22,7 @@ class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
 
-  before_create :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
+  before_create :manage_walmart_credentials, if: :walmart?
   before_update :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
   before_update :update_auto_ordering_auth_token, if: :walmart?
   before_update :manage_walmart_credentials_for_auto_ordering, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
