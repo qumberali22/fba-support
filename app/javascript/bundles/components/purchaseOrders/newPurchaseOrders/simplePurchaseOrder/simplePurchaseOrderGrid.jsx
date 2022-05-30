@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import moment from 'moment';
-import _, { round } from 'lodash';
+import _, { isEmpty, round, upperCase } from 'lodash';
 import { Link } from "react-router-dom";
 import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, Popover, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
 const { Option } = Select;
 
@@ -237,6 +237,56 @@ class Grid extends React.Component {
           field: 'auto_po_order_profit_info',
           width: 135,
           cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
+    }, {
+      headerName: 'Feed',
+      children: [
+        {
+          headerName: 'Status',
+          field: 'feed_status',
+          sortable: false,
+          width: 100,
+          cellRendererFramework: ({value}) => {
+            if (value && value === 'processed') {
+              return (
+                <div>
+                  <Tag color='#229954'>{upperCase(value)}</Tag>
+                </div>
+              );
+            } else if (value && value === "errored") {
+              return (
+                <div>
+                  <Tag color='#E74C3C'>{upperCase(value)}</Tag>
+                </div>
+              );
+            } else if (value && value === 'processing') {
+              return (
+                <div>
+                  <Tag color='#F4D03F'>{upperCase(value)}</Tag>
+                </div>
+              );
+            } 
+            return <p>N/A</p>;
+          }
+        }, {
+          headerName: 'Error Message',
+          field: 'error_message',
+          sortable: false,
+          width: 145,
+          cellRendererFramework: ({ value }) => {
+            if (!isEmpty(value)) {
+              const shortErrorMessage = value.length > 27 ? `${value.substring(0, 27)}...` : value;
+              return (
+                <div>
+                  <Popover placement="leftBottom" content={value}>
+                    <Tag color='#E74C3C'>{shortErrorMessage}</Tag>
+                  </Popover>
+                </div>
+              );
+            }
+            return <p>N/A</p>;
+          }
         }
       ],
     }

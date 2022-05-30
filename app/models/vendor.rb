@@ -125,6 +125,10 @@ class Vendor < ApplicationRecord
         hash[:user] = user
         hash[:warehouse_vendor] = warehouse_vendor
       end
+      if feed.present?
+        hash[:feed_status] = feed.status
+        hash[:error_message] = feed.error_message
+      end
     end
   end
 
