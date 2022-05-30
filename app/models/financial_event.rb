@@ -36,6 +36,7 @@ class FinancialEvent < ApplicationRecord
   #default_scope { where.not(transaction_type: 'RefundEventList') }
   default_scope {where.not(amount_type: "FailedDisbursement")}
 
+  after_create :sync_refund_status, if: :check_for_refund_list
   validates :user_id, uniqueness: {scope: [:amazon_order_id, :amount_type, :posted_date, :seller_sku_id, :transaction_type]}
 
   scope :principal, ->             { where(amount_type:  "Principal").without_refunds }
@@ -128,4 +129,27 @@ class FinancialEvent < ApplicationRecord
   scope :refund_total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS, transaction_type: 'RefundEventList') }
   scope :refund_promotional_for_financials,  -> { where(amount_type:  "PromotionMetaDataDefinitionValue", transaction_type: 'RefundEventList') }
   scope :refund_others_for_financials,       -> { where.not(amount_type:  OTHERS_FINANCIAL_EVENTS).where(transaction_type: 'RefundEventList') }
+
+  def check_for_refund_list
+    transaction_type == 'RefundEventList'
+  end
+
+  def sync_refund_status
+    if user.auto_ordering_auth_token.present? && Rails.env.production?
+      payload = {
+        orderIds: [amazon_order_id]
+      }
+      headers = {
+        'Content-Type' => 'application/json',
+        'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
+      }
+      response = HTTParty.patch("#{ENV['AO_API_URL']}/api/v1/order/sync-refund-status", body: payload.to_json, headers: headers)
+      if response.parsed_response['success']
+        true
+      else
+        errors.add(:base, response.parsed_response['message'])
+        false
+      end
+    end
+  end
 end
