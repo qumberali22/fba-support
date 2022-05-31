@@ -1,0 +1,6 @@
+<% if resource.errors.messages.presence %>
+  <% response.status = 422 %>
+  { "success": <%= false %>, "errors": "<%= resource.errors.full_messages.map { |msg| msg }.join %>" }
+<% else %>
+  { "message": "Signed Up Successfully!", "success": <%= true %> }
+<% end %>

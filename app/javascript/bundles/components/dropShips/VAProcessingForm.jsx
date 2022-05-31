@@ -87,6 +87,7 @@ class VAModal extends React.Component {
       const { markCompleted, getOrders } = this.props;
       if (!err) {
         if (activeOrder) {
+          const { order: { marketplaceOrderId }, sku, packagingFee, shippingFee } = activeOrder || {};
           let data = { ...values, orderId: activeOrder.orderId, title: activeOrder.title, orderItemId: activeOrder.id, marketplaceSource: activeOrder.marketplaceSource };
           if (selectedAddress === 'warehouse') {
             data.warehouseId = warehouseAddress.id
@@ -98,11 +99,21 @@ class VAModal extends React.Component {
             }
           }
           if (activeOrder.supplierOrderId) {
-            updateSupplierOrder({id: activeOrder.supplierOrderId, ...values}).then(() => {
+            updateSupplierOrder({id: activeOrder.supplierOrderId, ...values, financialReportData: { order_id: marketplaceOrderId, seller_sku: sku, cost: values.orderTotal } }).then(() => {
               getOrders();
-              this.cancelVAUpdate()
-            })
+              this.cancelVAUpdate();
+            });
           } else {
+            data = {
+              ...data,
+              financialReportData: {
+                order_id: marketplaceOrderId,
+                seller_sku: sku,
+                packaging_fee: packagingFee || 0,
+                shipping_fee: shippingFee || 0,
+                cost: values.orderTotal
+              }
+            }
             markCompleted(data).then(() => {
               getOrders();
               this.cancelVAUpdate();

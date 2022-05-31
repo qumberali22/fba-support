@@ -1,5 +1,5 @@
 class Api::V2::RepricerController < ActionController::API
-  impersonates :user
+  before_action :authenticate_user!
 
   def strategies
     query_params = request_url.split('/strategies')[1]

@@ -47,7 +47,7 @@ class GenerateReconGrandTotalService
       end
     end
 
-    File.write(output_file_url, xlsx_package.to_stream.read)
+    File.write(output_file_url, xlsx_package.to_stream.read.force_encoding('utf-8'))
 
     file_name = if pending_po_indexes.count > 1
                   "Grand-Total-Report-#{pending_po_indexes.count}.xlsx"

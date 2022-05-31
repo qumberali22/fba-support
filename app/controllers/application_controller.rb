@@ -6,17 +6,20 @@ class ApplicationController < ActionController::Base
 
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
+  rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_auth_token
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :check_mws_keys, :check_basic_plan, :check_company, :is_data_synced
+  
+  before_action :current_user, if: :json_request?
 
-  impersonates :user
+  respond_to :json
 
   def check_mws_keys
     return unless current_user
     return if check_walmart_controllers
 
     qb_creds, c_name = current_user.qb_credentials()
-    if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?) || current_user.warehouse_worker?
+    if current_user.admin? || current_user.is_affiliate_manager || current_user.warehouse_worker?
       # DO NOTHING
     elsif !(current_user.valid_subscription) && current_user.qb_subscription.present? && (current_user.qb_subscription.charge_status != "CAPTURED") && (qb_creds&.source_id.present?)
       redirect_to react_payments_path, flash: { alert: "Your subscription payment is declined, please add a valid payment details (Credit Card)!"} if current_user.is_not_special_user?
@@ -36,7 +39,6 @@ class ApplicationController < ActionController::Base
 
   def check_basic_plan
     return unless current_user
-    return if (true_user != current_user)
 
     if (current_user.normal_user? and current_user.with_basic_plan? and current_user.is_not_special_user?)
       redirect_to react_payments_path, flash: {notice: "You are currently on the 'Basic' plan which only allows access to Catalog Analyzer. Please upgrade to 'Professional Plan' to use this page. "}
@@ -65,48 +67,13 @@ class ApplicationController < ActionController::Base
   def dashboard
   end
 
-  def after_sign_in_path_for(resource)
-    super
-
-    sign_in(resource)
-    if current_user.first_name.empty? || current_user.last_name.empty?
-      flash[:alert] = "Please input name!"
-      profile_path
-    else
-      flash[:alert] = "Signed in successfully!"
-      if mobile_device?
-        react_fba_removal_shipments_search_path
-      elsif current_user.role_id
-        case current_user.role.name
-        when Role::WAREHOUSE_MANAGER
-          dashboard_dashboard_admin_path
-        else
-          react_catalog_jobs_path
-        end
-      end
-    end
-  end
-
-  def after_sign_out_path_for(resource_or_scope)
-    root_path
-  end
-
-  def after_sign_up_path_for_plan(resource)
-  end
-
-  def after_sign_up_path_for(resource)
-    flash[:alert] = "Signed up successfully!"
-    case current_user.role.name
-      when Role::PUBLIC_USER
-        card_information_react_payments_path
-      when Role::WAREHOUSE_MANAGER
-        dashboard_dashboard_admin_path
-      else
-        card_information_react_payments_path
-    end
-  end
-
-
+  # def after_sign_in_path_for(resource)
+  #   super
+  #   sign_in(resource)
+  #   response = { success: true, jwt: current_token, response: 'Authentication successful' } if current_user
+  #   response = { success: false, response: 'Authentication failed' } if response.blank?
+  #   render json: response
+  # end
 
   def self.skip_params_parsing(*paths)
     ActionDispatch::ParamsParser.skipped_paths += Array.wrap(paths).flatten
@@ -214,4 +181,19 @@ class ApplicationController < ActionController::Base
     redirect_to react_companies_path if current_user.company.blank? and current_user.is_not_special_user?
   end
 
+  def json_request?
+    request.format.json?
+  end
+
+  def invalid_auth_token
+    respond_to do |format|
+      format.html { redirect_to sign_in_path, error: 'Login invalid or expired' }
+      format.json { head 401 }
+    end
+  end
+
+  # So we can use Pundit policies for api_users
+  def current_user
+    @current_user ||= warden.authenticate(scope: :user)
+  end
 end

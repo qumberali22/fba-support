@@ -71,10 +71,6 @@ Rails.application.routes.draw do
   end
   get '/sellerskus/load' => 'seller_skus#load'
 
-  devise_scope :user do
-    get 'users/sign_out' => "devise/sessions#destroy"
-  end
-
   resources :pull_inventories
   resources :skynets
   resources :users, only: %i[generate_link generate_link_for_bqool] do
@@ -122,6 +118,7 @@ Rails.application.routes.draw do
       post :update_name_for_user
     end
   end
+
   resources :ship_cus_invoices do
     collection do
       get :load_invoices
@@ -131,7 +128,7 @@ Rails.application.routes.draw do
       get :send_invoice
     end
   end
-  devise_for :users, controllers: {
+  devise_for :users, defaults: { format: :json }, controllers: {
     sessions: 'users/sessions',
     registrations: 'users/registrations',
     passwords: 'users/passwords',
@@ -182,9 +179,13 @@ Rails.application.routes.draw do
   require 'sidekiq/web'
   require 'sidekiq-status/web'
 
-  authenticate :user do
-    mount Sidekiq::Web => '/sidekiq'
-  end
+  # Sidekiq Basic Auth from routes on production environment
+  Sidekiq::Web.use Rack::Auth::Basic do |username, password|
+    ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(username), ::Digest::SHA256.hexdigest(ENV["SIDEKIQ_AUTH_USERNAME"])) &
+      ActiveSupport::SecurityUtils.secure_compare(::Digest::SHA256.hexdigest(password), ::Digest::SHA256.hexdigest(ENV["SIDEKIQ_AUTH_PASSWORD"]))
+  end if Rails.env.production?
+
+  mount Sidekiq::Web, at: '/sidekiq'
 
   post 'updatevendoritem' => 'vendoritems#updatevendoritem'
   post 'deletevendoritem' => 'vendoritems#deletevendoritem'
@@ -201,11 +202,16 @@ Rails.application.routes.draw do
     namespace :v2 do
       resources :dashboard do 
         collection do
-          get :load_dashboard
-          get :arrived_shipments_units_graph
-          get :shipped_shipments_units_graph
-          get :dashboard_summary_for_current_user
-          get :summary_for_panel
+          get :users_dropdown_lists_for_dashbaord
+          get :warehouses_dropdown_lists_for_dashbaord
+          post :summary_for_dashboard
+          post :panels_and_graphs_of_dashboard
+        end
+      end
+      resources :contacts do
+        collection do
+          post :visitor
+          get :information
         end
       end
       resources :packages, only: [:update]
@@ -215,6 +221,17 @@ Rails.application.routes.draw do
         end
         member do
           get :pos
+        end
+      end
+
+      resources :stores do
+        collection do
+          post :add_walmart_store
+          get :stores
+        end
+        member do
+          get :authorization_for_marketplaces_using_sp_api
+          post :add_market_places_for_store
         end
       end
       resources :seller_skus do
@@ -276,6 +293,7 @@ Rails.application.routes.draw do
           get :sales_data
           get :pending_pos_stats
           get :inbound_shipments_stats
+          post :financial_event_updation
         end
       end
 
@@ -324,6 +342,7 @@ Rails.application.routes.draw do
           get :cities
           get :stats
           get :aggregate_records
+          post :archive_all
         end
         member do
           post :manage_prep_fee
@@ -338,6 +357,7 @@ Rails.application.routes.draw do
 
       resources :users do
         collection do
+          get :logged_in_user
           post :add_vendor
           delete :remove_account
           get :all_users
@@ -346,11 +366,12 @@ Rails.application.routes.draw do
           get :referral_users
           post :walmart_active_accounts
         end
-
         member do
+          post :impersonate
           put :add_credit
           get :credit_summary
           put :cc_info
+          post :update_role_id_of_current_user
         end
       end
       resources :charges do
@@ -997,10 +1018,5 @@ Rails.application.routes.draw do
       get :check_valid_coupon
       post :check_valid_coupon_for_user
     end
-  end
-
-  resources :users, only: [:index] do
-    post :impersonate, on: :member
-    post :stop_impersonating, on: :collection
   end
 end

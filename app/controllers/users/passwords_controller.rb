@@ -1,5 +1,6 @@
 class Users::PasswordsController < Devise::PasswordsController
   layout :resolve_layout
+  respond_to :json
   # GET /resource/password/new
   # def new
   #   super

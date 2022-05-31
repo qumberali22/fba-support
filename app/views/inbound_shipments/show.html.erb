@@ -11,11 +11,11 @@
   <div class="container">
     <div class="col-md-6"><h3>Shipment Information: <%= @inbound_shipment.shipment_id %></h3></div>
     <div class="col-md-6">
-      <%= link_to "Generate Shipment Invoice", generate_shipment_invoice_inbound_shipment_path(@inbound_shipment), class: "btn btn-success btn-sm", method: :post if @inbound_shipment.shipment_invoice.blank?  %>
-      <%= link_to "Mark As Shipped <i class='fa fa-check-square'></i>".html_safe, mark_as_shipped_inbound_shipment_path(@inbound_shipment), class: "btn btn-warning btn-sm" if @transport_plan and @transport_plan.shipable?  %>
-      <%= link_to "Void Transport Plan <i class='fa fa-times'></i>".html_safe, void_transport_plan_inbound_shipment_path(@transport_plan.id), class: "btn btn-danger btn-sm" if @transport_plan and @transport_plan.status == "CONFIRMED" and @transport_plan.void_deadline.present? %>
-      <%= link_to "Delete Transport Plan <i class='fa fa-times'></i>".html_safe, reset_transport_plan_inbound_shipment_path(@inbound_shipment), class: "btn btn-danger btn-sm" if @inbound_shipment.resetable? %>
-      <%= link_to "Sync Plan with Amazon <i class='fa fa-refresh'></i>".html_safe, sync_transport_plan_inbound_shipment_path(@inbound_shipment), class: "btn btn-info btn-sm" %>
+      <%= link_to "Generate Shipment Invoice", "/inbound_shipments/#{@inbound_shipment.id}/generate_shipment_invoice?token=#{@token}", class: "btn btn-success btn-sm", method: :post if @inbound_shipment.shipment_invoice.blank?  %>
+      <%= link_to "Mark As Shipped <i class='fa fa-check-square'></i>".html_safe, "/inbound_shipments/#{@inbound_shipment.id}/mark_as_shipped?token=#{@token}", class: "btn btn-warning btn-sm" if @transport_plan and @transport_plan.shipable?  %>
+      <%= link_to "Void Transport Plan <i class='fa fa-times'></i>".html_safe, "/inbound_shipments/#{@inbound_shipment.id}/void_transport_plan?token=#{@token}", class: "btn btn-danger btn-sm" if @transport_plan and @transport_plan.status == "CONFIRMED" and @transport_plan.void_deadline.present? %>
+      <%= link_to "Delete Transport Plan <i class='fa fa-times'></i>".html_safe, "/inbound_shipments/#{@inbound_shipment.id}/reset_transport_plan?token=#{@token}", class: "btn btn-danger btn-sm" if @inbound_shipment.resetable? %>
+      <%= link_to "Sync Plan with Amazon <i class='fa fa-refresh'></i>".html_safe, "/inbound_shipments/#{@inbound_shipment.id}/sync_transport_plan?token=#{@token}", class: "btn btn-info btn-sm" %>
     </div>
     <%= render 'customer_information' %>
     <%= render 'shipment_information' %>
@@ -31,6 +31,7 @@
                 <div class="col-md-3 col-xs-3 col-sm-3">
                   <h4>Pallete Labels</h4>
                 </div>
+                <%= hidden_field_tag(:token, @token) %>
                 <div class="col-md-2 col-xs-2 col-sm-2">
                   <%= f.number_field :pallete_count, value: (@transport_plan.pallete_count > 0 ? @transport_plan.pallete_count : 1), class: "form-control transport-label-number", min: 0 %>
                 </div>
@@ -46,6 +47,7 @@
               <div class="col-md-3 col-xs-3 col-sm-3">
                 <h4>Box Labels</h4>
               </div>
+              <%= hidden_field_tag(:token, @token) %>
               <div class="col-md-2 col-xs-2 col-sm-2">
                 <%= f.number_field :box_count, value: @transport_plan.box_count.to_i, class: "form-control transport-label-number", min: 0 %>
               </div>

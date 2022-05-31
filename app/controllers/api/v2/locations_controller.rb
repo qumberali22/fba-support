@@ -12,8 +12,6 @@ class Api::V2::LocationsController < ActionController::API
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
   before_action :check_quantity, only: [:location_removal_request, :un_assing_location]
-  impersonates :user
-
   def index
     warehouse = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     locations = Location.where(warehouse_id: warehouse.id).joins(:location_items)

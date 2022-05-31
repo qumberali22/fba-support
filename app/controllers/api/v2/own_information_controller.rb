@@ -1,7 +1,5 @@
 class Api::V2::OwnInformationController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def update_ipi_limits_for_storage
     params.merge!({'last_updated_at'=> Time.now})
     if OwnInformation.find_or_create_by(user_id: current_user.id).update(

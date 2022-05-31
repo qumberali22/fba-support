@@ -9,8 +9,8 @@ class SwitchUserToSpService < SpApiService
     begin
       payload = grantless_access_token_payload
       headers =  { 'Content-Type' => 'application/json' }
-      response = HTTParty.post("#{ENV["AUTHENTICATION_URL"]}", body: payload.to_json, headers: headers)
-      response["access_token"]
+      response = HTTParty.post("#{ENV['AUTHENTICATION_URL']}", body: payload.to_json, headers: headers)
+      response['access_token']
     rescue => e
       puts e.message
     end
@@ -33,25 +33,29 @@ class SwitchUserToSpService < SpApiService
     puts e.message
   end
 
-  def refresh_token
-    auth_code = authorization_code
+  def refresh_token(auth_code = nil)
+    auth_code = authorization_code if auth_code.nil?
     payload = refresh_token_payload(auth_code)
     headers =  { 'Content-Type' => 'application/json' }
     response = HTTParty.post(ENV['AUTHENTICATION_URL'].to_s, body: payload.to_json, headers: headers)
     response = JSON.parse(response.body)
-    @store.update(refresh_token: response['refresh_token'])
+    return false if response['refresh_token'].nil?
+
+    @store.refresh_token = response['refresh_token']
+    @store.save
     if @store.instance_of?(Store)
       @store.user.update(refresh_token: response['refresh_token'])
+      @store.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
       @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
     elsif @store.instance_of?(User)
-      Store.create(name: 'North America', user_id: @store.id, aws_region: 'us-east-1') if @store.stores.blank?
-      @store.stores.last.update(refresh_token: response['refresh_token'])
+      Store.create(name: 'North America', user_id: @store.id, region: 'na') if @store.stores.where(platform_type: 'Amazon').count.zero?
+      @store.stores.where(platform_type: 'Amazon').last.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
+      @store.stores.where(platform_type: 'Amazon').last.update(refresh_token: response['refresh_token'])
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
-    puts 'Refresh Token----------------------'
-    puts 'Refresh Token has been generated--------'
+    true
     # rescue => e
     #   puts e.message
   end

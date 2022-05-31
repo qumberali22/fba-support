@@ -145,80 +145,91 @@ class FiltersService
     order_string
   end
 
-  def self.make_aggregate_records_hash(inventories, user=nil, ids=[])
+  FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
+    financials_data.fulfillment_channel AS fulfillment_channel,
+    SUM(financials_data.total_income) AS total_income_sum,
+    SUM(financials_data.total_quantity) AS total_quantity_sum,
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price
+  SQL
+
+  def self.make_aggregate_records_hash(inventories, user, ids=[])
     beginning_of_day = Time.now.beginning_of_day
     end_date = Date.yesterday.end_of_day
-    last_1_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day, end_date: Time.now, for_affiliate: false)
-    last_7_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 7.day, end_date: end_date, for_affiliate: false)
-    last_15_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 15.day, end_date: end_date, for_affiliate: false)
-    last_30_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 30.day, end_date: end_date, for_affiliate: false)
-    last_60_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 60.day, end_date: end_date, for_affiliate: false)
-    last_90_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 90.day, end_date: end_date, for_affiliate: false)
-    last_360_day_stats = SaleStatsByOrdersService.call(ids: ids, user: user, start_date: beginning_of_day - 360.day, end_date: end_date, for_affiliate: false)
-
-    last1daysales = last_1_day_stats[:total_units_sold]
-    last7daysales = last_7_day_stats[:total_units_sold]
-    last15daysales = last_15_day_stats[:total_units_sold]
-    last30daysales = last_30_day_stats[:total_units_sold]
-    last60daysales = last_60_day_stats[:total_units_sold]
-    last90daysales = last_90_day_stats[:total_units_sold]
-    last360daysales = last_360_day_stats[:total_units_sold]
-
+    financials = user.financials_data.left_outer_joins(:seller_sku).where('seller_skus.skip_from_calculation = ?', false)
+    last_1_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day, DateTime.now)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_7_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 7.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_15_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 15.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_30_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 30.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_60_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 60.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_90_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 90.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
+    last_360_day_stats = financials.where(purchase_date_query_string_for_financials(beginning_of_day - 360.day, end_date)).group(:fulfillment_channel).group('TO_DAYS(financials_data.purchase_date)').select(FINANCIALS_WITH_SKU_STATS_SQL)
     total_sellable_quantity_by_fba = inventories.valid.fulfilled_by_amazon.sum(&:quantity_for_restocking)
     total_sellable_quantity_by_fbm = inventories.valid.fulfilled_by_merchant.sum(&:quantity_for_restocking)
-    total_inbound_quantity =  inventories.valid.sum(:inbound_quantity)
+    total_inbound_quantity = inventories.valid.sum(:inbound_quantity)
+    inbound_receiving_quantity = inventories.valid.sum(:inbound_receiving_quantity)
+    inbound_shipped_quantity = inventories.valid.sum(:inbound_shipped_quantity)
+    inbound_working_quantity = inventories.valid.sum(:inbound_working_quantity)
 
-    return {
+    {
       sales_data: {
-        last1daysales:   last1daysales,
-        last7daysales:   last7daysales,
-        last15daysales:   last15daysales,
-        last30daysales:  last30daysales,
-        last60daysales:  last60daysales,
-        last90daysales:  last90daysales,
-        last360daysales: last360daysales,
+        last1daysales: last_1_day_stats.blank? ? 0 : last_1_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last7daysales: last_7_day_stats.blank? ? 0 : last_7_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last15daysales: last_15_day_stats.blank? ? 0 : last_15_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last30daysales: last_30_day_stats.blank? ? 0 : last_30_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last60daysales: last_60_day_stats.blank? ? 0 : last_60_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last90daysales: last_90_day_stats.blank? ? 0 : last_90_day_stats.sum { |a| a['total_quantity_sum'].to_i },
+        last360daysales: last_360_day_stats.blank? ? 0 : last_360_day_stats.sum { |a| a['total_quantity_sum'].to_i }
       },
       income_data: {
-        last1dayincome:   last_1_day_stats[:total_sale_amount].to_f,
-        last7dayincome:   last_7_day_stats[:total_sale_amount].to_f,
-        last15dayincome:  last_15_day_stats[:total_sale_amount].to_f,
-        last30dayincome:  last_30_day_stats[:total_sale_amount].to_f,
-        last60dayincome:  last_60_day_stats[:total_sale_amount].to_f,
-        last90dayincome:  last_90_day_stats[:total_sale_amount].to_f,
-        last360dayincome: last_360_day_stats[:total_sale_amount].to_f
+        last1dayincome: last_1_day_stats.blank? ? 0 : last_1_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last7dayincome: last_7_day_stats.blank? ? 0 : last_7_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last15dayincome: last_15_day_stats.blank? ? 0 : last_15_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last30dayincome: last_30_day_stats.blank? ? 0 : last_30_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last60dayincome: last_60_day_stats.blank? ? 0 : last_60_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last90dayincome: last_90_day_stats.blank? ? 0 : last_90_day_stats.sum { |a| a['total_income_sum'].to_f },
+        last360dayincome: last_360_day_stats.blank? ? 0 : last_360_day_stats.sum { |a| a['total_income_sum'].to_f }
       },
       inventory_cost_data: {
-        last1daycost: last_1_day_stats[:total_sale_cost_price],
-        last7daycost: last_7_day_stats[:total_sale_cost_price],
-        last15daycost: last_15_day_stats[:total_sale_cost_price],
-        last30daycost: last_30_day_stats[:total_sale_cost_price],
-        last60daycost: last_60_day_stats[:total_sale_cost_price],
-        last90daycost: last_90_day_stats[:total_sale_cost_price],
-        last360daycost: last_360_day_stats[:total_sale_cost_price]
+        last1daycost: last_1_day_stats.blank? ? 0 : last_1_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last7daycost: last_7_day_stats.blank? ? 0 : last_7_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last15daycost: last_15_day_stats.blank? ? 0 : last_15_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last30daycost: last_30_day_stats.blank? ? 0 : last_30_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last60daycost: last_60_day_stats.blank? ? 0 : last_60_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last90daycost: last_90_day_stats.blank? ? 0 : last_90_day_stats.sum { |a| a['total_sale_cost_price'].to_f },
+        last360daycost: last_360_day_stats.blank? ? 0 : last_360_day_stats.sum { |a| a['total_sale_cost_price'].to_f }
       },
-      total_inbound_quantity:  total_inbound_quantity,
+      total_inbound_quantity: total_inbound_quantity,
+      inbound_receiving_quantity: inbound_receiving_quantity,
+      inbound_shipped_quantity: inbound_shipped_quantity,
+      inbound_working_quantity: inbound_working_quantity,
       total_sellable_quantity_by_fba: total_sellable_quantity_by_fba,
       total_sellable_quantity_by_fbm: total_sellable_quantity_by_fbm,
 
-      total_sellable_revenue_by_fba: inventories.valid.fulfilled_by_amazon.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f}.round(2),
-      total_sellable_revenue_by_fbm: inventories.valid.fulfilled_by_merchant.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f}.round(2),
+      total_sellable_revenue_by_fba: inventories.valid.fulfilled_by_amazon.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f }.round(2),
+      total_sellable_revenue_by_fbm: inventories.valid.fulfilled_by_merchant.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f }.round(2),
       total_inbound_revenue: inventories.valid.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_receiving_revenue: inventories.valid.sum('seller_skus.inbound_receiving_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_shipped_revenue: inventories.valid.sum('seller_skus.inbound_shipped_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_working_revenue: inventories.valid.sum('seller_skus.inbound_working_quantity * seller_skus.price').to_f.round(2),
 
       total_sellable_cost_by_fba: inventories.valid.fulfilled_by_amazon.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i}.round(2),
       total_sellable_cost_by_fbm: inventories.valid.fulfilled_by_merchant.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i}.round(2),
-      total_inbound_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
+      total_inbound_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2),
+      total_inbound_receiving_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_receiving_quantity').to_f.round(2),
+      total_inbound_shipped_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_shipped_quantity').to_f.round(2),
+      total_inbound_working_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_working_quantity').to_f.round(2)
     }
   end
 
-  def self.purchase_date_query_string start_date, end_date
+  def self.purchase_date_query_string(start_date, end_date)
     "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
-  def self.purchase_date_query_string_for_financials start_date, end_date
+  def self.purchase_date_query_string_for_financials(start_date, end_date)
     "financials_data.purchase_date >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND financials_data.purchase_date <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
-  def self.purchase_date_query_string_for_events start_date, end_date
+  def self.purchase_date_query_string_for_events(start_date, end_date)
     "DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 

@@ -28,12 +28,13 @@
     <h3 class="">Transport Details</h3>
     <hr>
     <%= nested_form_for @transport_plan, url: add_packages_transport_plan_path(@transport_plan), method: :post do |f| %>
+      <%= hidden_field_tag(:token, @token) %>
       <% if @transport_plan.small_package_and_partnered? %>
         <%= f.hidden_field :inbound_shipment_id, value: @inbound_shipment.id %>
         <p>Dimensions: </p>
         <hr>
         <% @transport_plan.packages.each_with_index do |package, index| %>
-          <h5>Package # <%= index + 1 %></h5> <%= link_to "Remove", remove_package_transport_plans_path(id: package.id), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.packages.count > 1 and @transport_plan.status != "CONFIRMED" %>
+          <h5>Package # <%= index + 1 %></h5> <%= link_to "Remove", remove_package_transport_plans_path(id: package.id, token: @token), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.packages.count > 1 and @transport_plan.status != "CONFIRMED" %>
           <div class="col-md-3">
             <span><strong>Unit:</strong> <%= package.dimenstion_unit %></span>
           </div>
@@ -111,7 +112,7 @@
         <% @transport_plan.trackings.each_with_index do |tracking, index| %>
 
           <h5>Tracking # <%= index + 1 %></h5>
-          <span><strong>Tracking Number:</strong> <%= tracking.tracking_number %></span> <%= link_to "Remove", remove_tracking_transport_plans_path(id: tracking.id), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.trackings.count > 1 and @transport_plan.status != "CONFIRMED" %>
+          <span><strong>Tracking Number:</strong> <%= tracking.tracking_number %></span> <%= link_to "Remove", remove_tracking_transport_plans_path(id: tracking.id, token: @token), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.trackings.count > 1 and @transport_plan.status != "CONFIRMED" %>
           <hr>
         <% end %>
         <% if @inbound_shipment.shipment_status != "SHIPPED" %>
@@ -172,7 +173,7 @@
         <h3>Palletes Information</h3>
         <% @transport_plan.palletes.skip_dummy.each_with_index do |pallete, index| %>
           <hr>
-          <h5>Pallete # <%= index + 1 %></h5> <%= link_to "Remove", remove_pallete_transport_plans_path(id: pallete.id), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.palletes.skip_dummy.count > 1 and @transport_plan.status != "CONFIRMED" %>
+          <h5>Pallete # <%= index + 1 %></h5> <%= link_to "Remove", remove_pallete_transport_plans_path(id: pallete.id, token: @token), method: :post, class: "btn btn-sm btn-danger" if @transport_plan.palletes.skip_dummy.count > 1 and @transport_plan.status != "CONFIRMED" %>
           <div class="col-md-3">
             <span><strong>Dimension Unit:</strong> <%= pallete.dimension_unit %></span>
           </div>
@@ -253,6 +254,7 @@
           <div class="col-md-4">
             <%= f.text_field :pro_number, class: "form-control", value: @transport_plan.pro_number %>
           </div>
+          <%= hidden_field_tag(:token, @token) %>
           <div class="col-md-2">
             <%= f.submit "Update Pro Number", class: "btn btn-success"%>
           </div>
@@ -260,19 +262,20 @@
 
       <% end %>
       <div class="clear20"></div>
+      <%= hidden_field_tag(:token, @token) %>
       <%= f.submit "Save", class: "btn btn-lg btn-success hidden submit-button" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
 
       <% unless @inbound_shipment.cancelled? %>
         <div class="text-center">
           <% if @transport_plan.delivery_by_amazon %>
             <% if @transport_plan.status == "WORKING" or @transport_plan.status == "ERROR_ON_ESTIMATING" %>
-              <%= link_to "ESTIMATE", initiate_estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
+              <%= link_to "ESTIMATE", initiate_estimate_transport_plans_path(id: @transport_plan.id, token: @token), method: :post, class: "btn btn-success btn-lg" %>
             <% elsif @transport_plan.status == "ESTIMATING" and @transport_plan.amazon_estimate.blank? %>
-                <%= link_to "Reload", estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
+                <%= link_to "Reload", estimate_transport_plans_path(id: @transport_plan.id, token: @token), method: :post, class: "btn btn-warning btn-lg" %>
             <% elsif @transport_plan.status == "ESTIMATED" %>
-              <%= link_to "Confirm", initiate_confirmation_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
+              <%= link_to "Confirm", initiate_confirmation_transport_plans_path(id: @transport_plan.id, token: @token), method: :post, class: "btn btn-success btn-lg" %>
             <% elsif @transport_plan.status == "CONFIRMING" %>
-              <%= link_to "Reload", confirm_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
+              <%= link_to "Reload", confirm_transport_plans_path(id: @transport_plan.id, token: @token), method: :post, class: "btn btn-warning btn-lg" %>
             <% elsif @transport_plan.status == "CONFIRMED" %>
               <%#= link_to "Reload", new_transport_plan_path(id: shipment.latest_transport_plan.id), class: "btn btn-info btn-lg" %>
             <% end %>
@@ -284,6 +287,7 @@
     <% unless @transport_plan.delivery_by_amazon %>
       <div class="add-extra-charges-section">
         <%= form_for @transport_plan, url: update_shipping_fee_transport_plan_path(@transport_plan.id), method: :post do |f| %>
+          <%= hidden_field_tag(:token, @token) %>
           <div class="col-md-1">
             <span><strong>Shipping Fee</strong></span>
           </div>

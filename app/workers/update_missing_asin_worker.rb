@@ -29,7 +29,7 @@ class UpdateMissingAsinWorker
     puts restored_filename
     server_url = "http://http://54.184.212.98/"
     if Rails.env.production?
-      server_url = "https://fba.support/"
+      server_url = "https://sales.support/"
     end
     skynetparams = {
       "InputfileUrl"                => "#{ENV['S3_BUCKET_URL']}#{restored_filename}",

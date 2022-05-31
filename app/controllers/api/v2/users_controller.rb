@@ -1,8 +1,9 @@
 class Api::V2::UsersController < ActionController::API
   include ::UsersHelper
-  before_action :authenticate_user!
+  include DeviseAuthHelper
+  before_action :authenticate_user!, except: [:walmart_active_accounts]
   before_action :set_user, only: [:update, :cc_info]
-  impersonates :user
+  before_action :jwt_authentication_using_jwd_token!, only: [:walmart_active_accounts]
 
   def index
     if current_user.admin?
@@ -21,6 +22,52 @@ class Api::V2::UsersController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def update_role_id_of_current_user
+    ((render json: { status: true, message: 'Invalid parameters!' }, status: 422);return) if params['id'].blank?
+    user = User.find_by(id: params['id'])
+    if user.update(role_id: 3)
+      ((render json: { status: true, message: 'Changed to Warehouse Successfully!' }, status: 200);return)
+    else
+      ((render json: { status: true, message: "Role couldn't not be updated!" }, status: 422);return)
+    end
+  end
+
+  def logged_in_user
+    return unless current_user
+    url = ENV["REPRICER_BASE_URL"] + "users/is-data-synced/?_id=" + current_user.id.to_s
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        repricer = {
+          is_repricer_data_synced: false
+        }
+      else
+        repricer = {
+          is_repricer_data_synced: response['dataSynced'],
+          is_repricer_enabled: response['repricerEnabled'],
+          is_repricer_live: response['isRepricerLive']
+        }
+      end
+    rescue => e
+      repricer = {
+          is_repricer_data_synced: false
+      }
+    end
+    response_for_logged_in_user = current_user.as_json
+    response_for_logged_in_user.merge!({ repricer: repricer })
+    render json: { current_user: response_for_logged_in_user}, status: 200 if current_user
+  end
+
+  def impersonate
+    user = User.find(params[:id])
+    if current_user.is_owner? || (current_user.is_affiliate_manager && current_user.has_affiliate?(user))
+      render json: { impersonated_jwt: JWT.encode({ jti: user.jti, sub: user.id, scp: 'user', aud: nil, iat: Time.now.to_i, exp: (Time.now + 20.hour).to_i }, ENV['jwt_secret_key']), success: true }, status: 200
+    else
+      render json: { message: 'You are not allowed to do this action!', success: false }, status: 401
+    end
   end
 
   def walmart_active_accounts

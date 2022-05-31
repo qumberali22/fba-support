@@ -1,6 +1,8 @@
+# frozen_string_literal: true
+
 require 'intuit-oauth'
 require 'rest-client'
-
+# Helper methods for Quicbook api calls
 module ChargesHelper
   def send_request(url, request_type, params={}, headers={}, creds_for, user)
     result = {}
@@ -23,11 +25,11 @@ module ChargesHelper
       raise 'Request Failed' if (result.to_json.include? 'errors') || (result.to_json.include? 'Duplicate Name Exists Error')
 
       { result: result.present? ? result : {}, message: 'Completed Successfully', code: 200 }
-    rescue StandardError => ex
+    rescue StandardError => e
       error_response = result.dig('errors') || result.dig('Fault', 'Error')
       error_response = error_response.present? ? error_response[0]['message'] || error_response[0]['Message'] : ''
-      message = "#{ex.message} #{error_response.to_s}"
-      message = "User: #{user&.email.to_s} #{message}\n#{creds_for}\n#{url}"
+      message = "#{e.message} #{error_response}"
+      message = "User: #{user&.email} #{message}\n#{creds_for}\n#{url}"
       UserMailer.qb_exception_notifier(message).deliver_now
       puts message
       { result: result, message: message, code: 422 }
@@ -36,7 +38,7 @@ module ChargesHelper
 
   def refresh_access_token(creds_for, user = nil)
     creds = quickbooks_creds(creds_for, user)
-    fetch_update_refresh_token(creds) if creds&.expires_at.nil? || creds&.expires_at < DateTime.now
+    fetch_update_refresh_token(creds) if creds&.expires_at.nil? || creds.expires_at < DateTime.now
     creds.access_token
   end
 
@@ -60,15 +62,27 @@ module ChargesHelper
   end
 
   def add_customer(user, creds_for)
+    return user.qb_accounts.find_by(name: creds_for) if check_customer(user, creds_for).positive?
+
     company_id = quickbooks_creds(creds_for, user).realm_id
-    begin
-      params = { 'DisplayName' => user.email }
-      url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
-      customer = send_request(url, 'post', params, {}, creds_for, user)
-      user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]['Customer']['Id'])
-    rescue StandardError => e
-      puts e.message
-    end
+    params = { 'DisplayName' => user.email }
+    url = get_qb_online_url("/v3/company/#{company_id}/customer?minorversion=55")
+    customer = send_request(url, 'post', params, {}, creds_for, user)
+    user.qb_accounts.find_or_create_by(name: creds_for).update_columns(customer_id: customer[:result]['Customer']['Id'])
+  rescue StandardError => e
+    puts e.message
+  end
+
+  def check_customer(user, creds_for)
+    company_id = quickbooks_creds(creds_for).realm_id
+    url = get_qb_online_url("/v3/company/#{company_id}/query?query=select Id from Customer Where DisplayName='#{user.email}'&minorversion=63")
+    customer_id = send_request(url, 'get', {}, {}, creds_for, user)
+    return 0 unless customer_id[:code] == 200 && customer_id[:result].dig('QueryResponse', 'maxResults').to_i.positive?
+
+    qb_customer_id = customer_id[:result].dig('QueryResponse', 'Customer')[0]['Id']
+    user.qb_accounts.where(name: creds_for).update_all(customer_id: qb_customer_id)
+  rescue StandardError => e
+    puts e.message
   end
 
   def calculacte_bill(qb_subscription)

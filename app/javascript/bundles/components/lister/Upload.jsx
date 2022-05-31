@@ -1,7 +1,7 @@
 import React from 'react';
 import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
-import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm } from 'antd';
+import { notification, Form, Button, Select, PageHeader, Upload, message, Icon, Col, Row, Spin, Pagination, Tooltip, Input, Switch, Popconfirm, Modal } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash'
 import moment from 'moment';
@@ -14,6 +14,7 @@ import upload from '../../actions/utils/uploadJsonToS3';
 
 const { Option } = Select;
 const { Group } = Input;
+const { confirm } = Modal;
 message.config({ top: 60 });
 
 class UploadForm extends React.Component {
@@ -253,6 +254,38 @@ class UploadForm extends React.Component {
     this.setState({ isAddSourceModalVisible: true, selectedNode: node });
   }
 
+  bundleQuantitySetter = (params) => {
+    const { updateSupplierSettings, getDataForGrid, currentUser: { id: sale_support_user_id } } = this.props;
+    let { newValue, oldValue, column } = params;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue);
+      oldValue = parseInt(oldValue);
+      if (newValue > 0 && newValue !== oldValue) {
+        confirm({
+          title: 'Are you sure you want to update this Bundle Quantity?',
+          okText: 'Yes',
+          cancelText: 'No',
+          onOk() {
+            isValueChanged = true;
+            const { colDef } = column;
+            const { id } = params.data;
+            updateSupplierSettings({
+              match_id: id,
+              sale_support_user_id,
+              bundle_quantity: newValue,
+            }).then(({ payload }) => {
+              if (payload.sucess) {
+                getDataForGrid(sale_support_user_id);
+              }
+            });
+          }
+        });
+      }
+    }
+    return isValueChanged;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -307,8 +340,21 @@ class UploadForm extends React.Component {
     {
       headerName: 'Bundle Quantity',
       field: 'custom_bundle_quantity',
-      width: 120,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      width: 140,
+      // cellRenderer: ({ value }) => value ? value : 'N/A',
+      editable: true,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          value = parseInt(value)
+        }
+        return (
+          <div>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px', marginRight: 10 }} />
+            {(value && value > 0) ? value : 'N/A'}
+          </div>
+        );
+      },
+      valueSetter: (params) => this.bundleQuantitySetter(params)
     },
     {
       headerName: 'Refreshed At',
@@ -332,8 +378,20 @@ class UploadForm extends React.Component {
     {
       headerName: 'Two Level Shipping Price',
       field: 'two_level_shipping_price',
-      width: 130,
+      width: 150,
       cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Warehouse Packaging Fees',
+      field: 'warehouse_packaging_fees',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },
+    {
+      headerName: 'Tax',
+      field: 'tax_price',
+      width: 100,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },
     {
       headerName: 'Total Cost',
@@ -508,7 +566,7 @@ class UploadForm extends React.Component {
         return (
           <Group>
             {
-              (listing_status === 'SUCCESS' && is_match_valid == true) ?
+              (is_match_valid == true) ?
                 <Tooltip title="Remove Item">
                   <Button
                     size="small"

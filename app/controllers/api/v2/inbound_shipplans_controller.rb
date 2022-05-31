@@ -1,7 +1,5 @@
 class Api::V2::InboundShipplansController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
