@@ -143,7 +143,7 @@ class FinancialEvent < ApplicationRecord
       'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
     }
     response = HTTParty.patch(
-      "#{ENV['AO_API_URL']}/api/v1/order/sync-refund-status",
+      "#{ENV['AO_API_URL']}/order/sync-refund-status",
       body: payload.to_json,
       headers: headers
     )
