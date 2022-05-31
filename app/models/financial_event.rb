@@ -131,25 +131,27 @@ class FinancialEvent < ApplicationRecord
   scope :refund_others_for_financials,       -> { where.not(amount_type:  OTHERS_FINANCIAL_EVENTS).where(transaction_type: 'RefundEventList') }
 
   def check_for_refund_list
-    transaction_type == 'RefundEventList'
+    transaction_type == 'RefundEventList' && amount_type == 'Principal'
   end
 
   def sync_refund_status
-    if user.auto_ordering_auth_token.present? && Rails.env.production?
-      payload = {
-        orderIds: [amazon_order_id]
-      }
-      headers = {
-        'Content-Type' => 'application/json',
-        'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
-      }
-      response = HTTParty.patch("#{ENV['AO_API_URL']}/api/v1/order/sync-refund-status", body: payload.to_json, headers: headers)
-      if response.parsed_response['success']
-        true
-      else
-        errors.add(:base, response.parsed_response['message'])
-        false
-      end
+    return if user.auto_ordering_auth_token.present? && Rails.env.production?
+
+    payload = { orderIds: [amazon_order_id] }
+    headers = {
+      'Content-Type' => 'application/json',
+      'Authorization' => "Bearer #{user.auto_ordering_auth_token}"
+    }
+    response = HTTParty.patch(
+      "#{ENV['AO_API_URL']}/api/v1/order/sync-refund-status",
+      body: payload.to_json,
+      headers: headers
+    )
+    if response.parsed_response['success']
+      true
+    else
+      errors.add(:base, response.parsed_response['message'])
+      false
     end
   end
 end
