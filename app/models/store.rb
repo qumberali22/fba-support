@@ -22,13 +22,17 @@ class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
 
-  before_create :manage_walmart_credentials, if: :walmart?
-  before_update :manage_walmart_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
+  before_create :manage_walmart_credentials, if: :keys_changed && :walmart?
+  before_update :manage_walmart_credentials, if: :keys_changed && :walmart?
   before_update :update_auto_ordering_auth_token, if: :walmart?
-  before_update :manage_walmart_credentials_for_auto_ordering, if: -> { %i[seller_id_changed? auth_token_changed?] && :walmart? }
-  before_update :manage_mws_credentials, if: -> { %i[seller_id_changed? auth_token_changed?] && :amazon? }
+  before_update :manage_walmart_credentials_for_auto_ordering, if: :keys_changed && :walmart?
+  before_update :manage_mws_credentials, if: :keys_changed && :amazon?
 
   validates :region, uniqueness: { scope: [:user_id, :platform_type], message: 'Store is already created for this region and type.' }
+
+  def keys_changed
+    seller_id_changed? || auth_token_changed?
+  end
 
   def validation_for_walmart_credentials(credentials)
     require 'uri'
@@ -94,11 +98,12 @@ class Store < ApplicationRecord
   end
 
   def manage_mws_credentials
-    message, status = CheckValidCredentialsWorker.new.keys_valid?(seller_id, auth_token)
+    message, status = CheckValidCredentialsWorker.new.keys_valid?(self.seller_id, self.auth_token)
     if !(status)
-      seller_id = "#{seller_id}-error"
-      auth_token = "#{auth_token}-error"
+      seller_id = "#{self.seller_id}-error"
+      auth_token = "#{self.auth_token}-error"
       errors.add(:base, "Invalid Credentials: #{message}")
+      update_columns(refresh_token: nil, seller_id: seller_id, auth_token: auth_token)
     else
       begin
         payload = {
@@ -108,7 +113,7 @@ class Store < ApplicationRecord
 
         }
         HTTParty.put("#{ENV['REPRICER_BASE_URL']}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
-        SwitchUserToSpService.new(self).refresh_token if refresh_token.blank?
+        SwitchUserToSpService.new(self).refresh_token
       rescue => e
         puts e
       end
