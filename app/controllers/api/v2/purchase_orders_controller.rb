@@ -200,8 +200,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         vendorasin = po_item&.vendoritem.vendorasin
         commissiionfee = vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f
         storage_fee = vendorasin&.month_wise_storage_fee.to_f
-        small_light = pending_po.vendoritem.seller_sku.small_light
-        variety_pack = pending_po.vendoritem.seller_sku.variety_pack
+        small_light = pending_po&.vendoritem&.seller_sku.small_light
+        variety_pack = pending_po&.vendoritem&.seller_sku.variety_pack
         pending_po.update(
           order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity.to_i, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
