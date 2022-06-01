@@ -51,18 +51,19 @@ class Api::V2::ChargesController < ActionController::API
 
   def add_card
     ((render json: {message: "Missing Parameter!", success: true}, status: 422);return) if params[:charge][:token].blank?
-    qb_creds, c_name = current_user.qb_credentials()
-    add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
-    qb_creds.reload
-    ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
-    url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/createFromToken")
-    result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name, current_user)
-    if result[:result].present? && result[:code] == 200
-      qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card')
-      current_user.charge_subscription_if_declined()
-      replicate_card_on_other_accounts() if current_user&.affiliate_manager&.master_shipment_enabled
-    end
-    render json: {card: result[:result], success: result[:code] == 200, message: result[:message]}, status: result[:code]
+    # qb_creds, c_name = current_user.qb_credentials()
+    # add_customer(current_user, c_name) if qb_creds&.customer_id.blank?
+    # qb_creds.reload
+    # ((render json: {message: "Customer not created successfully!", success: false}, status: 422);return) if qb_creds&.customer_id.blank?
+    # url = get_qb_payments_url("/quickbooks/v4/customers/#{qb_creds&.customer_id}/cards/createFromToken")
+    # result = send_request(url, 'post', {value: params[:charge][:token]}, {}, c_name, current_user)
+    # if result[:result].present? && result[:code] == 200
+    #   qb_creds.update_columns(source_id: result[:result]["id"], source_type: 'card')
+    #   current_user.charge_subscription_if_declined
+    #   replicate_card_on_other_accounts if current_user&.affiliate_manager&.master_shipment_enabled
+    # end
+    # render json: { card: result[:result], success: result[:code] == 200, message: result[:message] }, status: result[:code]
+    render json: { card: [], success: true, message: 'Your card is under proccessing and will be added soon.' }, status: 200
   end
 
   def replicate_card_on_other_accounts
