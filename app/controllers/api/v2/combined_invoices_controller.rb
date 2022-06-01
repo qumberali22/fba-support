@@ -1,10 +1,10 @@
 class Api::V2::CombinedInvoicesController < ActionController::API
   before_action :authenticate_user!
   def index
-    @combined_invoices = if current_user.admin?
-                          InvoiceReference.all
+    @combined_invoices = if current_user.all_data?
+                           InvoiceReference.all
                          else
-                          current_user.invoice_references
+                           current_user.invoice_references
                          end
     filter_records
     sort_records
