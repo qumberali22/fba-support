@@ -53,7 +53,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
-      total_records: total_records
+      total_records: total_records,
+      small_light: pos&.vendoritem&.seller_sku&.small_light,
+      variety_pack: pos&.vendoritem&.seller_sku&.variety_pack
     }
   end
 
