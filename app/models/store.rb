@@ -105,12 +105,12 @@ class Store < ApplicationRecord
       errors.add(:base, "Invalid Credentials: #{message}")
       update_columns(refresh_token: nil, seller_id: seller_id, auth_token: auth_token)
     else
+      user.update_columns(seller_id: self.seller_id, mws_access_token: self.auth_token)
       begin
         payload = {
           "id": user.id,
-          "sellerId": seller_id,
-          "mwsAuthToken": auth_token
-
+          "sellerId": self.seller_id,
+          "mwsAuthToken": self.auth_token
         }
         HTTParty.put("#{ENV['REPRICER_BASE_URL']}local/users/#{user.id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', }) if Rails.env.production?
         SwitchUserToSpService.new(self).refresh_token

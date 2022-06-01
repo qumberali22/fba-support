@@ -41,15 +41,25 @@ class SwitchUserToSpService < SpApiService
     response = JSON.parse(response.body)
     return false if response['refresh_token'].nil?
 
-    @store.refresh_token = response['refresh_token']
-    @store.save
     if @store.instance_of?(Store)
+      @store.refresh_token = response['refresh_token']
+      @store.save
       @store.user.update(refresh_token: response['refresh_token'])
       @store.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
       @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
     elsif @store.instance_of?(User)
-      Store.create(name: 'North America', user_id: @store.id, region: 'na') if @store.stores.where(platform_type: 'Amazon').count.zero?
+      @store.update_columns(refresh_token: response['refresh_token'])
+      if @store.stores.where(platform_type: 'Amazon').count.zero?
+        Store.create(
+          name: 'North America',
+          platform_type: 'Amazon',
+          user_id: @store.id,
+          region: 'na',
+          seller_id: @store.seller_id,
+          auth_token: @store.mws_access_token
+        )
+      end
       @store.stores.where(platform_type: 'Amazon').last.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
       @store.stores.where(platform_type: 'Amazon').last.update(refresh_token: response['refresh_token'])
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
