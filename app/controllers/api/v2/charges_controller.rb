@@ -354,7 +354,7 @@ class Api::V2::ChargesController < ActionController::API
   def subscribe_to_plan
     plan = QbPlan.find_by_id(params[:plan_id])
     ((render json: { success: false, message: 'Please choose valid payment plan!' }, status: 422);return) if plan.blank?
-    # subscription = current_user.qb_subscription
+    subscription = current_user.qb_subscription
     # qb_creds, c_name = current_user.qb_credentials
     ((render json: { success: false, message: 'You are already on same plan!' }, status: 422);return) if subscription && (plan.id == subscription.qb_plan_id)
     # ((render json: { success: false, message: 'Please add source!' }, status: 422);return) if (qb_creds&.customer_id.blank? || qb_creds&.source_id.blank?) && plan.id == 2
