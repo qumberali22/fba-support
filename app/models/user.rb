@@ -352,7 +352,15 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or role.name == 'Warehouse'
+  end
+
+  def all_data?
+    return false if role.blank?
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or
+      (role.name == 'Warehouse' && is_owner_warehouse.present?)
   end
 
   def manager?

@@ -298,10 +298,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       render json: { po_stat: user.po_stat }
       return
     end
-    if current_user.admin?
+    if current_user.all_data?
       response = { po_stat: all_users_po_stats }
     else
-      response =  { po_stat: current_user.po_stat }
+      response = { po_stat: current_user.po_stat }
     end
     render json: response
   end
@@ -591,13 +591,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def set_pending_po_indices
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
-                          elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
-                          else
-                            current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
-                          end
+    pending_po_indices = if current_user.all_data? || current_user.owner_worker?
+                           PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
+                         elsif current_user.warehouse_worker?
+                           current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
+                         else
+                           current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
+                         end
     pending_po_indices = pending_po_indices.includes(:pending_pos).where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
   end
