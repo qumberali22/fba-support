@@ -78,8 +78,8 @@ class Api::V2::PosController < ActionController::API
       po.automatic_generated = false
       po.ship_fee = ship_fee_data[id].to_f
       po.feed_id = nil
-      po.small_light = po.vendoritem.seller_sku.small_light if po.vendoritem.seller_sku.small_light.present?
-      po.variety_pack = po.vendoritem.seller_sku.variety_pack if po.vendoritem.seller_sku.variety_pack.present?
+      po.small_light = po.vendoritem.seller_sku.small_light if po&.vendoritem&.seller_sku&.small_light&.present?
+      po.variety_pack = po.vendoritem.seller_sku.variety_pack if po&.vendoritem&.seller_sku&.variety_pack&.present?
       po.save
     end
     SyncPoInformationInVendor.new.perform(vendor_id)
