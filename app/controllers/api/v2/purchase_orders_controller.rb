@@ -54,8 +54,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
       total_records: total_records,
-      small_light: pos&.vendoritem&.seller_sku&.small_light,
-      variety_pack: pos&.vendoritem&.seller_sku&.variety_pack
+      small_light: pos.includes(vendoritem: [:seller_sku]).pluck("seller_skus.small_light"),
+      variety_pack: pos.includes(vendoritem: [:seller_sku]).pluck("seller_skus.variety_pack")
     }
   end
 
