@@ -19,7 +19,7 @@ class ChargeSubscription
         sales_stats = user.sales_data(Time.now - 1.month, Time.now)
         amount = sales_stats[:sales_cost].to_f > 100_000 ? plan.amount + 200 : plan.amount
         charge = charge_from_qb(amount, user, subscription, plan)
-        user.update_columns(valid_subscription: false) if (amount > 0.0) && (charge[:code] != 200) && ((subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 ) || subscription.charge_status == 'DECLINED')
+        # user.update_columns(valid_subscription: false) if (amount > 0.0) && (charge[:code] != 200) && ((subscription.last_charged_at && (Date.today - subscription.last_charged_at.to_date).to_i > 31 ) || subscription.charge_status == 'DECLINED')
         generate_subscription_invoice(user, charge, invoice_from, subscription) if amount > 0.0
       rescue Exception => e
         UserMailer.qb_subscription_charge_failed_notifier(e.message, subscription).deliver_now
@@ -63,31 +63,31 @@ class ChargeSubscription
   end
 
   def charge_from_qb(amount, user, subscription, plan)
-    user.update(valid_subscription: true) if amount.zero? || plan.id == 1
-    return { result: { 'status' => 'CAPTURED' }, message: 'plan amount is 0.0', code: 200 } if amount.zero? || plan.id == 1
+    user.update(valid_subscription: true)
+    # return { result: { 'status' => 'CAPTURED' }, message: 'plan amount is 0.0', code: 200 } if amount.zero? || plan.id == 1
+    { result: { 'status' => 'CAPTURED' }, message: 'Payment Stopped for now', code: 200 }
+    # qb_creds, c_name = user.qb_credentials()
+    # payloads = {
+    #   amount: amount,
+    #   currency: 'USD',
+    #   context: {
+    #     mobile: 'false',
+    #     isEcommerce: 'true'
+    #   },
+    #   description: "#{user.full_name}, Plan: #{plan.name}",
+    #   cardOnFile: qb_creds&.source_id
+    # }
 
-    qb_creds, c_name = user.qb_credentials()
-    payloads = {
-      amount: amount,
-      currency: 'USD',
-      context: {
-        mobile: 'false',
-        isEcommerce: 'true'
-      },
-      description: "#{user.full_name}, Plan: #{plan.name}",
-      cardOnFile: qb_creds&.source_id
-    }
-
-    url = get_qb_payments_url('/quickbooks/v4/payments/charges')
-    charge = send_request(url, 'post', payloads, {}, c_name, user)
-    subscription.update(qb_charge_id: charge[:result]['id'], charge_status: charge[:result]['status'])
-    if charge[:result]['status'] == 'CAPTURED'
-      subscription.update(last_charged_at: DateTime.now)
-      user.update_columns(valid_subscription: true)
-    else
-      charge[:code] = 422
-      charge[:message] = 'Charge Failed!'
-    end
-    charge
+    # url = get_qb_payments_url('/quickbooks/v4/payments/charges')
+    # charge = send_request(url, 'post', payloads, {}, c_name, user)
+    # subscription.update(qb_charge_id: charge[:result]['id'], charge_status: charge[:result]['status'])
+    # if charge[:result]['status'] == 'CAPTURED'
+    #   subscription.update(last_charged_at: DateTime.now)
+    #   user.update_columns(valid_subscription: true)
+    # else
+    #   charge[:code] = 422
+    #   charge[:message] = 'Charge Failed!'
+    # end
+    # charge
   end
 end
