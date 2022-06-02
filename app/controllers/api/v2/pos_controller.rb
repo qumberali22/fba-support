@@ -33,7 +33,6 @@ class Api::V2::PosController < ActionController::API
     sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data, small_light, variety_pack =  {}, {}, {}, {}, {}, {}, {}
     vendors_json.each do |v|
       vendoritem_id = ProcessVendorAndPoService.new.get_vendoritem_new(v)
-      byebug
       next if vendoritem_id.nil?
 
       vendoritem_ids << vendoritem_id
