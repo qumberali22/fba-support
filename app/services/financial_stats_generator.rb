@@ -266,8 +266,8 @@ class FinancialStatsGenerator < ApplicationService
     end
 
     {
-      extra_charges_by_amazon: charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:extra_charges]}.round(2),
-      extra_charges_by_merchant: charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:extra_charges]}.round(2)
+      extra_charges_by_amazon: charges.select{|charge| charge[:fulfillment_channel] == "FBA"}.sum{|c| c[:extra_charges].to_f}.round(2),
+      extra_charges_by_merchant: charges.select{|charge| charge[:fulfillment_channel] == "FBM"}.sum{|c| c[:extra_charges].to_f}.round(2)
     }
   end
 
