@@ -14,9 +14,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       user = current_user.warehouse_manager if current_user.owner_worker?
       inbound_shipments = InboundShipment.all
     elsif current_user.is_owner_warehouse
-      inbound_shipments = InboundShipment.joins(outbound_shipments: { workable_pending_po: :pending_po_index })
-                                         .where(pending_po_indices: { company_address_id: current_user.is_owner_warehouse.id })
-                                         .distinct
+      inbound_shipments = InboundShipment.left_outer_joins(outbound_shipments: { workable_pending_po: :pending_po_index }).where(pending_po_indices: { company_address_id: current_user.is_owner_warehouse.id }).distinct
     elsif current_user.warehouse_worker?
       user = current_user.warehouse_manager
       inbound_shipments = user.inbound_shipments_for_work_order
