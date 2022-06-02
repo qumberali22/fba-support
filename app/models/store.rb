@@ -22,11 +22,11 @@ class Store < ApplicationRecord
   belongs_to :user
   has_many :amz_marketplaces
 
-  before_create :manage_walmart_credentials, if: :keys_changed && :walmart?
-  before_update :manage_walmart_credentials, if: :keys_changed && :walmart?
+  before_create :manage_walmart_credentials, if: :walmart?
+  before_update :manage_walmart_credentials, if: :walmart?
   before_update :update_auto_ordering_auth_token, if: :walmart?
-  before_update :manage_walmart_credentials_for_auto_ordering, if: :keys_changed && :walmart?
-  before_update :manage_mws_credentials, if: :keys_changed && :amazon?
+  before_update :manage_walmart_credentials_for_auto_ordering, if: :walmart?
+  before_update :manage_mws_credentials, if: :amazon?
 
   validates :region, uniqueness: { scope: [:user_id, :platform_type], message: 'Store is already created for this region and type.' }
 
@@ -56,6 +56,8 @@ class Store < ApplicationRecord
   end
 
   def manage_walmart_credentials
+    return unless keys_changed
+
     if validation_for_walmart_credentials([seller_id, auth_token])
       true
     else
@@ -84,7 +86,7 @@ class Store < ApplicationRecord
   end
 
   def manage_walmart_credentials_for_auto_ordering
-    if user.auto_ordering_auth_token.present? && seller_id.present? && auth_token.present? && Rails.env.production?
+    if user.auto_ordering_auth_token.present? && self.seller_id.present? && self.auth_token.present? && Rails.env.production?
       payload = {
         consumerKey: seller_id,
         secretKey: auth_token
@@ -98,6 +100,8 @@ class Store < ApplicationRecord
   end
 
   def manage_mws_credentials
+    return unless keys_changed
+
     message, status = CheckValidCredentialsWorker.new.keys_valid?(self.seller_id, self.auth_token)
     if !(status)
       seller_id = "#{self.seller_id}-error"
