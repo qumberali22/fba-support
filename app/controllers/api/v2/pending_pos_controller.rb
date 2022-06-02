@@ -10,7 +10,6 @@ class Api::V2::PendingPosController < ActionController::API
     map_filters(params[:filters_hash])
 
     ((render json: { pending_pos: [] }, status: 200);return) if @search == 'none_xxx'
-
     render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
   end
 

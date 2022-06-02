@@ -34,7 +34,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
-    small_light_and_variety_pack = pos.select('pos.id, seller_skus.small_light,  seller_skus.variety_pack')
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
@@ -48,15 +47,20 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
+    data = if params[:small_or_variety] == 'small_light'
+              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true }).as_json({days_of_sale: days_of_sale, is_it_po_page: true})
+           elsif params[:small_or_variety] == 'variety_pack'
+              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true }).as_json({days_of_sale: days_of_sale, is_it_po_page: true})
+           else
+              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale, is_it_po_page: true})
+           end
     render json: {
-      purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
+      purchase_orders: data,
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
-      total_records: total_records,
-      small_light: small_light_and_variety_pack.map { |data| data.small_light.nil? ? false : data.small_light },
-      variety_pack: small_light_and_variety_pack.map { |data| data.variety_pack.nil? ? false : data.variety_pack }
+      total_records: total_records
     }
   end
 

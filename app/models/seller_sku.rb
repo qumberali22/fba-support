@@ -774,6 +774,8 @@ class SellerSku < ApplicationRecord
 
     saturation, saturation_beta = vendorasin&.saturation(ids)
     hash.merge!(
+      'small_light' => (self.try(:small_light).nil? ? false : self.try(:small_light)),
+      'variety_pack' => (self.try(:variety_pack).nil? ? false : self.try(:variety_pack)),
       'amazon_selling' => vendorasin.try(:amazon_selling),
       'item_name' => item_name || vendorasin.try(:name),
       'labeling' => is_type_of_prep('labeling'),

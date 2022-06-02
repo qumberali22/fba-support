@@ -71,7 +71,8 @@ class Po < ApplicationRecord
       case_quantity: case_quantity,
       ship_fee: ship_fee,
       list_price: list_price,
-
+      small_light: vendoritem.try(:seller_sku).try(:small_light).nil? ? false : vendoritem.try(:seller_sku).try(:small_light),
+      variety_pack: vendoritem.try(:seller_sku).try(:variety_pack).nil? ? false : vendoritem.try(:seller_sku).try(:variety_pack),
       asin: vendoritem.vendorasin.asin,
       vendortitle: vendoritem.title,
       vendor: vendoritem.vendor.name,

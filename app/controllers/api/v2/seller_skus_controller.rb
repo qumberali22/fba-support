@@ -235,9 +235,7 @@ class Api::V2::SellerSkusController < ApplicationController
     render json: {
                  total: total_records,
                  items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids, methods: [:vendor_upcs, :vendor_skus]}),
-                 last_sync_at: user.last_synced_at,
-                 small_light: @inventories.map { |data| data.small_light.nil? ? false : data.small_light },
-                 variety_pack: @inventories.map { |data| data.small_light.nil? ? false : data.small_light }
+                 last_sync_at: user.last_synced_at
     }
   end
 
