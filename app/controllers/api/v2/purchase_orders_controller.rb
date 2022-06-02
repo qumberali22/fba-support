@@ -34,6 +34,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     ((render json: {success: false, message: "Vendor Not found!"}, status: 404);return) if @vendor.blank?
 
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).with_feed.joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    small_light_and_variety_pack = pos.select('pos.id, seller_skus.small_light,  seller_skus.variety_pack')
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
@@ -54,8 +55,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
       total_records: total_records,
-      small_light: pos.includes(vendoritem: [:seller_sku]).pluck("seller_skus.small_light"),
-      variety_pack: pos.includes(vendoritem: [:seller_sku]).pluck("seller_skus.variety_pack")
+      small_light: small_light_and_variety_pack.map { |data| data.small_light.nil? ? false : data.small_light },
+      variety_pack: small_light_and_variety_pack.map { |data| data.variety_pack.nil? ? false : data.variety_pack }
     }
   end
 

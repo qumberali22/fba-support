@@ -229,14 +229,15 @@ class Api::V2::SellerSkusController < ApplicationController
 
     filter_records
     sort_records
-
     total_records = @inventories.count
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10) unless params[:without_pagination]
 
     render json: {
                  total: total_records,
                  items: @inventories.as_json({days_of_sale: @days_of_sale, ids: ids, methods: [:vendor_upcs, :vendor_skus]}),
-                 last_sync_at: user.last_synced_at
+                 last_sync_at: user.last_synced_at,
+                 small_light: @inventories.map { |data| data.small_light.nil? ? false : data.small_light },
+                 variety_pack: @inventories.map { |data| data.small_light.nil? ? false : data.small_light }
     }
   end
 
