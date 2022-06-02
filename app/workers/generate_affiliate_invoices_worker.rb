@@ -21,7 +21,7 @@ class GenerateAffiliateInvoicesWorker
 
   def generate_amazon_invocies(date, month, year, user)
     affiliate_managers = if user && !user.is_owner?
-                           User.affiliate_managers.where(id: user_id).includes(:affiliates)
+                           User.affiliate_managers.where(id: user.id).includes(:affiliates)
                          else
                            User.affiliate_managers.includes(:affiliates)
                          end
