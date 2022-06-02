@@ -30,7 +30,7 @@ class Api::V2::PosController < ActionController::API
     vendors_json = JSON.parse(read_file) if read_file.present?
     ((render json: { status: false, message: 'Invalid file.' }, status: 422);return) unless vendors_json.present?
     vendoritem_ids = []
-    sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data =  {}, {}, {}, {}, {}
+    sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data, small_light, variety_pack =  {}, {}, {}, {}, {}, {}, {}
     vendors_json.each do |v|
       vendoritem_id = ProcessVendorAndPoService.new.get_vendoritem_new(v)
       next if vendoritem_id.nil?
@@ -41,10 +41,12 @@ class Api::V2::PosController < ActionController::API
       bundle_quantity_data[vendoritem_id] = v['bundleQuantity']
       case_quantity_data[vendoritem_id] = v['caseQuantity']
       ship_fee_data[vendoritem_id] = v['shipFee'].to_f
+      small_light[vendoritem_id] = v['smallLight']
+      variety_pack[vendoritem_id] = v['varietyPack']
     end
     vendor = Vendor.find_by_id(vendors_json[0]['vendorId'])
     vendor.update(file_as_po_name: params[:po_name])
-    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data)
+    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data, small_light, variety_pack)
     render json: { status: response[:result], message: response[:msg] }
   end
 
@@ -62,7 +64,7 @@ class Api::V2::PosController < ActionController::API
 
   private
 
-  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={}, case_quantity_data={}, ship_fee_data={})
+  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={}, case_quantity_data={}, ship_fee_data={}, small_light={}, variety_pack={})
     vendoritems = Vendoritem.where(id: ids)
     return {success: false, msg: 'There is no valid items.'} if vendoritems.length == 0
     vendor_id = vendoritems[0].vendor_id
@@ -78,8 +80,8 @@ class Api::V2::PosController < ActionController::API
       po.automatic_generated = false
       po.ship_fee = ship_fee_data[id].to_f
       po.feed_id = nil
-      po.small_light = po.vendoritem.seller_sku.small_light if po&.vendoritem&.seller_sku&.small_light&.present?
-      po.variety_pack = po.vendoritem.seller_sku.variety_pack if po&.vendoritem&.seller_sku&.variety_pack&.present?
+      po.small_light = small_light[id]
+      po.variety_pack = variety_pack[id]
       po.save
     end
     SyncPoInformationInVendor.new.perform(vendor_id)
