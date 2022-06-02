@@ -33,6 +33,7 @@ class Api::V2::PosController < ActionController::API
     sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data, small_light, variety_pack =  {}, {}, {}, {}, {}, {}, {}
     vendors_json.each do |v|
       vendoritem_id = ProcessVendorAndPoService.new.get_vendoritem_new(v)
+      byebug
       next if vendoritem_id.nil?
 
       vendoritem_ids << vendoritem_id
@@ -41,7 +42,7 @@ class Api::V2::PosController < ActionController::API
       bundle_quantity_data[vendoritem_id] = v['bundleQuantity']
       case_quantity_data[vendoritem_id] = v['caseQuantity']
       ship_fee_data[vendoritem_id] = v['shipFee'].to_f
-      small_light[vendoritem_id] = v['smallLight']
+      small_light[vendoritem_id] = v['smallAndLight']
       variety_pack[vendoritem_id] = v['varietyPack']
     end
     vendor = Vendor.find_by_id(vendors_json[0]['vendorId'])
