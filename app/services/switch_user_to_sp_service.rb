@@ -42,9 +42,13 @@ class SwitchUserToSpService < SpApiService
     return false if response['refresh_token'].nil?
 
     if @store.instance_of?(Store)
-      @store.refresh_token = response['refresh_token']
-      @store.save
-      @store.user.update(refresh_token: response['refresh_token'])
+      if @store.id.nil?
+        @store.refresh_token = response['refresh_token']
+        @store.save
+      else
+        @store.update_columns(refresh_token: response['refresh_token'])
+      end
+      @store.user.update_columns(refresh_token: response['refresh_token'])
       @store.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
       @store.user.update_crendetial_over_ao if @store.user.drop_ship_mappings.count.positive?
       @store.user.update_refresh_token_over_lister
@@ -61,7 +65,7 @@ class SwitchUserToSpService < SpApiService
         )
       end
       @store.stores.where(platform_type: 'Amazon').last.amz_marketplaces.where(marketplace_id: 'ATVPDKIKX0DER').first_or_create
-      @store.stores.where(platform_type: 'Amazon').last.update(refresh_token: response['refresh_token'])
+      @store.stores.where(platform_type: 'Amazon').last.update_columns(refresh_token: response['refresh_token'])
       @store.update_crendetial_over_ao if @store.drop_ship_mappings.count.positive?
       @store.update_refresh_token_over_lister
     end
