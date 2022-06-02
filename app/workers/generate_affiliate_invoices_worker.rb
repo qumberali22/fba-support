@@ -21,7 +21,7 @@ class GenerateAffiliateInvoicesWorker
 
   def generate_amazon_invocies(date, month, year, user)
     affiliate_managers = if user && !user.is_owner?
-                           User.affiliate_managers.where(id: user_id).includes(:affiliates)
+                           User.affiliate_managers.where(id: user.id).includes(:affiliates)
                          else
                            User.affiliate_managers.includes(:affiliates)
                          end
@@ -30,6 +30,7 @@ class GenerateAffiliateInvoicesWorker
       affiliates = manager.affiliates
       affiliates = manager.mws_key_valid? ? affiliates.to_a << manager : affiliates
       affiliates.each do |affiliate|
+        puts affiliate.id
         pallet_charges = PreparationCharge.where(charge_type: 'Pallets').joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum("preparation_charges.units * preparation_charges.unit_price")
         shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND shipment_invoices.approval_date between ? AND ?', affiliate.id, date.beginning_of_month, date.end_of_month).sum(:shipping_handling_fee)
         sales_data = affiliate.sales_data(date.beginning_of_month, date.end_of_month)
