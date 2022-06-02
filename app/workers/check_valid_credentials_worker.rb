@@ -29,7 +29,7 @@ class CheckValidCredentialsWorker
         marketplace: ENV['MARKETPLACE_ID'],
         aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
         auth_token: mws_access_token)
-      response = client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], "ASIN", "B008PN57K2").parse
+      response = client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], "ASIN", "B07JRBSPZ3").parse
       ["", true]
     rescue => e
       [e.message, false]

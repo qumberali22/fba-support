@@ -298,10 +298,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       render json: { po_stat: user.po_stat }
       return
     end
-    if current_user.admin?
+    if current_user.all_data?
       response = { po_stat: all_users_po_stats }
     else
-      response =  { po_stat: current_user.po_stat }
+      response = { po_stat: current_user.po_stat }
     end
     render json: response
   end

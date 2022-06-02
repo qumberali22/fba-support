@@ -1,7 +1,11 @@
 class Api::V2::PendingPoIndexArrivedsController < ActionController::API
   before_action :authenticate_user!
   def index
-    pending_po_index_arriveds = PendingPoIndexArrived.all
+    pending_po_index_arriveds = if current_user.all_data?
+                                  PendingPoIndexArrived.all
+                                else
+                                  current_user.pending_po_index_arriveds
+                                end
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 

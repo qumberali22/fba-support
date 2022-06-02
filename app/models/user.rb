@@ -352,7 +352,15 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or role.name == 'Warehouse'
+  end
+
+  def all_data?
+    return false if role.blank?
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or
+      (role.name == 'Warehouse' && is_owner_warehouse.present?)
   end
 
   def manager?
@@ -800,10 +808,9 @@ class User < ApplicationRecord
             "id": id,
             "sellerId": seller_id,
             "mwsAuthToken": mws_access_token
-
           }
           HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-          SwitchUserToSpService.new(self).refresh_token unless refresh_token_changed?
+          SwitchUserToSpService.new(self).refresh_token if self.refresh_token.nil?
         rescue => e
           puts e
         end
