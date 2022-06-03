@@ -145,6 +145,7 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_invoice_charge
+    ((render json: { message: 'Payments are paused for now.', success: false, status: 'FAILED' }, status: 422);return)
     ((render json: { success: false, message: 'Invalid Arguments!' }, status: 422);return) if params['amount'].blank?
     auth_token = request.headers['Authorization']
     begin
@@ -212,6 +213,8 @@ class Api::V2::ChargesController < ActionController::API
                        else
                          [user.dd_llc, 'dd_llc']
                        end
+    ((render json: { message: 'Payments are paused for now.', success: false }, status: 422);return) if c_name == 'dd_llc'
+
     if qb_creds&.customer_id.blank?
       UserMailer.send_invalid_card_notification(user).deliver_now
       render json: { success: false, message: 'User has not added the valid payment details!' }
