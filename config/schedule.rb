@@ -178,9 +178,9 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
-  every '0 0 5 * *' do
-    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
-  end
+  # every '0 0 5 * *' do
+  #   rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  # end
 
   every 1.day, at: '05:00 am' do
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
@@ -226,9 +226,9 @@ when 'production'
     runner "WorkOrderStatsService.new.send_emails", environment: :production
   end
 
-  every 1.day, at: '12:05 am' do
-    runner "ChargeSubscription.new.generate_workers", environment: :production
-  end
+  # every 1.day, at: '12:05 am' do
+  #   runner "ChargeSubscription.new.generate_workers", environment: :production
+  # end
 
   every 7.hour do
     runner "SyncDimensionsForAllUsersService.new.sync_dimensions", environment: :production
