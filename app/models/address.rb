@@ -106,6 +106,11 @@ class Address < ApplicationRecord
     address_ids = opts[:ids] || []
     super.tap do |hash|
       hash[:affiliate_address] = address_ids.include?(id) && !(owner_address)
+      if self.addressable_type == 'Company'
+        hash[:deleteable] = PendingPoIndex.where(company_address_id: self.id).count.zero?
+      else
+        hash[:deleteable] = PendingPoIndex.where(vendor_address_id: self.id).count.zero?
+      end
     end
   end
 end
