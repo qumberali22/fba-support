@@ -3,8 +3,6 @@
 # Miscellaneous Charge API V2
 class Api::V2::MiscellaneousChargesController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     miscellaneous_charges = current_user.miscellaneous_charges
     render json: { success: true, miscellaneous_charges: miscellaneous_charges.page(params[:page_number] || 1)

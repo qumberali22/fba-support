@@ -2,8 +2,6 @@ class Api::V2::FileUploadsController < ActionController::API
   include ::FileUploadsHelper
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
   before_action :authenticate_user!
-  impersonates :user
-
   def index
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     @file_uploads = user.file_uploads.order(created_at: :desc)

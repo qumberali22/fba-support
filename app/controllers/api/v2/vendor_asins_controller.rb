@@ -1,7 +1,5 @@
 class Api::V2::VendorAsinsController < ActionController::API
   before_action :authenticate_user!, except: [:fetch_dimensions, :update_dimensions]
-  impersonates :user
-
   def update_distro_cost
     vendorasin = Vendorasin.find_by(id: params[:id])
     ((render json: {success: false, message: 'Invalid Asin ID!'}, status: 422);return) if vendorasin.blank?

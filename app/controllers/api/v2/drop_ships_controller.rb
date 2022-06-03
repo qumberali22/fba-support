@@ -1,8 +1,6 @@
 class Api::V2::DropShipsController < ActionController::API
   before_action :authenticate_user!, except: [:by_search]
   before_action :set_drop_ship_mapping, only: [:update, :destroy]
-  impersonates :user
-
   def index
     per_page = params[:per_page] || 10
     page_no = params[:page_no] || 1

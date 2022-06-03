@@ -50,6 +50,7 @@
         <u><span><strong>MIX 2D LABEL CHARGES:</strong> (<%= "(#{ (@inbound_shipment.mix_label_count).to_i} LABELS) x $0.22 " %>) =  <strong><%= number_to_currency(@inbound_shipment.mix_labels_total) %></strong></span></u>
       </div>
       <div class="clear20"></div>
+      <%= hidden_field_tag(:token, @token) %>
       <%= f.submit "Save", class: "btn btn-success", style: "margin-top: 25px;" %>
     <% end %>
   </div>

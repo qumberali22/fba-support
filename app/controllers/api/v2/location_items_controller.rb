@@ -1,7 +1,5 @@
 class Api::V2::LocationItemsController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
 
   def update
     @location_item = LocationItem.find(params[:id])

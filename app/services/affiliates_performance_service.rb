@@ -42,7 +42,7 @@ class AffiliatesPerformanceService
         end
       end
 
-      File.write(save_path, xlsx_package.to_stream.read)
+      File.write(save_path, xlsx_package.to_stream.read.force_encoding('utf-8'))
       UserMailer.affiliates_performance_report(manager.email, save_path).deliver_now
     end
     `rm -fr public/affiliates_performance_reports`

@@ -1,6 +1,6 @@
 import React from 'react';
 import { round } from 'lodash';
-import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button } from 'antd';
+import { notification, Spin, Modal, PageHeader, InputNumber, Row, Col, Table, Tabs, Switch, Input, Button, Popover } from 'antd';
 import ProductGrid from './grid/ProductList.jsx';
 import InternalStorage from '../../containers/internal-storage/CurrentUserInternalStorageContainer';
 import MasterInternalStorage from '../../containers/internal-storage/MasterInternalStorageContainer';
@@ -357,10 +357,32 @@ class Grid extends React.Component {
 
   render() {
     const { fetching, vendor_items, fetchingDataForPO, fetchingAggregateData, aggregateData, vendors, currentUser, isRepricerDataSynced } = this.props;
-    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm } = aggregateData;
+    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost_by_fba, total_sellable_cost_by_fbm, total_sellable_quantity_by_fba, total_sellable_quantity_by_fbm, total_inbound_revenue, total_sellable_revenue_by_fba, total_sellable_revenue_by_fbm, inbound_receiving_quantity, inbound_shipped_quantity, total_inbound_working_revenue, inbound_working_quantity, total_inbound_shipped_revenue, total_inbound_receiving_revenue, total_inbound_receiving_cost, total_inbound_working_cost, total_inbound_shipped_cost } = aggregateData;
     const { isModalVisible, reorder_quantity, selectedVendorId, isAmazonTab, isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, isProductsRendered } = this.state;
     const isAdmin = currentUser && (currentUser.owner_worker || currentUser.is_admin);
     const isAffiliateManager = currentUser && (currentUser.is_affiliate_manager || currentUser.worker_of_affiliate);
+  
+    const inboundUnitContent = (
+      <div>
+        <p>Receiving Units: {inbound_receiving_quantity}</p>
+        <p>Working Units: {inbound_working_quantity}</p>
+        <p>Shipped Units: {inbound_shipped_quantity}</p>
+      </div>
+    );
+    const inboundRevenueContent = (
+      <div>
+        <p>Receiving Revenue: {total_inbound_receiving_revenue}</p>
+        <p>Working Revenue: {total_inbound_working_revenue}</p>
+        <p>Shipped Revenue: {total_inbound_shipped_revenue}</p>
+      </div>
+    );
+    const inboundCostContent = (
+      <div>
+        <p>Receiving Cost: {total_inbound_receiving_cost}</p>
+        <p>Working Cost: {total_inbound_working_cost}</p>
+        <p>Shipped Cost: {total_inbound_shipped_cost}</p>
+      </div>
+    );
 
     const data = [
       {
@@ -373,7 +395,7 @@ class Grid extends React.Component {
         day60: formatValue(sales_data && sales_data.last60daysales),
         day90: formatValue(sales_data && sales_data.last90daysales),
         day360: formatValue(sales_data && sales_data.last360daysales),
-        inbound: formatValue(total_inbound_quantity && total_inbound_quantity),
+        inbound: <Popover content={inboundUnitContent} ><a>{formatValue(total_inbound_quantity && total_inbound_quantity)}</a></Popover>,
         sellable_fba: formatValue(total_sellable_quantity_by_fba && total_sellable_quantity_by_fba),
         sellable_fbm: formatValue(total_sellable_quantity_by_fba && total_sellable_quantity_by_fbm)
       },
@@ -387,7 +409,7 @@ class Grid extends React.Component {
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
         day360: formatAmount(income_data && income_data.last360dayincome),
-        inbound: formatAmount(total_inbound_revenue),
+        inbound: <Popover content={inboundRevenueContent}><a>{formatAmount(total_inbound_revenue)}</a></Popover>,
         sellable_fba: formatAmount(total_sellable_revenue_by_fba),
         sellable_fbm: formatAmount(total_sellable_revenue_by_fbm),
       },
@@ -401,7 +423,7 @@ class Grid extends React.Component {
         day60: formatAmount(inventory_cost_data && inventory_cost_data.last60daycost),
         day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),
         day360: formatAmount(inventory_cost_data && inventory_cost_data.last360daycost),
-        inbound: formatAmount(total_inbound_cost),
+        inbound: <Popover content={inboundCostContent}><a>{formatAmount(total_inbound_cost)}</a></Popover>,
         sellable_fba: formatAmount(total_sellable_cost_by_fba),
         sellable_fbm: formatAmount(total_sellable_cost_by_fbm),
       }
@@ -574,7 +596,13 @@ class Grid extends React.Component {
           <div style={{ marginBottom: '-20px' }} id='divForAggregateDataTable'>
             <Spin tip="Loading..." spinning={fetchingAggregateData}>
               <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset', marginRight: '8rem' }}>
-                <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
+                <Table 
+                  bordered={true} 
+                  pagination={false} 
+                  columns={columnsForAggregateData} 
+                  dataSource={data} 
+                  size="small"
+                />
               </div>
             </Spin>
           </div> : null}

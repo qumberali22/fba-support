@@ -2,23 +2,27 @@ class Api::V2::InboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
   include ::UsersHelper
   before_action :authenticate_user!
-  impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
-
-
 
   def index
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
-    if current_user.admin? || current_user.owner_worker?
-      user = current_user
+    user = current_user
+    if current_user.is_owner? || current_user.owner_worker?
       user = current_user.warehouse_manager if current_user.owner_worker?
       inbound_shipments = InboundShipment.all
-    else
-      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    elsif current_user.is_owner_warehouse
+      inbound_shipments = InboundShipment.left_outer_joins(outbound_shipments: { workable_pending_po: :pending_po_index }).where(pending_po_indices: { company_address_id: current_user.is_owner_warehouse.id }).distinct
+    elsif current_user.warehouse_worker?
+      user = current_user.warehouse_manager
       inbound_shipments = user.inbound_shipments_for_work_order
+    elsif current_user.is_affiliate_manager?
+      affiliates_ids = current_user.affiliates.ids.push(current_user.id)
+      inbound_shipments = InboundShipment.where(user_id: affiliates_ids)
+    else
+      inbound_shipments = user.inbound_shipments
     end
     inbound_shipments = inbound_shipments.where(generated_by_id: user.id)
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?

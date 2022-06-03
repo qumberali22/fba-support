@@ -166,6 +166,9 @@ class FiltersService
     total_sellable_quantity_by_fba = inventories.valid.fulfilled_by_amazon.sum(&:quantity_for_restocking)
     total_sellable_quantity_by_fbm = inventories.valid.fulfilled_by_merchant.sum(&:quantity_for_restocking)
     total_inbound_quantity = inventories.valid.sum(:inbound_quantity)
+    inbound_receiving_quantity = inventories.valid.sum(:inbound_receiving_quantity)
+    inbound_shipped_quantity = inventories.valid.sum(:inbound_shipped_quantity)
+    inbound_working_quantity = inventories.valid.sum(:inbound_working_quantity)
 
     {
       sales_data: {
@@ -196,16 +199,25 @@ class FiltersService
         last360daycost: last_360_day_stats.blank? ? 0 : last_360_day_stats.sum { |a| a['total_sale_cost_price'].to_f }
       },
       total_inbound_quantity: total_inbound_quantity,
+      inbound_receiving_quantity: inbound_receiving_quantity,
+      inbound_shipped_quantity: inbound_shipped_quantity,
+      inbound_working_quantity: inbound_working_quantity,
       total_sellable_quantity_by_fba: total_sellable_quantity_by_fba,
       total_sellable_quantity_by_fbm: total_sellable_quantity_by_fbm,
 
       total_sellable_revenue_by_fba: inventories.valid.fulfilled_by_amazon.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f }.round(2),
       total_sellable_revenue_by_fbm: inventories.valid.fulfilled_by_merchant.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.price.to_f }.round(2),
       total_inbound_revenue: inventories.valid.sum('seller_skus.inbound_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_receiving_revenue: inventories.valid.sum('seller_skus.inbound_receiving_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_shipped_revenue: inventories.valid.sum('seller_skus.inbound_shipped_quantity * seller_skus.price').to_f.round(2),
+      total_inbound_working_revenue: inventories.valid.sum('seller_skus.inbound_working_quantity * seller_skus.price').to_f.round(2),
 
-      total_sellable_cost_by_fba: inventories.valid.fulfilled_by_amazon.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i }.round(2),
-      total_sellable_cost_by_fbm: inventories.valid.fulfilled_by_merchant.sum { |seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i }.round(2),
-      total_inbound_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
+      total_sellable_cost_by_fba: inventories.valid.fulfilled_by_amazon.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i}.round(2),
+      total_sellable_cost_by_fbm: inventories.valid.fulfilled_by_merchant.sum{|seller_sku| seller_sku.quantity_for_restocking.to_i * seller_sku.cost.to_f * seller_sku.pack_count.to_i}.round(2),
+      total_inbound_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2),
+      total_inbound_receiving_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_receiving_quantity').to_f.round(2),
+      total_inbound_shipped_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_shipped_quantity').to_f.round(2),
+      total_inbound_working_cost: inventories.valid.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_working_quantity').to_f.round(2)
     }
   end
 

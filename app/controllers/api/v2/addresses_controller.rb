@@ -1,7 +1,5 @@
 class Api::V2::AddressesController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
-
   def index
 
   end

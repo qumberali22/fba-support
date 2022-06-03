@@ -1,9 +1,20 @@
 class Api::V2::PendingPoIndexArrivedsController < ActionController::API
   before_action :authenticate_user!
-  impersonates :user
 
   def index
-    pending_po_index_arriveds = PendingPoIndexArrived.all
+    pending_po_index_arriveds = if current_user.is_owner?
+                                  PendingPoIndexArrived.all
+                                elsif current_user.is_owner_warehouse
+                                  PendingPoIndexArrived.joins(:pending_po_index)
+                                                       .where(pending_po_indices: { company_address_id: current_user.is_owner_warehouse.id })
+                                elsif current_user.warehouse_worker?
+                                  PendingPoIndexArrived.where(user_id: current_user.warehouse_manager_id)
+                                elsif current_user.is_affiliate_manager?
+                                  affiliates_ids = current_user.affiliates.ids.push(current_user.id)
+                                  PendingPoIndexArrived.where(user_id: affiliates_ids)
+                                else
+                                  current_user.pending_po_index_arriveds
+                                end
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || []
 

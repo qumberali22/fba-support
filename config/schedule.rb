@@ -34,9 +34,9 @@ when 'production'
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '7:00 am' do
-    runner "GlobalReadReportWorker.perform_async()", :environment => :production
-  end
+  # every 1.day, at: '7:00 am' do
+  #   runner "GlobalReadReportWorker.perform_async()", :environment => :production
+  # end
 
   every 1.day, at: '1:00 pm' do
     runner "SyncPoInformationInVendor.new.perform()", environment: :production
@@ -150,9 +150,9 @@ when 'production'
     rake "generate_invoices:execute", :environment => :production
   end
 
-  every 1.day, at: '11:00 pm' do
-    rake "pay_invoices:shipment_invoices", :environment => :production
-  end
+  # every 1.day, at: '11:00 pm' do
+  #   rake "pay_invoices:shipment_invoices", :environment => :production
+  # end
 
   # every 1.day, at: '10:00 am' do
   #   rake "reports:affiliates_stats_to_manager", :environment => :production
@@ -186,9 +186,9 @@ when 'production'
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
   end
 
-  every 1.day, at: '09:00 am' do
-    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
-  end
+  # every 1.day, at: '09:00 am' do
+  #   runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  # end
 
   every 4.hour, at: '12:00 pm' do
     runner "UserStatWorker.perform_async()", :environment => :production
@@ -227,7 +227,7 @@ when 'production'
   end
 
   # every 1.day, at: '12:05 am' do
-  #   runner "ChargeSubscription.new.generate_workers", environment: :production
+    # runner "ChargeSubscription.new.generate_workers", environment: :production
   # end
 
   every 7.hour do
@@ -277,7 +277,7 @@ when 'staging'
   end
 
   every 1.day, at: '9:00 am' do
-    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
+    # runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
     runner "CheckValidCredentialsWorker", environment: :staging
   end
 
@@ -291,6 +291,10 @@ when 'staging'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:removal_invoices", :environment => :staging
+  end
+
+  every 2.hours do
+    rake "unsynced_missing_reports:notify", :environment => :production
   end
 
 when 'development'

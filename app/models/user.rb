@@ -108,10 +108,16 @@
 #
 
 class User < ApplicationRecord
+  extend Devise::Models
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable and :omniauthable
-  devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :trackable, :validatable
+  # :lockable, :timeoutable and :omniauthable
+  include Devise::JWT::RevocationStrategies::JTIMatcher
+  devise :database_authenticatable, :registerable, :confirmable,
+         :recoverable, :rememberable, :trackable, :validatable,
+         :jwt_authenticatable, jwt_revocation_strategy: self
+
+  before_create :add_jti, :set_role
+
   belongs_to :role
   belongs_to :company
   belongs_to :subscription
@@ -346,7 +352,15 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or role.name == 'Warehouse'
+  end
+
+  def all_data?
+    return false if role.blank?
+
+    role.name == Role::WAREHOUSE_MANAGER or role.name == 'Manager' or
+      (role.name == 'Warehouse' && is_owner_warehouse.present?)
   end
 
   def manager?
@@ -378,13 +392,18 @@ class User < ApplicationRecord
   end
 
   def as_json(options={for_drop_down: false, set_stats: false})
-    super.except("updated_at").tap do |hash|
+    super.except("updated_at", 'jti').tap do |hash|
       hash[:full_name] = full_name
       hash[:is_warehouse_owner_admin] = is_warehouse_owner_admin?
       hash[:worker_of_affiliate] = worker_of_affiliate?
       hash[:qb_accounts] = qb_accounts
       hash[:total_affiliates] = affiliates.load.size
       hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+      hash[:qb_subscription_id] = qb_subscription
+      hash[:is_owner_warehouse] = is_owner_warehouse.present?
+      hash[:pdf_image_url] = affiliate_manager.present? ? affiliate_manager.pdf_image_url : pdf_image_url
+      hash[:stores_count] = stores.count
+      hash[:confirmed_at] = confirmed_at
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
@@ -789,10 +808,9 @@ class User < ApplicationRecord
             "id": id,
             "sellerId": seller_id,
             "mwsAuthToken": mws_access_token
-
           }
           HTTParty.put("#{ENV["REPRICER_BASE_URL"]}local/users/#{id}/update-user-subscriptions", body: payload.to_json, headers: { 'Content-Type' => 'application/json', })
-          SwitchUserToSpService.new(self).refresh_token unless refresh_token_changed?
+          SwitchUserToSpService.new(self).refresh_token if self.refresh_token.nil?
         rescue => e
           puts e
         end
@@ -806,6 +824,7 @@ class User < ApplicationRecord
   def update_auto_ordering_auth_token
     if auto_ordering_auth_token.blank? && walmart_consumer_key.present? && walmart_secret_key.present? && Rails.env.production?
       payload = {
+        name: full_name,
         email: email,
         consumerKey: walmart_consumer_key,
         secretKey: walmart_secret_key
@@ -967,6 +986,7 @@ class User < ApplicationRecord
     begin
       url = "https://ao-api.sales.support/api/v1/unauthorized/add-amazon-supplier"
       body = {
+        "name": full_name,
         "email": email,
         "refreshToken": refresh_token
       }
@@ -1030,9 +1050,24 @@ class User < ApplicationRecord
 
   private
 
+  def add_jti
+    self.jti ||= SecureRandom.uuid
+  end
+
+  def generate_jwt
+    JWT.encode({ id: id,
+                exp: 5.days.from_now.to_i },
+               Rails.env.devise.jwt.secret_key)
+  end
+
   def password_complexity
     return if password.blank? || password =~ /(?=.*?[A-Z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{12,70}$/
 
     errors.add :password, 'must contain atleast one uppercase letter, one number, one special character and must be of 12 characters minimum'
+  end
+
+  def set_role
+    self.role_id = Role.find_by(name: Role::PUBLIC_USER).try(:id)
+    self.role_id = Role.find_by(name: "Buyer").try(:id) if self.role_id.nil?
   end
 end
