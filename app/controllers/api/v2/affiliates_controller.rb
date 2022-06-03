@@ -105,6 +105,7 @@ class Api::V2::AffiliatesController < ActionController::API
     if @affiliate_manager.save
       role = Role.where(name: "Buyer").first_or_create
       @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)
+      affiliate_manager_company = Company.create(name: params[:company_name], user_ids: @affiliate_manager.id)
       UserMailer.password_reset_for_affiliate(@affiliate_manager).deliver_now
       response = {
         status: 200,
@@ -272,7 +273,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def affiliate_manager_params
     params[:affiliate_manager] = JSON.parse(params[:affiliate_manager])
-    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
+    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name, :company_name)
   end
 
   def filter_records
