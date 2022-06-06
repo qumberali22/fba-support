@@ -109,7 +109,8 @@ class Api::V2::AffiliatesController < ActionController::API
       UserMailer.password_reset_for_affiliate(@affiliate_manager).deliver_now
       response = {
         status: 200,
-        affiliate_manager: @affiliate_manager
+        affiliate_manager: @affiliate_manager,
+        company_name: affiliate_manager_company.name
       }
     elsif @affiliate_manager.errors.full_messages.join(", ").include?('Email has already been taken')
       @affiliate_manager = User.find_by(email: @affiliate_manager.email)
