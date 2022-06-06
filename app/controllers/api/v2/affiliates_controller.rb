@@ -102,6 +102,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
+    ((render json: { success: false, message: 'This company name already exsist. Please try for with some other name.' }, status: 422); return) if Company.find_by(name: params[:company_name])
     if @affiliate_manager.save
       role = Role.where(name: "Buyer").first_or_create
       @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)
