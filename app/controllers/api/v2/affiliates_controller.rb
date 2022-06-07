@@ -102,6 +102,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
+    @affiliate_manager.skip_confirmation!
     if @affiliate_manager.save
       role = Role.where(name: "Buyer").first_or_create
       @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)

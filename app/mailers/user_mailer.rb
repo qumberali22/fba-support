@@ -117,6 +117,7 @@ class UserMailer < ApplicationMailer
   def password_reset_for_affiliate(user)
     @user = user
     @token = @user.send(:set_reset_password_token)
+    attachments.inline['logo.png'] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: @user.email, from: 'info@sales.support', subject: 'Welcome to Affiliate Program!')
   end
 
