@@ -38,28 +38,29 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
-    if params[:uploaded_or_reorders] == "Only Uploaded"
-      pos = pos.where(automatic_generated: false)
-    elsif params[:uploaded_or_reorders] == "Only Reorders"
-      pos = pos.where(automatic_generated: true)
-    end
+    pos = if params[:uploaded_or_reorders] == "Only Uploaded"
+            pos = pos.where(automatic_generated: false)
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
+          elsif params[:uploaded_or_reorders] == "Only Reorders"
+            pos = pos.where(automatic_generated: true)
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
+          end
+    pos = if params[:small_or_variety] == 'small_light'
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
+          elsif params[:small_or_variety] == 'variety_pack'
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
+          end
 
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
-    pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
-    data = if params[:small_or_variety] == 'small_light'
-              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
-           elsif params[:small_or_variety] == 'variety_pack'
-              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
-           else
-              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
-           end
+    total_records = pos.count
+    pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination] 
     render json: {
-      purchase_orders: data.as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
+      purchase_orders: pos.as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
       company: @vendor.user.company,
-      total_records: data.count
+      total_records: total_records
     }
   end
 
