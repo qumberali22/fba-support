@@ -4,4 +4,4 @@
 
 <p><%= link_to 'Confirm your account', "#{ENV['DOMAIN']}auth/email_verification?confirmation_token=#{@token}" %></p>
 
-<%= render partial: "user_mailer/partials/footer" %>
+<%= render partial: "user_mailer/partials/email_footer" %>
