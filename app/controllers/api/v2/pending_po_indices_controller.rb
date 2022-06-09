@@ -298,11 +298,18 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       render json: { po_stat: user.po_stat }
       return
     end
-    if current_user.all_data?
-      response = { po_stat: all_users_po_stats }
-    else
-      response = { po_stat: current_user.po_stat }
-    end
+    response = if current_user.is_owner?
+                 { po_stat: all_users_po_stats(PoStat.all) }
+               elsif current_user.is_owner_warehouse
+                 { po_stat: all_users_po_stats(PoStat.all) }
+               elsif current_user.warehouse_worker?
+                 { po_stat: all_users_po_stats(PoStat.where(user_id: current_user.warehouse_manager.id)) }
+               elsif current_user.is_affiliate_manager?
+                 affiliates_ids = current_user.affiliates.ids.push(current_user.id)
+                 { po_stat: all_users_po_stats(PoStat.where(user_id: affiliates_ids)) }
+               else
+                 { po_stat: current_user.po_stat }
+               end
     render json: response
   end
 
@@ -591,19 +598,27 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def set_pending_po_indices
     params[:filters_hash] = JSON.parse(params[:filters_hash]) rescue params[:filters_hash]
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
-                            PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user).distinct
-                          elsif current_user.warehouse_worker?
-                            current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user).distinct
-                          else
-                            current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user).distinct
-                          end
+    pending_po_indices = if current_user.is_owner?
+                           PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
+                         elsif current_user.is_owner_warehouse
+                           PendingPoIndex.where(storage_status: nil, company_address_id: current_user.is_owner_warehouse.id)
+                                         .where(query).joins(vendor: :user)
+                         elsif current_user.warehouse_worker?
+                           current_user.warehouse_manager.pending_po_indices.where(storage_status: nil).where(query)
+                                       .joins(vendor: :user)
+                         elsif current_user.is_affiliate_manager?
+                           affiliates_ids = current_user.affiliates.ids.push(current_user.id)
+                           PendingPoIndex.where(storage_status: nil).where(query).joins(vendor: :user)
+                                         .where(users: { id: affiliates_ids })
+                         else
+                           current_user.pending_po_indices.where(storage_status: nil).where(query).joins(vendor: :user)
+                         end
     pending_po_indices = pending_po_indices.includes(:pending_pos).where(users: {id: params[:user_id]}) if current_user.admin? && params[:user_id]
     return pending_po_indices
   end
 
-  def all_users_po_stats
-    PoStat.select("sum(order_quantity) as order_quantity,
+  def all_users_po_stats(po_stats)
+    po_stats.select("sum(order_quantity) as order_quantity,
                    sum(order_cost) as order_cost,
                    sum(quantity_on_invoice) as quantity_on_invoice,
                    sum(cost_on_invoice) as cost_on_invoice,

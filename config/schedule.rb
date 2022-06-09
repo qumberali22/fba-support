@@ -186,9 +186,9 @@ when 'production'
     runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
   end
 
-  # every 1.day, at: '09:00 am' do
-  #   runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
-  # end
+  every 1.day, at: '09:00 am' do
+    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  end
 
   every 4.hour, at: '12:00 pm' do
     runner "UserStatWorker.perform_async()", :environment => :production
