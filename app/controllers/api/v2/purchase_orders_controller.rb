@@ -51,6 +51,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
               pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
             elsif params[:small_or_variety] == 'variety_pack'
               pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
+            else
+              pos
             end
     end
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
