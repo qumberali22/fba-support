@@ -39,18 +39,20 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
     pos = if params[:uploaded_or_reorders] == "Only Uploaded"
-            pos = pos.where(automatic_generated: false)
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
+            pos.where(automatic_generated: false)
           elsif params[:uploaded_or_reorders] == "Only Reorders"
-            pos = pos.where(automatic_generated: true)
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
+            pos.where(automatic_generated: true)
+          else
+            pos
           end
-    pos = if params[:small_or_variety] == 'small_light'
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
-          elsif params[:small_or_variety] == 'variety_pack'
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
-          end
-
+    pos = pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])  
+    if params[:small_or_variety].present?
+      pos = if params[:small_or_variety] == 'small_light'
+              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
+            elsif params[:small_or_variety] == 'variety_pack'
+              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
+            end
+    end
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination] 
