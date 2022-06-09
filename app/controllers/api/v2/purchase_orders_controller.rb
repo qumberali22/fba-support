@@ -46,15 +46,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
             pos
           end
     pos = pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])  
-    if params[:small_or_variety].present?
-      pos = if params[:small_or_variety] == 'small_light'
-              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
-            elsif params[:small_or_variety] == 'variety_pack'
-              pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
-            else
-              pos
-            end
-    end
+    pos = if params[:small_or_variety] == 'small_light'
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
+          elsif params[:small_or_variety] == 'variety_pack'
+            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
+          else
+            pos
+          end
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination] 
