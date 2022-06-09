@@ -45,11 +45,10 @@ class Api::V2::PurchaseOrdersController < ActionController::API
           else
             pos
           end
-    pos = pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin])  
     pos = if params[:small_or_variety] == 'small_light'
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { small_light: true })
+            pos.where(small_light: true)
           elsif params[:small_or_variety] == 'variety_pack'
-            pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).where(seller_skus: { variety_pack: true })
+            pos.where(variety_pack: true)
           else
             pos
           end
@@ -57,7 +56,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     total_records = pos.count
     pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination] 
     render json: {
-      purchase_orders: pos.as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
+      purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json({all_fields: true, include_po_code: true}),
