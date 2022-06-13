@@ -61,7 +61,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def all_affiliates
-    @users = User.affiliate_managers
+    @users = User.where.not(role_id: 5).affiliate_managers
     render json: {
       affiliate_managers: users_hash(@users)
     }
@@ -78,15 +78,15 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def all_users_of_affiliate
-    user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
+    user = User.where.not(role_id: 5).find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-                users = User.where(affiliate_manager_id: user.id)
+                users = User.where(affiliate_manager_id: user.id).where.not(role_id: 5)
                 users = users.or(User.where(id: user.id)) if user.mws_key_valid
                 users
              elsif current_user.is_owner?
-                User.all
+                User.all.where.not(role_id: 5)
              else
-                users = User.where(affiliate_manager_id: current_user.id)
+                users = User.where(affiliate_manager_id: current_user.id).where.not(role_id: 5)
                 users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
                 users
              end
@@ -102,6 +102,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
+    @affiliate_manager.skip_confirmation!
     ((render json: { success: false, message: 'This company name already exsist. Please try for with some other name.' }, status: 422); return) if Company.find_by(name: params[:company_name])
     if @affiliate_manager.save
       role = Role.where(name: "Buyer").first_or_create
@@ -284,7 +285,7 @@ class Api::V2::AffiliatesController < ActionController::API
     return if filters.count <= 0
     format_filters
     filters.each do |filter|
-      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term OR lower(companies.name) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @users = @users.where(is_affiliate_manager: filter[:value]) if (filter[:field] == "is_affiliate_manager" and filter[:value].present?)
       @users = @users.where(role_id: filter[:value]) if (filter[:field] == "role_id" and filter[:value].present?)
     end
