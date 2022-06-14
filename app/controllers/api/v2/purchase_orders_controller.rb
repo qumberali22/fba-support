@@ -13,10 +13,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def vendors_with_pos
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
-    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).uniq
+    vendors = user.vendors.joins(pos: [vendoritem: :vendorasin]).distinct.select("vendors.id", "vendors.name", "vendors.po_order_skus_info", "vendors.auto_po_order_skus_info", "vendors.po_order_qty_info", "vendors.auto_po_order_qty_info", "vendors.po_order_costs_info", "vendors.auto_po_order_costs_info", "vendors.po_order_profit_info", "vendors.auto_po_order_profit_info", "vendors.auto_po_order_profit_info")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
-
     if params[:filters_hash][:sortOptions].present?
       column = params[:filters_hash][:sortOptions].first[0]
       sort_type = params[:filters_hash][:sortOptions].first[1]
@@ -24,7 +23,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     else
       vendors = vendors.where(query).order("auto_po_order_profit_info DESC")
     end
-
     render json: {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10),
       total_records: vendors.count
@@ -40,15 +38,23 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     # PoRefreshService.new(@vendor.id).refresh_current_po
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
-    if params[:uploaded_or_reorders] == "Only Uploaded"
-      pos = pos.where(automatic_generated: false)
-    elsif params[:uploaded_or_reorders] == "Only Reorders"
-      pos = pos.where(automatic_generated: true)
-    end
-
+    pos = if params[:uploaded_or_reorders] == "Only Uploaded"
+            pos.where(automatic_generated: false)
+          elsif params[:uploaded_or_reorders] == "Only Reorders"
+            pos.where(automatic_generated: true)
+          else
+            pos
+          end
+    pos = if params[:small_or_variety] == 'small_light'
+            pos.where(small_light: true)
+          elsif params[:small_or_variety] == 'variety_pack'
+            pos.where(variety_pack: true)
+          else
+            pos
+          end
     days_of_sale = (params[:days_of_sale].presence || 30).to_i
     total_records = pos.count
-    pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination]
+    pos = pos.page(params[:page] || 1).per(params[:per] || 10) unless params[:without_pagination] 
     render json: {
       purchase_orders: pos.includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale, is_it_po_page: true}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
@@ -202,13 +208,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         vendorasin = po_item&.vendoritem.vendorasin
         commissiionfee = vendorasin&.current_commissiionfee(vendorasin.try(:buyboxprice)).to_f
         storage_fee = vendorasin&.month_wise_storage_fee.to_f
+        small_light = po_item.small_light
+        variety_pack = po_item.variety_pack
         pending_po.update(
           order_quantity: pending_po.order_quantity.to_i + po_item.order_quantity.to_i, buy_box_price: po_item.vendoritem.vendorasin.try(:buyboxprice).to_f,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
           case_quantity: po_item.case_quantity, ship_fee: po_item.ship_fee,
           fbafee: po_item.vendoritem.vendorasin.fbafee , prep_fee: po_item.vendoritem.prep_fee.to_f.round(2),
-          commissiionfee: commissiionfee , storage_fee: storage_fee
+          commissiionfee: commissiionfee, storage_fee: storage_fee, small_light: small_light, variety_pack: variety_pack
         )
         po_item.destroy
       end

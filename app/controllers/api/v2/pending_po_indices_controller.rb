@@ -231,10 +231,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def stats
     ppo_index = PendingPoIndex.find_by(id: params[:id])
-    ((render json: {success: false, message: "We are unable to find this Purchase Order."}, status: 404);return) unless ppo_index
+    ((render json: {success: false, message: 'We are unable to find this Purchase Order.'}, status: 404);return) unless ppo_index
     pending_pos_ids = params[:pending_pos_ids].present? ? params[:pending_pos_ids] : ppo_index.pending_pos.joins(vendoritem: :seller_sku).pluck(:id)
     stats = PendingPo.stats(pending_pos_ids)
-    render json: {stats: stats}
+    render json: { stats: stats }
   end
 
   def remove_ppoi_from_order_id
