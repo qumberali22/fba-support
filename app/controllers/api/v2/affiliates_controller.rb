@@ -61,7 +61,7 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def all_affiliates
-    @users = User.where.not(role_id: 5).affiliate_managers
+    @users = User.affiliate_managers
     render json: {
       affiliate_managers: users_hash(@users)
     }
@@ -78,19 +78,19 @@ class Api::V2::AffiliatesController < ActionController::API
   end
 
   def all_users_of_affiliate
-    user = User.where.not(role_id: 5).find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
+    user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-                users = User.where(affiliate_manager_id: user.id).where.not(role_id: 5)
-                users = users.or(User.where(id: user.id)) if user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: user.id).where.not(role_id: 5)
+               users = users.or(User.where(id: user.id)) if user.mws_key_valid
+               users
              elsif current_user.is_owner?
-                User.all.where.not(role_id: 5)
+               User.all.where.not(role_id: 5)
              else
-                users = User.where(affiliate_manager_id: current_user.id).where.not(role_id: 5)
-                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: current_user.id)
+               users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+               users
              end
-
+    @users = @users.where.not(role_id: 5)
     total_records = @users.count
     render json: {
       users: @users.as_json({for_drop_down: true}),
