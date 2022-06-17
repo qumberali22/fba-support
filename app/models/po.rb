@@ -71,7 +71,8 @@ class Po < ApplicationRecord
       case_quantity: case_quantity,
       ship_fee: ship_fee,
       list_price: list_price,
-
+      small_light: small_light,
+      variety_pack: variety_pack,
       asin: vendoritem.vendorasin.asin,
       vendortitle: vendoritem.title,
       vendor: vendoritem.vendor.name,

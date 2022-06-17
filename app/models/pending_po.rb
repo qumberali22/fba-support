@@ -266,6 +266,8 @@ class PendingPo < ApplicationRecord
             prepinstruction: vendoritem.try(:seller_sku).prepinstruction,
             item_condition: vendoritem.try(:seller_sku).item_condition,
             user_id: vendoritem.try(:seller_sku).user_id,
+            small_light: vendoritem.try(:seller_sku).try(:small_light).nil? ? false : vendoritem.try(:seller_sku).try(:small_light),
+            variety_pack: vendoritem.try(:seller_sku).try(:variety_pack).nil? ? false : vendoritem.try(:seller_sku).try(:variety_pack),
             user: {full_name: vendoritem.try(:seller_sku).try(:user).try(:full_name) }
           }
         }

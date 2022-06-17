@@ -229,7 +229,6 @@ class Api::V2::SellerSkusController < ApplicationController
 
     filter_records
     sort_records
-
     total_records = @inventories.count
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10) unless params[:without_pagination]
 
