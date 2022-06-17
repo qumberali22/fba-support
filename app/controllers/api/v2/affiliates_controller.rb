@@ -80,17 +80,17 @@ class Api::V2::AffiliatesController < ActionController::API
   def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-                users = User.where(affiliate_manager_id: user.id)
-                users = users.or(User.where(id: user.id)) if user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: user.id)
+               users = users.or(User.where(id: user.id)) if user.mws_key_valid
+               users
              elsif current_user.is_owner?
-                User.all
+               User.all
              else
-                users = User.where(affiliate_manager_id: current_user.id)
-                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
-                users
+               users = User.where(affiliate_manager_id: current_user.id)
+               users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
+               users
              end
-
+    @users = @users.where.not(role_id: 5)
     total_records = @users.count
     render json: {
       users: @users.as_json({for_drop_down: true}),
@@ -102,13 +102,17 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
+    @affiliate_manager.skip_confirmation!
+    ((render json: { success: false, message: 'This company name already exsist. Please try for with some other name.' }, status: 422); return) if Company.find_by(name: params[:company_name])
     if @affiliate_manager.save
       role = Role.where(name: "Buyer").first_or_create
       @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)
+      affiliate_manager_company = Company.create(name: params[:company_name], user_ids: @affiliate_manager.id)
       UserMailer.password_reset_for_affiliate(@affiliate_manager).deliver_now
       response = {
         status: 200,
-        affiliate_manager: @affiliate_manager
+        affiliate_manager: @affiliate_manager,
+        company_name: affiliate_manager_company.name
       }
     elsif @affiliate_manager.errors.full_messages.join(", ").include?('Email has already been taken')
       @affiliate_manager = User.find_by(email: @affiliate_manager.email)
@@ -272,7 +276,7 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def affiliate_manager_params
     params[:affiliate_manager] = JSON.parse(params[:affiliate_manager])
-    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
+    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name, :company_name)
   end
 
   def filter_records
@@ -281,7 +285,7 @@ class Api::V2::AffiliatesController < ActionController::API
     return if filters.count <= 0
     format_filters
     filters.each do |filter|
-      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term OR lower(companies.name) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @users = @users.where(is_affiliate_manager: filter[:value]) if (filter[:field] == "is_affiliate_manager" and filter[:value].present?)
       @users = @users.where(role_id: filter[:value]) if (filter[:field] == "role_id" and filter[:value].present?)
     end
