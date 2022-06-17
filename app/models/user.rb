@@ -213,7 +213,7 @@ class User < ApplicationRecord
   before_update :manage_walmart_credentials_for_auto_ordering, if: %i[walmart_consumer_key_changed?
                                                                       walmart_secret_key_changed?]
   before_update :update_email_over_auto_ordering
-  after_update :updating_email, if: :email_changed?
+  after_update :update_email_over_lister, if: :email_changed?
 
   def qb_credentials
     [qb_accounts.find_or_create_by(name: 'dd_llc'), "dd_llc"]
@@ -260,10 +260,14 @@ class User < ApplicationRecord
     self.seller_id = self.seller_id.strip unless self.seller_id.nil?
   end
 
-  def updating_email
-    url = "#{ENV['BASE_URL_FOR_LISTER']}api/update_account_email"
-    payload = { "user_id": id, "email": email }
-    HTTParty.post(url, body: payload)
+  def update_email_over_lister
+    begin
+      url = "#{ENV['BASE_URL_FOR_LISTER']}api/update_account_email"
+      payload = { "user_id": 123, "email": "asdasa@gmail.com" }
+      HTTParty.post(url, body: payload)
+    rescue  => e
+
+    end
   end
 
   def key_changed(user)
