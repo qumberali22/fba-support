@@ -80,11 +80,11 @@ class Api::V2::AffiliatesController < ActionController::API
   def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
-               users = User.where(affiliate_manager_id: user.id).where.not(role_id: 5)
+               users = User.where(affiliate_manager_id: user.id)
                users = users.or(User.where(id: user.id)) if user.mws_key_valid
                users
              elsif current_user.is_owner?
-               User.all.where.not(role_id: 5)
+               User.all
              else
                users = User.where(affiliate_manager_id: current_user.id)
                users = users.or(User.where(id: current_user.id)) if current_user.mws_key_valid
