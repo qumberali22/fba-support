@@ -261,13 +261,10 @@ class User < ApplicationRecord
   end
 
   def update_email_over_lister
-    begin
-      url = "#{ENV['BASE_URL_FOR_LISTER']}api/update_account_email"
-      payload = { "user_id": 123, "email": "asdasa@gmail.com" }
-      HTTParty.post(url, body: payload)
-    rescue  => e
-
-    end
+    url = "#{ENV['BASE_URL_FOR_LISTER']}api/update_account_email"
+    payload = { "user_id": id, "email": email }
+    HTTParty.post(url, body: payload)
+  rescue => e
   end
 
   def key_changed(user)
